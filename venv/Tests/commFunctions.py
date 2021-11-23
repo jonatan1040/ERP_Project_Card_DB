@@ -1,0 +1,1000 @@
+# import openpyxl
+from openpyxl import load_workbook
+from Drivers.DigAtt64bit import *
+from Drivers.StepEngineCtrl import *
+from Drivers.SigGenCtrl import *
+from Drivers.ConnectToWifi import *
+from Drivers.Terminal.SendMsg import *
+from Drivers.Terminal.SendDataMsg import *
+from Drivers.Terminal.iCDs import *
+from Drivers.PowerSuplyGPD import *
+from TesterGUI.init_gui import *
+import TesterGUI.init_gui as im
+import TesterGUI.ExAbilities.guiPopupEx as appu
+import tkinter.messagebox
+import Drivers.RelayDriver as relD
+import math
+import json
+import os
+import numpy as np
+
+
+class PicVresionError(Exception):
+    pass
+
+
+class LowpwrCurr(Exception):
+    pass
+
+
+unitSerialnum = ""
+def updateSnum(unitSN = "1"):
+    global unitSerialnum
+    unitSerialnum = str(unitSN)
+
+
+productType = ""
+hwVersion = ""
+params_file_path = ""
+
+
+def updateProductType(prodType="Ka"):
+    global productType
+    global params_file_path
+    productType = str(prodType)
+    if prodType == "Ka":
+        params_file_path = '/TesterGUI/parameters.json'
+    elif prodType == "Ku":
+        params_file_path = '/TesterGUI/parameters-ku.json'
+
+
+def update_hw_version(ver="V1"):
+    global hwVersion
+    hwVersion = str(ver)
+
+def printSN():
+    print(unitSerialnum)
+
+
+def ipusAll():
+    global hwVersion
+    im.logger.log(logging.INFO, "Doing initial tester reset...")
+    print("Doing initial tester reset...")
+    if hwVersion == "V2":
+        turn_ps_on()
+        im.logger.log(logging.INFO, "Turning unit ON with power supply...")
+        print("Turning unit ON with power supply...")
+        time.sleep(35)
+
+    DigAtt_putMax()
+    # signal_off()
+    checkWifi()
+    connectToHubWifi()
+    Engine_GoToHome()
+    Hub_Gold_Unit_off()
+    turn_search_mode()  # turning search off
+    reset_tester_card()
+
+
+def turn_ps_on(onoff=1):
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd(f"VSET1:15")
+    my_ps.send_cmd(f"VSET2:15")
+    my_ps.send_cmd(f"ISET1:3.2")
+    my_ps.send_cmd(f"ISET2:3.2")
+    my_ps.send_cmd("TRACK2")
+    my_ps.send_cmd(f"OUT{onoff}")
+    my_ps.close()
+
+
+def reset_tester_card():
+    im.logger.log(logging.INFO, "Sending reset to tester card...")
+    print("Sending reset to tester card...")
+    ctrl_relay(chNum=2, openOclose=2)
+    time.sleep(1)
+    ctrl_relay(chNum=2, openOclose=1)
+    time.sleep(2)
+
+
+def get_params_path():
+    global params_file_path
+    script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
+    script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
+    spilted_script = script_dir.split("\\")
+
+    abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file_path}'
+    # print(f'abs path is {abs_file_path}')
+    return abs_file_path
+
+
+times_trying = 0
+def checkWifi():
+    global unitSerialnum
+    global times_trying
+
+    with open(get_params_path()) as pf:
+        parameters = json.load(pf)
+
+    uut_ip = parameters["cells"][0]["general_parameters"]["unit_ip"]
+    try:
+        a = CheckPingAllAngles(uut_ip, 3)
+    except OSError:
+        print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
+        time.sleep(2)
+        a = CheckPingAllAngles(uut_ip, 3)
+    # print(a)
+    if a == -1:
+        # check wifi to the unit
+        myWifi = Wifi_Connection()
+        try:
+            print("trying to connect to Terminal wifi...")
+            im.logger.log(logging.INFO, "trying to connect to Terminal wifi...")
+            times_trying += 1
+            net = myWifi.wifi_connect_to_terminal(unitSerialnum)
+            if times_trying > 5:
+                ctrl_dynamic_relay()
+                time.sleep(1)
+                tkinter.messagebox.showwarning(title="Automation wifi",
+                                               message="couldn't connect to unit wifi, check the unit.")
+                times_trying = 0
+                checkWifi()
+            elif net == None:
+                print("couldn't connect to unit wifi, trying again...")
+                im.logger.log(logging.WARNING, "couldn't connect to unit wifi, trying again...")
+                checkWifi()
+            else:
+                print(f"connected to {net}")
+                im.logger.log(logging.INFO, f"connected to {net}")
+                times_trying = 0
+                return 1
+        except:
+            print("Exception occured, trying again.")
+            im.logger.log(logging.ERROR, "Exception occured, trying again.")
+            checkWifi()
+
+
+def connectToHubWifi():
+    global times_trying
+    '''check wifi to the hub'''
+    # with open(f'..{params_file_path}') as pf:
+    #     parameters = json.load(pf)
+    uut_ip = '192.168.43.3'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
+    a = CheckPingAllAngles(uut_ip, 3)
+    if a == -1:
+        myWifi = Wifi_Connection()
+        # try:
+        print("trying to connect to Hub wifi...")
+        im.logger.log(logging.INFO, "trying to connect to Hub wifi...")
+        times_trying += 1
+        net = myWifi.wifi_connect_to_hub()
+        if times_trying > 5:
+            tkinter.messagebox.showwarning(title="Automation wifi", message="couldn't connect to HUB wifi, check the unit.")
+            times_trying = 0
+            connectToHubWifi()
+        elif net == None:
+            print("couldn't connect to hub wifi, trying again...")
+            im.logger.log(logging.WARNING, "couldn't connect to hub wifi, trying again...")
+            connectToHubWifi()
+        else:
+            print(f"connected to {net}")
+            im.logger.log(logging.INFO, f"connected to {net}")
+            times_trying = 0
+            return 1
+        # except:
+        #     print("Exception occured, trying again.")
+        #     im.logger.log(logging.ERROR, "Exception occured, trying again.")
+        #     connectToHubWifi()
+
+
+def DigAtt_putMax():
+    myAtt = DigAtt64()
+    myAtt.set_attenuation(58.0)
+
+
+def signal_off():
+    try:
+        mySig = MySignalGenerator("tx")
+        mySig.turnModOff()
+        mySig.turnRFOff()
+        mySig.closeConnection()
+    except:
+        print("turn tx signal generator on... and press yes")
+        im.logger.log(logging.ERROR, "turn tx signal generator on... and press yes")
+        ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                message="turn tx signal generator on... and press Retry")
+
+        if ans:
+            signal_off()
+        else:
+            print("press yes when told...")
+            im.logger.log(logging.INFO, "press yes when told...")
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                    message="turn tx signal generator on... and press Retry")
+            signal_off()
+    try:
+        mySig = MySignalGenerator("rx")
+        mySig.turnModOff()
+        mySig.turnRFOff()
+        mySig.closeConnection()
+    except:
+        print("turn rx signal generator on... and press yes")
+        im.logger.log(logging.ERROR, "turn rx signal generator on... and press yes")
+        ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                message="turn rx signal generator on... and press Retry")
+        if ans:
+            signal_off()
+        else:
+            print("press yes when told...")
+            im.logger.log(logging.INFO, "press yes when told...")
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                    message="turn tx signal generator on... and press Retry")
+            signal_off()
+
+
+def Engine_GoToHome():
+    my_eng = MyStepEngine("azimuth")
+    my_eng.check_communication()
+    my_eng.set_speed("10")
+    my_eng.get_to_home()
+    time.sleep(1)
+    my_eng.engineType = "elevation"
+    my_eng.get_to_home()
+    my_eng.close_engine()
+
+
+def Hub_Gold_Unit_off():
+    ConfigHubTxAtt(80.0)
+
+
+def get_unit_path(unitSN):
+    my_date = datetime.now().date()
+    snPath = f"D:/TesterResults/SN_{unitSN}_date_{my_date}"
+    mkDir(snPath)
+    return snPath
+
+
+def mkDir(dirpath):
+    try:
+        os.mkdir(dirpath)
+    except OSError:
+        print("Directory %s already exist" % dirpath)
+    else:
+        print("Successfully created the directory %s " % dirpath)
+
+
+def find_all_sn_data(unitSNumber):
+    sn_found = False
+    with open(f'..{params_file_path}') as pf:
+        parameters = json.load(pf)
+
+    RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+
+    wb = load_workbook(RH_excel_file)
+    ws = wb.active
+
+    for val in range(2, ws.max_row + 1):
+        if str(ws['B' + str(val)].value) == str(unitSNumber).replace(" ", ""):
+            sn_found = True
+            all_sn_data = list(ws.rows)[val - 1]  # rows start from 1, but list is zero based
+
+    if not sn_found:
+        tk.messagebox.showwarning(title="Automation", message="No matching Serial Number found in Excel")
+        find_all_sn_data(unitSNumber)
+        exit(-1)
+    else:
+        return all_sn_data
+
+
+def is_float(text):
+    # check for nan/infinity etc.
+    if text.isalpha():
+        return False
+    try:
+        float(text)
+        return True
+    except ValueError:
+        return False
+
+
+def getRHprops(unitSNumber):
+    global params_file_path
+    # params_file_path = '/TesterGUI/parameters-ku.json'
+    all_sn_data = []
+    all_headlines = []
+
+    all_sn_data = find_all_sn_data(unitSNumber)
+
+    with open(f'..{params_file_path}') as pf:
+        parameters = json.load(pf)
+
+    RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+
+    wb = load_workbook(RH_excel_file)
+    ws = wb.active
+
+    max_col = ws.max_column
+    all_headlines.clear()
+    for i in range(1, max_col + 1):
+        cell_obj = ws.cell(row=1, column=i)
+        all_headlines.append(cell_obj.value)
+
+    update_tpc_system_info(all_headlines, all_sn_data, unitSNumber)
+
+    data_from_RHexcel = []
+    for d in range(len(all_sn_data)):
+        data_from_RHexcel.append(all_sn_data[d].value)
+    return [all_headlines, data_from_RHexcel]
+
+
+def check_if_exist(unitSNumber):
+    import pathlib
+    import random
+    file = pathlib.Path(f'{get_unit_path(unitSNumber)}/tpc.json')
+    if file.exists():
+        with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
+            tpc_data = json.load(f)
+    else:
+        with open('D:/TesterResults/Template/tpcnew.json') as f:
+            tpc_data = json.load(f)
+
+    save_json(unitSNumber, tpc_data)
+
+
+def save_json(unitSNumber, tpc_data):
+    with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
+        json.dump(tpc_data, json_file, separators=(',', ':'))
+
+
+def save_json_indent(unitSNumber, tpc_data):
+    with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
+        output = json.dumps(tpc_data, indent=2)
+        json_file.write(collapse_json(output, indent=16))
+
+
+def update_tpc_system_info(all_headlines, all_sn_data, unitSNumber):
+    check_if_exist(unitSNumber)
+    with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
+        tpc_data = json.load(f)
+
+    for i in range(len(all_headlines)):
+        if all_headlines[i].lower() == "system_serial_number":
+            tpc_data["cells"][0]["system info"]["system_serial_number"] = int(unitSNumber)
+        if all_headlines[i].lower() == "digital_serial_number":
+            tpc_data["cells"][0]["system info"]["digital_serial_number"] = all_sn_data[i].value
+        if all_headlines[i].lower() == "rf_rx_serial number":
+            tpc_data["cells"][0]["system info"]["rf_rx_serial_number"] = all_sn_data[i].value
+        if all_headlines[i].lower() == "rf_tx_serial number":
+            tpc_data["cells"][0]["system info"]["rf_tx_serial_number"] = all_sn_data[i].value
+        if all_headlines[i].lower() == "rf_rx_revision":
+            tpc_data["cells"][0]["system info"]["rf_rx_hw_rev"] = all_sn_data[i].value
+        if all_headlines[i].lower() == "rf_tx_revision":
+            tpc_data["cells"][0]["system info"]["rf_tx_hw_rev"] = all_sn_data[i].value
+
+    save_json(unitSNumber, tpc_data)
+
+
+def CheckPingAllAngles(host, n=0):
+    from multiping import MultiPing
+
+    if n > 0:
+        avg = 0
+        for i in range(n):
+            avg += CheckPingAllAngles(host)
+        avg = avg / n
+    # Create a MultiPing object to test hosts / addresses
+    mp = MultiPing([host])
+
+    # Send the pings to those addresses
+    mp.send()
+
+    # With a 1 second timout, wait for responses (may return sooner if all
+    # results are received).
+    responses, no_responses = mp.receive(1)
+
+    for addr, rtt in responses.items():
+        RTT = rtt
+
+    if no_responses:
+        # Sending pings once more, but just to those addresses that have not
+        # responded, yet.
+        mp.send()
+        responses, no_responses = mp.receive(1)
+        RTT = -1
+
+    return RTT
+
+
+all_strcks = icd_strucks()
+my_strFormats = all_strcks.strFormats
+sdm = Send_The_Data()  # "192.168.0.1"
+sdmhub = Send_The_Data("192.168.43.3")
+sm = Send_Data()
+
+
+def turn_tx_off():
+    # turn Tx off
+    print("turning tx off...")
+    im.logger.log(logging.INFO, "turning tx off...")
+    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
+    # all_strcks.MxFEAxiRegMsg["data"] = 0x3
+    # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    # time.sleep(0.5)
+    antPwrCtrl(antTyp=4, pwrMod=0)
+
+
+def turn_tx_on():
+    # turn Tx off
+    print("turning tx on...")
+    im.logger.log(logging.INFO, "turning tx on...")
+    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
+    # all_strcks.MxFEAxiRegMsg["data"] = 0x7
+    # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    # time.sleep(0.5)
+    antPwrCtrl(antTyp=4, pwrMod=2)
+    antPwrCtrl(antTyp=4, pwrMod=2)
+
+
+def antPwrCtrl(antTyp=4, pwrMod=1):
+    all_strcks.antPwrCtrlMsg["antType"] = antTyp
+    all_strcks.antPwrCtrlMsg["pwrMode"] = pwrMod
+    sdm.send_the_message("antPwrCtrlMsg", all_strcks.antPwrCtrlMsg)
+    time.sleep(0.5)
+
+
+def open_Tx_pic():
+    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.PICReadWriteMsg["addr"] = 1
+    all_strcks.PICReadWriteMsg["data"] = 0
+    sdm.send_the_message("PICReadWriteMsg", all_strcks.PICReadWriteMsg)
+    time.sleep(0.5)
+
+
+def gap_between_tx_cal(gap=1e6):
+    val = (gap * math.pow(2, 32)) / (40 * 1e6)
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["addr"] = int(0x50)
+    all_strcks.modemRegCommandMsg["data"] = int(val)
+    sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+    time.sleep(0.5)
+
+
+def iq_config_stablity():
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["addr"] = int(0x10)
+    all_strcks.modemRegCommandMsg["data"] = 1
+    sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+    time.sleep(0.5)
+    # alfa
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["addr"] = int(0x11)
+    all_strcks.modemRegCommandMsg["data"] = int(0xd)
+    sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+    time.sleep(0.5)
+    # scale
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["addr"] = int(0x12)
+    all_strcks.modemRegCommandMsg["data"] = int(0xd)
+    sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+    time.sleep(0.5)
+
+
+def set_TPC(tpc_indx):
+    global productType
+    if productType == "Ka":
+        tpc71val = TPC_VEC[tpc_indx][0]
+        tpcPIC4val = TPC_VEC[tpc_indx][1]
+    elif productType == "Ku":
+        tpc71val = TPC_VEC_KU[tpc_indx][0]
+        tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
+    else:
+        tpc71val = TPC_VEC[tpc_indx][0]
+        tpcPIC4val = TPC_VEC[tpc_indx][1]
+        print("no hw version was chosen...")
+
+    print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
+    # send the tpc message:
+    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.PICReadWriteMsg["addr"] = 4
+    all_strcks.PICReadWriteMsg["data"] = tpcPIC4val
+    sdm.send_the_message("PICReadWriteMsg", all_strcks.PICReadWriteMsg)
+    time.sleep(0.2)
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["addr"] = 0x71
+    all_strcks.MxFEAxiRegMsg["data"] = tpc71val
+    sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    time.sleep(0.2)
+
+
+def set_i_q(i_val=0x246f, q_val=0x246f):
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["addr"] = 0x6f
+    all_strcks.MxFEAxiRegMsg["data"] = i_val
+    sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    time.sleep(0.2)
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["addr"] = 0x70
+    all_strcks.MxFEAxiRegMsg["data"] = q_val
+    sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    time.sleep(0.2)
+
+
+def set_tpc_to_MB(tpcParamsToMB):
+    print(f"tpcParamsToMB from commFunctions is {tpcParamsToMB}")
+    all_strcks.tpcToMB["temp_total"] = tpcParamsToMB[0]
+    all_strcks.tpcToMB["tpc_total"] = tpcParamsToMB[1]
+    all_strcks.tpcToMB["freq_total"] = tpcParamsToMB[2]
+    all_strcks.tpcToMB["tpc_p1dB_1"] = tpcParamsToMB[3]
+    all_strcks.tpcToMB["tpc_p1dB_2"] = tpcParamsToMB[4]
+    all_strcks.tpcToMB["tpc_p1dB_3"] = tpcParamsToMB[5]
+    all_strcks.tpcToMB["tpc_p1dB_4"] = tpcParamsToMB[6]
+    all_strcks.tpcToMB["tpc_p1dB_5"] = tpcParamsToMB[7]
+    all_strcks.tpcToMB["tpc_p1dB_6"] = tpcParamsToMB[8]
+    all_strcks.tpcToMB["tpc_p1dB_7"] = tpcParamsToMB[9]
+    all_strcks.tpcToMB["tpc_p1dB_8"] = tpcParamsToMB[10]
+    all_strcks.tpcToMB["tpc_p1dB_9"] = tpcParamsToMB[11]
+    all_strcks.tpcToMB["temp_p1dB_1"] = tpcParamsToMB[12]
+    all_strcks.tpcToMB["temp_p1dB_2"] = tpcParamsToMB[13]
+    all_strcks.tpcToMB["temp_p1dB_3"] = tpcParamsToMB[14]
+    all_strcks.tpcToMB["temp_p1dB_4"] = tpcParamsToMB[15]
+    all_strcks.tpcToMB["temp_p1dB_5"] = tpcParamsToMB[16]
+    all_strcks.tpcToMB["temp_p1dB_6"] = tpcParamsToMB[17]
+    all_strcks.tpcToMB["temp_p1dB_7"] = tpcParamsToMB[18]
+    all_strcks.tpcToMB["temp_p1dB_8"] = tpcParamsToMB[19]
+    all_strcks.tpcToMB["temp_p1dB_9"] = tpcParamsToMB[20]
+    all_strcks.tpcToMB["freq_1"] = tpcParamsToMB[21]
+    all_strcks.tpcToMB["freq_2"] = tpcParamsToMB[22]
+    all_strcks.tpcToMB["freq_3"] = tpcParamsToMB[23]
+    all_strcks.tpcToMB["freq_4"] = tpcParamsToMB[24]
+    all_strcks.tpcToMB["freq_5"] = tpcParamsToMB[25]
+    all_strcks.tpcToMB["freq_6"] = tpcParamsToMB[26]
+    all_strcks.tpcToMB["freq_7"] = tpcParamsToMB[27]
+    all_strcks.tpcToMB["freq_8"] = tpcParamsToMB[28]
+    all_strcks.tpcToMB["freq_9"] = tpcParamsToMB[29]
+    all_strcks.tpcToMB["slope"] = tpcParamsToMB[30]
+    sdm.send_the_message("tpcToMB", all_strcks.tpcToMB)
+    time.sleep(0.2)
+
+
+def set_cw(val=1):
+    if val == 1:
+        print("turning cw on...")
+        im.logger.log(logging.INFO, "turning cw on...")
+    all_strcks.MxFEAxiRegMsg["addr"] = 0x6e
+    all_strcks.MxFEAxiRegMsg["data"] = val  # 0 is modem, 1 is CW
+    sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    time.sleep(0.2)
+
+
+def send_reboot():
+    print("sending reboot to Terminal...")
+    im.logger.log(logging.INFO, "Sending reboot to Terminal...")
+    sdm.send_the_message("sendReboot", all_strcks.sendReboot)
+    time.sleep(0.2)
+
+
+def modemSelCW(val=2):
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["cmd"] = 170
+    all_strcks.modemRegCommandMsg["addr"] = 5
+    all_strcks.modemRegCommandMsg["data"] = val  # for MODEM SGNAL value will be 1
+    sdmhub.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+    time.sleep(0.3)
+
+
+def ConfigHubRxFreq(rxfreq=3098.5):
+    all_strcks.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
+    sm.send_the_message("setRxFreqMsg", all_strcks.setRxFreqMsg)
+    time.sleep(0.3)
+
+
+def ConfigHubTxFreq(txfreq=1521):
+    all_strcks.setTxFreqMsg["txFreq"] = txfreq * 1000000
+    sm.send_the_message("setTxFreqMsg", all_strcks.setTxFreqMsg)
+    time.sleep(0.3)
+
+
+def ConfigHubTxAtt(tx_att=45.5):
+    all_strcks.setTxGainMsg["txGain"] = float(tx_att)
+    sm.send_the_message("setTxGainMsg", all_strcks.setTxGainMsg)
+    time.sleep(0.3)
+
+
+def config_modem_tx():
+    global hwVersion
+    if hwVersion == "V2":
+        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
+    sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+
+
+def config_modem_rx():
+    global hwVersion
+    if hwVersion == "V2":
+        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
+    sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+
+
+def config_Hub_modem_tx():
+    global hwVersion
+    if hwVersion == "V2":
+        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
+    sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+
+
+def config_Hub_modem_rx():
+    global hwVersion
+    if hwVersion == "V2":
+        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
+    sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+
+
+def reset_freq_offset():
+    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
+    all_strcks.modemRegCommandMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.modemRegCommandMsg["addr"] = 80   # 0x50
+    all_strcks.modemRegCommandMsg["data"] = 0
+    sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+
+
+def read_i():
+    pass
+
+
+def read_q():
+    pass
+
+
+def calculate_p1db(real_line):
+    global productType
+    p1db = []  # point, value
+    p1dbp = 100
+    p1 = p2 = 0
+    delta = []
+    ther = 0
+    ther_slope = 4
+    p1db_index = 0
+    ther_line = []  # theoretical line
+    tpc_tbl_sz = len(real_line) - 1
+    # if productType == "Ku":
+    #     tpc_tbl_sz = len(all_strcks.iCD.TPC_VEC_KU)
+    # else:
+    #     tpc_tbl_sz = 50 - 1  # len(all_strcks.iCD.TPC_VEC)
+
+    # produce the delta array between tpc points:
+    for pout, a in real_line:
+        p2 = p1
+        p1 = pout
+        delta.append(p2 - p1)
+
+    print(f"delta is {delta}")
+
+    for a in range(2, tpc_tbl_sz):
+        if (abs(delta[a]) > 0.9) and (abs(delta[a + 1]) > 0.9):
+            ther = a
+            break
+
+    # creating the linear theoretical line
+    for b in range(tpc_tbl_sz):
+        ther_line.append(real_line[ther][0] - (ther + ther_slope - b))
+
+    min_d_abs = []
+    min_d = []
+    for c in range(tpc_tbl_sz):
+        min_d_abs.append(abs(ther_line[c] - real_line[c][0]))
+        min_d.append(ther_line[c] - real_line[c][0])
+
+    # find min value place in the array:
+    minmind = min(min_d_abs)
+    minmind_index = min_d_abs.index(minmind)
+    zero_crossings = np.where(np.diff(np.sign(min_d)))[0]
+
+    while (min_d_abs[minmind_index + 1] > 0.9 and min_d_abs[minmind_index + 1] < 1.4) or minmind_index < zero_crossings[
+            -1] - 3:
+        min_d_abs[minmind_index] = 100
+        min_d[minmind_index] = 100
+        minmind = min(min_d_abs)
+        minmind_index = min_d_abs.index(minmind)
+
+    # looking in the real line where p1db is:
+    print("-----------looking in the real line where p1db is--------------------")
+    p1db_index = minmind_index
+    while abs(delta[p1db_index]) < 0.5:
+        print(f"delta[p1db_index] is {delta[p1db_index]} with index {p1db_index}")
+        p1db_index -= 1
+
+    for r in range(p1db_index, len(delta)):
+        if abs(delta[r]) > 0.5:
+            print(f"---------------abs(delta[r]) {abs(delta[r])} > 0.5,"
+                  f" p1db_index_optional is {r}------ p1db_index is {p1db_index}")
+            p1db_index = r
+
+    p1db.append(real_line[p1db_index][0])  # power
+    p1db.append(real_line[p1db_index][1])  # tpc_num
+
+    print(f"found p1db {p1db}")
+    return p1db
+
+
+def make_a_sound():
+    import winsound
+
+    duration_of_beep = 500
+    winsound.Beep(600, duration_of_beep)
+    winsound.Beep(500, duration_of_beep)
+    winsound.Beep(400, duration_of_beep)
+    winsound.Beep(300, duration_of_beep)
+    winsound.Beep(300, duration_of_beep)
+    winsound.Beep(400, duration_of_beep)
+    winsound.Beep(500, duration_of_beep)
+    winsound.Beep(600, duration_of_beep)
+
+
+def find_calib(freq):
+    global params_file_path
+    with open(f'..{params_file_path}') as pf:
+        parameters = json.load(pf)
+
+    # dictionary of freq and calib:
+    calib_unit_to_sa = parameters["cells"][1]["calibration"]["tx_unit_to_SA"]
+    short_freq = round((freq / 1000), 1)
+
+    if 24 <= short_freq < 26:
+        return calib_unit_to_sa["25GHz"]
+    elif 26 <= short_freq < 27:
+        return calib_unit_to_sa["26GHz"]
+    elif 27 <= short_freq < 28:
+        return calib_unit_to_sa["27GHz"]
+    elif 28 <= short_freq < 29:
+        return calib_unit_to_sa["28GHz"]
+    elif 29 <= short_freq < 30:
+        return calib_unit_to_sa["29GHz"]
+    elif 30 <= short_freq < 31:
+        return calib_unit_to_sa["30GHz"]
+    elif 31 <= short_freq < 32:
+        return calib_unit_to_sa["31GHz"]
+    elif 13 <= short_freq < 13.7:
+        return calib_unit_to_sa["13.5GHz"]
+    elif 13.7 <= short_freq < 13.9:
+        return calib_unit_to_sa["13.7GHz"]
+    elif 13.9 <= short_freq < 14:
+        return calib_unit_to_sa["13.9GHz"]
+    elif 14 <= short_freq < 14.2:
+        return calib_unit_to_sa["14GHz"]
+    elif 14.2 <= short_freq < 14.5:
+        return calib_unit_to_sa["14.2GHz"]
+    elif 14.5 <= short_freq < 16:
+        return calib_unit_to_sa["14.5GHz"]
+    else:
+        print(f"freq {freq} couldn't find cal , should be in MHz.")
+        im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
+
+
+def turn_tpc_calib(stat=0):
+    time.sleep(0.8)
+    all_strcks.setTpcCalibStat["data"] = stat
+    sdm.send_the_message("setTpcCalibStat", all_strcks.setTpcCalibStat)
+    time.sleep(0.8)
+
+
+def turn_lo_calib(stat=0):
+    time.sleep(0.8)
+    all_strcks.setLoCalibStat["data"] = stat
+    sdm.send_the_message("setLoCalibStat", all_strcks.setLoCalibStat)
+    time.sleep(0.8)
+
+
+def turn_fn_calib(stat=0):
+    time.sleep(0.8)
+    all_strcks.setFnPllCalib["data"] = stat
+    sdm.send_the_message("setFnPllCalib", all_strcks.setFnPllCalib)
+    time.sleep(0.8)
+
+
+def turn_search_mode(stat=1):
+    time.sleep(0.8)
+    all_strcks.dynSoftRegMsg["data"] = stat
+    sdm.send_the_message("dynSoftRegMsg", all_strcks.dynSoftRegMsg)
+    time.sleep(0.8)
+
+
+def find_tpc(freq=29000):
+    with open(f'..{params_file_path}') as pf:
+        parameters = json.load(pf)
+
+    # dictionary of freq and calib:
+    tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
+    tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
+
+    if freq / 1000 in tpc_freqs_checked:
+        for freqc in tpc_freqs_checked:
+            if freq / 1000 == freqc:
+                return tpc_results[tpc_freqs_checked.index(freqc)]
+    else:
+        print(f"freq {freq} couldn't find tpc result.")
+        im.logger.log(logging.INFO, f"freq {freq} couldn't find tpc result.")
+        return tpc_results[-1]  # must return something
+
+
+def dynamic_antenna(rxtx=1, leftright=1, freq=29000, verShift=0, horShift=0):
+    all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
+    all_strcks.phaseSetDynamicMsg["freqRf"] = freq
+    all_strcks.phaseSetDynamicMsg["verShift"] = verShift
+    all_strcks.phaseSetDynamicMsg["horShift"] = horShift
+    all_strcks.phaseSetDynamicMsg["leftRight"] = leftright
+    sdm.send_the_message("phaseSetDynamicMsg", all_strcks.phaseSetDynamicMsg)
+    time.sleep(0.5)
+
+
+def collapse_json(text, indent=12):
+    """Compacts a string of json data by collapsing whitespace after the
+    specified indent level
+
+    NOTE: will not produce correct results when indent level is not a multiple
+    of the json indent level
+    """
+    initial = " " * indent
+    out = []  # final json output
+    sublevel = []  # accumulation list for sublevel entries
+    pending = None  # holder for consecutive entries at exact indent level
+    for line in text.splitlines():
+        if line.startswith(initial):
+            if line[indent] == " ":
+                # found a line indented further than the indent level, so add
+                # it to the sublevel list
+                if pending:
+                    # the first item in the sublevel will be the pending item
+                    # that was the previous line in the json
+                    sublevel.append(pending)
+                    pending = None
+                item = line.strip()
+                sublevel.append(item)
+                if item.endswith(","):
+                    sublevel.append(" ")
+            elif sublevel:
+                # found a line at the exact indent level *and* we have sublevel
+                # items. This means the sublevel items have come to an end
+                sublevel.append(line.strip())
+                out.append("".join(sublevel))
+                sublevel = []
+            else:
+                # found a line at the exact indent level but no items indented
+                # further, so possibly start a new sub-level
+                if pending:
+                    # if there is already a pending item, it means that
+                    # consecutive entries in the json had the exact same
+                    # indentation and that last pending item was not the start
+                    # of a new sublevel.
+                    out.append(pending)
+                pending = line.rstrip()
+        else:
+            if pending:
+                # it's possible that an item will be pending but not added to
+                # the output yet, so make sure it's not forgotten.
+                out.append(pending)
+                pending = None
+            if sublevel:
+                out.append("".join(sublevel))
+            out.append(line)
+    return "\n".join(out)
+
+def ctrl_relay(chNum=1, openOclose=1):
+    '''
+    controls the AC relay.
+    :param chNum:
+    :param openOclose: if openOclose == 1 - means open, openOclose == 2 - means close
+    :return:
+    '''
+    host_ip = "192.168.1.100"
+    trace = False
+    my_timeout = 0.1
+
+    pingToRelay = 0
+    pingToRelay = CheckPingAllAngles(host_ip, 5)
+    index_connection = 0
+    while pingToRelay == -1 and index_connection < 3:
+        tk.messagebox.showwarning(title="Automation", message="check connection to relay2 and press ENTER...")
+        time.sleep(3)
+        pingToRelay = CheckPingAllAngles(host_ip, 5)
+        print(pingToRelay)
+        index_connection += 1
+        ctrl_dynamic_relay(chNum, openOclose)
+
+    pingToRelay = 0
+
+    relaySock = relD.Sr201(host_ip)
+    relaySock.trace = trace
+    # print(f"chNum={chNum}, openOclose={openOclose}")
+    if chNum == 1:
+        if openOclose == 1:
+            relaySock.do_open("open:1")
+        elif openOclose == 2:
+            relaySock.do_close("close:1")
+    if chNum == 2:
+        if openOclose == 1:
+            relaySock.do_open("open:2")
+        if openOclose == 2:
+            relaySock.do_close("close:2")
+    # relaySock.do_reset("reset")
+    # time.sleep(my_timeout)
+    relaySock.do_status("status")
+    time.sleep(my_timeout)
+    # relaySock.do_config("config")
+    # time.sleep(my_timeout)
+    relaySock.close()
+
+
+def ctrl_dynamic_relay(chNum=1, openOclose=1):
+    '''
+    controls the AC relay.
+    :param chNum:
+    :param openOclose: if openOclose == 1 - means open, openOclose == 2 - means close
+    :return:
+    '''
+    host_ip = "192.168.1.102"
+    trace = False
+    my_timeout = 0.1
+
+    pingToRelay = 0
+    pingToRelay = CheckPingAllAngles(host_ip, 5)
+    index_connection = 0
+    while pingToRelay == -1 and index_connection < 3:
+        tk.messagebox.showwarning(title="Automation", message="check connection to relay2 and press ENTER...")
+        time.sleep(3)
+        pingToRelay = CheckPingAllAngles(host_ip, 5)
+        print(pingToRelay)
+        index_connection += 1
+        ctrl_dynamic_relay(chNum, openOclose)
+
+    pingToRelay = 0
+    relaySock = relD.Sr201(host_ip)
+    relaySock.trace = trace
+
+    # print(f"chNum={chNum}, openOclose={openOclose}")
+    if chNum == 1:
+        if openOclose == 1:
+            relaySock.do_open("open:1")
+        elif openOclose == 2:
+            relaySock.do_close("close:1")
+    if chNum == 2:
+        if openOclose == 1:
+            relaySock.do_open("open:2")
+        if openOclose == 2:
+            relaySock.do_close("close:2")
+    # relaySock.do_reset("reset")
+    # time.sleep(my_timeout)
+    relaySock.do_status("status")
+    time.sleep(my_timeout)
+    # relaySock.do_config("config")
+    # time.sleep(my_timeout)
+    relaySock.close()
+
+
+if __name__ == "__main__":
+    # connectToHubWifi()
+    # ping = -100
+    # ping = CheckPingAllAngles('192.168.43.1', 5)
+    # print(ping)
+    # turn_tx_on()
+    # send_reboot()
+    # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+    turn_ps_on(1)   # 1 - on , 0 - off
+    # ctrl_relay(chNum=2, openOclose=1)
+    # time.sleep(1)
+    # ctrl_dynamic_relay(chNum=1, openOclose=1)
+    # turn_search_mode(1)
+    # all_manu_data = getRHprops(29200100000033)
+    # if 'digital board name' in all_manu_data[0]:
+        # print(all_manu_data[0].index('digital board name'))
+    #    digPNindex = all_manu_data[0].index('digital board name')
+    #    print(all_manu_data[1][digPNindex])
+    #    if '108' not in all_manu_data[1][digPNindex]:
+    #        print("Add MAC")
+
+    # modemSelCW()
+
+    print("Done")

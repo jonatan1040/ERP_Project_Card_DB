@@ -1,0 +1,350 @@
+import pymongo
+
+from Tests.commFunctions import *
+import TesterGUI.init_gui as im
+import tkinter.messagebox
+import json
+
+
+class all_tests():
+    def __init__(self, win):
+        self.master = win
+        self.unitSnum = 0
+        self.stOrDy = 0
+        self.last_id_in_col = tk.IntVar()
+
+        MONGO_DB_PASSWORD = "MG841752!"
+
+        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+        myclient = pymongo.MongoClient(con_str)
+        mydb = myclient.testDB
+        col_name = "general_tester_data"
+        self.mycol = mydb[col_name]
+        self.params_file_path = ''
+
+    # ==============================
+    #       General
+    # ==============================
+    def first_prep(self, *fpArgs):
+
+        # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
+        # self.stOrDy, self.last_id_in_col.get(), firstPrepLbl , hw_version              5 - 8
+
+        import Tests.FirstPrep as fip
+        print(f'fp Args is {fpArgs}')
+        # im.logger.log(logging.INFO, f"first prep args are {fpArgs}")
+        self.fp = fip.firstPrep(self.master, fpArgs[0], fpArgs[4], fpArgs[7])
+        self.fp.activate(fpArgs)
+
+    def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
+        import Tests.ImuNGps as igps
+        self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
+        self.ig.activate(self.last_id_in_col.get())
+
+    def voltage_sweep(self, voltageSweepStatus, product_type, hw_version):
+        import Tests.voltageSweep as vlttest
+        if hw_version == "V2":
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get())
+            self.vt.test_in_range(product_type)
+
+    # ==============================
+    #       Tx
+    # ==============================
+
+    def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
+        import Tests.TCXO_Cal as tcc
+        self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version)
+        self.tc.activate(self.last_id_in_col.get())
+
+    def eirp_tx(self, EirpTxtatus, eirpTxLbl, product_type, hw_version):
+        import Tests.EIRP_Tx as eit
+        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col.get(), eirpTxLbl, product_type, hw_version)
+        self.et.activate(self.stOrDy)
+
+    def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
+        import Tests.p1dB as p1d
+        self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version)
+        self.p1.activate(self.last_id_in_col.get())
+
+    def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
+        turn_search_mode()  # turning search off
+        import Tests.TxCal_LO_CWgap as txc
+        self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type)
+        self.tcv.activate(self.last_id_in_col.get())
+
+    def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
+                   p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
+        turn_search_mode()  # turning search off
+        if EirpTx:
+            self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
+        if p1dB:
+            self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
+        if TxCal:
+            self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
+
+    # ==============================
+    #       Rx
+    # ==============================
+    def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
+        import Tests.EIRP_Rx as eir
+        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col.get(), product_type)
+        try:
+            self.er.activate(self.rx_w_pnt)
+        except:
+            # default values:
+            im.logger.log(logging.INFO, "eirp_rx using default values for rx working point.")
+            # for freqs: 18, 19, 20, 21 GHz:
+            self.rx_w_pnt = [[18000, 30, 8067.76], [19000, 25, 8697.17],
+                             [20000, 25, 8379.93], [21000, 10, 5656.63]]
+            self.er.activate(self.rx_w_pnt)
+
+    def rx_gain_nf(self, RxGainNFStatus, rxGainNFLbl, product_type):
+        import Tests.RxGainNnf as rgnf
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl,  self.last_id_in_col.get(), product_type)
+        try:
+            self.gnf.activate(self.rx_w_pnt)
+        except:
+            # default values:
+            im.logger.log(logging.INFO, "rx_gain_nf using default values for rx working point.")
+            self.rx_w_pnt = [[18000, 30, 8067.76], [19000, 25, 8697.17],
+                             [20000, 25, 8379.93], [21000, 10, 5656.63]]
+            self.gnf.activate(self.rx_w_pnt)
+
+    def find_rx_work_pnt(self, RxGainNFStatus, rxGainNFLbl, product_type):
+        import Tests.RxGainNnf as rgnf
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl,  self.last_id_in_col.get(), product_type)
+        self.rx_w_pnt = self.gnf.find_working_point()
+
+    def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
+        ipusAll()
+        if EirpRx or RxGainNF:
+            self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
+        if EirpRx:
+            self.eirp_rx(EirpRxStatus, eirpRxLbl, product_type)
+        if RxGainNF:
+            self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
+
+    # ==============================
+    #       Link Test
+    # ==============================
+    def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
+        import Tests.Gps_fix as gpfix
+
+        self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type)
+        self.gpsFixT.activate(self.last_id_in_col.get())
+
+    def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
+        import Tests.full_link as fL
+        turn_search_mode()  # turning search off
+
+        self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col.get(),
+                                     product_type, hw_version)
+        # self.fullLink.create_link()
+        self.fullLink.activate_full_link()
+
+    def write_general_data_db(self, testerName, product_type="Ku"):
+        # print(self.mycol)
+        # x = self.mycol.find_one()
+        # print(x)
+        self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
+        # print(self.last_id_in_col.get())
+        unitAntType = ""  # 1 is static 2 is dynamic
+        if self.stOrDy == 1:
+            unitAntType = "static"
+        elif self.stOrDy == 2:
+            unitAntType = "dynamic"
+
+        general_data_diction = {
+            "_id": self.last_id_in_col.get(),
+            "Tester_name": testerName,
+            "Test_Date": datetime.now(),
+            "unit_SN": str(self.unitSnum.get()),
+            "antenna_type": unitAntType,
+            "product_type": product_type,  # "Ka" / "Ku"
+            "tests_failed": [],
+            "final_test_result": "started"
+        }
+        print(general_data_diction)
+        self.mycol.insert_one(general_data_diction)
+
+    def activateAll(self, *guiInputs):
+
+        # what test was chosen:
+        firstprep = guiInputs[0]
+        imuGps = guiInputs[1]
+        TcxoCal = guiInputs[2]
+        EirpTx = guiInputs[3]
+        p1dB = guiInputs[4]
+        TxCal = guiInputs[5]
+        EirpRx = guiInputs[6]
+        RxGainNF = guiInputs[7]
+        full_link = guiInputs[8]
+        gps_fix_test = guiInputs[9]
+        testType = guiInputs[10]
+        testerName = guiInputs[11]
+        product_type = guiInputs[12]  # "Ka" / "Ku"
+        if guiInputs[13] == "static":
+            self.stOrDy = 1
+        else:
+            self.stOrDy = 2
+
+        # status of tests:
+        firstprepStatus = guiInputs[14]
+        imuGpsStatus = guiInputs[15]
+        TcxoCalStatus = guiInputs[16]
+        EirpTxtatus = guiInputs[17]
+        p1dBStatus = guiInputs[18]
+        TxCalStatus = guiInputs[19]
+        EirpRxStatus = guiInputs[20]
+        RxGainNFStatus = guiInputs[21]
+        full_linkStatus = guiInputs[22]
+        gpsfixStatus = guiInputs[23]
+        passFailGen = guiInputs[24]
+
+        # inputs from GUI:
+        testTypeVar = guiInputs[25]
+        testerNameVar = guiInputs[26]
+        self.unitSnum = guiInputs[27]
+        product_typeVar = guiInputs[28]
+
+        # --------------------------------------------
+        # -------------- labels to update ------------
+        # --------------------------------------------
+        firstPrepLbl = guiInputs[29]
+        imuGpsLbl = guiInputs[30]
+        tcxoCalLbl = guiInputs[31]
+        eirpTxLbl = guiInputs[32]
+        p1dbLbl = guiInputs[33]
+        txCalLbl = guiInputs[34]
+        eirpRxLbl = guiInputs[35]
+        rxGainNFLbl = guiInputs[36]
+        gpsFixLbl = guiInputs[37]
+        fullLinkLbl = guiInputs[38]
+        generalResLbl = guiInputs[39]
+        voltageSweepLbl = guiInputs[40]
+        voltageSweepStatus = guiInputs[41]
+        voltage_sweep = guiInputs[42]
+        hw_version = guiInputs[43]
+
+        try:
+            self.write_general_data_db(testerNameVar.get(), product_type)
+        except pymongo.errors.ServerSelectionTimeoutError:
+            print("SSL handshake failed, check internet connection !")
+            im.logger.log(logging.ERROR, "SSL handshake failed, check internet connection !")
+            tkinter.messagebox.showerror(title="Automation Data base",
+                                         message="Couldn't connect to data base, check the internet connection.")
+            exit(-1)
+        if product_type == "Ka":
+            self.params_file_path = '../TesterGUI/parameters.json'
+        elif product_type == "Ku":
+            self.params_file_path = '../TesterGUI/parameters-ku.json'
+        with open(self.params_file_path) as pf:
+            parameters = json.load(pf)
+        parameters["cells"][0]["general_parameters"]["unit_serial_number"] = self.unitSnum.get()
+        with open(self.params_file_path, 'w') as json_file:
+            json.dump(parameters, json_file, indent=4)
+
+        ipusAll()
+
+        print("Starting the test...")
+        im.logger.log(logging.INFO, "Starting the test...")
+
+        print(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
+              f"product type {product_typeVar.get()} product {self.stOrDy}, HW version {hw_version.get()}")
+        im.logger.log(logging.INFO, f"testType {testTypeVar.get()}, "
+                                    f"tester name {testerNameVar.get()}, "
+                                    f"product type {product_typeVar.get()} product {self.stOrDy}, "
+                                    f"HW version {hw_version.get()}")
+        try:
+            if firstprep:
+                self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
+                                self.stOrDy, self.last_id_in_col.get(), firstPrepLbl, hw_version.get())
+            if imuGps:
+                self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version.get())
+            if TcxoCal:
+                self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version.get())
+            self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
+                            p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version.get())
+            self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
+            if gps_fix_test:
+                self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
+            if voltage_sweep:
+                self.voltage_sweep(voltageSweepStatus, product_type, hw_version.get())
+            if full_link:
+                self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version.get())
+            if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test\
+                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not full_link:
+                print("No test was chosen. Choose a test and try again.")
+                im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
+        except PicVresionError:
+            make_a_sound()
+            tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue.")
+        except LowpwrCurr:
+            make_a_sound()
+            tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
+        except IndexError as Ierr:
+            make_a_sound()
+            tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
+
+        general_result = "pass"
+        tests_failed = []
+        if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
+                or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail"\
+                or p1dBStatus.get().lower() == "fail" or TxCalStatus.get().lower() == "fail" \
+                or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail"\
+                or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail"\
+                or voltageSweepStatus.get().lower() == "fail":
+            general_result = "fail"
+            passFailGen.set("fail")
+            generalResLbl.config(bg="tomato")
+            if firstprepStatus.get().lower() == "fail":
+                tests_failed.append("firstprep")
+            if imuGpsStatus.get().lower() == "fail":
+                tests_failed.append("imuGps")
+            if TcxoCalStatus.get().lower() == "fail":
+                tests_failed.append("TcxoCal")
+            if EirpTxtatus.get().lower() == "fail":
+                tests_failed.append("EirpTx")
+            if p1dBStatus.get().lower() == "fail":
+                tests_failed.append("p1dB")
+            if TxCalStatus.get().lower() == "fail":
+                tests_failed.append("TxCal")
+            if EirpRxStatus.get().lower() == "fail":
+                tests_failed.append("EirpRx")
+            if RxGainNFStatus.get().lower() == "fail":
+                tests_failed.append("RxGainNF")
+            if full_linkStatus.get().lower() == "fail":
+                tests_failed.append("full_link")
+            if gpsfixStatus.get().lower() == "fail":
+                tests_failed.append("gpsfix")
+
+        myquery = {"_id": self.last_id_in_col.get()}
+        newvalues = {"$set": {"final_test_result": general_result}}
+
+        self.mycol.update_one(myquery, newvalues)
+        newvalues = {"$set": {"tests_failed": tests_failed}}
+        self.mycol.update_one(myquery, newvalues)
+
+        print("Test is Done.")
+        im.logger.log(logging.INFO, "Test is Done.")
+        make_a_sound()
+
+
+if __name__ == "__main__":
+    import certifi
+    MONGO_DB_PASSWORD = "MG841752!"
+
+    con_str = \
+        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}' \
+        f'@cluster0.nfwjm.mongodb.net/testDB?retryWrites=true&w=majority'
+    myclient = pymongo.MongoClient(con_str)
+    mydb = myclient.testDB
+    print(mydb)
+    # col_name = "articles"
+    col_name = "general_tester_data"
+    mycol = mydb[col_name]
+    x = mycol.find_one()
+    print(x)
+    # my_all_test = all_tests()
+    # my_all_test.activateAll()
+    print("Done")

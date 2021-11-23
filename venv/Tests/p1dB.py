@@ -1,0 +1,492 @@
+
+from Drivers.Spectrum_bb60c import *
+from Drivers.StepEngineCtrl import *
+from Drivers.Terminal.iCDs import *
+from Drivers.ExcelCtrl import *
+from Drivers.DigAtt64bit import *
+from Drivers.Terminal.SendDataMsg import *
+from Drivers.Terminal.ReadEthData import *
+from Tests.commFunctions import *
+from Tests.all_init import *
+import TesterGUI.init_gui as im
+import logging
+import json
+import threading
+
+
+class p1db(allInitDefinitions):
+    def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version):
+        self.unitSnum = unitSnum.get()
+        self.stOrDy = stOrDy
+        self.p1dbStat = p1dbStat
+        self.p1dbLabel = p1dbLbl
+        self.hwVersion = hw_version
+
+        check_if_exist(self.unitSnum)
+
+        with open(f'{get_unit_path(self.unitSnum)}/tpc.json') as f:
+            self.tpc_data = json.load(f)
+        self.prodType = product_type
+        if product_type == "Ka":
+            self.params_file_path = '../TesterGUI/parameters.json'
+        elif product_type == "Ku":
+            self.params_file_path = '../TesterGUI/parameters-ku.json'
+
+        with open(self.params_file_path) as pf:
+          self.parameters = json.load(pf)
+
+        self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
+        self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
+
+        self.angle_x = 0
+        self.angle_y = 0
+        self.stop_thread = False
+        self.real_line = []
+        self.theor_line = []
+        self.p1db_freq = []
+        self.temp_p1dB = []
+        self.temp = [0, 0, 0]
+        self.rfDet = [0, 0]
+        self.rf_det = 0
+        self.rfTemp = 0
+        self.result = [-100, -90]
+        self.result1 = [-100, -90]
+        self.all_tpc = []
+        self.status = []
+        self.p1db_pout = []
+        checkWifi()
+
+        self.mybb60csa = bb60c_scpi()
+        super().__init__()
+
+    def rcv_the_packets(self):
+        for [data, addr] in self.rcvD.start_receiving():
+            self.rcvD.updateFeildsFromInputMsg()
+            self.update_temp()
+            if self.stop_thread:
+                break
+
+    def update_temp(self):
+        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8 \
+                and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rf_det\
+                and self.rcvD.all_strck.PICReadWriteMsg["data"] != 2155 \
+                and self.rcvD.all_strck.PICReadWriteMsg["data"] != 0:
+            self.rfTemp = self.rcvD.all_strck.PICReadWriteMsg["data"]
+
+        self.temp = [
+            self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15 ,
+            self.rcvD.all_strck.batParamRep["digTemp"],
+                     self.rfTemp
+        ]
+        # for dynamic:
+        if self.stOrDy == 2 or self.stOrDy == 3:
+            self.rfDet = \
+                [
+                    self.rcvD.all_strck.dynamicAnokiPwr["pwrAnokiAvg"],
+                    self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
+                ]
+        # for static only:
+        elif self.stOrDy == 1:
+            if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
+                self.rf_det = self.rcvD.all_strck.PICReadWriteMsg["data"]
+
+    def send_packets(self):
+        time_to_wait = 0.2
+        while True:
+            self.rcvD.send_receive_order()
+            # read rf temp
+            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.PICReadWriteMsg["addr"] = 8
+            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+            time.sleep(0.1)
+            # read rf detector (for static only)
+            if self.stOrDy == 1:
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 7
+                self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(0.1)
+
+            # read rf detector (for dynamic only)
+            else:
+                self.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
+                self.sdm.send_the_message("dynamicAnokiPwr", self.all_strck.dynamicAnokiPwr)
+                time.sleep(0.1)
+                self.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+                self.sdm.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
+            time.sleep(time_to_wait)
+            if self.stop_thread:
+                break
+
+    def setTpcToMB(self):
+        self.temp_total = 1
+        tempArr = [25, 0, 0, 0, 0, 0, 0, 0, 0]
+        self.tpc_total = len(self.all_tpc)
+        self.freq_total = len(self.freq_s)
+        self.tpc_p1dB = []
+        for n in range(9):
+            if n < len(self.all_tpc):
+                self.tpc_p1dB.append(self.all_tpc[n])
+            else:
+                self.tpc_p1dB.append(0)
+
+        self.freqList = []
+        for n in range(9):
+            if n < len(self.freq_s):
+                self.freqList.append(self.freq_s[n])
+            else:
+                self.freqList.append(0)
+
+        self.slope = 0.3
+        tpcParamsToMB = []
+        tpcParamsToMB.append(self.temp_total)
+        tpcParamsToMB.append(self.tpc_total)
+        tpcParamsToMB.append(self.freq_total)
+        tpcParamsToMB.append(self.tpc_p1dB[0])
+        tpcParamsToMB.append(self.tpc_p1dB[1])
+        tpcParamsToMB.append(self.tpc_p1dB[2])
+        tpcParamsToMB.append(self.tpc_p1dB[3])
+        tpcParamsToMB.append(self.tpc_p1dB[4])
+        tpcParamsToMB.append(self.tpc_p1dB[5])
+        tpcParamsToMB.append(self.tpc_p1dB[6])
+        tpcParamsToMB.append(self.tpc_p1dB[7])
+        tpcParamsToMB.append(self.tpc_p1dB[8])
+        tpcParamsToMB.append(tempArr[0])
+        tpcParamsToMB.append(tempArr[1])
+        tpcParamsToMB.append(tempArr[2])
+        tpcParamsToMB.append(tempArr[3])
+        tpcParamsToMB.append(tempArr[4])
+        tpcParamsToMB.append(tempArr[5])
+        tpcParamsToMB.append(tempArr[6])
+        tpcParamsToMB.append(tempArr[7])
+        tpcParamsToMB.append(tempArr[8])
+        tpcParamsToMB.append(self.freqList[0]/1000)
+        tpcParamsToMB.append(self.freqList[1]/1000)
+        tpcParamsToMB.append(self.freqList[2]/1000)
+        tpcParamsToMB.append(self.freqList[3]/1000)
+        tpcParamsToMB.append(self.freqList[4]/1000)
+        tpcParamsToMB.append(self.freqList[5]/1000)
+        tpcParamsToMB.append(self.freqList[6]/1000)
+        tpcParamsToMB.append(self.freqList[7]/1000)
+        tpcParamsToMB.append(self.freqList[8]/1000)
+        tpcParamsToMB.append(self.slope)
+        print(f"tpcParamsToMB from p1dB is {tpcParamsToMB}")
+        set_tpc_to_MB(tpcParamsToMB)
+
+    def setDataToTpcjson(self):
+        print(self.tpc_data)
+
+    def get_result_from_sa(self):
+        try:
+            result = self.mybb60csa.peak_search()
+            while result == None:
+                time.sleep(5)
+                result = self.get_result_from_sa()
+                time.sleep(5)
+            while result[1] == 0 or result[0] == 0:
+                time.sleep(5)
+                result = self.get_result_from_sa()
+                time.sleep(5)
+            return result
+        except TypeError:
+            print("caught TypeError")
+            time.sleep(8)
+            self.mybb60csa.recover()
+            self.get_result_from_sa()
+        except:
+            print("caught Exception")
+            time.sleep(8)
+            self.mybb60csa.recover()
+            self.get_result_from_sa()
+
+    def config_tester_card(self, freqFrom, freqTo):
+        logging.info("configuring the tester card...")
+        print("configuring the tester card...")
+        im.logger.log(logging.INFO, "configuring the tester card...")
+        self.mytestercard.recover_connection()
+        self.mytestercard.turn_on_amp_to_sa()
+        for i in range(2):
+            if self.prodType == "Ka":
+                self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+            elif self.prodType == "Ku":
+                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+            time.sleep(5)
+
+    def activate(self, id_general):
+
+        my_date = datetime.now().date()
+        t = time.localtime()
+        current_time = time.strftime("%H_%M_%S", t)
+        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+
+        # open_Tx_pic() # only for static uut, canceled happens automaticlly
+        # turn on tx
+        logging.info("turning Tx on...")
+        turn_tx_on()
+        set_TPC(0)
+
+        # logging.info("turning CW on...")
+        # set_cw()
+
+        logging.info("configuring the excel...")
+        self.ws5.append(["X", "Y", "uut Freq(GHz)", "freq sa", "TPC value",
+                         "Pout-sa", "Bat Temp", "digTemp", "Rf temp", "Rf Anoki pwr", "Rf Anoki temp", "Rf static dTa"])
+
+        start_time = datetime.now()
+        im.logger.log(logging.INFO, f"starts at {start_time}")
+        logging.info(f"starts at {start_time}")
+        print(start_time)
+
+        self.stop_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets)
+        t2.start()
+
+        ref_lvl = -20.0
+        self.mybb60csa.freq(3 * 1e9)
+        self.mybb60csa.span(50 * 1e6)
+        self.mybb60csa.rbw(3 * 1e6)
+        self.mybb60csa.vbw(3 * 1e4)
+        self.mybb60csa.ref_lvl(ref_lvl)
+        all_tpc_temp = []
+        pwrList = []
+        pwrDalist = []
+        pwrDeltalist = []
+        pwrDaDeltalist = []
+        freq_pw_sa = {}
+        freq_pw_ad = {}
+        try:
+            for freq_i in self.freq_s:
+                self.all_strck.Lmx2592FreqMsg["val"] = freq_i
+                self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+
+                # calib to default -> off
+                turn_tpc_calib(0)
+                turn_lo_calib(0)
+                dynamic_antenna()
+                turn_tx_on()
+                cal = find_calib(freq_i)
+
+                self.config_tester_card(freqFrom=freq_i, freqTo=3000)
+
+                self.result = self.result1 = [0, 0]
+                print("waiting for freq changed ... ")
+                im.logger.log(logging.INFO, "waiting for freq changed ... ")
+
+                self.result1 = self.get_result_from_sa()
+
+                time.sleep(3) # for the privious freq to disapear
+
+                self.result = self.result1.copy()
+
+                count = 0
+                # checks if freq order finished (unit takes about 5 seconds to switch freq)
+                while self.result[1] - self.result1[1] < 5.0:
+                    self.result = self.get_result_from_sa()
+                    count += 1
+                    time.sleep(1)
+                    if count % 20 == 0:
+                        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+                        self.result1 = self.get_result_from_sa()
+                        self.result = self.result1.copy()
+                    if count > 30 and self.result[1] > -70:
+                        break
+                    if count > 300:
+                        print(f"Couldn't find freq change in freq {freq_i}")
+                        im.logger.log(logging.WARNING, f"Couldn't find freq change in freq {freq_i}")
+                        break
+
+                all_tpc_temp.clear()
+                self.real_line.clear()
+                # The start TPC will be from minimum Pout
+                tpc_table_size = 50  # len(self.iCD.TPC_VEC)
+                if self.prodType == "Ku":
+                    tpc_table_size = len(self.iCD.TPC_VEC_KU)
+                for tpc_num in range(tpc_table_size - 1, -1, -1):
+                    print(f"tpc is {tpc_num}")
+                    im.logger.log(logging.INFO, f"tpc is {tpc_num}")
+                    logging.info(f"tpc is {tpc_num}")
+                    # turn_tx_on()
+                    set_TPC(tpc_num)
+                    if tpc_num == tpc_table_size - 1:
+                        im.logger.log(logging.INFO, "waiting for good reference level...")
+                        self.mybb60csa.ref_lvl(-50.0)
+                        time.sleep(0.5)
+                        self.result = self.get_result_from_sa()
+                        ref_lvl = self.result[1] + 20
+                        self.mybb60csa.ref_lvl(ref_lvl)
+                        time.sleep(10)
+                    self.rfDet = [0, 0]
+                    self.rf_det = 0.222
+                    rfDet_index = 0
+                    
+                    # for dynamic only !!
+                    if self.stOrDy != 1:
+                        while self.rfDet == [0, 0]:
+                            time.sleep(0.0001)
+                            rfDet_index += 0.0001
+                            if rfDet_index > 1:
+                                im.logger.log(logging.INFO,
+                                              "dynamic - coudn't read rf anoki detector, check Terminal version...")
+                                print("dynamic - coudn't read rf anoki detector, check Terminal version...")
+                                checkWifi()
+                                break
+                    else: # for static only !!
+                        while self.rf_det == 0.222:
+                            time.sleep(0.0001)
+                            rfDet_index += 0.0001
+                            if rfDet_index > 2:
+                                im.logger.log(logging.INFO, "static - coudn't read rf detector, check Terminal version...")
+                                print("static - coudn't read rf detector, check Terminal version...")
+                                checkWifi()
+                                break
+
+                    # measure Pout:
+                    logging.info("Read from sa...")
+                    im.logger.log(logging.INFO, "Read from sa...")
+                    ref_lvl = self.result[1] + 20
+                    self.mybb60csa.ref_lvl(round(ref_lvl))
+                    self.result = self.get_result_from_sa()
+                    all_tpc_temp.append(self.temp[2])
+                    if self.stOrDy == 1:
+                        pwrDalist.append(self.rf_det)
+                    else:
+                        pwrDalist.append(self.rfDet[0])
+
+                    while self.result is None:
+                        self.result = self.get_result_from_sa()
+                        time.sleep(3)
+                    # time.sleep(2) # wait for no change in rf detector
+                    self.ws5.append([self.angle_x, self.angle_y, float(freq_i * 1e6), float(self.result[0]),
+                                     float(tpc_num), float(self.result[1] + cal), float(self.temp[0]),
+                                     float(self.temp[1]), float(self.temp[2]),
+                                     float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det ] )
+                    self.real_line.append([float(self.result[1] + cal), tpc_num])
+
+                im.logger.log(logging.INFO, "Calculating p1dB point...")
+                p1db = calculate_p1db(self.real_line)
+                self.p1db_freq.append(p1db)
+                self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
+                if p1db[0] < 43.0:
+                    self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
+                    self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
+                    self.p1dbStat.set("Fail")
+                    self.p1dbLabel.config(bg="tomato")
+                # self.parameters["cells"][2]["tests"][4]["p1db"]["statusF"] +=
+                # f" p1dB {p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
+                self.ws5.append(["p1db pout", p1db[0], "p1db tpc", p1db[1]])
+                im.logger.log(logging.INFO, f"p1db pout {p1db[0]}, p1db tpc {p1db[1]}")
+                self.ws5.append([])  # add a blank raw between freq
+                self.p1db_pout.append(p1db[0])
+
+                xAxis = range(0, tpc_table_size)
+                for pwrI in range(len(self.real_line)):
+                    pwrList.append(self.real_line[-1-pwrI][0])
+                self.pltC.plotChartWithP(xAxis, pwrList, p1db[1])
+                im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
+                self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz", self.params_file_path)
+                self.pltC.refreshPlot()
+
+                # calculating data for tpc json:
+                pwrDeltalist.append(round(pwrList[0], 2))
+                for pwrI in range(1, len(pwrList)):
+                    pwrDeltalist.append(round(pwrList[pwrI - 1] - pwrList[pwrI], 2))
+                freq_pw_sa[str(freq_i/1000)] = pwrDeltalist.copy()
+                pwrDaDeltalist.append(pwrDalist[-1])
+                for pwrI in range(1, len(pwrDalist)):
+                    pwrDaDeltalist.append(round(pwrDalist[-1 - pwrI] - pwrDalist[-1 - pwrI + 1], 2))
+                freq_pw_ad[str(freq_i / 1000)] = pwrDaDeltalist.copy()
+                pwrList.clear()
+                pwrDeltalist.clear()
+                pwrDalist.clear()
+                pwrDaDeltalist.clear()
+
+                #db
+
+                tpc_val = []
+                pout_sa = []
+                for pout, a in self.real_line:
+                    tpc_val.append(a)
+                    pout_sa.append(pout)
+
+                # the id will be Mongo-DB object, find is with query
+                p1db_pwr_results_dict = {
+                    "test_id": id_general,
+                    "frequency": freq_i,
+                    "tpc_values": tpc_val,
+                    "pout_sa": pout_sa
+                }
+                im.logger.log(logging.INFO, "saving to DB...")
+                col_name = self.collection_names[18]
+                mycol = self.mydb[col_name]
+                mycol.insert_one(p1db_pwr_results_dict.copy())
+
+            print(f"p1db_freq is {self.p1db_freq}")
+            im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
+            logging.info(f"freq list is {self.freq_s}")
+            logging.info(f"p1db_freq is {self.p1db_freq}")
+            im.logger.log(logging.INFO, f"freq list is {self.freq_s}")
+
+            for n in self.p1db_freq:
+                self.all_tpc.append(n[1])
+            self.tpc_data["cells"][2]["pwr tx"]["static"]["total tpc"] = tpc_table_size
+            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["tpc num p1db"] = self.all_tpc
+            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["temp p1db"] = self.temp_p1dB
+            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw sa"] = freq_pw_sa
+            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw ad"] = freq_pw_ad
+
+            self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
+
+            self.setTpcToMB()
+
+            #db
+            p1db_dict = {
+                "_id": id_general,
+                "start_time": start_time,
+                "freqs": self.freq_s,
+                "p1db": self.all_tpc,
+                "p1db_pout": self.p1db_pout,
+                "p1db_Rftemp": self.temp_p1dB,
+                "status": "pass",
+                "end_time": datetime.now()
+            }
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[16]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(p1db_dict)
+
+            print('Done p1db !')
+            im.logger.log(logging.INFO, 'Done p1db !')
+
+        finally:
+            self.stop_thread = True
+            t1.join()
+            t2.join()
+            print(datetime.now())
+            logging.info(f"stoped at {datetime.now()}")
+            im.logger.log(logging.INFO, f"stoped at {datetime.now()}")
+            im.logger.log(logging.INFO, f"during of the test: {datetime.now() - start_time}")
+            self.ws5.append(["during of the test", datetime.now() - start_time])
+            self.myAtt.set_attenuation(50.0)
+            turn_tx_off()
+            self.mybb60csa.close_spike()
+            self.mybb60csa.close_device()
+
+            im.logger.log(logging.INFO, "saving tpc json, params json and excel.")
+
+            # save 2 tpc files, one with date:
+            save_json(self.unitSnum, self.tpc_data)
+
+            with open(f'D:/Documents/TestersDocs/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
+                json.dump(self.tpc_data, json_file, indent=4)
+
+            with open(self.params_file_path, 'w') as json_file:
+                json.dump(self.parameters, json_file, indent=4)
+
+            self.me.set_product_type(self.prodType)
+            self.me.saveTheWorkBookWithtimestamp()
+
+
+'''if __name__ == "__main__":
+    r = p1db()
+    r.activate()'''
