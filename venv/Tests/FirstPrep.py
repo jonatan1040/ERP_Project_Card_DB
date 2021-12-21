@@ -681,7 +681,7 @@ class firstPrep(allInitDefinitions):
                 "Rf temp": 0
             }
         }
-        if self.stOrDy != 1 and product_type == "Ka":
+        if self.stOrDy != 1 and product_type == "Ka" and len(self.temp_change) > 3:
             self.ws1.append(["after current consumption test:", "", "", "after temperature test:", "", ""])
             self.ws1.append(["bat temp", "dig temp", "Rf temp", "bat temp", "dig temp", "Rf temp"])
             # db

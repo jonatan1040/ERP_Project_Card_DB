@@ -80,7 +80,6 @@ class DigAtt64:
             self.get_att()
 
 
-
 if __name__ == "__main__":
     myAtt = DigAtt64()
     print(f"sn is: {myAtt.read_sn()}")

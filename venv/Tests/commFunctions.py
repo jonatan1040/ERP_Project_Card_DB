@@ -101,8 +101,15 @@ def get_params_path():
     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
     script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
     spilted_script = script_dir.split("\\")
-
-    abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file_path}'
+    # print(f'spilted_script is {spilted_script}')
+    abs_file_path = ''
+    for dir in spilted_script:
+        abs_file_path += f'{dir}/'
+        if dir == 'venv':
+            break
+    abs_file_path += params_file_path
+    # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file_path}'
+    # print(f'params_file_path is {params_file_path}')
     # print(f'abs path is {abs_file_path}')
     return abs_file_path
 
@@ -420,7 +427,11 @@ def turn_tx_off():
     # all_strcks.MxFEAxiRegMsg["data"] = 0x3
     # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
     # time.sleep(0.5)
-    antPwrCtrl(antTyp=4, pwrMod=0)
+    global productType
+    if productType == "Ka":
+        antPwrCtrl()
+    elif productType == "Ku":
+        antPwrCtrl(antTyp=4, pwrMod=0)
 
 
 def turn_tx_on():
@@ -604,17 +615,23 @@ def ConfigHubTxAtt(tx_att=45.5):
 def config_modem_tx():
     global hwVersion
     if hwVersion == "V2":
-        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
-    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
-    sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+        all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
+        all_strcks.modemConfigMsg_v2["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
+        sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
+    elif hwVersion == "V1":
+        all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
+        sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
 
 def config_modem_rx():
     global hwVersion
     if hwVersion == "V2":
-        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
-    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
-    sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+        all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
+        all_strcks.modemConfigMsg_v2["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
+        sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
+    elif hwVersion == "V1":
+        all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
+        sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
 
 def config_Hub_modem_tx():
@@ -981,8 +998,9 @@ if __name__ == "__main__":
     # print(ping)
     # turn_tx_on()
     # send_reboot()
+    get_params_path()
     # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-    turn_ps_on(1)   # 1 - on , 0 - off
+    # turn_ps_on(1)   # 1 - on , 0 - off
     # ctrl_relay(chNum=2, openOclose=1)
     # time.sleep(1)
     # ctrl_dynamic_relay(chNum=1, openOclose=1)

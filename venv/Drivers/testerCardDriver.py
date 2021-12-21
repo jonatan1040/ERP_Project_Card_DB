@@ -271,8 +271,8 @@ class TestCard:
 
 
 def upconvert(att1=0, att2=0):
-    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
-    # testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
+    # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
     time.sleep(3)
     print("attenuation...")
     testCard.set_upConverterATT1(att1)
@@ -295,7 +295,7 @@ if __name__ == '__main__':
     # time.sleep(3)
     # testCard.config_ka_downconverter(rfFreq=29000*1e6, ifFreq=3100*1e6)
     # time.sleep(3)
-    upconvert(0, 0)
+    upconvert(10, 0)
     # testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
     # downconvert()
     # testCard.set_upConverterATT1(30)

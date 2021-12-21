@@ -407,6 +407,7 @@ def usage(msg=None):
         w('  The relay, a digit 1..8, or X for all relays.')
     sys.exit(1)
 
+
 #
 # Entry point.
 #
@@ -431,6 +432,7 @@ def main(argv=sys.argv):
             usage('Unrecognised command %r.' % (command,))
         getattr(sr_201, 'do_' + cmd.group(0))(command)
     sr_201.close()
+
 
 if __name__ == '__main__':
     main()
