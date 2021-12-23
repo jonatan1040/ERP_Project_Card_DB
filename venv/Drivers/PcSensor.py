@@ -8,10 +8,10 @@ import csv
 class PcSensor:
     def __init__(self):
         self.temp = 0
-        self.myfile = 'D:/PCsensor/TEMPerX/1.csv'
+        self.myfile = 'D:/PCsensor/TEMPerX/TEMPerX/1.csv'
 
     def check_pc_sensor(self):
-        if not ("Spike.exe" in (p.name() for p in psutil.process_iter())):
+        if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
             os.startfile("C:/Program Files (x86)/PCsensor/TEMPer/TEMPer.exe")
             time.sleep(5.5)
 

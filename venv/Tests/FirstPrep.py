@@ -7,6 +7,7 @@ from Tests.all_init import *
 import TesterGUI.init_gui as im
 import TesterGUI.ExAbilities.guiPopupEx as appu
 from Drivers.mac_add_assign import mac_management
+from Drivers.PcSensor import PcSensor
 from tkinter import *
 import tkinter.messagebox
 import json
@@ -528,11 +529,17 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(led_status_dict)
 
-        im.logger.log(logging.INFO, "What is the ambient temperature ?")
-        w = appu.popupWindow(self.master)
-        self.master.wait_window(w.top)
+        # im.logger.log(logging.INFO, "What is the ambient temperature ?")
+        # w = appu.popupWindow(self.master)
+        # self.master.wait_window(w.top)
 
-        self.ambTemp = w.value
+        # self.ambTemp = w.value
+        pcs = PcSensor()
+        pcs.check_pc_sensor()
+        time.sleep(1)
+        pcs.close_temp()
+        self.ambTemp = pcs.read_temp()
+        pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
 
         self.ws1.append(["ambient temp", "result"])

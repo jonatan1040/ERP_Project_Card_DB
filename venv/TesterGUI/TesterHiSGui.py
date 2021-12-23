@@ -351,6 +351,7 @@ class HiSkyTGui(gui_vars):
                              padx=5, pady=5, sticky=tk.W)
         self.start_test.image = tImg1
 
+
         # ---------------------- stop the test btn ---------------------
         stopImg = tk.PhotoImage(file='./images/stop1image.png')
         tImg2 = stopImg.subsample(2, 2)
@@ -379,7 +380,7 @@ class HiSkyTGui(gui_vars):
 
         print(f"stOrDy is {guiInputs[13]}")
 
-        self.start_test.state(["disabled"])  # Disable the button.
+        self.start_test.state(["!disabled"])  # Disable the button.
 
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
@@ -393,7 +394,7 @@ class HiSkyTGui(gui_vars):
                                      daemon=True)
         self.sTT.start()
 
-        self.start_test.state(["!disabled"])  # Enable the button.
+        self.start_test.state(["disabled"])  # Enable the button.
 
     def stop_test_click(self):
         print("stoping the test (if asked - press a key)")

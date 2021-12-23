@@ -165,6 +165,14 @@ class all_tests():
             "final_test_result": "started"
         }
         print(general_data_diction)
+        filter = {
+            'Test_Date': {
+                '$eq': datetime(2021, 12, 20, 13, 13, 7, tzinfo=timezone.utc)
+            }
+        }
+        result = self.mycol['testDB']['general_tester_data'].find(
+            filter=filter
+        )
         self.mycol.insert_one(general_data_diction)
 
     def activateAll(self, *guiInputs):
