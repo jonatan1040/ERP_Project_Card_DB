@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<DataTable xmlns="http://tempuri.org/">
+  <xs:schema id="NewDataSet" xmlns="" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+    <xs:element name="NewDataSet" msdata:IsDataSet="true" msdata:MainDataTable="AllLinkData" msdata:UseCurrentLocale="true">
+      <xs:complexType>
+        <xs:choice minOccurs="0" maxOccurs="unbounded">
+          <xs:element name="AllLinkData">
+            <xs:complexType>
+              <xs:sequence>
+                <xs:element name="ParentSerialNumber" type="xs:string" minOccurs="0" />
+                <xs:element name="SerialNumber" type="xs:string" minOccurs="0" />
+                <xs:element name="PartNumber" type="xs:string" minOccurs="0" />
+                <xs:element name="Revision" type="xs:string" minOccurs="0" />
+                <xs:element name="AssemblyNumber" type="xs:string" minOccurs="0" />
+                <xs:element name="AssemblyRevision" type="xs:string" minOccurs="0" />
+                <xs:element name="Property" type="xs:string" minOccurs="0" />
+                <xs:element name="Value" type="xs:string" minOccurs="0" />
+              </xs:sequence>
+            </xs:complexType>
+          </xs:element>
+        </xs:choice>
+      </xs:complexType>
+    </xs:element>
+  </xs:schema>
+  <diffgr:diffgram xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:diffgr="urn:schemas-microsoft-com:xml-diffgram-v1">
+    <DocumentElement xmlns="">
+      <AllLinkData diffgr:id="AllLinkData1" msdata:rowOrder="0" diffgr:hasChanges="inserted">
+        <ParentSerialNumber>29200100000098</ParentSerialNumber>
+        <SerialNumber>B122000052</SerialNumber>
+        <PartNumber>HS/ELC000125-V2</PartNumber>
+        <Revision>A-02</Revision>
+        <AssemblyNumber>ELC000125-V2</AssemblyNumber>
+        <AssemblyRevision>A</AssemblyRevision>
+      </AllLinkData>
+      <AllLinkData diffgr:id="AllLinkData2" msdata:rowOrder="1" diffgr:hasChanges="inserted">
+        <ParentSerialNumber>29200100000098</ParentSerialNumber>
+        <SerialNumber>B123000157</SerialNumber>
+        <PartNumber>HS/ELC000127-V2</PartNumber>
+        <Revision>A-02</Revision>
+        <AssemblyNumber>ELC000127-V2</AssemblyNumber>
+        <AssemblyRevision>A</AssemblyRevision>
+      </AllLinkData>
+      <AllLinkData diffgr:id="AllLinkData3" msdata:rowOrder="2" diffgr:hasChanges="inserted">
+        <ParentSerialNumber>29200100000098</ParentSerialNumber>
+        <SerialNumber>B12700069</SerialNumber>
+        <PartNumber>HS/ELC134-V1</PartNumber>
+        <Revision>C-02</Revision>
+        <AssemblyNumber>ELC134-V1</AssemblyNumber>
+        <AssemblyRevision>C</AssemblyRevision>
+      </AllLinkData>
+      <AllLinkData diffgr:id="AllLinkData4" msdata:rowOrder="3" diffgr:hasChanges="inserted">
+        <ParentSerialNumber>29200100000098</ParentSerialNumber>
+        <SerialNumber>B122000081</SerialNumber>
+        <PartNumber>HS/ELC000138-V01</PartNumber>
+        <Revision>B-02</Revision>
+        <AssemblyNumber>ELC000138-V01</AssemblyNumber>
+        <AssemblyRevision>B</AssemblyRevision>
+      </AllLinkData>
+    </DocumentElement>
+  </diffgr:diffgram>
+</DataTable>

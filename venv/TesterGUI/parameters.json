@@ -6,8 +6,9 @@
             "general_parameters": {
                 "wifi_ssid_name": "Dynamic",
                 "_comment": "wifi ssid can be Static",
-                "unit_serial_number": "29200000000260",
+                "unit_serial_number": "29200100000086",
                 "unit_ip": "192.168.43.1",
+                "unit_wifip": "192.168.0.1",
                 "hub_ip": "192.168.43.3",
                 "tx_sigG_ip": "192.168.1.111",
                 "rx_sigG_ip": "192.168.1.112",
@@ -229,18 +230,18 @@
                         31
                     ],
                     "tpc_result": [
-                        43,
-                        42,
-                        33,
-                        30
+                        49,
+                        49,
+                        49,
+                        49
                     ]
                 },
                 "tcxo_cal": {
-                    "val2dac": 0
+                    "val2dac": 1610
                 },
                 "boresight_tx": {
-                    "x_azimuth": "3",
-                    "y_elevation": "1"
+                    "x_azimuth": "-25",
+                    "y_elevation": "-25"
                 },
                 "boresight_rx": {
                     "x_azimuth": "0",

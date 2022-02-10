@@ -22,7 +22,7 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    with open('../TesterGUI/parameters.json') as pf:
+    with open('../TesterGUI/ku_configs.json') as pf:
         parameters = json.load(pf)
 
     sdm = Send_The_Data(parameters["cells"][0]["general_parameters"]["unit_ip"])

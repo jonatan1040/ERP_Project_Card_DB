@@ -11,6 +11,7 @@ from Drivers.PcSensor import PcSensor
 from tkinter import *
 import tkinter.messagebox
 import json
+import pdb
 
 
 class firstPrep(allInitDefinitions):
@@ -24,7 +25,7 @@ class firstPrep(allInitDefinitions):
         self.curTest = False
         self.TempTest = False
         self.unitVer_Adr0 = 0
-        self.stOdy_Adr1 = 0
+        self.stOdy_Adr1 = 1
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
         self.RfTemp_Adr8 = 0
@@ -51,7 +52,7 @@ class firstPrep(allInitDefinitions):
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+            self.params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(self.params_file_path) as pf:
             self.parameters = json.load(pf)
@@ -82,9 +83,11 @@ class firstPrep(allInitDefinitions):
             self.rcv_the_packets()'''
 
     def updatePicRegs(self):
-        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:
+        print(f"self.rcvD.all_strck.PICReadWriteMsg: {self.rcvD.all_strck.PICReadWriteMsg['addr']}")
+        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0: #sw
             self.unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1: #hw
+            print('****xxx****', self.rcvD.all_strck.PICReadWriteMsg["data"])
             self.stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
             self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
@@ -188,7 +191,6 @@ class firstPrep(allInitDefinitions):
             self.all_strck.PICReadWriteMsg["addr"] = 8
             self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(time_to_wait)
-
             # read SW VER
             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 0
@@ -252,7 +254,7 @@ class firstPrep(allInitDefinitions):
         t2.start()
         print("waiting for the test to finish...")
         im.logger.log(logging.INFO, "waiting for the test to finish...")
-        time.sleep(self.time_to_test)  # here should wait 10 minutes
+        time.sleep(self.time_to_test)  # here should wait 1 minutes
         print("finished waiting.")
         im.logger.log(logging.INFO, "finished waiting.")
         self.stop_thread = True
@@ -430,8 +432,9 @@ class firstPrep(allInitDefinitions):
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
 
-        props = self.get_RH_props(unitSnumber)
+        props = self.get_RH_props(unitSnumber) #[all_headlines, data_from_RHexcel]
         # New condition for adding MAC Address:
+        print("this is the props:" + str(props))
         if 'digital board name' in props[0]:
             # print(all_manu_data[0].index('digital board name'))
             digPNindex = props[0].index('digital board name')
@@ -439,14 +442,16 @@ class firstPrep(allInitDefinitions):
             if '108' not in props[1][digPNindex]:
                 print("applying MAC address...")
                 im.logger.log(logging.INFO, "applying MAC address...")
-                if self.my_mac.checkIfSNExist(unitSnumber) is None:
-                    self.my_mac.add_mac(unitSnumber)
+                if self.my_mac.checkIfSNExist(unitSnumber) is None: # check if in db has this mac already, if exist return None
+                    self.my_mac.add_mac(unitSnumber) #check in db for mac address not taken and change it to taken and save it in MAC_ADDRESSess excel
                     self.my_mac.save_spread_sheet()
 
         print(f"props are: {props}")
         im.logger.log(logging.INFO, f"props saved in excel...")
 
         for item in range(len(props[0])):
+            print(f"props are: {item}")
+            print(f"props are: {props[0][item]}")
             if props[0][item] == "system name":
                 if props[1][item].lower() == "static":
                     self.IsUnitStaticXL = True
@@ -503,7 +508,7 @@ class firstPrep(allInitDefinitions):
         make_a_sound()
         im.logger.log(logging.INFO, "Do you see red color when restarted (if yes - press OK)?")
         # redStatus = input("Do you see red color when restarted (if yes - press OK)?")
-        w = appu.popupWindow(self.master)
+        w = appu.popupWindow(self.master, 'Do you see red color when restarted?')
         while not w.value:
             time.sleep(0.01)
         redStatus = w.value
@@ -511,12 +516,12 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["", redStatus])
         print("wait for wifi... ")
         im.logger.log(logging.INFO, "wait for wifi... ")
-        checkWifi()
+        checkWifi() #checks if connected to wifi by sending ping, if not connected its trying to connect and ping via wifi
         im.logger.log(logging.INFO,
                       "Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
         print("Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
         make_a_sound()
-        w = appu.popupWindow(self.master)
+        w = appu.popupWindow(self.master, 'Do you see blue color when restarted?')
         self.master.wait_window(w.top)
         blueStatus = w.value  # 'OK'
         self.ws1.append(["blueStatus", "result"])
@@ -568,12 +573,12 @@ class firstPrep(allInitDefinitions):
         time.sleep(3)
         round_ping = -1
         round_ping_eth = -1
-        ping = CheckPingAllAngles('192.168.43.1', 5)  # returns -1 if no ping
+        ping = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
         if ping != -1:
             round_ping = round(ping * 1000, 5)
         self.ws1.append(["", round_ping, "msec"])
-        ping_eth = CheckPingAllAngles('192.168.10.33', 5)  # returns -1 if no ping
+        ping_eth = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingEthStatus"])
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
@@ -594,7 +599,7 @@ class firstPrep(allInitDefinitions):
         test_started_time = datetime.now()
         self.ws1.append(["time", test_started_time])
         self.ws1.append(["", "current_Consumption_Test"])
-        cct = self.currentConsumptionTest()
+        cct = self.currentConsumptionTest() # pass/fail for current consumption test
         self.ws1.append(["current Consumption Test result:", cct])
 
         # db
@@ -713,6 +718,7 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(temp_changes_dict)
 
         stOrD = ""
+        print(f"this is the self.stOdy_Adr1: {self.stOdy_Adr1}")
         if self.stOdy_Adr1 == 0:
             stOrD = "Static"
             self.ws1.append(["Pic Version", "static or dynamic", "pa In Volt", "pa Out Volt"])

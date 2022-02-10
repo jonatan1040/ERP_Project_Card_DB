@@ -100,7 +100,7 @@ class all_tests():
 
     def rx_gain_nf(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl,  self.last_id_in_col.get(), product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col.get(), product_type)
         try:
             self.gnf.activate(self.rx_w_pnt)
         except:
@@ -112,7 +112,7 @@ class all_tests():
 
     def find_rx_work_pnt(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl,  self.last_id_in_col.get(), product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col.get(), product_type)
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
@@ -176,7 +176,8 @@ class all_tests():
         self.mycol.insert_one(general_data_diction)
 
     def activateAll(self, *guiInputs):
-
+        for index, value in enumerate(guiInputs):
+            print((index, value))
         # what test was chosen:
         firstprep = guiInputs[0]
         imuGps = guiInputs[1]
@@ -192,9 +193,9 @@ class all_tests():
         testerName = guiInputs[11]
         product_type = guiInputs[12]  # "Ka" / "Ku"
         if guiInputs[13] == "static":
-            self.stOrDy = 1
+            self.stOrDy = 1  # static
         else:
-            self.stOrDy = 2
+            self.stOrDy = 2  # dynamic
 
         # status of tests:
         firstprepStatus = guiInputs[14]
@@ -236,6 +237,7 @@ class all_tests():
 
         try:
             self.write_general_data_db(testerNameVar.get(), product_type)
+            # self.write_general_data_db()
         except pymongo.errors.ServerSelectionTimeoutError:
             print("SSL handshake failed, check internet connection !")
             im.logger.log(logging.ERROR, "SSL handshake failed, check internet connection !")
@@ -245,48 +247,49 @@ class all_tests():
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+            self.params_file_path = '../TesterGUI/ku_configs.json'
         with open(self.params_file_path) as pf:
             parameters = json.load(pf)
         parameters["cells"][0]["general_parameters"]["unit_serial_number"] = self.unitSnum.get()
         with open(self.params_file_path, 'w') as json_file:
             json.dump(parameters, json_file, indent=4)
 
-        ipusAll()
+        ipusAll() #only for checking hwversion
 
         print("Starting the test...")
         im.logger.log(logging.INFO, "Starting the test...")
 
         print(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
-              f"product type {product_typeVar.get()} product {self.stOrDy}, HW version {hw_version.get()}")
+              f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
         im.logger.log(logging.INFO, f"testType {testTypeVar.get()}, "
                                     f"tester name {testerNameVar.get()}, "
-                                    f"product type {product_typeVar.get()} product {self.stOrDy}, "
-                                    f"HW version {hw_version.get()}")
+                                    f"product type {product_typeVar} product {self.stOrDy}, "
+                                    f"HW version {hw_version}")
+
         try:
             if firstprep:
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
-                                self.stOrDy, self.last_id_in_col.get(), firstPrepLbl, hw_version.get())
+                                self.stOrDy, self.last_id_in_col.get(), firstPrepLbl, hw_version)
             if imuGps:
-                self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version.get())
+                self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
             if TcxoCal:
-                self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version.get())
+                self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
             self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
-                            p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version.get())
+                            p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
             self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
             if gps_fix_test:
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
             if voltage_sweep:
-                self.voltage_sweep(voltageSweepStatus, product_type, hw_version.get())
+                self.voltage_sweep(voltageSweepStatus, product_type, hw_version)
             if full_link:
-                self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version.get())
-            if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test\
+                self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version)
+            if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not full_link:
                 print("No test was chosen. Choose a test and try again.")
                 im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
-        except PicVresionError:
+        except PicVresionError as err:
             make_a_sound()
-            tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue.")
+            tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue. the reason is:{err}")
         except LowpwrCurr:
             make_a_sound()
             tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
@@ -297,10 +300,10 @@ class all_tests():
         general_result = "pass"
         tests_failed = []
         if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
-                or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail"\
+                or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail" \
                 or p1dBStatus.get().lower() == "fail" or TxCalStatus.get().lower() == "fail" \
-                or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail"\
-                or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail"\
+                or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail" \
+                or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail" \
                 or voltageSweepStatus.get().lower() == "fail":
             general_result = "fail"
             passFailGen.set("fail")
@@ -340,6 +343,7 @@ class all_tests():
 
 if __name__ == "__main__":
     import certifi
+
     MONGO_DB_PASSWORD = "MG841752!"
 
     con_str = \

@@ -24,7 +24,7 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        self.udp_host = "192.168.43.1"  # Host IP
+        self.udp_host = "192.168.0.1"  # Host IP
         self.udp_port = 8889  # specified port to connect
 
     def bind_all(self):

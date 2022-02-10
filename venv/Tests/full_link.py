@@ -159,28 +159,30 @@ class full_link(allInitDefinitions):
         self.ws9.append(["", "full link test"])
         # connect to both wifi-s: terminal and hub
         checkWifi()
-        connectToHubWifi()
+        # connectToHubWifi()
         time.sleep(3)
+        print("this is the uut_ip:" + str(self.parameters["cells"][0]["general_parameters"]["unit_ip"]))
 
-        pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+        print("this is the pingToUUT:" + str(pingToUUT))
         while pingToUUT == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
             time.sleep(0.5)
 
         print(f"pingToUUT - {pingToUUT}")
         im.logger.log(logging.DEBUG, f"pingToUUT - {pingToUUT}")
         logging.info(f"pingToUUT - {pingToUUT}")
 
-        pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
-        while pingToHUB == -1:
-            tkinter.messagebox.showwarning(title="Aotumation", message="check HUB wifi and press ENTER...")
-            pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
-            time.sleep(0.5)
+        #pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        #while pingToHUB == -1:
+        #    tkinter.messagebox.showwarning(title="Aotumation", message="check HUB wifi and press ENTER...")
+        #    pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        #    time.sleep(0.5)
 
-        print(f"pingToHUB - {pingToHUB}")
-        im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
-        logging.info(f"pingToHUB - {pingToHUB}")
+        #print(f"pingToHUB - {pingToHUB}")
+        #im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
+        #logging.info(f"pingToHUB - {pingToHUB}")
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
@@ -381,10 +383,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
             self.config_uut_ka()
 
         print(f"pingToUUT - {pingToUUT}")
@@ -433,10 +435,10 @@ class full_link(allInitDefinitions):
         # connectToHubWifi()
         time.sleep(1)
         dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
-        pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
+        pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
         while pingToHUB == -1:
-            connectToHubWifi()
-            pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
+            # connectToHubWifi()
+            pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
             self.config_hub()
 
         print(f"pingToHUB - {pingToHUB}")
@@ -507,10 +509,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles('192.168.43.1', 5)
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
 
         print(f"pingToUUT - {pingToUUT}")
         im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
@@ -554,10 +556,10 @@ class full_link(allInitDefinitions):
         time.sleep(1)
         dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
         turn_tx_on()
-        pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
+        pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
         while pingToHUB == -1:
-            connectToHubWifi()
-            pingToHUB = CheckPingAllAngles('192.168.43.3', 5)
+            # connectToHubWifi()
+            pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
 
         print(f"pingToHUB - {pingToHUB}")
         im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
@@ -1095,8 +1097,8 @@ class full_link(allInitDefinitions):
         time.sleep(90)
         if self.prodType == "Ku":
             time.sleep(30)
-        checkWifi()
-        connectToHubWifi()
+        # checkWifi()
+        # connectToHubWifi()
         self.rcvD.send_receive_order()
         time.sleep(15)
         turn_search_mode()  # 1d - 1
@@ -1544,7 +1546,7 @@ class full_link(allInitDefinitions):
         print("terminal part: ")
         #checkWifi()
         self.stop_terminal_thread = False
-        print(f"ping - {CheckPingAllAngles('192.168.43.1', 5)}")
+        print("ping -" + {CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)})
         time.sleep(1)
         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         t1.start()
@@ -1560,7 +1562,7 @@ class full_link(allInitDefinitions):
         print("hub part: ")
         #connectToHubWifi()
         self.stop_hub_thread = False
-        print(f"ping - {CheckPingAllAngles('192.168.43.3', 5)}")
+        print(f"ping - {CheckPingAllAngles('192.168.1.35', 5)}")
         time.sleep(1)
         t3 = threading.Thread(target=self.rcv_the_packets_hub)
         t3.start()

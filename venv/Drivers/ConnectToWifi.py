@@ -33,14 +33,14 @@ class Wifi_Connection:
             for n in self.wifi.interfaces():
                 if self.usb_device_wifi in n.name():
                     self.iface = n
-            # print(f"connected with {self.wifi.interfaces()[1].name()}")
+            print(f"connected with {self.wifi.interfaces()[1].name()}")
         else:
             self.iface = self.wifi.interfaces()[0]
-            # print(f"connected with {self.wifi.interfaces()[0].name()}")
+            print(f"connected with {self.wifi.interfaces()[0].name()}")
         self.iface.scan()
         time.sleep(10)
         for n in self.iface.scan_results():
-            # print(f"ssid - {n.ssid} key - {n.key} cipher - {n.cipher}")
+            print(f"ssid - {n.ssid} key - {n.key} cipher - {n.cipher}")
             if SN in n.ssid or "".join(SN.split()) in n.ssid:  # "Static" in n.ssid //.lower() or
                 self.unit_net_name = n.ssid
                 self.unit_net_exist = True
@@ -52,6 +52,7 @@ class Wifi_Connection:
         :return:
         '''
         self.find_terminal(SN)
+        print("self.iface" + str(self.iface))
         if self.unit_net_exist:
             if self.find_ifaces() > 1:
                 for n_face in self.wifi.interfaces():
@@ -67,14 +68,15 @@ class Wifi_Connection:
             profile = Profile()
             profile.ssid = self.unit_net_name  # 'Hisky_Static_Terminal_2'
             profile.auth = const.AUTH_ALG_OPEN
-            # profile.akm.append(const.AKM_TYPE_WPA2PSK)
+            profile.akm.append(const.AKM_TYPE_WPA2PSK)
             profile.cipher = const.CIPHER_TYPE_CCMP
-            profile.key = ''  # 'H15ky@T0!'
+            profile.key = 'admin123'  # 'H15ky@T0!'
 
             self.iface.remove_all_network_profiles()
             tmp_profile = self.iface.add_network_profile(profile)
 
             self.iface.connect(tmp_profile)
+            #print("self.iface.status()" + self.iface.status())
             time.sleep(10)
             assert self.iface.status() == const.IFACE_CONNECTED
             if self.unit_net_exist:
@@ -142,14 +144,14 @@ if __name__=="__main__":
     myWifi = Wifi_Connection()
 
     try:
-        net = myWifi.wifi_connect_to_terminal("29200100000033")
+        net = myWifi.wifi_connect_to_terminal("29200100000081")
     except AssertionError:
         print("AssertionError")
-        net = myWifi.wifi_connect_to_terminal()
-    print(f"connected to {net} with iface {myWifi.iface.name()}")
+       # net = myWifi.wifi_connect_to_terminal()
+    #print(f"connected to {net} with iface {myWifi.iface.name()}")
 
-    net = myWifi.wifi_connect_to_hub()
-    print(f"connected to {net} with iface {myWifi.iface.name()}")
+    #net = myWifi.wifi_connect_to_hub()
+    #print(f"connected to {net} with iface {myWifi.iface.name()}")
 
     end_time = datetime.now()
     print(end_time)

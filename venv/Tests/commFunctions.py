@@ -17,6 +17,7 @@ import math
 import json
 import os
 import numpy as np
+import pymongo
 
 
 class PicVresionError(Exception):
@@ -28,7 +29,9 @@ class LowpwrCurr(Exception):
 
 
 unitSerialnum = ""
-def updateSnum(unitSN = "1"):
+
+
+def updateSnum(unitSN="1"):
     global unitSerialnum
     unitSerialnum = str(unitSN)
 
@@ -36,21 +39,83 @@ def updateSnum(unitSN = "1"):
 productType = ""
 hwVersion = ""
 params_file_path = ""
+stOrDyInt = 1
+stOrDy = 'static'
 
 
-def updateProductType(prodType="Ka"):
-    global productType
-    global params_file_path
-    productType = str(prodType)
-    if prodType == "Ka":
-        params_file_path = '/TesterGUI/parameters.json'
-    elif prodType == "Ku":
-        params_file_path = '/TesterGUI/parameters-ku.json'
+class GetParamsFromTerminal:
+    def __init__(self):
+        # get HW version + product type + stOrDy from JABIL:
+        try:
+            self.MONGO_DB_PASSWORD = "MG841752!"
+            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+            self.myclient = pymongo.MongoClient(self.con_str)
+            self.mydb = self.myclient.testDB
+            self.col_name = "hisky_hw_sw_versions"
+            self.collection = self.mydb[self.col_name]
+            self.jabil_dict = self.collection.find_one({'name': 'jabil_dict'})
+        except Exception as e:
+            print("Error in mongo connection is:", e)
 
+    def updateProductType(self):
+        global productType
+        global params_file_path
+        name_arr = self.jabil_dict['Part Number'].split('_')
+        type = name_arr[1].lower()
+        if 'ku' in type:
+            productType = 'Ku'
+            params_file_path = '../TesterGUI/ku_configs.json'
+        else:
+            productType = 'Ka'
+            params_file_path = '../TesterGUI/parameters.json'
+        return [productType, params_file_path]
 
-def update_hw_version(ver="V1"):
-    global hwVersion
-    hwVersion = str(ver)
+    def update_hw_version(self, ver="V1"):
+        global hwVersion
+        if '02' in self.jabil_dict['Rev']:
+            ver = 'V2'
+        hwVersion = str(ver)
+        return hwVersion
+
+    def stOrDy_val(self, stOrDyInput='dynamic'):
+        global stOrDyInt
+        global stOrDy
+        name_arr = self.jabil_dict['Part Number'].split('_')
+        if name_arr[1][0].lower() == 'd':
+            stOrDyInput = 'dynamic'
+        else:
+            stOrDyInput = 'static'
+        if stOrDyInput == "static":
+            stOrDyInt = 1  # static
+            stOrDy = 'static'
+        else:
+            stOrDyInt = 2  # dynamic
+            stOrDy = 'dynamic'
+        return [stOrDyInt, stOrDy] #guiinputes[28]=stOrDyInt
+
+# def updateProductType(prodType="Ka"):
+#     global productType
+#     global params_file_path
+#     productType = str(prodType)
+#     if prodType == "Ka":
+#         params_file_path = '../TesterGUI/parameters.json'
+#     elif prodType == "Ku":
+#         params_file_path = '../TesterGUI/ku_configs.json'
+#
+#
+# def update_hw_version(ver="V1"):
+#     global hwVersion
+#     hwVersion = str(ver)
+#
+#
+# def stOrDy_val(stOrDyInput='static'):
+#     global stOrDyInt
+#     if stOrDyInput == "static":
+#         stOrDyInt = 1  # static
+#         stOrDy = 'static'
+#     else:
+#         stOrDyInt = 2  # dynamic
+#         stOrDy = 'dynamic'
 
 def printSN():
     print(unitSerialnum)
@@ -69,7 +134,7 @@ def ipusAll():
     DigAtt_putMax()
     # signal_off()
     checkWifi()
-    connectToHubWifi()
+    # connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
     turn_search_mode()  # turning search off
@@ -115,21 +180,33 @@ def get_params_path():
 
 
 times_trying = 0
+
+
 def checkWifi():
     global unitSerialnum
     global times_trying
+    # global productType
+    # global updateProductType
+    # print("this is the unitSerialnum:" + unitSerialnum)
+    # print("this is the times_trying:" + str(times_trying))
+    # print("this is the productType:" + productType)
+    print("this is the params_file_path for TERMINAL:" + params_file_path)
 
-    with open(get_params_path()) as pf:
+    with open(params_file_path) as pf:
         parameters = json.load(pf)
 
-    uut_ip = parameters["cells"][0]["general_parameters"]["unit_ip"]
+    print("this is the parameters path:" + str(parameters))
+
+    uut_ip = parameters["cells"][0]["general_parameters"]["unit_wifip"]
+    print("this is the uut_ip:" + str(uut_ip))
+
     try:
         a = CheckPingAllAngles(uut_ip, 3)
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
         time.sleep(2)
         a = CheckPingAllAngles(uut_ip, 3)
-    # print(a)
+    print("this is a:" + str(a))
     if a == -1:
         # check wifi to the unit
         myWifi = Wifi_Connection()
@@ -153,6 +230,8 @@ def checkWifi():
                 print(f"connected to {net}")
                 im.logger.log(logging.INFO, f"connected to {net}")
                 times_trying = 0
+                print("this is the RTT response from CheckPingAllAngles" + CheckPingAllAngles(
+                    parameters["cells"][0]["general_parameters"]["unit_wifip"], 3))
                 return 1
         except:
             print("Exception occured, trying again.")
@@ -163,11 +242,23 @@ def checkWifi():
 def connectToHubWifi():
     global times_trying
     '''check wifi to the hub'''
+
+    with open(params_file_path) as pf:
+        parameters = json.load(pf)
+
     # with open(f'..{params_file_path}') as pf:
     #     parameters = json.load(pf)
-    uut_ip = '192.168.43.3'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
-    a = CheckPingAllAngles(uut_ip, 3)
+
+    hub_ip = parameters["cells"][0]["general_parameters"]["hub_ip"]
+    print("this is the HUB-IP:" + hub_ip)
+    print("this is the params_file_path for HUB:" + params_file_path)
+
+    # with open(f'..{params_file_path}') as pf:
+    #     parameters = json.load(pf)
+    # uut_ip = '192.168.1.35'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
+    a = CheckPingAllAngles(hub_ip, 3)
     if a == -1:
+        print("a=-1")
         myWifi = Wifi_Connection()
         # try:
         print("trying to connect to Hub wifi...")
@@ -175,7 +266,8 @@ def connectToHubWifi():
         times_trying += 1
         net = myWifi.wifi_connect_to_hub()
         if times_trying > 5:
-            tkinter.messagebox.showwarning(title="Automation wifi", message="couldn't connect to HUB wifi, check the unit.")
+            tkinter.messagebox.showwarning(title="Automation wifi",
+                                           message="couldn't connect to HUB wifi, check the unit.")
             times_trying = 0
             connectToHubWifi()
         elif net == None:
@@ -271,7 +363,7 @@ def mkDir(dirpath):
 
 def find_all_sn_data(unitSNumber):
     sn_found = False
-    with open(f'..{params_file_path}') as pf:
+    with open(f'{params_file_path}') as pf:
         parameters = json.load(pf)
 
     RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
@@ -311,7 +403,7 @@ def getRHprops(unitSNumber):
 
     all_sn_data = find_all_sn_data(unitSNumber)
 
-    with open(f'..{params_file_path}') as pf:
+    with open(f'{params_file_path}') as pf:
         parameters = json.load(pf)
 
     RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
@@ -414,7 +506,7 @@ def CheckPingAllAngles(host, n=0):
 all_strcks = icd_strucks()
 my_strFormats = all_strcks.strFormats
 sdm = Send_The_Data()  # "192.168.0.1"
-sdmhub = Send_The_Data("192.168.43.3")
+sdmhub = Send_The_Data("192.168.1.35")
 sm = Send_Data()
 
 
@@ -653,7 +745,7 @@ def config_Hub_modem_rx():
 def reset_freq_offset():
     all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
     all_strcks.modemRegCommandMsg["cmd"] = all_strcks.iCD.SPI_WRITE
-    all_strcks.modemRegCommandMsg["addr"] = 80   # 0x50
+    all_strcks.modemRegCommandMsg["addr"] = 80  # 0x50
     all_strcks.modemRegCommandMsg["data"] = 0
     sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
 
@@ -711,7 +803,7 @@ def calculate_p1db(real_line):
     zero_crossings = np.where(np.diff(np.sign(min_d)))[0]
 
     while (min_d_abs[minmind_index + 1] > 0.9 and min_d_abs[minmind_index + 1] < 1.4) or minmind_index < zero_crossings[
-            -1] - 3:
+        -1] - 3:
         min_d_abs[minmind_index] = 100
         min_d[minmind_index] = 100
         minmind = min(min_d_abs)
@@ -899,6 +991,7 @@ def collapse_json(text, indent=12):
             out.append(line)
     return "\n".join(out)
 
+
 def ctrl_relay(chNum=1, openOclose=1):
     '''
     controls the AC relay.
@@ -998,7 +1091,8 @@ if __name__ == "__main__":
     # print(ping)
     # turn_tx_on()
     # send_reboot()
-    get_params_path()
+    # get_params_path()
+    checkWifi()
     # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
     # turn_ps_on(1)   # 1 - on , 0 - off
     # ctrl_relay(chNum=2, openOclose=1)
@@ -1007,7 +1101,7 @@ if __name__ == "__main__":
     # turn_search_mode(1)
     # all_manu_data = getRHprops(29200100000033)
     # if 'digital board name' in all_manu_data[0]:
-        # print(all_manu_data[0].index('digital board name'))
+    # print(all_manu_data[0].index('digital board name'))
     #    digPNindex = all_manu_data[0].index('digital board name')
     #    print(all_manu_data[1][digPNindex])
     #    if '108' not in all_manu_data[1][digPNindex]:
