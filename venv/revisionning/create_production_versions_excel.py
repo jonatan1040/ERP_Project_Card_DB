@@ -1,10 +1,15 @@
 import json
+import logging
 import pprint
 import re
+from datetime import datetime
 import xmltodict
 import numpy as np
 import pandas as pd
 import pymongo
+from Tests import commFunctions
+import TesterGUI.init_gui as im
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import CreatJabilEcos
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -116,37 +121,95 @@ class UploadVersionJsonToMongo:
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
             self.myclient = pymongo.MongoClient(self.con_str)
             self.mydb = self.myclient.testDB
-            self.col_name = "hisky_hw_sw_versions"
+            self.col_name = "Ecos_versions"
             self.collection = self.mydb[self.col_name]
 
         except Exception as e:
             print("Error in mongo connection is:", e)
 
     def upload_terminal_version_file_to_mongo(self, final_dict):
-        try:
-            self.collection.update_one(
-                {'name': final_dict['name']},
-                {"$set": final_dict},
-                upsert=True
-            )
-        except Exception as e:
-            print("Error could not upload the dict with hw&sw versions to mongo because:", e)
+        if final_dict['name'] == "racheli_dict":
+            try:
+                self.collection.update_one(
+                    {'name': final_dict['name']},
+                    {"$set": final_dict},
+                    upsert=True
+                )
+            except Exception as e:
+                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
+        elif final_dict['name'] == "jabil_dict":
+            try:
+                self.collection.update_one(
+                    {'name': final_dict['name']},
+                    {"$set": final_dict},
+                    upsert=True
+                )
+            except Exception as e:
+                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
 
 class XmlToDataframe:
-    def __init__(self, xml_path, racheli_dictianary):
-        self.xml = xml_path
-        self.racheli_dict = racheli_dictianary
+    def __init__(self, xml):
+        self.xml = xml
+        # self.sample_dictianary = sample_dictianary
+        # commFunctions.updateSnum()
+        self.sample_dictianary = {
+            'name': 'jabil_dict',
+            'date': datetime.now(),
+            'Serial_Number': "29200100000086", #commFunctions.unitSerialnum
+            'Part Number': 'None',
+            'Rev': 'None',
+            'children': [
+                {
+                    'Part Number': 'None', #json1['1']['Part Number'],
+                    'Rev': 'None',
+                    'children': [
+                        {
+                            'Part Number': 'None', #json2['0']['Part No'],
+                            'Rev': 'None',
+                            'children': [],
+                        },
+                    ],
+                },
+                {
+                    'Part Number': 'None', #json1['2']['Part Number'],
+                    'Rev': 'None',
+                    'children': [
+                        {
+                            'Part Number': 'None', #json3['0']['Part No'],
+                            'Rev': 'None',
+                            'children': [],
+                        },
+                        {
+                            'Part Number': 'None', #json3['1']['Part No'],
+                            'Rev': 'None',
+                            'children': [],
+                        },
+                    ],
+                },
+                {
+                    'Part Number': 'None', #json1['3']['Part Number'],
+                    'Rev': 'None',
+                    'children': [],
+                },
+                {
+                    'Part Number': 'None', #json1['4']['Part Number'],
+                    'Rev': 'None',
+                    'children': [],
+                },
+            ],
+        }
 
     def create_jabil_dict(self):
         # open the file
-        fileptr = open(self.xml, "r")
+        # fileptr = open(self.xml, "r")
 
         # read xml content from the file
-        xml_content = fileptr.read()
+        # xml_content = fileptr.read()
 
         # change xml format to ordered dict
-        my_ordered_dict = xmltodict.parse(xml_content)
+        my_ordered_dict = xmltodict.parse(self.xml)
+        # my_ordered_dict = self.xml
 
         for key, value in my_ordered_dict.items():
             for k, v in value.items():
@@ -162,16 +225,17 @@ class XmlToDataframe:
                                         v3 = dict(v3)
                                         if v3.get('PartNumber') is not None:
                                             if v3['@msdata:rowOrder'] == '0' and \
-                                                    self.racheli_dict['Part Number'] in v3['PartNumber']:
-                                                self.racheli_dict['Rev'] = v3['Revision']
+                                                    self.sample_dictianary['Part Number'] in v3['PartNumber']:
+                                                self.sample_dictianary['Rev'] = v3['Revision']
                                             else:
-                                                for v4 in self.racheli_dict['children']:
+                                                for v4 in self.sample_dictianary['children']:
                                                     if v4['Part Number'] in v3['AssemblyNumber']:
-                                                        self.racheli_dict['children'][i]['Rev'] = v3['AssemblyRevision']
+                                                        self.sample_dictianary['children'][i]['Rev'] = v3[
+                                                            'AssemblyRevision']
                                                         i += 1
                                         elif v3.get('PartNumber') is None:  # all grandchields from xml
                                             if ('_PN') in v3['Property']:
-                                                for v5 in self.racheli_dict['children']:
+                                                for v5 in self.sample_dictianary['children']:
                                                     if v5['children']:
                                                         for rec in v5['children']:
                                                             if rec['Part Number'] in v3['Value']:
@@ -183,136 +247,101 @@ class XmlToDataframe:
                                                                 d = d + 'REV'
                                                                 grandchilde = d
                                             elif v3['Property'] == grandchilde:
-                                                for v5 in self.racheli_dict['children']:
+                                                for v5 in self.sample_dictianary['children']:
                                                     if v5['children']:
                                                         for rec in v5['children']:
                                                             if rec['Part Number'] == PN:
                                                                 rec['Rev'] = v3['Value']
                                                 grandchilde = ''
 
-        jabil_dict = self.racheli_dict
+        jabil_dict = self.sample_dictianary
         jabil_dict['name'] = 'jabil_dict'
         return jabil_dict
 
 
 if __name__ == "__main__":
-    CreateDataInits = CreateDataExcel('./rev_from_rachli/hsk_dku8_idv2_-3.xlsx',
-                                      './rachli_revisions/terminal_versions.xlsx')  # path to source file,path to output file
-    data_frame_from_excel = CreateDataInits.get_data_frame_from_excel()
-    CreateDataInits.create_excel_from_data_frame()
-    json1 = CreateDataInits.data_frame_to_json()
+    # CreateDataInits = CreateDataExcel('./rev_from_rachli/hsk_dku8_idv2_-3.xlsx',
+    #                                   './rachli_revisions/terminal_versions.xlsx')  # path to source file,path to output file
+    # data_frame_from_excel = CreateDataInits.get_data_frame_from_excel()
+    # CreateDataInits.create_excel_from_data_frame()
+    # json1 = CreateDataInits.data_frame_to_json()
+    #
+    # CreateDataInits1 = CreateDataExcel('./rev_from_rachli/elc000125-v2_rev_-2.xlsx',
+    #                                    './rachli_revisions/terminal_versions2.xlsx')
+    # data_frame_from_excel1 = CreateDataInits1.get_data_frame_from_excel()
+    # CreateDataInits1.create_excel_from_data_frame()
+    # json2 = CreateDataInits1.data_frame_to_json()
+    #
+    # CreateDataInits2 = CreateDataExcel('./rev_from_rachli/elc000127-v2_rev_-1.xlsx',
+    #                                    './rachli_revisions/terminal_versions3.xlsx')
+    # data_frame_from_excel2 = CreateDataInits2.get_data_frame_from_excel()
+    # CreateDataInits2.create_excel_from_data_frame()
+    # json3 = CreateDataInits2.data_frame_to_json()
+    #
+    # racheli_dict = {
+    #     'name': 'racheli_dict',
+    #     'Part Number': json1['0']['Part Number'],
+    #     'Rev': json1['0']['Rev'],
+    #     'children': [
+    #         {
+    #             'Part Number': json1['1']['Part Number'],
+    #             'Rev': json1['1']['Rev'],
+    #             'children': [
+    #                 {
+    #                     'Part Number': json2['0']['Part No'],
+    #                     'Rev': json2['0']['Rev'],
+    #                     'children': [],
+    #                 },
+    #             ],
+    #         },
+    #         {
+    #             'Part Number': json1['2']['Part Number'],
+    #             'Rev': json1['2']['Rev'],
+    #             'children': [
+    #                 {
+    #                     'Part Number': json3['0']['Part No'],
+    #                     'Rev': json3['0']['Rev'],
+    #                     'children': [],
+    #                 },
+    #                 {
+    #                     'Part Number': json3['1']['Part No'],
+    #                     'Rev': json3['1']['Rev'],
+    #                     'children': [],
+    #                 },
+    #             ],
+    #         },
+    #         {
+    #             'Part Number': json1['3']['Part Number'],
+    #             'Rev': json1['3']['Rev'],
+    #             'children': [],
+    #         },
+    #         {
+    #             'Part Number': json1['4']['Part Number'],
+    #             'Rev': json1['4']['Rev'],
+    #             'children': [],
+    #         },
+    #     ],
+    # }
 
-    CreateDataInits1 = CreateDataExcel('./rev_from_rachli/elc000125-v2_rev_-2.xlsx',
-                                       './rachli_revisions/terminal_versions2.xlsx')
-    data_frame_from_excel1 = CreateDataInits1.get_data_frame_from_excel()
-    CreateDataInits1.create_excel_from_data_frame()
-    json2 = CreateDataInits1.data_frame_to_json()
-
-    CreateDataInits2 = CreateDataExcel('./rev_from_rachli/elc000127-v2_rev_-1.xlsx',
-                                       './rachli_revisions/terminal_versions3.xlsx')
-    data_frame_from_excel2 = CreateDataInits2.get_data_frame_from_excel()
-    CreateDataInits2.create_excel_from_data_frame()
-    json3 = CreateDataInits2.data_frame_to_json()
-
-    racheli_dict = {
-        'name': 'racheli_dict',
-        'Part Number': json1['0']['Part Number'],
-        'Rev': json1['0']['Rev'],
-        'children': [
-            {
-                'Part Number': json1['1']['Part Number'],
-                'Rev': json1['1']['Rev'],
-                'children': [
-                    {
-                        'Part Number': json2['0']['Part No'],
-                        'Rev': json2['0']['Rev'],
-                        'children': [],
-                    },
-                ],
-            },
-            {
-                'Part Number': json1['2']['Part Number'],
-                'Rev': json1['2']['Rev'],
-                'children': [
-                    {
-                        'Part Number': json3['0']['Part No'],
-                        'Rev': json3['0']['Rev'],
-                        'children': [],
-                    },
-                    {
-                        'Part Number': json3['1']['Part No'],
-                        'Rev': json3['1']['Rev'],
-                        'children': [],
-                    },
-                ],
-            },
-            {
-                'Part Number': json1['3']['Part Number'],
-                'Rev': json1['3']['Rev'],
-                'children': [],
-            },
-            {
-                'Part Number': json1['4']['Part Number'],
-                'Rev': json1['4']['Rev'],
-                'children': [],
-            },
-        ],
-    }
-
-    jabil_dict = {
-        'name': 'jabil_dict',
-        'Part Number': json1['0']['Part Number'],
-        'Rev': 'None',
-        'children': [
-            {
-                'Part Number': json1['1']['Part Number'],
-                'Rev': 'None',
-                'children': [
-                    {
-                        'Part Number': json2['0']['Part No'],
-                        'Rev': 'None',
-                        'children': [],
-                    },
-                ],
-            },
-            {
-                'Part Number': json1['2']['Part Number'],
-                'Rev': 'None',
-                'children': [
-                    {
-                        'Part Number': json3['0']['Part No'],
-                        'Rev': 'None',
-                        'children': [],
-                    },
-                    {
-                        'Part Number': json3['1']['Part No'],
-                        'Rev': 'None',
-                        'children': [],
-                    },
-                ],
-            },
-            {
-                'Part Number': json1['3']['Part Number'],
-                'Rev': 'None',
-                'children': [],
-            },
-            {
-                'Part Number': json1['4']['Part Number'],
-                'Rev': 'None',
-                'children': [],
-            },
-        ],
-    }
 
     # pp.pprint(f"racheli_dict:{racheli_dict}")
 
-    d = XmlToDataframe('./GetAllLinkDataAndPropertyFromSerialNumber.xml', jabil_dict)
-    jabil_dict = d.create_jabil_dict()
+    # commFunctions.updateSnum()
+    # commFunctions.unitSerialnum
 
-    # pp.pprint(f"racheli_dict after change:{jabil_dict}")
+    jabil_ecos = CreatJabilEcos()
+    jabilXML = jabil_ecos.GetAllLinkDataAndPropertyFromSerialNumber()
 
-    db = UploadVersionJsonToMongo()  # connect to mpongodb
+    print(f"this is jabilXML: {jabilXML}")
+    if jabilXML is not None:
+        d = XmlToDataframe(jabilXML)
+        jabil_dict = d.create_jabil_dict()
 
-    db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
-    db.upload_terminal_version_file_to_mongo(jabil_dict)
+        # pp.pprint(f"racheli_dict after change:{jabil_dict}")
 
+        db = UploadVersionJsonToMongo()  # connect to mpongodb
+
+        # db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
+        db.upload_terminal_version_file_to_mongo(jabil_dict)
+    else:
+        print("Error getting Jabil XML from Jabil WebService. check you geta correct XML from Jabil")
