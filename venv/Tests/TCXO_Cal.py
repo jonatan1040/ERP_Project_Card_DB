@@ -11,6 +11,7 @@ from Drivers.DigAtt64bit import *
 from Drivers.Spectrum_bb60c import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
+from datetime import datetime
 import json
 
 
@@ -160,7 +161,7 @@ class tcxo_cal(allInitDefinitions):
             my_date = datetime.now().date()
             t = time.localtime()
             current_time = time.strftime("%H_%M_%S", t)
-            logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+            logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
             for n in range(2):
                 self.config_uut()
@@ -345,6 +346,7 @@ class tcxo_cal(allInitDefinitions):
 
             # db
             tcxo_cal_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "x": float(self.ang_x),

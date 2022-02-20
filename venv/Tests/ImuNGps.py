@@ -7,6 +7,7 @@ from datetime import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
 from tkinter import messagebox
+from datetime import datetime
 import time
 import json
 
@@ -40,6 +41,7 @@ class imuNgps(allInitDefinitions):
             self.ang_range_y[0] = 0
         # db
         self.imu_status_dict = {
+            "date": datetime.now(),
             "_id": 1,
             "start_time": 1,
             "imu_yaw_status": "Pass",

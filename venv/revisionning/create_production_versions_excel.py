@@ -156,7 +156,7 @@ class XmlToDataframe:
         self.sample_dictianary = {
             'name': 'jabil_dict',
             'date': datetime.now(),
-            'Serial_Number': "29200100000086", #commFunctions.unitSerialnum
+            'Serial_Number': "29200100000098", #commFunctions.unitSerialnum
             'Part Number': 'None',
             'Rev': 'None',
             'children': [
@@ -333,7 +333,7 @@ if __name__ == "__main__":
     jabilXML = jabil_ecos.GetAllLinkDataAndPropertyFromSerialNumber()
 
     print(f"this is jabilXML: {jabilXML}")
-    if jabilXML is not None:
+    try:
         d = XmlToDataframe(jabilXML)
         jabil_dict = d.create_jabil_dict()
 
@@ -343,5 +343,5 @@ if __name__ == "__main__":
 
         # db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
         db.upload_terminal_version_file_to_mongo(jabil_dict)
-    else:
-        print("Error getting Jabil XML from Jabil WebService. check you geta correct XML from Jabil")
+    except Exception as e:
+        print(f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")

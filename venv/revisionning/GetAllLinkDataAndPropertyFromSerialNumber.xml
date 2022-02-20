@@ -27,9 +27,13 @@
       <AllLinkData diffgr:id="AllLinkData1" msdata:rowOrder="0" diffgr:hasChanges="inserted">
         <ParentSerialNumber>29200100000098</ParentSerialNumber>
         <PartNumber>HS/HSK_DKU8_IDV2_</PartNumber>
-        <Revision>02-01</Revision>
+        <Revision>4</Revision>
       </AllLinkData>
       <AllLinkData diffgr:id="AllLinkData2" msdata:rowOrder="1" diffgr:hasChanges="inserted">
+        <Property>REV_IT</Property>
+        <Value>4</Value>
+      </AllLinkData>
+      <AllLinkData diffgr:id="AllLinkData3" msdata:rowOrder="2" diffgr:hasChanges="inserted">
         <ParentSerialNumber>29200100000098</ParentSerialNumber>
         <SerialNumber>B122000052</SerialNumber>
         <PartNumber>HS/ELC000125-V2</PartNumber>
@@ -37,15 +41,15 @@
         <AssemblyNumber>ELC000125-V2</AssemblyNumber>
         <AssemblyRevision>A</AssemblyRevision>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData3" msdata:rowOrder="2" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData4" msdata:rowOrder="3" diffgr:hasChanges="inserted">
         <Property>CPLD_RX_PN</Property>
         <Value>SWCHP131-RXU125V2.0</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData4" msdata:rowOrder="3" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData5" msdata:rowOrder="4" diffgr:hasChanges="inserted">
         <Property>CPLD_RX_REV</Property>
         <Value>A</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData5" msdata:rowOrder="4" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData6" msdata:rowOrder="5" diffgr:hasChanges="inserted">
         <ParentSerialNumber>29200100000098</ParentSerialNumber>
         <SerialNumber>B123000157</SerialNumber>
         <PartNumber>HS/ELC000127-V2</PartNumber>
@@ -53,23 +57,23 @@
         <AssemblyNumber>ELC000127-V2</AssemblyNumber>
         <AssemblyRevision>A</AssemblyRevision>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData6" msdata:rowOrder="5" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData7" msdata:rowOrder="6" diffgr:hasChanges="inserted">
         <Property>CPLD_TX_PN</Property>
         <Value>SWCHP131-TXU127V2.0</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData7" msdata:rowOrder="6" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData8" msdata:rowOrder="7" diffgr:hasChanges="inserted">
         <Property>CPLD_TX_REV</Property>
         <Value>A</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData8" msdata:rowOrder="7" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData9" msdata:rowOrder="8" diffgr:hasChanges="inserted">
         <Property>PIC_PN</Property>
         <Value>PIC16F1716-I/MV</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData9" msdata:rowOrder="8" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData10" msdata:rowOrder="9" diffgr:hasChanges="inserted">
         <Property>PIC_REV</Property>
         <Value>A</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData10" msdata:rowOrder="9" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData11" msdata:rowOrder="10" diffgr:hasChanges="inserted">
         <ParentSerialNumber>29200100000098</ParentSerialNumber>
         <SerialNumber>B12700069</SerialNumber>
         <PartNumber>HS/ELC134-V1</PartNumber>
@@ -77,7 +81,7 @@
         <AssemblyNumber>ELC134-V1</AssemblyNumber>
         <AssemblyRevision>C</AssemblyRevision>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData11" msdata:rowOrder="10" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData12" msdata:rowOrder="11" diffgr:hasChanges="inserted">
         <ParentSerialNumber>29200100000098</ParentSerialNumber>
         <SerialNumber>B122000081</SerialNumber>
         <PartNumber>HS/ELC000138-V01</PartNumber>
@@ -85,19 +89,19 @@
         <AssemblyNumber>ELC000138-V01</AssemblyNumber>
         <AssemblyRevision>B</AssemblyRevision>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData12" msdata:rowOrder="11" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData13" msdata:rowOrder="12" diffgr:hasChanges="inserted">
         <Property>FLASH_PN</Property>
         <Value>SWCHP276-DPS138</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData13" msdata:rowOrder="12" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData14" msdata:rowOrder="13" diffgr:hasChanges="inserted">
         <Property>FLASH_REV</Property>
         <Value>A</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData14" msdata:rowOrder="13" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData15" msdata:rowOrder="14" diffgr:hasChanges="inserted">
         <Property>ST_PN</Property>
         <Value>SWCHP038-DPS138</Value>
       </AllLinkData>
-      <AllLinkData diffgr:id="AllLinkData15" msdata:rowOrder="14" diffgr:hasChanges="inserted">
+      <AllLinkData diffgr:id="AllLinkData16" msdata:rowOrder="15" diffgr:hasChanges="inserted">
         <Property>ST_REV</Property>
         <Value>A</Value>
       </AllLinkData>

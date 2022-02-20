@@ -365,10 +365,16 @@ class HiSkyTGui(gui_vars):
 
     def start_test_click(self): #everything that has .get() is if the checkbox/input field was checked or not,all others are the text labels of the field
         # get HW version + product type + stOrDy from JABIL:
-        terminal_params = GetParamsFromTerminal()
-        productTypeArr = terminal_params.updateProductType() #[productType,params_file_path]
-        hwVersion = terminal_params.update_hw_version() #hwVersion
-        stOrDy = terminal_params.stOrDy_val() #[stOrDyInt, stOrDy]
+        updateSnum(self.unitSnumber.get())
+        # terminal_params = GetParamsFromTerminal()
+        productTypeArr = updateProductType() #[productType,params_file_path]
+        hwVersion = update_hw_version() #hwVersion
+        stOrDy = stOrDy_val() #[stOrDyInt, stOrDy]
+
+        #checking for ECOs versionning between jabil and hisky
+        # jabilXML = GetAllLinkDataAndPropertyFromSerialNumber(unitSnumber)
+        # XmlToDataframe(jabilXML)
+
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
@@ -392,10 +398,7 @@ class HiSkyTGui(gui_vars):
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
-        updateSnum(self.unitSnumber.get())
-        # updateProductType(self.product_type.get())
-        # update_hw_version(self.hw_version.get())
-        # stOrDy_val(self.stOrDy.get())
+
 
 
         # print(f"this is the self.unitSnumber.get():{self.unitSnumber.get()}")

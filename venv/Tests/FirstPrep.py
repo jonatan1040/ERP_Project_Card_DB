@@ -11,7 +11,10 @@ from Drivers.PcSensor import PcSensor
 from tkinter import *
 import tkinter.messagebox
 import json
+from datetime import datetime
 import pdb
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import *
+from revisionning.create_production_versions_excel import *
 
 
 class firstPrep(allInitDefinitions):
@@ -432,6 +435,7 @@ class firstPrep(allInitDefinitions):
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
 
+
         props = self.get_RH_props(unitSnumber) #[all_headlines, data_from_RHexcel]
         # New condition for adding MAC Address:
         print("this is the props:" + str(props))
@@ -484,7 +488,7 @@ class firstPrep(allInitDefinitions):
         self.ws1.append([unitSnumber, self.my_mac.get_mac(), testType, testerName, product_type])
         self.txt_files_burn(unitSnumber, self.my_mac.get_mac())
         # db
-        gui_textbx_dict = {"_id": id_general, "SN": str(unitSnumber), "MAC address": self.my_mac.get_mac(),
+        gui_textbx_dict = {"date": datetime.now(),"_id": id_general, "SN": str(unitSnumber), "MAC address": self.my_mac.get_mac(),
                            "test_type": testType, "tester_name": testerName, "product_type": product_type}
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[3]
@@ -551,7 +555,7 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["", self.ambTemp])
 
         # db
-        ambient_temp_dict = {"_id": id_general, "ambient_temp": self.ambTemp}
+        ambient_temp_dict = {"date": datetime.now(),"_id": id_general, "ambient_temp": self.ambTemp}
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[0]
         mycol = self.mydb[col_name]
@@ -585,6 +589,7 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["", round_ping_eth, "msec"])
         # db
         ping_stat_dict = {
+            "date": datetime.now(),
             "_id": id_general,
             "pingStatus_msec": round_ping,
             "pingEthStatus_msec": round_ping_eth
@@ -604,6 +609,7 @@ class firstPrep(allInitDefinitions):
 
         # db
         cur_dict = {
+            "date": datetime.now(),
             "_id": id_general,
             "start_time": test_started_time,
             "current_consumption_test":
@@ -648,6 +654,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(["temp test result: ", tempt])
             # db
             temp_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "start_time": test_started_time,
                 "temp_test":
@@ -681,6 +688,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, f"temp change is: {self.temp_change}")
         # db
         temp_changes_dict = {
+            "date": datetime.now(),
             "_id": id_general,
             "after current consumption test": {
                 "bat temp": 0,
@@ -777,6 +785,7 @@ class firstPrep(allInitDefinitions):
             turn_tx_off()
             # db
             pic_read_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "version": self.unitVer_Adr0,
                 "static or dynamic": stOrD,
@@ -787,6 +796,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append([self.unitVer_Adr0, stOrD])
             # db
             pic_read_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "version": self.unitVer_Adr0,
                 "static or dynamic": stOrD
@@ -796,6 +806,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
             # db
             pic_read_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "version_sw": self.unitVer_Adr0,
                 "version_hw": self.stOdy_Adr1
@@ -813,6 +824,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(self.status)
             # db
             status_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "status": "fail",
                 "details": self.status
@@ -823,10 +835,13 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(status_dict)
 
         else:
+            self.firstPrepStatus.set("Pass")
+            self.firstPrepLabl.config(bg="pale green")
             self.ws1.append(["", "test status is"])
             self.ws1.append(["", "Pass"])
             # db
             status_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "status": "pass",
                 "details": self.status

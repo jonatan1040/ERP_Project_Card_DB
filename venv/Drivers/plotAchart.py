@@ -33,9 +33,9 @@ class pltAchart():
         self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
 
         # if main unit directory doesn't exist
-        unitPath = f"D:/TesterResults/SN_{self.serNo}_date_{self.my_date}"
+        unitPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
         self.mkDir(unitPath)
-        snPlotPath = f"D:/TesterResults/SN_{self.serNo}_date_{self.my_date}/plots"
+        snPlotPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}/plots"
         self.mkDir(snPlotPath)
 
         self._NewFileName = f'{snPlotPath}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}_{self.current_time}.jpeg'

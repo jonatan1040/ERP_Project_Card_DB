@@ -9,11 +9,11 @@ class MyLog:
         t = time.localtime()
         current_time = time.strftime("%H_%M_%S", t)
         try:
-            if not os.path.isdir('D:/TesterLogs'):
-                os.mkdir("D:/TesterLogs")
+            if not os.path.isdir('C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs'):
+                os.mkdir("C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs")
         except OSError:
-            print("Creation of the directory %s failed" % path)
-        logging.basicConfig(filename=f'D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt', filemode='w', level=logging.DEBUG, format='%(asctime)s %(message)s')
+            print("Creation of the directory %s failed" % os.path)
+        logging.basicConfig(filename=f'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt', filemode='w', level=logging.DEBUG, format='%(asctime)s %(message)s')
 
     def write_debug_log(self, msg):
         logging.debug(msg)

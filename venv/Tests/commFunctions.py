@@ -31,14 +31,14 @@ class LowpwrCurr(Exception):
 unitSerialnum = ""
 
 
-def updateSnum(unitSN="1"):
+def updateSnum(unitSN="29200100000086"):
     global unitSerialnum
     unitSerialnum = str(unitSN)
 
 
-productType = ""
-hwVersion = ""
-params_file_path = ""
+productType = "Ku"
+hwVersion = "1"
+params_file_path = "../TesterGUI/ku_configs.json"
 stOrDyInt = 1
 stOrDy = 'static'
 
@@ -51,7 +51,7 @@ class GetParamsFromTerminal:
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
             self.myclient = pymongo.MongoClient(self.con_str)
             self.mydb = self.myclient.testDB
-            self.col_name = "hisky_hw_sw_versions"
+            self.col_name = "Ecos_versions"
             self.collection = self.mydb[self.col_name]
             self.jabil_dict = self.collection.find_one({'name': 'jabil_dict'})
         except Exception as e:
@@ -91,31 +91,37 @@ class GetParamsFromTerminal:
         else:
             stOrDyInt = 2  # dynamic
             stOrDy = 'dynamic'
-        return [stOrDyInt, stOrDy] #guiinputes[28]=stOrDyInt
+        return [stOrDyInt, stOrDy]  # guiinputes[28]=stOrDyInt
 
-# def updateProductType(prodType="Ka"):
-#     global productType
-#     global params_file_path
-#     productType = str(prodType)
-#     if prodType == "Ka":
-#         params_file_path = '../TesterGUI/parameters.json'
-#     elif prodType == "Ku":
-#         params_file_path = '../TesterGUI/ku_configs.json'
-#
-#
-# def update_hw_version(ver="V1"):
-#     global hwVersion
-#     hwVersion = str(ver)
-#
-#
-# def stOrDy_val(stOrDyInput='static'):
-#     global stOrDyInt
-#     if stOrDyInput == "static":
-#         stOrDyInt = 1  # static
-#         stOrDy = 'static'
-#     else:
-#         stOrDyInt = 2  # dynamic
-#         stOrDy = 'dynamic'
+
+def updateProductType(prodType="Ku"):
+    global productType
+    global params_file_path
+    productType = str(prodType)
+    if prodType == "Ka":
+        params_file_path = '../TesterGUI/parameters.json'
+        productType = 'Ka'
+    elif prodType == "Ku":
+        params_file_path = '../TesterGUI/ku_configs.json'
+        productType = 'Ku'
+    return [productType, params_file_path]
+
+
+def update_hw_version(ver="V1"):
+    global hwVersion
+    hwVersion = str(ver)
+    return hwVersion
+
+
+def stOrDy_val(stOrDyInput='dynamic'):
+    global stOrDyInt
+    if stOrDyInput == "static":
+        stOrDyInt = 1  # static
+        stOrDy = 'static'
+    else:
+        stOrDyInt = 2  # dynamic
+        stOrDy = 'dynamic'
+    return [stOrDyInt, stOrDy]
 
 def printSN():
     print(unitSerialnum)
@@ -347,7 +353,7 @@ def Hub_Gold_Unit_off():
 
 def get_unit_path(unitSN):
     my_date = datetime.now().date()
-    snPath = f"D:/TesterResults/SN_{unitSN}_date_{my_date}"
+    snPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{unitSN}_date_{my_date}"
     mkDir(snPath)
     return snPath
 
@@ -433,7 +439,7 @@ def check_if_exist(unitSNumber):
         with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
             tpc_data = json.load(f)
     else:
-        with open('D:/TesterResults/Template/tpcnew.json') as f:
+        with open('C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
             tpc_data = json.load(f)
 
     save_json(unitSNumber, tpc_data)
@@ -1087,7 +1093,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 if __name__ == "__main__":
     # connectToHubWifi()
     # ping = -100
-    # ping = CheckPingAllAngles('192.168.43.1', 5)
+    # ping = CheckPingAllAngles('192.168.1.5', 5)
     # print(ping)
     # turn_tx_on()
     # send_reboot()

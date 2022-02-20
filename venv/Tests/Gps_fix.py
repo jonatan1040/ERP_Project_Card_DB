@@ -8,6 +8,7 @@ import TesterGUI.init_gui as im
 from Tests.all_init import *
 import time
 import json
+from datetime import datetime
 
 
 class gpsfix(allInitDefinitions):
@@ -156,6 +157,7 @@ class gpsfix(allInitDefinitions):
             print(f"self.fixedTime - {self.fixedTime}")
             # db
             gps_status_dict = {
+                "date": datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],

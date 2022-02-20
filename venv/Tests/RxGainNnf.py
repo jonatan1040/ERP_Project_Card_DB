@@ -9,9 +9,9 @@ from Tests.commFunctions import *
 from Drivers.Terminal.ReadEthData import *
 from Tests.all_init import *
 import math
-from datetime import *
 import time
 import json
+from datetime import datetime
 
 
 class rx_gain_nf(allInitDefinitions):
@@ -113,6 +113,7 @@ class rx_gain_nf(allInitDefinitions):
 
         # db
         working_pnt_dict = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "x": [],
             "y": [],
@@ -299,6 +300,7 @@ class rx_gain_nf(allInitDefinitions):
 
         # db
         rx_gain_nf_dict = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "x": [],
             "y": [],

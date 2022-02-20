@@ -89,7 +89,7 @@ def substring_after(s, delim):
 class TestCard:
     def __init__(self):
         try:
-            self.ser = serial.Serial('COM4', 9600, timeout=1)
+            self.ser = serial.Serial('COM5', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:

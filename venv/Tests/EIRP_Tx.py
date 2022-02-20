@@ -9,7 +9,7 @@ from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 import json
-
+from datetime import datetime
 
 class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
@@ -39,6 +39,7 @@ class eirp_tx(allInitDefinitions):
         self.hw_version = hwVer  # "V1" or "V2"
         # db
         self.eirp_dict_dynamic_shift = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "result_zero": [],
             "freq": 1,
@@ -170,6 +171,7 @@ class eirp_tx(allInitDefinitions):
         # db
         if pltType == "main":
             eirp_tx_dict_main = {
+                "date": datetime.now(),
                 "test_id": self.id_general,
                 "freq": 1,
                 "x": [],
@@ -388,6 +390,7 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
+                "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": start_time,
                 "uut_freq_MHz": self.freq_s,

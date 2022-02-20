@@ -21,7 +21,7 @@ class TestErp:
         self.mybb60csa.configure_device(3.0e9, 100e6, -30.0, 1.0e6, 1.0e6)
         self.mybb60csa.get_trace_info()
         self.my_eng = MyStepEngine("azimuth")
-        self.me = MyExcel('D:/ExcelFiles/ERP/ERP_ATR.xlsx', 'ERP/ERP_Results')
+        self.me = MyExcel('C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/ExcelFiles/ERP/ERP_ATR.xlsx', 'ERP/ERP_Results')
         self.me.openSheet('Sheet1')
 
     def run_x(self):
@@ -99,7 +99,7 @@ class CheckEvm:
         self.mySig.turnRfOn()
         self.mySig.turnModOff()
         self.mybb60csa = My_bb60c_sa()
-        self.me = MyExcel('D:/ExcelFiles/EVM/EVM_ATR.xlsx', 'EVM/EVM_Results')
+        self.me = MyExcel('C:/Users/265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/ExcelFiles/EVM/EVM_ATR.xlsx', 'EVM/EVM_Results')
         self.me.openSheet('Sheet1')
         self.excel_rawindex = 2
 

@@ -8,7 +8,7 @@ import csv
 class PcSensor:
     def __init__(self):
         self.temp = 0
-        self.myfile = 'D:/PCsensor/TEMPerX/TEMPerX/1.csv'
+        self.myfile = 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TEMPerX/1.csv'
 
     def check_pc_sensor(self):
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):

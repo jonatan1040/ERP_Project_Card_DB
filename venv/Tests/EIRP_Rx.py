@@ -9,7 +9,7 @@ from Tests.commFunctions import *
 from Drivers.Terminal.ReadEthData import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
-from datetime import *
+from datetime import datetime
 import math
 import time
 import json
@@ -104,6 +104,7 @@ class eirp_rx(allInitDefinitions):
         # db
 
         eirp_rx_results_dict = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "x": [],
             "y": [],
@@ -343,6 +344,7 @@ class eirp_rx(allInitDefinitions):
 
             # db
             eirp_rx_general_dict = {
+                "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": nnow,
                 "uut_freq_MHz": self.freq_s,

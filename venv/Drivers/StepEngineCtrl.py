@@ -8,7 +8,7 @@ import tkinter.messagebox
 class MyStepEngine():
     def __init__(self, engine_type):
         try:
-            self.ser = serial.Serial('COM3', baudrate=115200, timeout=None)
+            self.ser = serial.Serial('COM4', baudrate=115200, timeout=None)
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
@@ -32,7 +32,7 @@ class MyStepEngine():
 
     def reconnect(self):
         try:
-            self.ser = serial.Serial('COM3', baudrate=115200, timeout=None)
+            self.ser = serial.Serial('COM4', baudrate=115200, timeout=None)
         except:
             print("turn engine ON... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")

@@ -216,7 +216,7 @@ class p1db(allInitDefinitions):
         my_date = datetime.now().date()
         t = time.localtime()
         current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
         # turn on tx
@@ -477,7 +477,7 @@ class p1db(allInitDefinitions):
             # save 2 tpc files, one with date:
             save_json(self.unitSnum, self.tpc_data)
 
-            with open(f'D:/Documents/TestersDocs/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
+            with open(f'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TestersDocs/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
                 json.dump(self.tpc_data, json_file, indent=4)
 
             with open(self.params_file_path, 'w') as json_file:

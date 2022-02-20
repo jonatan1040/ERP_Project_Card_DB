@@ -565,5 +565,5 @@ if __name__ == "__main__":
     A = VM(proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
     A.Reset_VM()
 
-    STA = SSH_Terminal(hostname = "192.168.43.1", username = 'root', password = 'root', proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
+    STA = SSH_Terminal(hostname = "192.168.1.5", username = 'root', password = 'root', proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
 

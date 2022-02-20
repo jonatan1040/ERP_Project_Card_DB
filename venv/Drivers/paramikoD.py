@@ -2,7 +2,7 @@
 import paramiko
 import time
 
-host = "192.168.43.1"
+host = "192.168.1.5"
 port = 22
 username = "root"
 password = "root"

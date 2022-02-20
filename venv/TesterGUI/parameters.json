@@ -7,9 +7,9 @@
                 "wifi_ssid_name": "Dynamic",
                 "_comment": "wifi ssid can be Static",
                 "unit_serial_number": "29200100000086",
-                "unit_ip": "192.168.43.1",
+                "unit_ip": "192.168.1.5",
                 "unit_wifip": "192.168.0.1",
-                "hub_ip": "192.168.43.3",
+                "hub_ip": "192.168.1.35",
                 "tx_sigG_ip": "192.168.1.111",
                 "rx_sigG_ip": "192.168.1.112",
                 "wifi_computer": "TP-Link Wireless",
@@ -67,7 +67,7 @@
                     "firstPrep": {
                         "_comment": "wifi ssid can be Static",
                         "time_to_test": 60,
-                        "RH_Excel_file": "D:/ExcelFiles/RH_prop_example.xlsx",
+                        "RH_Excel_file": "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/ExcelFiles/RH_prop_example.xlsx",
                         "status": "Pass"
                     }
                 },

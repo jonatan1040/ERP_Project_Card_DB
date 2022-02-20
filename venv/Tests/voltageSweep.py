@@ -1,5 +1,6 @@
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
+from datetime import datetime
 
 
 class VoltageSweepTest(allInitDefinitions):
@@ -58,6 +59,7 @@ class VoltageSweepTest(allInitDefinitions):
 
         # db
         voltage_sweep_dict = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "volages": self.voltages,
             "currents": self.currents,

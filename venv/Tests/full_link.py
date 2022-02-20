@@ -5,7 +5,7 @@ from Drivers.Terminal.ReadEth import *
 from Drivers.Terminal.ReadEthData import *
 import tkinter.messagebox
 from Tests.all_init import *
-
+from datetime import datetime
 
 class LinkError(Exception):
     pass
@@ -1136,7 +1136,7 @@ class full_link(allInitDefinitions):
         my_date = datetime.now().date()
         t = time.localtime()
         current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
         self.reboot_units()
 
@@ -1341,6 +1341,7 @@ class full_link(allInitDefinitions):
             end_time = datetime.now()
             # db
             full_link_general = {
+                "date": datetime.now(),
                 "_id": self.id_general,
                 "Start_date": init_time,
                 "End_date": end_time,

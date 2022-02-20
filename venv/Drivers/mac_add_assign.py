@@ -8,7 +8,7 @@ import os
 
 class mac_management(allInitDefinitions):
     def __init__(self):
-        self.filename = "D:/TesterResults/Template/MAC_ADDRESSes.xlsx"
+        self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
         self.wb = load_workbook(filename=self.filename)
         self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''

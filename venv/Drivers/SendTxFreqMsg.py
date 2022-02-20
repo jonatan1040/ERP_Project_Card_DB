@@ -8,7 +8,7 @@ import functools
 class TxFreqMsg:
     def __init__(self, strFormat='=BBxd', Freq=29000):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = "192.168.43.1"  # Host IP
+        self.udp_host = "192.168.1.5"  # Host IP
         self.udp_port = 8888            # specified port to connect
         self.strformat = strFormat      # for setTxFreqMsg struct
         self.freq = Freq # Freq=29000 -- > 2900000000

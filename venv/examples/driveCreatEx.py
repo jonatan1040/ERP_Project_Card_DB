@@ -11,7 +11,7 @@ mon = datetime.datetime.now().strftime("%b")
 year = datetime.datetime.now().strftime("%Y")
 
 # define the name of the directory to be created
-path = f"D:/ExcelFiles/results/{mon}_{year}"
+path = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/ExcelFiles/results/{mon}_{year}"
 
 try:
     os.mkdir(path)

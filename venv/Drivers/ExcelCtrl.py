@@ -57,9 +57,9 @@ class MyExcel():
             self.parameters = json.load(pf)
         self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
 
-        sndatePath = f"D:/TesterResults/SN_{self.serNo}_date_{self.my_date}"
+        sndatePath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
         self.mkDir(sndatePath)
-        snPath = f"D:/TesterResults/SN_{self.serNo}_date_{self.my_date}/Excel"
+        snPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}/Excel"
         self.mkDir(snPath)
         self._NewFileName = f'{snPath}/SN_{self.serNo}_test_{self.my_date}_{self.current_time}.xlsx'
         self.wb.save(self._NewFileName)

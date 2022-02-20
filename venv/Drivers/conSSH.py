@@ -23,7 +23,7 @@ class SSH_Terminal:
               self.proxy = proxy
 
               #check ip to unit:
-              unit_ip = "192.168.43.1"
+              unit_ip = "192.168.1.5"
               unit_ping = CheckPingAllAngles(unit_ip, 3)
               print("unit ping ", unit_ping)
               if unit_ping == -1:
@@ -191,7 +191,7 @@ if __name__ == "__main__":
        A = ViMach(usernameProxy='tester', passwordProxy='root')
        A.Reset_VM()
 
-       #STA = SSH_Terminal(hostname="192.168.43.1", username='root', password='root', proxy=A.proxy,
+       #STA = SSH_Terminal(hostname="192.168.1.5", username='root', password='root', proxy=A.proxy,
        #                   usernameProxy='tester', passwordProxy='root')
        '''STA.Write('vi /media/SDcard/config_db.json')
        print(STA.Read_until("modem").decode())

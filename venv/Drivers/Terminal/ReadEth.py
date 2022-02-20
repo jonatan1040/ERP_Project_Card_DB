@@ -24,7 +24,7 @@ class ReceiveHubData:
         self.Buf = self.myDatB.build_data_buffer()
 
     def send_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_host = "192.168.43.3"  # Host IP
+        self.udp_host = "192.168.1.35"  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -37,7 +37,7 @@ class ReceiveHubData:
             self.send_receive_order()
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_hub_host = "192.168.43.3"  # Host IP
+        self.udp_hub_host = "192.168.1.35"  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -474,7 +474,7 @@ class for_main:
     t = time.localtime()
     current_time = time.strftime("%H_%M_%S", t)
     log = logging.getLogger('start_receiving')
-    logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+    logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
