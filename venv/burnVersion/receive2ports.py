@@ -42,7 +42,7 @@ con_req = [0x16, 0x00, opcode, 0x00, 0x33, 0x75, 0x27,
            0x5d, 0x2b, 0x7b, 0x00, 0x00, 0x00, 0x00, 0x00,  # 0x5d, 0x2b
            0x00, 0x00, 0x0a, 0x00]
 current_buf = [int(element) for element in con_req]
-udp_host = "192.168.0.1"  # Host IP
+udp_host = "192.168.43.1"  # Host IP
 udp_port = 12226
 sock.sendto(bytearray(current_buf), (udp_host, udp_port))
 time.sleep(0.01)

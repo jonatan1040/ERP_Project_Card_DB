@@ -28,7 +28,7 @@ class firstPrep(allInitDefinitions):
         self.curTest = False
         self.TempTest = False
         self.unitVer_Adr0 = 0
-        self.stOdy_Adr1 = 1
+        self.stOdy_Adr1 = 0
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
         self.RfTemp_Adr8 = 0
@@ -69,7 +69,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "thread rcv started...")
         try:
             for [data, addr] in self.rcvD.start_receiving():
-                # logging.debug(f"data {data} addr {addr}")
+                logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 self.updatePicRegs()
                 if time.time() - ctime > 10:
@@ -856,7 +856,6 @@ class firstPrep(allInitDefinitions):
 
         self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
-
         self.updateTpcjson(unitSnumber)
 
         print('Done first prep !')

@@ -40,7 +40,7 @@ class ReceiveData:
             self.sock,
             self.sock_stream
         ]
-        self.udp_host = "192.168.0.1"  # Host IP
+        self.udp_host = "192.168.43.1"  # Host IP
         self.udp_port = 12226  # specified port to connect
         self.swus = SwUpdateStructs()
 

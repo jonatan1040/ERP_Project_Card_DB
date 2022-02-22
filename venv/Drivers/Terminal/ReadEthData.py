@@ -24,7 +24,7 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        self.udp_host = "192.168.0.1"  # Host IP
+        self.udp_host = "192.168.43.1"  # Host IP
         self.udp_port = 8889  # specified port to connect
 
     def bind_all(self):
@@ -71,7 +71,7 @@ class ReceiveData:
         try:
             while True:
                 (self.data, addr) = self.sock.recvfrom(self.packet_size)
-                # print(f"(self.data, addr) is {self.data} , {addr}")
+                print(f"(self.data, addr) is {self.data} , {addr}")
                 time.sleep(0.005)
                 yield [self.data, addr]
         except socket.timeout:
@@ -508,7 +508,7 @@ class for_main:
 if __name__ == "__main__":
     fm = for_main()
     rcvD = ReceiveData()
-    # rcvD.udp_host = "192.168.0.1"
+    # rcvD.udp_host = "192.168.43.1"
     rcvD.send_receive_order()
     time.sleep(2)
 

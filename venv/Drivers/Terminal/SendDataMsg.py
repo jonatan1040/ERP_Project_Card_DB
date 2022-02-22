@@ -7,7 +7,7 @@ from Drivers.Terminal.buildDataBuf import *
 
 
 class Send_The_Data:
-    def __init__(self, host_ip="192.168.0.1"):
+    def __init__(self, host_ip="192.168.43.1"):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
         self.udp_host = host_ip
         self.udp_port = 8889  # specified port to connect

@@ -511,7 +511,7 @@ def CheckPingAllAngles(host, n=0):
 
 all_strcks = icd_strucks()
 my_strFormats = all_strcks.strFormats
-sdm = Send_The_Data()  # "192.168.0.1"
+sdm = Send_The_Data()  # "192.168.43.1"
 sdmhub = Send_The_Data("192.168.1.35")
 sm = Send_Data()
 

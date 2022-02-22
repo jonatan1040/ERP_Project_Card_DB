@@ -252,7 +252,7 @@ def main():
     my_eng = MyStepEngine("azimuth")  # azimuth elevation
     my_eng.check_communication()
     # my_eng.set_speed("0")
-    my_eng.rotate_absolute("50")
+    my_eng.rotate_absolute("0")
     time.sleep(1)
     # my_eng.rotate_absolute("50")
     # my_eng.change_engine_type()

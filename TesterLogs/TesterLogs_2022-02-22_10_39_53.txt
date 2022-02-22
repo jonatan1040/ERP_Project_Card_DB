@@ -1,0 +1,7 @@
+DEBUG:comtypes:CoInitializeEx(None, 2)
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75

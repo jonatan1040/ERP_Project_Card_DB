@@ -1,3 +1,4 @@
+import copy
 import json
 import logging
 import pprint
@@ -9,7 +10,7 @@ import pandas as pd
 import pymongo
 from Tests import commFunctions
 import TesterGUI.init_gui as im
-from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import CreatJabilEcos
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -113,7 +114,7 @@ class CreateDataExcel:
         return dict_json
 
 
-class UploadVersionJsonToMongo:
+class MongoEcos:
     def __init__(self):
         # self.final_dict = final__dict
         try:
@@ -127,20 +128,30 @@ class UploadVersionJsonToMongo:
         except Exception as e:
             print("Error in mongo connection is:", e)
 
+    def hisky_eco_json(self):
+        return self.collection.find_one(
+            {"Name": 'hisky_eco'},  # self.terminal_type self.stORdy = stORdy
+        )
+
+    def jabil_eco_json(self, sn):
+        return self.collection.find_one(
+            {"Name": 'jabil_eco','Serial_Number': sn},  # self.terminal_type self.stORdy = stORdy
+        )
+
     def upload_terminal_version_file_to_mongo(self, final_dict):
-        if final_dict['name'] == "racheli_dict":
+        if final_dict['Name'] == "hisky_eco":
             try:
                 self.collection.update_one(
-                    {'name': final_dict['name']},
+                    {'Name': final_dict['Name']},
                     {"$set": final_dict},
                     upsert=True
                 )
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
-        elif final_dict['name'] == "jabil_dict":
+        elif final_dict['Name'] == "jabil_eco":
             try:
                 self.collection.update_one(
-                    {'name': final_dict['name']},
+                    {'Name': final_dict['Name'],'Serial_Number': final_dict['Serial_Number']},
                     {"$set": final_dict},
                     upsert=True
                 )
@@ -149,114 +160,205 @@ class UploadVersionJsonToMongo:
 
 
 class XmlToDataframe:
-    def __init__(self, xml):
-        self.xml = xml
-        # self.sample_dictianary = sample_dictianary
-        # commFunctions.updateSnum()
-        self.sample_dictianary = {
-            'name': 'jabil_dict',
-            'date': datetime.now(),
-            'Serial_Number': "29200100000098", #commFunctions.unitSerialnum
-            'Part Number': 'None',
-            'Rev': 'None',
-            'children': [
-                {
-                    'Part Number': 'None', #json1['1']['Part Number'],
-                    'Rev': 'None',
-                    'children': [
-                        {
-                            'Part Number': 'None', #json2['0']['Part No'],
-                            'Rev': 'None',
-                            'children': [],
-                        },
-                    ],
-                },
-                {
-                    'Part Number': 'None', #json1['2']['Part Number'],
-                    'Rev': 'None',
-                    'children': [
-                        {
-                            'Part Number': 'None', #json3['0']['Part No'],
-                            'Rev': 'None',
-                            'children': [],
-                        },
-                        {
-                            'Part Number': 'None', #json3['1']['Part No'],
-                            'Rev': 'None',
-                            'children': [],
-                        },
-                    ],
-                },
-                {
-                    'Part Number': 'None', #json1['3']['Part Number'],
-                    'Rev': 'None',
-                    'children': [],
-                },
-                {
-                    'Part Number': 'None', #json1['4']['Part Number'],
-                    'Rev': 'None',
-                    'children': [],
-                },
-            ],
-        }
+    def __init__(self):
+        # self.xml = xml
+        # self.hi_sky_eco = hi_sky_eco
+        self.db = MongoEcos()  # connect to mongodb
+        self.hisky_eco = self.db.hisky_eco_json()
+        self.jabil_ecos = GetJabilXML()
+        self.jabilXML = self.jabil_ecos.get_data_from_serial_number()
 
     def create_jabil_dict(self):
         # open the file
         # fileptr = open(self.xml, "r")
+        # fileptr = open('Dummy.xml', "r")
 
         # read xml content from the file
         # xml_content = fileptr.read()
 
         # change xml format to ordered dict
-        my_ordered_dict = xmltodict.parse(self.xml)
+        my_ordered_dict = xmltodict.parse(self.jabilXML)
         # my_ordered_dict = self.xml
+        my_ordered_dict = my_ordered_dict["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
+        # print(my_ordered_dict)
+
+        HSK_DKU8_IDV2_SN = ''
+        HSK_DKU8a_IDV2_PN = ''
+        HSK_DKU8_IDV2_REV = ''
+        ELC000125_SN = ''
+        ELC000125_PN = ''
+        ELC000125_REV = ''
+        CPLD_RX_SN = ''
+        CPLD_RX_PN = ''
+        CPLD_RX_REV = ''
+        ELC000127_SN = ''
+        ELC000127_PN = ''
+        ELC000127_REV = ''
+        CPLD_TX_SN = ''
+        CPLD_TX_PN = ''
+        CPLD_TX_REV = ''
+        PIC_SN = ''
+        PIC_PN = ''
+        PIC_REV = ''
+        ELC000138_SN = ''
+        ELC000138_PN = ''
+        ELC000138_REV = ''
+        ST_SN = ''
+        ST_PN = ''
+        ST_REV = ''
+        FLASH_SN = ''
+        FLASH_PN = ''
+        FLASH_REV = ''
+        ELC134_SN = ''
+        ELC134_PN = ''
+        ELC134_REV = ''
 
         for key, value in my_ordered_dict.items():
-            for k, v in value.items():
-                if k == "diffgr:diffgram":
-                    for k1, v1 in v.items():
-                        if k1 == "DocumentElement":
-                            for k2, v2 in v1.items():
-                                if k2 == "AllLinkData":
-                                    i = 0
-                                    PN = ''
-                                    grandchilde = ''
-                                    for v3 in v2:
-                                        v3 = dict(v3)
-                                        if v3.get('PartNumber') is not None:
-                                            if v3['@msdata:rowOrder'] == '0' and \
-                                                    self.sample_dictianary['Part Number'] in v3['PartNumber']:
-                                                self.sample_dictianary['Rev'] = v3['Revision']
-                                            else:
-                                                for v4 in self.sample_dictianary['children']:
-                                                    if v4['Part Number'] in v3['AssemblyNumber']:
-                                                        self.sample_dictianary['children'][i]['Rev'] = v3[
-                                                            'AssemblyRevision']
-                                                        i += 1
-                                        elif v3.get('PartNumber') is None:  # all grandchields from xml
-                                            if ('_PN') in v3['Property']:
-                                                for v5 in self.sample_dictianary['children']:
-                                                    if v5['children']:
-                                                        for rec in v5['children']:
-                                                            if rec['Part Number'] in v3['Value']:
-                                                                PN = v3['Value']
-                                                                r = v3['Property'].split('_')
-                                                                d = ''
-                                                                for j in r[:-1]:
-                                                                    d = d + j + '_'
-                                                                d = d + 'REV'
-                                                                grandchilde = d
-                                            elif v3['Property'] == grandchilde:
-                                                for v5 in self.sample_dictianary['children']:
-                                                    if v5['children']:
-                                                        for rec in v5['children']:
-                                                            if rec['Part Number'] == PN:
-                                                                rec['Rev'] = v3['Value']
-                                                grandchilde = ''
+            if key != '@diffgr:id' and key != '@msdata:rowOrder' and key != '@diffgr:hasChanges':
+                if key == 'HSK_DKU8_IDV2_SN':
+                    HSK_DKU8_IDV2_SN = value
+                elif key == 'HSK_DKU8_IDV2_PN':
+                    HSK_DKU8_IDV2_PN = value
+                elif key == 'HSK_DKU8_IDV2_REV':
+                    HSK_DKU8_IDV2_REV = value
+                elif key == 'ELC000125_SN':
+                    ELC000125_SN = value
+                elif key == 'ELC000125_PN':
+                    ELC000125_PN = value
+                elif key == 'ELC000125_REV':
+                    ELC000125_REV = value
+                elif key == 'CPLD_RX_SN':
+                    CPLD_RX_SN = value
+                elif key == 'CPLD_RX_PN':
+                    CPLD_RX_PN = value
+                elif key == 'CPLD_RX_REV':
+                    CPLD_RX_REV = value
+                elif key == 'ELC000127_SN':
+                    ELC000127_SN = value
+                elif key == 'ELC000127_PN':
+                    ELC000127_PN = value
+                elif key == 'ELC000127_REV':
+                    ELC000127_REV = value
+                elif key == 'CPLD_TX_SN':
+                    CPLD_TX_SN = value
+                elif key == 'CPLD_TX_PN':
+                    CPLD_TX_PN = value
+                elif key == 'CPLD_TX_REV':
+                    CPLD_TX_REV = value
+                elif key == 'PIC_SN':
+                    PIC_SN = value
+                elif key == 'PIC_PN':
+                    PIC_PN = value
+                elif key == 'PIC_REV':
+                    PIC_REV = value
+                elif key == 'ELC000138_SN':
+                    ELC000138_SN = value
+                elif key == 'ELC000138_PN':
+                    ELC000138_PN = value
+                elif key == 'ELC000138_REV':
+                    ELC000138_REV = value
+                elif key == 'ST_SN':
+                    ST_SN = value
+                elif key == 'ST_PN':
+                    ST_PN = value
+                elif key == 'ST_REV':
+                    ST_REV = value
+                elif key == 'FLASH_SN':
+                    FLASH_SN = value
+                elif key == 'FLASH_PN':
+                    FLASH_PN = value
+                elif key == 'FLASH_REV':
+                    FLASH_REV = value
+                elif key == 'ELC134_SN':
+                    ELC134_SN = value
+                elif key == 'ELC134_PN':
+                    ELC134_PN = value
+                elif key == 'ELC134_REV':
+                    ELC134_REV = value
+                # print(key, value)
 
-        jabil_dict = self.sample_dictianary
-        jabil_dict['name'] = 'jabil_dict'
-        return jabil_dict
+        # print(f"test {HSK_DKU8_IDV2_PN}")
+        jabil_eco = {
+            'Name': 'jabil_eco',
+            'Date': datetime.now(),
+            'Serial_Number': HSK_DKU8_IDV2_SN,
+            'Part_Number': HSK_DKU8_IDV2_PN,
+            'Rev': HSK_DKU8_IDV2_REV,
+            'Children': [
+                {
+                    'Serial_Number': ELC000125_SN,
+                    'Part_Number': ELC000125_PN,
+                    'Rev': ELC000125_REV,
+                    'Children': [
+                        {
+                            'Serial_Number': CPLD_RX_SN,
+                            'Part_Number': CPLD_RX_PN,
+                            'Rev': CPLD_RX_REV,
+                            'Children': [],
+                        },
+                    ],
+                },
+                {
+                    'Serial_Number': ELC000127_SN,
+                    'Part_Number': ELC000127_PN,
+                    'Rev': ELC000127_REV,
+                    'Children': [
+                        {
+                            'Serial_Number': CPLD_TX_SN,
+                            'Part_Number': CPLD_TX_PN,
+                            'Rev': CPLD_TX_REV,
+                            'Children': [],
+                        },
+                        {
+                            'Serial_Number': PIC_SN,
+                            'Part_Number': PIC_PN,
+                            'Rev': PIC_REV,
+                            'Children': [],
+                        },
+                    ],
+                },
+                {
+                    'Serial_Number': ELC000138_SN,
+                    'Part_Number': ELC000138_PN,
+                    'Rev': ELC000138_REV,
+                    'Children': [
+                        {
+                            'Serial_Number': ST_SN,
+                            'Part_Number': ST_PN,
+                            'Rev': ST_REV,
+                            'Children': [],
+                        },
+                        {
+                            'Serial_Number': FLASH_SN,
+                            'Part_Number': FLASH_PN,
+                            'Rev': FLASH_REV,
+                            'Children': [],
+                        },
+                    ],
+                },
+                {
+                    'Serial_Number': ELC134_SN,
+                    'Part_Number': ELC134_PN,
+                    'Rev': ELC134_REV,
+                    'Children': [],
+                },
+            ],
+        }
+
+        self.db.upload_terminal_version_file_to_mongo(jabil_eco)
+        # print(jabil_eco)
+
+    def compare_ecos(self):
+        jabil_eco = self.db.jabil_eco_json('29200100000100')
+        if jabil_eco['Part_Number'] == self.hisky_eco['Part_Number']:
+            print("True")
+        else:
+            print('False')
+        jabil_eco_json = json.dumps(jabil_eco, sort_keys=True, default=str)
+        hisky_eco_json = json.dumps(self.hisky_eco, sort_keys=True, default=str)
+        print(jabil_eco_json == hisky_eco_json)
+        # pp.pprint(hisky_eco)
+        # pp.pprint(jabil_eco)
 
 
 if __name__ == "__main__":
@@ -323,25 +425,22 @@ if __name__ == "__main__":
     #     ],
     # }
 
-
     # pp.pprint(f"racheli_dict:{racheli_dict}")
 
     # commFunctions.updateSnum()
     # commFunctions.unitSerialnum
+    # db = MongoEcos()  # connect to mongodb
+    # hisky_eco = db.hisky_eco_json()
 
-    jabil_ecos = CreatJabilEcos()
-    jabilXML = jabil_ecos.GetAllLinkDataAndPropertyFromSerialNumber()
+    # jabil_ecos = GetJabilXML()
+    # jabilXML = jabil_ecos.GetAllLinkDataAndPropertyFromSerialNumber()
 
-    print(f"this is jabilXML: {jabilXML}")
-    try:
-        d = XmlToDataframe(jabilXML)
-        jabil_dict = d.create_jabil_dict()
+    # print(f"this is jabilXML: {jabilXML}")
 
-        # pp.pprint(f"racheli_dict after change:{jabil_dict}")
+    d = XmlToDataframe()
+    d.create_jabil_dict()
+    d.compare_ecos()
+    # pp.pprint(f"racheli_dict after change:{jabil_dict}")
 
-        db = UploadVersionJsonToMongo()  # connect to mpongodb
-
-        # db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
-        db.upload_terminal_version_file_to_mongo(jabil_dict)
-    except Exception as e:
-        print(f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
+    # db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
+    # db.upload_terminal_version_file_to_mongo(jabil_dict)

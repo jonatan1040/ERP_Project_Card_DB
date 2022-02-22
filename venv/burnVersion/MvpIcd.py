@@ -4,7 +4,7 @@ import threading
 
 
 class MvpIcd:
-    def __init__(self, host_ip="192.168.0.1"):
+    def __init__(self, host_ip="192.168.43.1"):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # for UDP
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
         self.sock.settimeout(10)

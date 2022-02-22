@@ -11,14 +11,14 @@ from Tests.commFunctions import *
 class ReceiveHubData:
     def __init__(self):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-        #print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
+        # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
         self.sock.settimeout(5)
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
         self.packet_size = 1500
         self.host = ''
-        self.port = 59710 # 59710
+        self.port = 59710  # 59710
         self.sock.bind((self.host, self.port))
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
@@ -59,15 +59,15 @@ class ReceiveHubData:
     def start_receiving(self):
         logging.info("Listening on udp %s:%s" % (self.host, self.port))
         # print("Listening on udp %s:%s" % (self.host, self.port))
-        #try:
-        while True:
-            (self.data, addr) = self.sock.recvfrom(self.packet_size)
-            logging.debug(f"(self.data, addr) is {self.data} , {addr}")
-            time.sleep(0.005)
-            yield [self.data, addr]
-        '''except:
+        try:
+            while True:
+                (self.data, addr) = self.sock.recvfrom(self.packet_size)
+                logging.debug(f"(self.data, addr) is {self.data} , {addr}")
+                time.sleep(0.005)
+                yield [self.data, addr]
+        except:
             time.sleep(2)
-            self.start_receiving()'''
+            self.start_receiving()
 
     def packet_into_strct(self, msgName):
         return unpack(self.strFormats[msgName], self.data)
@@ -80,7 +80,7 @@ class ReceiveHubData:
             logging.info(f"modemParamMsg length is {len(self.data)}")
             params_var = unpack(self.strFormats["modemParamMsg"], self.data)
             self.all_strck.modemParamMsg["opcode"] = params_var[0]
-            self.all_strck.modemParamMsg["modemSnr"] = params_var[1] / 16 # -------- textBox_EbN0_Graph
+            self.all_strck.modemParamMsg["modemSnr"] = params_var[1] / 16  # -------- textBox_EbN0_Graph
             self.all_strck.modemParamMsg["modemEstFreq"] = params_var[2]
             self.all_strck.modemParamMsg["modemSync"] = params_var[3]
             self.all_strck.modemParamMsg["modemEnN0Rem"] = params_var[4]
@@ -138,7 +138,7 @@ class ReceiveHubData:
             params_var = unpack(self.strFormats["ad9364OpRepMsg"], self.data)
 
             self.all_strck.ad9364OpRepMsg = {
-                "opcode" : params_var[0],
+                "opcode": params_var[0],
                 "ensm_mode1": params_var[1],
                 "ensm_mode2": params_var[2],
                 "ensm_mode3": params_var[3],
@@ -252,7 +252,7 @@ class ReceiveHubData:
                 "modemEstFreq": params_var[111],
                 "modemRegData": params_var[112],
                 "ver": params_var[113],
-                #"rev": params_var[114]
+                # "rev": params_var[114]
             }
             logging.info(self.all_strck.ad9364OpRepMsg)
 
@@ -474,7 +474,9 @@ class for_main:
     t = time.localtime()
     current_time = time.strftime("%H_%M_%S", t)
     log = logging.getLogger('start_receiving')
-    logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+    logging.basicConfig(
+        filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt",
+        level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
@@ -516,6 +518,3 @@ if __name__ == "__main__":
     t2 = threading.Thread(target=fm.send_packets, daemon=True)
     t2.start()
     time.sleep(3)
-
-
-
