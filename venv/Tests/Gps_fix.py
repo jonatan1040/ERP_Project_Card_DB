@@ -29,7 +29,7 @@ class gpsfix(allInitDefinitions):
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+            self.params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(self.params_file_path) as pf:
             self.parameters = json.load(pf)
@@ -47,6 +47,7 @@ class gpsfix(allInitDefinitions):
         ctime = time.time()
         try:
             for [data, addr] in self.rcvD.start_receiving():
+                print(f"(self.data, addr) is {self.data} , {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 if time.time() - ctime > 0.1:
                     self.update_gpsstat()
@@ -71,6 +72,7 @@ class gpsfix(allInitDefinitions):
             self.rcv_the_packets()
 
     def update_gpsstat(self):
+        print(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
         if self.ang_x is None or self.ang_y is None:
             print(f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
             # im.logger.log(logging.WARNING, f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")

@@ -1,0 +1,67 @@
+{
+'_id': ObjectId('6214b95640d100d8ed5b2060'),
+'Name': 'hisky_eco',
+'Children': [
+            {
+            'Serial_Number': 'null',
+            'Part_Number': 'ELC000125-V2',
+            'Rev': 'B',
+            'Children': [
+                        {
+                        'Serial_Number': 'null',
+                        'Part_Number': 'SWCHP131-RXU125V2.0',
+                        'Rev': 'A',
+                        'Children': []
+                        }
+                        ]
+            },
+            {
+            'Serial_Number': 'null',
+            'Part_Number': 'ELC000127-V2',
+            'Rev': 'B',
+            'Children': [
+                        {
+                        'Serial_Number': 'null',
+                        'Part_Number': 'SWCHP131-TXU127V2.0',
+                        'Rev': 'A',
+                        'Children': []
+                        },
+                        {
+                        'Serial_Number': 'null',
+                        'Part_Number': 'SWCHP284-TXU127V2A',
+                        'Rev': 'A',
+                        'Children': []
+                        }
+                        ]
+            },
+            {
+            'Serial_Number': 'null',
+            'Part_Number': 'ELC000138-V01',
+            'Rev': 'D',
+            'Children': [
+                        {
+                        'Serial_Number': 'null',
+                        'Part_Number': 'SWCHP038-DPS138',
+                        'Rev': 'A',
+                        'Children': []
+                        },
+                        {
+                        'Serial_Number': 'null',
+                        'Part_Number': 'SWCHP276-DPS138',
+                        'Rev': 'A',
+                        'Children': []
+                        }
+                        ]
+            },
+            {
+            'Serial_Number': 'null',
+            'Part_Number': 'ELC134-V1',
+            'Rev': 'C',
+            'Children': []
+            }
+            ],
+'Date': datetime.datetime(2022, 2, 22, 11, 40, 37, 161000),
+'Part_Number': 'HSK_DKU8_IDV2_',
+'Rev': '04',
+'Serial_Number': 'null'
+}

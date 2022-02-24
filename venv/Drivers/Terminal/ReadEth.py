@@ -24,7 +24,7 @@ class ReceiveHubData:
         self.Buf = self.myDatB.build_data_buffer()
 
     def send_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_host = "192.168.1.35"  # Host IP
+        self.udp_host = "192.168.1.5"  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum

@@ -17,14 +17,14 @@ class full_link(allInitDefinitions):
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+            self.params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(self.params_file_path) as pf:
             self.parameters = json.load(pf)
 
-        self.freq_tx = self.parameters["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
-        self.freq_rx = self.parameters["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
-        self.EbNo2Test =  self.parameters["cells"][2]["tests"][8]["full_link"]["EbNo_tested"]
+        self.freq_tx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_tx_tested"]
+        self.freq_rx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_rx_tested"]
+        self.EbNo2Test =  self.parameters["cells"][2]["tests"][10]["full_link"]["EbNo_tested"]
         self.dacval = self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
 
         self.full_linkStatus = full_linkStatus
@@ -161,9 +161,9 @@ class full_link(allInitDefinitions):
         checkWifi()
         # connectToHubWifi()
         time.sleep(3)
-        print("this is the uut_ip:" + str(self.parameters["cells"][0]["general_parameters"]["unit_ip"]))
-
-        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+        print("this is the uut_ip:" + str(self.parameters["cells"][0]["general_parameters"]["unit_wifip"]))
+        # self.parameters["cells"][0]["general_parameters"]["unit_ip"]
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
         print("this is the pingToUUT:" + str(pingToUUT))
         while pingToUUT == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
@@ -383,10 +383,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
             self.config_uut_ka()
 
         print(f"pingToUUT - {pingToUUT}")
@@ -509,10 +509,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
 
         print(f"pingToUUT - {pingToUUT}")
         im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
@@ -1547,7 +1547,7 @@ class full_link(allInitDefinitions):
         print("terminal part: ")
         #checkWifi()
         self.stop_terminal_thread = False
-        print("ping -" + {CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)})
+        print("ping -" + {CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)})
         time.sleep(1)
         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         t1.start()

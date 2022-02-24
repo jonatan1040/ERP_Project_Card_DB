@@ -13,7 +13,7 @@ class Wifi_Connection:
         self.hub_net_name = ''
         self.hub_net_exist = False
         self.iface = ''
-        with open('../TesterGUI/parameters.json') as pf:
+        with open('../TesterGUI/ku_configs.json') as pf:
             self.parameters = json.load(pf)
 
         self.pc_wifi = self.parameters["cells"][0]["general_parameters"]["wifi_computer"]

@@ -30,7 +30,7 @@ class p1db(allInitDefinitions):
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+            self.params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(self.params_file_path) as pf:
           self.parameters = json.load(pf)
@@ -487,6 +487,6 @@ class p1db(allInitDefinitions):
             self.me.saveTheWorkBookWithtimestamp()
 
 
-'''if __name__ == "__main__":
-    r = p1db()
-    r.activate()'''
+# if __name__ == "__main__":
+#     r = p1db()
+#     r.activate()

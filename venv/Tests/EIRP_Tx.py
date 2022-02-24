@@ -15,13 +15,15 @@ class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
         self.prodType = product_type
 
-        if product_type == "Ka":
+        if self.prodType == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
+        elif self.prodType == "Ku":
+            self.params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(self.params_file_path) as pf:
             self.parameters = json.load(pf)
+        print(f'EIRP self.parameters:{self.parameters}')
+        print(f'EIRP product_type:{self.prodType}')
 
         self.freq_s = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
         self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]

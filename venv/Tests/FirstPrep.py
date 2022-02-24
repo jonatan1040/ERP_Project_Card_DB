@@ -90,7 +90,6 @@ class firstPrep(allInitDefinitions):
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0: #sw
             self.unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1: #hw
-            print('****xxx****', self.rcvD.all_strck.PICReadWriteMsg["data"])
             self.stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
             self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
@@ -418,7 +417,7 @@ class firstPrep(allInitDefinitions):
         f2.write(f"<p>admin123</p><s>{unitSnumber}WF</s>")
         f2.close()
 
-    def activate(self, fpArgs):
+    def  activate(self, fpArgs):
         print(datetime.now())
         print(f"fpArgs in firstprep is {fpArgs}")
 
@@ -430,7 +429,7 @@ class firstPrep(allInitDefinitions):
         id_general = fpArgs[6]
         self.hw_version = fpArgs[8]
 
-        self.IsUnitStaticXL = True
+        # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
@@ -634,54 +633,54 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(cur_dict)
 
-        if self.stOrDy != 1 and self.hw_version == "V1":   # and product_type == "Ka"
-            print("temp test...")
-            im.logger.log(logging.INFO, "temp test...")
-            test_started_time = datetime.now()
-            self.ws1.append(["time", test_started_time])
-            self.ws1.append(["", "temp_test"])
+        # if self.stOrDy != 1 and self.hw_version == "V1":   # and product_type == "Ka"
+        print("temp test...")
+        im.logger.log(logging.INFO, "temp test...")
+        test_started_time = datetime.now()
+        self.ws1.append(["time", test_started_time])
+        self.ws1.append(["", "temp_test"])
 
-            self.volt_arr.clear()
-            self.curr_arr.clear()
-            self.runtime2empty.clear()
-            self.avgtime2full.clear()
-            self.bat_precent.clear()
-            self.bat_temp.clear()
-            self.digital_temp.clear()
-            self.rf_temp.clear()
+        self.volt_arr.clear()
+        self.curr_arr.clear()
+        self.runtime2empty.clear()
+        self.avgtime2full.clear()
+        self.bat_precent.clear()
+        self.bat_temp.clear()
+        self.digital_temp.clear()
+        self.rf_temp.clear()
 
-            tempt = self.temptest()
-            self.ws1.append(["temp test result: ", tempt])
-            # db
-            temp_dict = {
-                "date": datetime.now(),
-                "_id": id_general,
-                "start_time": test_started_time,
-                "temp_test":
-                    {
-                        "bat_status":
-                            {
-                                "valtage": self.volt_arr,
-                                "current": self.curr_arr,
-                                "runtime2empty": self.runtime2empty,
-                                "avgtime2full": self.avgtime2full,
-                                "batprecent": self.bat_precent,
-                                "battemp": self.bat_temp,
-                                "digitaltemp": self.digital_temp,
-                                "rftemp": self.rf_temp
-                            },
-                        "Temp Test result": tempt
-                    },
-                "end_time": datetime.now()
-            }
-            im.logger.log(logging.INFO, "saving to DB...")
-            col_name = self.collection_names[9]
-            mycol = self.mydb[col_name]
-            mycol.insert_one(temp_dict)
+        tempt = self.temptest()
+        self.ws1.append(["temp test result: ", tempt])
+        # db
+        temp_dict = {
+            "date": datetime.now(),
+            "_id": id_general,
+            "start_time": test_started_time,
+            "temp_test":
+                {
+                    "bat_status":
+                        {
+                            "valtage": self.volt_arr,
+                            "current": self.curr_arr,
+                            "runtime2empty": self.runtime2empty,
+                            "avgtime2full": self.avgtime2full,
+                            "batprecent": self.bat_precent,
+                            "battemp": self.bat_temp,
+                            "digitaltemp": self.digital_temp,
+                            "rftemp": self.rf_temp
+                        },
+                    "Temp Test result": tempt
+                },
+            "end_time": datetime.now()
+        }
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[9]
+        mycol = self.mydb[col_name]
+        mycol.insert_one(temp_dict)
 
-            self.ws1.append(["time", datetime.now()])
-            print(datetime.now())
-            im.logger.log(logging.INFO, datetime.now())
+        self.ws1.append(["time", datetime.now()])
+        print(datetime.now())
+        im.logger.log(logging.INFO, datetime.now())
 
         self.ws1.append(["", "temperature changes:"])
         print(f"temp change is: {self.temp_change}")
@@ -701,23 +700,24 @@ class firstPrep(allInitDefinitions):
                 "Rf temp": 0
             }
         }
-        if self.stOrDy != 1 and product_type == "Ka" and len(self.temp_change) > 3:
-            self.ws1.append(["after current consumption test:", "", "", "after temperature test:", "", ""])
-            self.ws1.append(["bat temp", "dig temp", "Rf temp", "bat temp", "dig temp", "Rf temp"])
-            # db
-            temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
-            temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
-            temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
-            temp_changes_dict['after temperature test']['bat temp'] = self.temp_change[3]
-            temp_changes_dict['after temperature test']['dig temp'] = self.temp_change[4]
-            temp_changes_dict['after temperature test']['Rf temp'] = self.temp_change[5]
-        else:
-            self.ws1.append(["after current consumption test:", ])
-            self.ws1.append(["bat temp", "dig temp", "Rf temp"])
-            # db
-            temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
-            temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
-            temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
+
+        # if self.stOrDy != 1 and product_type == "Ka" and len(self.temp_change) > 3:
+        self.ws1.append(["after current consumption test:", "", "", "after temperature test:", "", ""])
+        self.ws1.append(["bat temp", "dig temp", "Rf temp", "bat temp", "dig temp", "Rf temp"])
+        # db
+        temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
+        temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
+        temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
+        temp_changes_dict['after temperature test']['bat temp'] = self.temp_change[3]
+        temp_changes_dict['after temperature test']['dig temp'] = self.temp_change[4]
+        temp_changes_dict['after temperature test']['Rf temp'] = self.temp_change[5]
+        # else:
+        #     self.ws1.append(["after current consumption test:", ])
+        #     self.ws1.append(["bat temp", "dig temp", "Rf temp"])
+        #     # db
+        #     temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
+        #     temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
+        #     temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
         self.ws1.append(self.temp_change)
 
         im.logger.log(logging.INFO, "saving temp changes to DB...")
@@ -725,56 +725,58 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(temp_changes_dict)
 
-        stOrD = ""
-        print(f"this is the self.stOdy_Adr1: {self.stOdy_Adr1}")
-        if self.stOdy_Adr1 == 0:
-            stOrD = "Static"
-            self.ws1.append(["Pic Version", "static or dynamic", "pa In Volt", "pa Out Volt"])
-        elif self.stOdy_Adr1 == 1:
-            stOrD = "Dynamic_ka"
-            self.ws1.append(["Pic Version", "static or dynamic"])
-        elif self.stOdy_Adr1 == 2:
-            stOrD = "Dynamic_ku"
-            self.ws1.append(["Pic Version", "static or dynamic"])
+        print(f'self.stOdy_Adr1:{self.stOdy_Adr1}, self.unitVer_Adr0: {self.unitVer_Adr0}')
 
-        if self.stOrDy == 1: # user reports Static unit is under test
-            if self.stOdy_Adr1 != 0:
-                tkinter.messagebox.showwarning(title="Automation Wrning",
-                                               message="User reported static in GUI , but unit reports Dynamic !")
-        else:
-            if self.stOdy_Adr1 == 0:
-                tkinter.messagebox.showwarning(title="Automation Wrning",
-                                               message="User reported Dynamic in GUI , but unit reports Static !")
-
-        if self.IsUnitStaticXL:
-            if stOrD != "Static":
-                self.status.append(f"unit in excel is static, but in PIC reg 1: {self.stOdy_Adr1} is not compatible")
-        else:
-            if stOrD == "Static":
-                self.status.append(f"unit in excel is dynamic, but in PIC reg 1: {self.stOdy_Adr1} is not compatible")
-
-        im.logger.log(logging.INFO, f"unit identefied as ver {self.unitVer_Adr0}, type {self.stOdy_Adr1}")
-        print(logging.INFO, f"unit identefied as ver {self.unitVer_Adr0}, type {self.stOdy_Adr1}")
-        if product_type == "Ka":
-            if self.unitVer_Adr0 != 2 and self.unitVer_Adr0 != 3:
-                self.status.append("PIC version error (Ka, not 2 or 3) !")
-                im.logger.log(logging.INFO, "PIC version error (Ka, not 2 or 3) !")
-                raise PicVresionError(f"PIC version error Ka {self.unitVer_Adr0}")
-        elif product_type == "Ku":
-            if self.hw_version == "V1":
-                if self.unitVer_Adr0 != 3:
-                    self.status.append("PIC version error (Ku, not 3) !")
-                    im.logger.log(logging.INFO, "PIC version error (Ku, not 3) !")
-                    raise PicVresionError(f"PIC version error Ku {self.unitVer_Adr0}")
-            elif self.hw_version == "V2":
-                if self.unitVer_Adr0 != 0:
-                    self.status.append("PIC version error (Ku ver2, not 0) !")
-                    im.logger.log(logging.INFO, "PIC version error (Ku ver2, not 0) !")
-                    raise PicVresionError(f"PIC version error Ku ver2 {self.unitVer_Adr0} {self.stOdy_Adr1}")
-                if self.stOdy_Adr1 != 3:
-                    self.status.append("PIC version error (Ku ver2, not 3) !")
-                    im.logger.log(logging.INFO, "PIC version error (Ku ver2, not 3) !")
-                    raise PicVresionError(f"PIC version error Ku ver2 {self.unitVer_Adr0} {self.stOdy_Adr1}")
+        # stOrD = ""
+        # print(f"this is the self.stOdy_Adr1: {self.stOdy_Adr1}")
+        # if self.stOdy_Adr1 == 0:
+        #     stOrD = "Static"
+        #     self.ws1.append(["Pic Version", "static or dynamic", "pa In Volt", "pa Out Volt"])
+        # elif self.stOdy_Adr1 == 1:
+        #     stOrD = "Dynamic_ka"
+        #     self.ws1.append(["Pic Version", "static or dynamic"])
+        # elif self.stOdy_Adr1 == 2:
+        #     stOrD = "Dynamic_ku"
+        #     self.ws1.append(["Pic Version", "static or dynamic"])
+        #
+        # if self.stOrDy == 1: # user reports Static unit is under test
+        #     if self.stOdy_Adr1 != 0:
+        #         tkinter.messagebox.showwarning(title="Automation Wrning",
+        #                                        message="User reported static in GUI , but unit reports Dynamic !")
+        # else:
+        #     if self.stOdy_Adr1 == 0:
+        #         tkinter.messagebox.showwarning(title="Automation Wrning",
+        #                                        message="User reported Dynamic in GUI , but unit reports Static !")
+        #
+        # if self.IsUnitStaticXL:
+        #     if stOrD != "Static":
+        #         self.status.append(f"unit in excel is static, but in PIC reg 1: {self.stOdy_Adr1} is not compatible")
+        # else:
+        #     if stOrD == "Static":
+        #         self.status.append(f"unit in excel is dynamic, but in PIC reg 1: {self.stOdy_Adr1} is not compatible")
+        #
+        # im.logger.log(logging.INFO, f"unit identefied as ver {self.unitVer_Adr0}, type {self.stOdy_Adr1}")
+        # print(logging.INFO, f"unit identefied as ver {self.unitVer_Adr0}, type {self.stOdy_Adr1}")
+        # if product_type == "Ka":
+        #     if self.unitVer_Adr0 != 2 and self.unitVer_Adr0 != 3:
+        #         self.status.append("PIC version error (Ka, not 2 or 3) !")
+        #         im.logger.log(logging.INFO, "PIC version error (Ka, not 2 or 3) !")
+        #         raise PicVresionError(f"PIC version error Ka {self.unitVer_Adr0}")
+        # elif product_type == "Ku":
+        #     if self.hw_version == "V1":
+        #         if self.unitVer_Adr0 != 3:
+        #             self.status.append("PIC version error (Ku, not 3) !")
+        #             im.logger.log(logging.INFO, "PIC version error (Ku, not 3) !")
+        #             raise PicVresionError(f"PIC version error Ku {self.unitVer_Adr0}")
+        #     elif self.hw_version == "V2":
+        #         if self.unitVer_Adr0 != 0:
+        #             self.status.append("PIC version error (Ku ver2, not 0) !")
+        #             im.logger.log(logging.INFO, "PIC version error (Ku ver2, not 0) !")
+        #             raise PicVresionError(f"PIC version error Ku ver2 {self.unitVer_Adr0} {self.stOdy_Adr1}")
+        #         if self.stOdy_Adr1 != 3:
+        #             self.status.append("PIC version error (Ku ver2, not 3) !")
+        #             im.logger.log(logging.INFO, "PIC version error (Ku ver2, not 3) !")
+        #             raise PicVresionError(f"PIC version error Ku ver2 {self.unitVer_Adr0} {self.stOdy_Adr1}")
 
         if self.stOdy_Adr1 == 0:
             turn_tx_on()

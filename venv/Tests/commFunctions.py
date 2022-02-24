@@ -198,7 +198,7 @@ def checkWifi():
     # print("this is the productType:" + productType)
     print("this is the params_file_path for TERMINAL:" + params_file_path)
 
-    with open(params_file_path) as pf:
+    with open(f'{params_file_path}') as pf:
         parameters = json.load(pf)
 
     print("this is the parameters path:" + str(parameters))
@@ -252,14 +252,14 @@ def connectToHubWifi():
     with open(params_file_path) as pf:
         parameters = json.load(pf)
 
-    # with open(f'..{params_file_path}') as pf:
+    # with open(f'{params_file_path}') as pf:
     #     parameters = json.load(pf)
 
     hub_ip = parameters["cells"][0]["general_parameters"]["hub_ip"]
     print("this is the HUB-IP:" + hub_ip)
     print("this is the params_file_path for HUB:" + params_file_path)
 
-    # with open(f'..{params_file_path}') as pf:
+    # with open(f'{params_file_path}') as pf:
     #     parameters = json.load(pf)
     # uut_ip = '192.168.1.35'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
     a = CheckPingAllAngles(hub_ip, 3)
@@ -851,7 +851,7 @@ def make_a_sound():
 
 def find_calib(freq):
     global params_file_path
-    with open(f'..{params_file_path}') as pf:
+    with open(f'{params_file_path}') as pf:
         parameters = json.load(pf)
 
     # dictionary of freq and calib:
@@ -918,7 +918,7 @@ def turn_search_mode(stat=1):
 
 
 def find_tpc(freq=29000):
-    with open(f'..{params_file_path}') as pf:
+    with open(f'{params_file_path}') as pf:
         parameters = json.load(pf)
 
     # dictionary of freq and calib:

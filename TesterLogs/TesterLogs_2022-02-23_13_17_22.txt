@@ -1,0 +1,30 @@
+DEBUG:comtypes:CoInitializeEx(None, 2)
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1502
+INFO:root:a is 5
+INFO:root:b is 222
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1502
+INFO:root:a is 5
+INFO:root:b is 222
+INFO:root:[222, 173, 190, 239, 3, 0, 99, 255, 1, 101]
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+DEBUG:comtypes:Calling CoUnititialize()
+DEBUG:comtypes:CoUnititialize() done.

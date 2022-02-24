@@ -1,0 +1,924 @@
+DEBUG:comtypes:CoInitializeEx(None, 2)
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+DEBUG:matplotlib:matplotlib data path: C:\venv\hiskytester\lib\site-packages\matplotlib\mpl-data
+DEBUG:matplotlib:CONFIGDIR=C:\Users\3265883\.matplotlib
+DEBUG:matplotlib:matplotlib version 3.4.2
+DEBUG:matplotlib:interactive is False
+DEBUG:matplotlib:platform is win32
+DEBUG:matplotlib:loaded modules: ['sys', 'builtins', '_frozen_importlib', '_imp', '_thread', '_warnings', '_weakref', '_frozen_importlib_external', 'nt', '_io', 'marshal', 'winreg', 'time', 'zipimport', '_codecs', 'codecs', 'encodings.aliases', 'encodings', 'encodings.utf_8', '_signal', 'encodings.latin_1', '_abc', 'abc', 'io', '__main__', '_stat', 'stat', '_collections_abc', 'genericpath', 'ntpath', 'os.path', 'os', '_sitebuiltins', '_locale', '_bootlocale', 'encodings.cp1252', 'types', 'importlib._bootstrap', 'importlib._bootstrap_external', 'warnings', 'importlib', 'importlib.machinery', '_heapq', 'heapq', 'itertools', 'keyword', '_operator', 'operator', 'reprlib', '_collections', 'collections', 'collections.abc', '_functools', 'functools', 'contextlib', 'enum', '_sre', 'sre_constants', 'sre_parse', 'sre_compile', 'copyreg', 're', 'typing.io', 'typing.re', 'typing', 'importlib.abc', 'importlib.util', 'mpl_toolkits', 'pywin32_system32', 'pywin32_bootstrap', 'site', 'Tests', 'numbers', '_decimal', 'decimal', 'numpy._globals', 'numpy.__config__', '_json', 'json.scanner', 'json.decoder', 'json.encoder', 'json', 'numpy._version', 'posixpath', 'fnmatch', 'glob', '_ctypes', '_struct', 'struct', 'ctypes._endian', 'ctypes', 'numpy._distributor_init', 'numpy.version', 'textwrap', 'math', '_datetime', 'datetime', 'numpy.core._multiarray_umath', 'numpy.compat._inspect', 'errno', 'urllib', 'urllib.parse', 'pathlib', '_compat_pickle', '_pickle', 'pickle', 'numpy.compat.py3k', 'numpy.compat', 'numpy.core.overrides', 'numpy.core.multiarray', 'numpy.core.umath', 'numpy.core._string_helpers', 'numpy.core._dtype', 'numpy.core._type_aliases', 'numpy.core.numerictypes', 'numpy.core._exceptions', 'numpy.core._methods', 'numpy.core.fromnumeric', 'numpy.core.shape_base', 'numpy.core._ufunc_config', 'numpy.core.arrayprint', 'numpy.core._asarray', 'numpy.core.numeric', 'numpy.core.defchararray', 'numpy.core.records', 'numpy.core.memmap', 'numpy.core.function_base', 'numpy.core.machar', 'numpy.core.getlimits', 'numpy.core.einsumfunc', 'numpy.core._multiarray_tests', 'numpy.core._add_newdocs', 'signal', '_weakrefset', 'threading', 'msvcrt', '_winapi', 'subprocess', 'platform', '_socket', 'select', 'selectors', 'socket', 'numpy.core._add_newdocs_scalars', 'numpy.core._dtype_ctypes', '_ast', 'ast', 'numpy.core._internal', 'numpy._pytesttester', 'numpy.core', 'numpy.lib.mixins', 'numpy.lib.ufunclike', 'numpy.lib.type_check', 'numpy.lib.scimath', 'numpy.lib.stride_tricks', 'numpy.lib.twodim_base', 'numpy.linalg.lapack_lite', 'numpy.linalg._umath_linalg', 'numpy.linalg.linalg', 'numpy.linalg', 'numpy.matrixlib.defmatrix', 'numpy.matrixlib', 'numpy.lib.histograms', 'numpy.lib.function_base', 'numpy.lib.index_tricks', 'numpy.lib.nanfunctions', 'numpy.lib.shape_base', 'numpy.lib.polynomial', 'numpy.lib.utils', 'numpy.lib.arraysetops', 'weakref', 'numpy.lib.format', 'numpy.lib._datasource', 'numpy.lib._iotools', 'numpy.lib.npyio', 'numpy.lib.arrayterator', 'numpy.lib.arraypad', 'numpy.lib._version', 'numpy.lib', 'numpy.fft._pocketfft_internal', 'numpy.fft._pocketfft', 'numpy.fft.helper', 'numpy.fft', 'numpy.polynomial.polyutils', 'numpy.polynomial._polybase', 'numpy.polynomial.polynomial', 'numpy.polynomial.chebyshev', 'numpy.polynomial.legendre', 'numpy.polynomial.hermite', 'numpy.polynomial.hermite_e', 'numpy.polynomial.laguerre', 'numpy.polynomial', 'cython_runtime', '_cython_0_29_23', 'numpy.random._common', 'binascii', 'base64', '_hashlib', '_blake2', 'hashlib', 'hmac', '_bisect', 'bisect', '_random', '_sha512', 'random', 'secrets', 'numpy.random.bit_generator', 'numpy.random._bounded_integers', 'numpy.random._mt19937', 'numpy.random.mtrand', 'numpy.random._philox', 'numpy.random._pcg64', 'numpy.random._sfc64', 'numpy.random._generator', 'numpy.random._pickle', 'numpy.random', 'numpy.ctypeslib', '_opcode', 'opcode', 'dis', 'token', 'tokenize', 'linecache', 'inspect', 'numpy.ma.core', 'numpy.ma.extras', 'numpy.ma', 'numpy', 'openpyxl.compat.numbers', 'openpyxl.compat.strings', 'openpyxl.compat', 'lxml', '_cython_0_29_25', 'lxml._elementpath', 'zlib', '_compression', 'gzip', 'lxml.etree', 'openpyxl.xml', 'copy', 'openpyxl.worksheet', '_string', 'string', 'openpyxl.utils.exceptions', 'openpyxl.utils.cell', 'openpyxl.utils.formulas', 'openpyxl.utils', '__future__', 'jdcal', 'openpyxl.utils.datetime', 'openpyxl.descriptors.namespace', 'openpyxl.descriptors.base', 'xml', 'xml.etree', 'xml.etree.ElementPath', 'pyexpat.errors', 'pyexpat.model', 'pyexpat', '_elementtree', 'xml.etree.ElementTree', 'openpyxl.xml.constants', 'openpyxl.xml.functions', 'openpyxl.utils.indexed_list', 'openpyxl.descriptors.sequence', 'openpyxl.descriptors', 'openpyxl.descriptors.serialisable', 'openpyxl.styles.alignment', 'openpyxl.styles.colors', 'openpyxl.styles.borders', 'openpyxl.styles.fills', 'openpyxl.descriptors.nested', 'openpyxl.styles.fonts', 'openpyxl.styles.numbers', 'openpyxl.styles.protection', 'openpyxl.descriptors.excel', 'array', 'openpyxl.styles.cell_style', 'openpyxl.styles.named_styles', 'openpyxl.styles', 'openpyxl.styles.proxy', 'openpyxl.styles.builtins', 'openpyxl.styles.styleable', 'openpyxl.worksheet.hyperlink', 'openpyxl.cell.cell', 'openpyxl.cell.read_only', 'openpyxl.cell', 'openpyxl.styles.differential', 'openpyxl.formatting.rule', 'openpyxl.formatting', 'openpyxl.worksheet.cell_range', 'openpyxl.formatting.formatting', 'openpyxl.packaging', 'openpyxl.packaging.relationship', 'openpyxl.utils.escape', 'openpyxl.worksheet.header_footer', 'openpyxl.workbook.child', 'openpyxl.formula.tokenizer', 'openpyxl.formula', 'openpyxl.workbook.defined_name', 'openpyxl.formula.translate', 'openpyxl.worksheet.datavalidation', 'openpyxl.worksheet.page', 'openpyxl.utils.units', 'openpyxl.utils.bound_dictionary', 'openpyxl.worksheet.dimensions', 'openpyxl.utils.protection', 'openpyxl.worksheet.protection', 'openpyxl.worksheet.filters', 'openpyxl.worksheet.views', 'openpyxl.worksheet.merge', 'openpyxl.worksheet.properties', 'openpyxl.worksheet.pagebreak', 'openpyxl.worksheet.scenario', 'openpyxl.worksheet.related', 'openpyxl.worksheet.table', 'openpyxl.worksheet.worksheet', 'openpyxl.cell.text', 'openpyxl.worksheet._reader', 'openpyxl.worksheet._read_only', 'atexit', '_bz2', 'bz2', '_lzma', 'lzma', 'shutil', 'tempfile', 'openpyxl.comments.comments', 'openpyxl.comments', 'openpyxl.comments.author', 'openpyxl.comments.shape_writer', 'openpyxl.comments.comment_sheet', 'openpyxl.cell._writer', 'openpyxl.worksheet._writer', 'openpyxl.worksheet._write_only', 'openpyxl.worksheet.copier', 'openpyxl.writer', 'zipfile', 'openpyxl.drawing.drawing', 'openpyxl.drawing', 'PIL._version', 'PIL', 'traceback', 'logging', 'PIL.ImageMode', 'PIL.TiffTags', 'PIL._binary', 'PIL._util', 'PIL._imaging', 'PIL.Image', 'openpyxl.drawing.image', 'openpyxl.chart.layout', 'openpyxl.chart.picture', 'openpyxl.drawing.colors', 'openpyxl.drawing.effect', 'openpyxl.drawing.fill', 'openpyxl.drawing.line', 'openpyxl.drawing.geometry', 'openpyxl.chart.shapes', 'openpyxl.drawing.text', 'openpyxl.chart.data_source', 'openpyxl.chart.text', 'openpyxl.chart.error_bar', 'openpyxl.chart.marker', 'openpyxl.chart._3d', 'openpyxl.chart.legend', 'openpyxl.chart.reference', 'openpyxl.chart.label', 'openpyxl.chart.trendline', 'openpyxl.chart.series', 'openpyxl.chart.series_factory', 'openpyxl.chart.title', 'openpyxl.chart._chart', 'openpyxl.chart.descriptors', 'openpyxl.chart.axis', 'openpyxl.chart.area_chart', 'openpyxl.chart.bar_chart', 'openpyxl.chart.bubble_chart', 'openpyxl.chart.updown_bars', 'openpyxl.chart.line_chart', 'openpyxl.chart.pie_chart', 'openpyxl.chart.radar_chart', 'openpyxl.chart.scatter_chart', 'openpyxl.chart.stock_chart', 'openpyxl.chart.surface_chart', 'openpyxl.chart', 'openpyxl.drawing.xdr', 'openpyxl.drawing.properties', 'openpyxl.drawing.connector', 'openpyxl.drawing.picture', 'openpyxl.drawing.relation', 'openpyxl.drawing.graphic', 'openpyxl.drawing.spreadsheet_drawing', 'mimetypes', 'openpyxl.packaging.manifest', 'openpyxl.packaging.extended', 'openpyxl.styles.table', 'openpyxl.styles.stylesheet', 'openpyxl.workbook.external_reference', 'openpyxl.workbook.function_group', 'openpyxl.workbook.properties', 'openpyxl.workbook.protection', 'openpyxl.workbook.smart_tags', 'openpyxl.workbook.views', 'openpyxl.workbook.web', 'openpyxl.packaging.workbook', 'openpyxl.workbook._writer', 'openpyxl.writer.theme', 'openpyxl.writer.excel', 'openpyxl.worksheet.drawing', 'openpyxl.chartsheet.relation', 'openpyxl.chartsheet.properties', 'openpyxl.chartsheet.protection', 'openpyxl.chartsheet.views', 'openpyxl.chartsheet.custom', 'openpyxl.chartsheet.publish', 'openpyxl.chartsheet.chartsheet', 'openpyxl.chartsheet', 'openpyxl.packaging.core', 'openpyxl.workbook.workbook', 'openpyxl.workbook', 'openpyxl.reader', 'openpyxl.pivot', 'openpyxl.pivot.fields', 'openpyxl.pivot.table', 'openpyxl.reader.strings', 'openpyxl.workbook.external_link.external', 'openpyxl.workbook.external_link', 'openpyxl.pivot.cache', 'openpyxl.pivot.record', 'openpyxl.reader.workbook', 'openpyxl.chart.plotarea', 'openpyxl.chart.pivot', 'openpyxl.chart.print_settings', 'openpyxl.chart.chartspace', 'openpyxl.chart.reader', 'openpyxl.reader.drawings', 'openpyxl.reader.excel', 'openpyxl._constants', 'openpyxl', 'Drivers', '_tkinter', 'tkinter.constants', 'tkinter', 'tkinter.commondialog', 'tkinter.messagebox', 'usb._version', 'usb._interop', 'usb._debug', 'usb.util', 'usb._objfinalizer', 'usb._lookup', 'usb.core', 'usb.control', 'usb.legacy', 'usb', 'Drivers.RUDAT_USB', 'TesterGUI', 'TesterGUI.init_gui', 'TesterGUI.ExAbilities', 'TesterGUI.ExAbilities.popMod', 'TesterGUI.ExAbilities.guiPopupEx', 'Drivers.DigAtt64bit', 'serial.serialutil', 'ctypes.wintypes', 'serial.win32', 'serial.serialwin32', 'serial', 'Drivers.StepEngineCtrl', '_csv', 'csv', 'email', 'configparser', 'importlib.metadata', 'typing_extensions', 'pyvisa.constants', 'pyvisa.typing', 'pyvisa.util', 'pyvisa.errors', 'pkgutil', 'pyvisa.attributes', 'dataclasses', 'pyvisa.rname', 'pyvisa.highlevel', 'pyvisa.events', 'pyvisa.resources.resource', 'pyvisa.resources.registerbased', 'pyvisa.resources.firewire', 'pyvisa.resources.messagebased', 'pyvisa.resources.gpib', 'pyvisa.resources.pxi', 'pyvisa.resources.serial', 'pyvisa.resources.tcpip', 'pyvisa.resources.usb', 'pyvisa.resources.vxi', 'pyvisa.resources', 'email.errors', 'email.quoprimime', 'email.base64mime', 'quopri', 'email.encoders', 'email.charset', 'email.header', 'locale', 'calendar', 'email._parseaddr', 'email.utils', 'email._policybase', 'email.feedparser', 'email.parser', 'uu', 'email._encoded_words', 'email.iterators', 'email.message', 'pyvisa', 'Drivers.SigGenCtrl', 'pywifi.const', 'pywifi.profile', 'comtypes.patcher', 'comtypes.GUID', 'comtypes.hresult', 'comtypes.npsupport', 'comtypes._safearray', 'comtypes.safearray', 'comtypes.automation', 'comtypes.errorinfo', 'comtypes.typeinfo', 'comtypes._comobject', 'comtypes._meta', 'comtypes', 'pywifi._wifiutil_win', 'pywifi.iface', 'pywifi.wifi', 'pywifi', 'Drivers.ConnectToWifi', 'Drivers.Terminal', 'Drivers.Terminal.iCDs', 'Drivers.Terminal.terminalStrucks', 'Drivers.Terminal.CreateHeader', 'Drivers.Terminal.buildBuf', 'Drivers.Terminal.SendMsg', 'Drivers.Terminal.buildDataBuf', 'Drivers.Terminal.SendDataMsg', 'Drivers.PowerSuplyGPD', 'Drivers.RelayDriver', '_uuid', 'uuid', 'bson.py3compat', 'bson.binary', 'bson.code', 'bson.codec_options', 'bson.son', 'bson.dbref', 'bson.decimal128', 'bson.errors', 'bson.int64', 'bson.max_key', 'bson.min_key', 'bson.tz_util', 'bson.objectid', 'bson.regex', 'bson.timestamp', 'bson._cbson', 'bson', 'bson.raw_bson', '_ssl', 'ssl', 'pymongo.errors', 'pymongo.auth_aws', 'unicodedata', 'stringprep', 'pymongo.saslprep', 'pymongo.auth', 'pymongo.helpers', 'pymongo.monitoring', 'pymongo.compression_support', 'pymongo.driver_info', 'pymongo.encryption_options', 'pymongo.read_concern', 'pymongo.server_type', 'pymongo.max_staleness_selectors', 'pymongo.server_selectors', 'pymongo.read_preferences', 'ipaddress', 'pymongo.ssl_context', 'importlib._common', 'importlib.resources', 'certifi.core', 'certifi', 'pymongo.ssl_support', 'pymongo.write_concern', 'pymongo.common', 'pymongo._cmessage', 'pymongo.message', 'pymongo.collation', 'pymongo.aggregation', 'pymongo.monotonic', 'pymongo.client_session', 'pymongo.bulk', 'pymongo.command_cursor', 'pymongo.change_stream', 'pymongo.cursor', 'pymongo.operations', 'pymongo.results', 'pymongo.collection', 'pymongo.son_manipulator', 'pymongo.database', 'pymongo.periodic_executor', 'dns.version', 'dns', 'dns.exception', 'dns.flags', 'dns.ipv4', 'dns.ipv6', 'dns.inet', 'encodings.idna', 'idna.package_data', 'idna.idnadata', 'idna.intranges', 'idna.core', 'idna', '_contextvars', 'contextvars', 'dns._immutable_ctx', 'dns.immutable', 'dns.name', 'dns.wire', 'dns.enum', 'dns.rdataclass', 'dns.rdatatype', 'dns.ttl', 'dns.tokenizer', 'dns.rdata', 'dns.edns', 'dns.opcode', 'dns.entropy', 'dns.rcode', 'dns.set', 'dns.rdataset', 'dns.tsig', 'dns.renderer', 'dns.rrset', 'dns.rdtypes', 'dns.rdtypes.ANY', 'dns.rdtypes.ANY.OPT', 'dns.rdtypes.ANY.TSIG', 'dns.message', 'dns.serial', 'dns.node', 'dns.rdtypes.ANY.SOA', 'dns.rdtypes.ANY.ZONEMD', 'dns.transaction', 'dns.grange', 'dns.zonefile', 'dns.zone', 'dns.xfr', 'urllib3.packages', 'urllib3.packages.six', 'urllib3.packages.six.moves', 'http', 'http.client', 'urllib3.packages.six.moves.http_client', 'urllib3.exceptions', 'urllib3._version', 'urllib3.contrib', 'urllib3.contrib._appengine_environ', 'urllib3.util.wait', 'urllib3.util.connection', 'urllib3.util.request', 'urllib3.util.response', 'urllib3.util.retry', 'urllib3.util.url', 'urllib3.util.ssltransport', 'urllib3.util.ssl_', 'urllib3.util.timeout', 'urllib3.util', 'urllib3.util.proxy', 'urllib3._collections', 'urllib3.util.ssl_match_hostname', 'urllib3.connection', '_queue', 'queue', 'urllib3.fields', 'urllib3.filepost', 'urllib3.packages.six.moves.urllib', 'urllib3.packages.six.moves.urllib.parse', 'urllib3.request', 'urllib3.response', 'urllib3.util.queue', 'urllib3.connectionpool', 'urllib3.poolmanager', 'urllib3', 'charset_normalizer.assets', 'charset_normalizer.constant', '_multibytecodec', 'charset_normalizer.utils', 'charset_normalizer.md', 'charset_normalizer.models', 'charset_normalizer.cd', 'charset_normalizer.api', 'charset_normalizer.legacy', 'charset_normalizer.version', 'charset_normalizer', 'urllib.response', 'urllib.error', 'nturl2path', 'urllib.request', 'http.cookiejar', 'http.cookies', 'requests.compat', 'requests.exceptions', 'requests.__version__', 'requests.certs', 'requests._internal_utils', 'requests.cookies', 'requests.structures', 'requests.utils', 'requests.packages.urllib3.packages', 'requests.packages.urllib3.packages.six', 'requests.packages.urllib3.packages.six.moves', 'requests.packages.urllib3.packages.six.moves.http_client', 'requests.packages.urllib3.exceptions', 'requests.packages.urllib3._version', 'requests.packages.urllib3.contrib', 'requests.packages.urllib3.contrib._appengine_environ', 'requests.packages.urllib3.util.wait', 'requests.packages.urllib3.util.connection', 'requests.packages.urllib3.util.request', 'requests.packages.urllib3.util.response', 'requests.packages.urllib3.util.retry', 'requests.packages.urllib3.util.url', 'requests.packages.urllib3.util.ssltransport', 'requests.packages.urllib3.util.ssl_', 'requests.packages.urllib3.util.timeout', 'requests.packages.urllib3.util', 'requests.packages.urllib3.util.proxy', 'requests.packages.urllib3._collections', 'requests.packages.urllib3.util.ssl_match_hostname', 'requests.packages.urllib3.connection', 'requests.packages.urllib3.fields', 'requests.packages.urllib3.filepost', 'requests.packages.urllib3.packages.six.moves.urllib', 'requests.packages.urllib3.packages.six.moves.urllib.parse', 'requests.packages.urllib3.request', 'requests.packages.urllib3.response', 'requests.packages.urllib3.util.queue', 'requests.packages.urllib3.connectionpool', 'requests.packages.urllib3.poolmanager', 'requests.packages.urllib3', 'requests.packages.idna.package_data', 'requests.packages.idna.idnadata', 'requests.packages.idna.intranges', 'requests.packages.idna.core', 'requests.packages.idna', 'requests.packages.chardet', 'requests.packages', 'requests.hooks', 'requests.auth', 'requests.status_codes', 'requests.models', 'requests.adapters', 'requests.sessions', 'requests.api', 'requests', 'dns.query', 'dns.reversename', '_win32sysloader', 'sysconfig', 'pywintypes', 'pythoncom', 'win32api', 'win32com.gen_py', 'win32com', 'winerror', 'win32com.client.build', 'win32com.client.dynamic', 'win32com.client.CLSIDToClass', 'win32com.client.gencache', 'win32com.client', 'wmi', 'dns.win32util', 'dns.resolver', 'pymongo.srv_resolver', 'pymongo.uri_parser', 'pymongo.thread_util', 'pymongo.ismaster', 'pymongo.socket_checker', 'pymongo.network', 'pymongo.ssl_match_hostname', 'pymongo.pool', 'pymongo.client_options', 'pymongo.cursor_manager', 'pymongo.server_description', 'pymongo.topology_description', 'pymongo.monitor', 'pymongo.response', 'pymongo.server', 'pymongo.topology', 'pymongo.settings', 'pymongo.mongo_client', 'pymongo.mongo_replica_set_client', 'pymongo', 'Tests.commFunctions', 'tkinter.ttk', 'tkinter.scrolledtext', 'TesterGUI.tooltipModule', 'Tests.all_tests', 'gc', 'trace', 'Drivers.ThreadWTrace', 'Tests.all_init', 'Drivers.ExcelCtrl', 'Drivers.Terminal.ReadEthData', 'Drivers.Terminal.ReadEth', 'Drivers.Spectrum_bb60c', 'matplotlib', 'distutils', 'distutils.version', 'pprint', 'matplotlib._api.deprecation', 'matplotlib._api', 'shlex', 'matplotlib._c_internal_utils', 'matplotlib.cbook', 'matplotlib.docstring', 'matplotlib._animation_data', 'matplotlib.animation', 'PIL.ImageChops', 'PIL.ImageFile', 'PIL.GimpGradientFile', 'PIL.GimpPaletteFile', 'PIL.ImageColor', 'PIL.PaletteFile', 'PIL.ImagePalette', 'PIL.ImageSequence', 'PIL.PngImagePlugin', 'matplotlib._path', 'matplotlib.bezier', 'matplotlib.path', 'matplotlib.transforms', 'matplotlib.ticker', 'matplotlib.scale', 'matplotlib._color_data', 'matplotlib.colors', 'pyparsing', 'matplotlib.fontconfig_pattern', 'matplotlib._enums', 'six', 'six.moves', 'cycler', 'matplotlib.rcsetup', 'matplotlib._version', 'matplotlib.ft2font', 'dateutil._version', 'dateutil', 'kiwisolver', 'dateutil._common', 'dateutil.rrule', 'dateutil.relativedelta', 'dateutil.tz._common', 'dateutil.tz._factories', 'dateutil.tz.win', 'dateutil.tz.tz', 'dateutil.tz', 'dateutil.parser._parser', 'dateutil.parser.isoparser', 'dateutil.parser', 'matplotlib.units', 'matplotlib.dates']
+DEBUG:matplotlib:CACHEDIR=C:\Users\3265883\.matplotlib
+DEBUG:matplotlib.font_manager:Using fontManager instance from C:\Users\3265883\.matplotlib\fontlist-v330.json
+DEBUG:matplotlib.pyplot:Loaded backend tkagg version unknown.
+DEBUG:matplotlib.pyplot:Loaded backend TkAgg version unknown.
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1502
+INFO:root:a is 5
+INFO:root:b is 222
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1502
+INFO:root:a is 5
+INFO:root:b is 222
+INFO:root:[222, 173, 190, 239, 3, 0, 99, 255, 1, 101]
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:start_gui:Doing initial tester reset...
+INFO:root:checksum is:  997
+INFO:root:a is 3
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 143, 29, 1, 0, 229]
+INFO:start_gui:Sending reset to tester card...
+INFO:start_gui:Starting the test...
+INFO:start_gui:testType system, tester name tester, product type Ku product 2, HW version V1
+INFO:root:checksum is:  997
+INFO:root:a is 3
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 143, 29, 1, 0, 229]
+DEBUG:pyvisa:No visa library specified, trying to find alternatives.
+DEBUG:pyvisa:Environment variable PYVISA_LIBRARY is unset.
+DEBUG:pyvisa:No user defined configuration
+DEBUG:pyvisa:Automatically found library files: [None, None, None, None, None]
+DEBUG:pyvisa:No user defined library files
+DEBUG:pyvisa:Did not find IVI binary
+DEBUG:pyvisa:SerialSession was correctly imported.
+DEBUG:pyvisa:USBSession and USBRawSession were correctly imported.
+DEBUG:pyvisa:TCPIPSession was correctly imported.
+DEBUG:pyvisa:GPIBSession was not imported No module named 'gpib'.
+DEBUG:pyvisa:pyvisa-py is available.
+DEBUG:pyvisa:Created library wrapper for py
+DEBUG:pyvisa:Created ResourceManager with session 2373131
+DEBUG:pyvisa:TCPIP0::localhost::5025::SOCKET - opening ...
+DEBUG:pyvisa:TCPIP0::localhost::5025::SOCKET - is open with session 6785298
+INFO:root:turning Tx on...
+INFO:start_gui:turning tx on...
+INFO:root:checksum is:  997
+INFO:root:a is 3
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 167, 4, 2, 229]
+INFO:root:checksum is:  997
+INFO:root:a is 3
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 167, 4, 2, 229]
+INFO:root:checksum is:  1243
+INFO:root:a is 4
+INFO:root:b is 219
+INFO:root:[222, 173, 190, 239, 170, 0, 4, 236, 9, 219]
+INFO:root:checksum is:  1384
+INFO:root:a is 5
+INFO:root:b is 104
+INFO:root:[222, 173, 190, 239, 159, 0, 113, 0, 0, 0, 243, 45, 0, 0, 104]
+INFO:root:configuring the excel...
+INFO:start_gui:starts at 2022-02-22 19:20:44.017708
+INFO:root:starts at 2022-02-22 19:20:44.017708
+INFO:root:Listening on udp :10088
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:checksum is:  1469
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:a is 5
+INFO:root:b is 189
+INFO:root:[222, 173, 190, 239, 160, 0, 0, 0, 0, 0, 0, 219, 202, 64, 189]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 46, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1012
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 3
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78693389892578, 'imuPitch': 79.59381103515625, 'imuYaw': 236.75643920898438, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36029052734375, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 235.4354248046875, 'intPitch': -80.91461944580078, 'intRoll': -89.78693389892578, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061726888020836, 'nsIndicator': b'N', 'longitude': 77.53735351562499, 'ewIndicator': b'W', 'altitude': 208.08099365234375, 'angHor': 79.0, 'angVer': -65.0, 'angEl': -12.303473472595215, 'angAz': 50.55297088623047, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 5, 'dummy4': 16, 'dummy5': 350, 'dummy6': -2100, 'dummy7': -490, 'dummy8': 2, 'dummy9': 992, 'dummy10': 1, 'dummy11': 490, 'dummy12': -1330}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 3
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78693389892578, 'imuPitch': 80.91461944580078, 'imuYaw': 235.4354248046875, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36038208007812, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:dynPointParamMsg length is 158
+INFO:root:a is 4
+INFO:root:{'opcode': 206, 'intYaw': 234.61148071289062, 'intPitch': -81.74405670166016, 'intRoll': -89.77971649169922, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061726888020836, 'nsIndicator': b'N', 'longitude': 77.53735351562499, 'ewIndicator': b'W', 'altitude': 208.08099365234375, 'angHor': 86.0, 'angVer': -65.0, 'angEl': -17.800739288330078, 'angAz': 52.917503356933594, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 5, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 3, 'dummy9': 992, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1400}
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70458984375, 'nsIndicator': b'N', 'longitude': 7732.24462890625, 'ewIndicator': b'W', 'altitude': 208.2740020751953}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70458984375, 'nsIndicator': b'N', 'longitude': 7732.24462890625, 'ewIndicator': b'W', 'altitude': 208.2740020751953}
+INFO:root:modemParamMsg length is 14
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 24}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 46, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.77971649169922, 'imuPitch': 81.74405670166016, 'imuYaw': 234.61148071289062, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36611938476562, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.7205047607422, 'intPitch': -82.63297271728516, 'intRoll': -89.78511047363281, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061743164062506, 'nsIndicator': b'N', 'longitude': 77.53741048177082, 'ewIndicator': b'W', 'altitude': 208.2740020751953, 'angHor': 95.0, 'angVer': -62.0, 'angEl': -23.441614151000977, 'angAz': 56.87026596069336, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 6, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -420, 'dummy8': 5, 'dummy9': 993, 'dummy10': -1, 'dummy11': 700, 'dummy12': -1330}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1002
+INFO:root:a is 3
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 178, 0, 0, 0, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78511047363281, 'imuPitch': 82.63297271728516, 'imuYaw': 233.7205047607422, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36444091796875, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 234.29046630859375, 'intPitch': -82.06886291503906, 'intRoll': -89.79064178466797, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061743164062506, 'nsIndicator': b'N', 'longitude': 77.53741048177082, 'ewIndicator': b'W', 'altitude': 208.2740020751953, 'angHor': 106.0, 'angVer': -57.0, 'angEl': -30.353647232055664, 'angAz': 61.73148727416992, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 6, 'dummy4': 14, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -560, 'dummy8': 3, 'dummy9': 993, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1400}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70556640625, 'nsIndicator': b'N', 'longitude': 7732.248046875, 'ewIndicator': b'W', 'altitude': 207.8350067138672}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70556640625, 'nsIndicator': b'N', 'longitude': 7732.248046875, 'ewIndicator': b'W', 'altitude': 207.8350067138672}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 24}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.79064178466797, 'imuPitch': 82.06886291503906, 'imuYaw': 234.29046630859375, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36952209472656, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 234.48138427734375, 'intPitch': -81.88262939453125, 'intRoll': -89.78150177001953, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06175944010417, 'nsIndicator': b'N', 'longitude': 77.53746744791665, 'ewIndicator': b'W', 'altitude': 207.8350067138672, 'angHor': 115.0, 'angVer': -47.0, 'angEl': -34.23365783691406, 'angAz': 67.77037811279297, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 7, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -560, 'dummy8': 4, 'dummy9': 992, 'dummy10': 1, 'dummy11': 700, 'dummy12': -1400}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78150177001953, 'imuPitch': 81.88262939453125, 'imuYaw': 234.48138427734375, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.37472534179688, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 234.814453125, 'intPitch': -81.5483169555664, 'intRoll': -89.7842025756836, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06175944010417, 'nsIndicator': b'N', 'longitude': 77.53746744791665, 'ewIndicator': b'W', 'altitude': 207.8350067138672, 'angHor': 122.0, 'angVer': -35.0, 'angEl': -36.92123794555664, 'angAz': 73.99259185791016, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 6, 'dummy4': 16, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 4, 'dummy9': 992, 'dummy10': 1, 'dummy11': 700, 'dummy12': -1400}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70703125, 'nsIndicator': b'N', 'longitude': 7732.2509765625, 'ewIndicator': b'W', 'altitude': 207.7469940185547}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70703125, 'nsIndicator': b'N', 'longitude': 7732.2509765625, 'ewIndicator': b'W', 'altitude': 207.7469940185547}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 24}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.7842025756836, 'imuPitch': 81.5483169555664, 'imuYaw': 234.814453125, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.37356567382812, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.75393676757812, 'intPitch': -82.60706329345703, 'intRoll': -89.78511047363281, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06178385416667, 'nsIndicator': b'N', 'longitude': 77.53751627604166, 'ewIndicator': b'W', 'altitude': 207.7469940185547, 'angHor': 127.0, 'angVer': -21.0, 'angEl': -38.72451400756836, 'angAz': 80.61085510253906, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 6, 'dummy4': 17, 'dummy5': 280, 'dummy6': -1960, 'dummy7': -490, 'dummy8': 4, 'dummy9': 993, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1400}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78511047363281, 'imuPitch': 82.60706329345703, 'imuYaw': 233.75393676757812, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.37098693847656, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.64263916015625, 'intPitch': -82.71509552001953, 'intRoll': -89.7788314819336, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06178385416667, 'nsIndicator': b'N', 'longitude': 77.53751627604166, 'ewIndicator': b'W', 'altitude': 207.7469940185547, 'angHor': 130.0, 'angVer': -0.0, 'angEl': -40.000038146972656, 'angAz': 89.9559326171875, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 7, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 5, 'dummy9': 992, 'dummy10': 0, 'dummy11': 700, 'dummy12': -1400}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.7080078125, 'nsIndicator': b'N', 'longitude': 7732.25439453125, 'ewIndicator': b'W', 'altitude': 208.1719970703125}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.7080078125, 'nsIndicator': b'N', 'longitude': 7732.25439453125, 'ewIndicator': b'W', 'altitude': 208.1719970703125}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1007
+INFO:root:a is 3
+INFO:root:b is 239
+INFO:root:[222, 173, 190, 239, 183, 0, 0, 0, 0, 239]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 23}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.7788314819336, 'imuPitch': 82.71509552001953, 'imuYaw': 233.64263916015625, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36790466308594, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 232.93551635742188, 'intPitch': -83.42399597167969, 'intRoll': -89.77794647216797, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06180013020834, 'nsIndicator': b'N', 'longitude': 77.53757324218748, 'ewIndicator': b'W', 'altitude': 208.1719970703125, 'angHor': 128.0, 'angVer': 19.0, 'angEl': -39.40247344970703, 'angAz': 98.44319152832031, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 6, 'dummy4': 15, 'dummy5': 280, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 3, 'dummy9': 991, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1400}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.77794647216797, 'imuPitch': 83.42399597167969, 'imuYaw': 232.93551635742188, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36936950683594, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.21128845214844, 'intPitch': -83.1436996459961, 'intRoll': -89.77971649169922, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06180013020834, 'nsIndicator': b'N', 'longitude': 77.53757324218748, 'ewIndicator': b'W', 'altitude': 208.1719970703125, 'angHor': 123.0, 'angVer': 34.0, 'angEl': -37.612693786621094, 'angAz': 105.45201110839844, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 4, 'dummy4': 13, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 3, 'dummy9': 992, 'dummy10': 0, 'dummy11': 700, 'dummy12': -1330}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.708984375, 'nsIndicator': b'N', 'longitude': 7732.2578125, 'ewIndicator': b'W', 'altitude': 208.78799438476562}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.708984375, 'nsIndicator': b'N', 'longitude': 7732.2578125, 'ewIndicator': b'W', 'altitude': 208.78799438476562}
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 23}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.77971649169922, 'imuPitch': 83.1436996459961, 'imuYaw': 233.21128845214844, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36566162109375, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1358
+INFO:root:a is 5
+INFO:root:b is 78
+INFO:root:[222, 173, 190, 239, 166, 1, 0, 0, 0, 0, 0, 82, 220, 64, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 78]
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.8907012939453, 'intPitch': -82.46773529052734, 'intRoll': -89.7788314819336, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06181640625, 'nsIndicator': b'N', 'longitude': 77.53763020833331, 'ewIndicator': b'W', 'altitude': 208.78799438476562, 'angHor': 113.0, 'angVer': 51.0, 'angEl': -33.975807189941406, 'angAz': 114.29096221923828, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 6, 'dummy4': 16, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 4, 'dummy9': 992, 'dummy10': 0, 'dummy11': 700, 'dummy12': -1330}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 4
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1012
+INFO:root:pointAntMsg length is 59
+INFO:root:a is 3
+INFO:root:{'opcode': 201, 'imuRoll': -89.7788314819336, 'imuPitch': 82.46773529052734, 'imuYaw': 233.8907012939453, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36868286132812, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 232.25474548339844, 'intPitch': -84.10125732421875, 'intRoll': -89.78329467773438, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06181640625, 'nsIndicator': b'N', 'longitude': 77.53763020833331, 'ewIndicator': b'W', 'altitude': 208.78799438476562, 'angHor': 103.0, 'angVer': 59.0, 'angEl': -28.701305389404297, 'angAz': 119.80475616455078, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 5, 'dummy4': 16, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 4, 'dummy9': 992, 'dummy10': 1, 'dummy11': 700, 'dummy12': -1330}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70947265625, 'nsIndicator': b'N', 'longitude': 7732.26123046875, 'ewIndicator': b'W', 'altitude': 209.80599975585938}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.70947265625, 'nsIndicator': b'N', 'longitude': 7732.26123046875, 'ewIndicator': b'W', 'altitude': 209.80599975585938}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 23}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:start_gui:turning tx on...
+INFO:root:gpsMsgMsg length is 13
+INFO:root:checksum is:  997
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:a is 3
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 167, 4, 2, 229]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78329467773438, 'imuPitch': 84.10125732421875, 'imuYaw': 232.25474548339844, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36639404296875, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 232.94239807128906, 'intPitch': -83.41487121582031, 'intRoll': -89.79064178466797, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061824544270834, 'nsIndicator': b'N', 'longitude': 77.53768717447915, 'ewIndicator': b'W', 'altitude': 209.80599975585938, 'angHor': 95.0, 'angVer': 64.0, 'angEl': -24.546934127807617, 'angAz': 123.96752166748047, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 7, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 4, 'dummy9': 993, 'dummy10': 1, 'dummy11': 700, 'dummy12': -1400}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1012
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 3
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:batParamRep length is 35
+INFO:root:(222, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 52)
+INFO:root:{'opcode': 222, 'tempK': 5, 'voltage': 5, 'current': 5, 'avgCurrent': 5, 'remainingCapacity': 5, 'fullChargeCapacity': 5, 'runTimeToEmpty': 5, 'avgTimeToEmpty': 5, 'avgTimeToFull': 5, 'chargingCurrent': 5, 'chargingVoltage': 5, 'batteryStatus': 5, 'designCapacity': 5, 'cellVoltage3': 5, 'cellVoltage2': 5, 'cellVoltage1': 5, 'digTemp': 52}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.79064178466797, 'imuPitch': 83.41487121582031, 'imuYaw': 232.94239807128906, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36766052246094, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 234.2393798828125, 'intPitch': -82.11306762695312, 'intRoll': -89.78601837158203, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.061824544270834, 'nsIndicator': b'N', 'longitude': 77.53768717447915, 'ewIndicator': b'W', 'altitude': 209.80599975585938, 'angHor': 87.0, 'angVer': 66.0, 'angEl': -19.201648712158203, 'angAz': 127.18470764160156, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 6, 'dummy4': 16, 'dummy5': 350, 'dummy6': -1820, 'dummy7': -490, 'dummy8': 5, 'dummy9': 991, 'dummy10': 1, 'dummy11': 700, 'dummy12': -1400}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.7099609375, 'nsIndicator': b'N', 'longitude': 7732.26513671875, 'ewIndicator': b'W', 'altitude': 210.24200439453125}
+INFO:root:gpsMsgMsg length is 29
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 1, 'status': 1, 'latitude': 4303.7099609375, 'nsIndicator': b'N', 'longitude': 7732.26513671875, 'ewIndicator': b'W', 'altitude': 210.24200439453125}
+INFO:root:checksum is:  1178
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 4
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  997
+INFO:root:modemParamMsg length is 14
+INFO:root:a is 3
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:b is 229
+INFO:root:[222, 173, 190, 239, 167, 4, 2, 229]
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 1, 'satInView': 10, 'satPos1': 10, 'satPos2': 2, 'satPos3': 4, 'satPos4': 12, 'satSnr1': 24, 'satSnr2': 24, 'satSnr3': 23, 'satSnr4': 23}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:modemParamMsg length is 14
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 2, 'satInView': 10, 'satPos1': 17, 'satPos2': 5, 'satPos3': 25, 'satPos4': 13, 'satSnr1': 23, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:gpsMsgMsg length is 13
+INFO:root:{'opcode': 173, 'gpsTypeMsg': 2, 'totalMsg': 3, 'currentMsg': 3, 'satInView': 10, 'satPos1': 23, 'satPos2': 47, 'satPos3': 1, 'satPos4': 13, 'satSnr1': 0, 'satSnr2': 0, 'satSnr3': 0, 'satSnr4': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.78601837158203, 'imuPitch': 82.11306762695312, 'imuYaw': 234.2393798828125, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36276245117188, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.156982421875, 'intPitch': -83.19611358642578, 'intRoll': -89.77794647216797, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06183268229167, 'nsIndicator': b'N', 'longitude': 77.53775227864581, 'ewIndicator': b'W', 'altitude': 210.24200439453125, 'angHor': 79.0, 'angVer': 64.0, 'angEl': -11.671040534973145, 'angAz': 129.01185607910156, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1013, 'dummy3': 5, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1820, 'dummy7': -490, 'dummy8': 3, 'dummy9': 993, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1330}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 2, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:checksum is:  1178
+INFO:root:a is 4
+INFO:root:b is 154
+INFO:root:[222, 173, 190, 239, 99, 255, 154]
+INFO:root:checksum is:  1258
+INFO:root:a is 4
+INFO:root:b is 234
+INFO:root:[222, 173, 190, 239, 170, 1, 8, 255, 0, 234]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:dataStatusRepMsg length is 28
+INFO:root:{'opcode': 90, 'sentMsgCnt': 3, 'rcvMsgCnt': 0, 'crcErrCnt': 0, 'properPackCnt': 0, 'dropPackCnt': 0, 'function': 204, 'regDataRead': 0, 'rcvBytesCnt': 0}
+INFO:root:pointAntMsg length is 59
+INFO:root:{'opcode': 201, 'imuRoll': -89.77794647216797, 'imuPitch': 83.19611358642578, 'imuYaw': 233.156982421875, 'Longitude': 0.0, 'Latitude': 0.0, 'Altitude': 0.0, 'gpsStatus': 0, 'mta_hor': 0.0, 'mta_ver': 0.0, 'memsCalib': 0, 'heading': 226.36358642578125, 'mag_X': 0, 'mag_Y': 0, 'mag_Z': 0, 'EbNo': -16.0, 'FreqEst': 0.0}
+INFO:root:dynPointParamMsg length is 158
+INFO:root:{'opcode': 206, 'intYaw': 233.45840454101562, 'intPitch': -82.89694213867188, 'intRoll': -89.77971649169922, 'extYaw': 0.0, 'extPitch': 0.0, 'extRoll': 0.0, 'status': 1, 'latitude': 43.06183268229167, 'nsIndicator': b'N', 'longitude': 77.53775227864581, 'ewIndicator': b'W', 'altitude': 210.24200439453125, 'angHor': 73.0, 'angVer': 62.0, 'angEl': -5.775780200958252, 'angAz': 130.34173583984375, 'trackStat': 2, 'rssiAzOff': 0.0, 'rssiElOff': 0.0, 'northYawOff': 0.0, 'dummy1': 0, 'dummy2': -1014, 'dummy3': 7, 'dummy4': 15, 'dummy5': 350, 'dummy6': -1890, 'dummy7': -490, 'dummy8': 4, 'dummy9': 993, 'dummy10': 0, 'dummy11': 770, 'dummy12': -1330}
+INFO:root:checksum is:  1012
+INFO:root:a is 3
+INFO:root:b is 244
+INFO:root:[222, 173, 190, 239, 184, 4, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 244]
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:inputThroughputMsg length is 19
+INFO:root:modemParamMsg length is 14
+INFO:root:{'opcode': 38, 'modemSnr': -16.0, 'modemEstFreq': 0.0, 'modemSync': 0, 'modemEnN0Rem': 0.0}
+INFO:root:checksum is:  1013
+INFO:root:a is 3
+INFO:root:b is 245
+INFO:root:[222, 173, 190, 239, 185, 4, 0, 0, 0, 0, 0, 0, 0, 245]
+INFO:root:stoped at 2022-02-22 19:20:49.079203
+INFO:start_gui:stoped at 2022-02-22 19:20:49.079203
+INFO:start_gui:during of the test: 0:00:05.061495
+INFO:start_gui:turning tx off...
+INFO:root:checksum is:  995
+INFO:root:a is 3
+INFO:root:b is 227
+INFO:root:[222, 173, 190, 239, 167, 4, 0, 227]
+DEBUG:pyvisa:TCPIP0::localhost::5025::SOCKET - closing
+DEBUG:pyvisa:TCPIP0::localhost::5025::SOCKET - is closed
+DEBUG:pyvisa:Closing ResourceManager (session: 2373131)
+DEBUG:pyvisa:TCPIP0::localhost::5025::SOCKET - closing
+INFO:start_gui:saving tpc json, params json and excel.
+DEBUG:comtypes:Calling CoUnititialize()
+DEBUG:comtypes:CoUnititialize() done.

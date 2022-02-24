@@ -3,11 +3,6 @@ import pymongo
 
 class GetPicVersionsFromDB:
     def __init__(self):
-        # terminal_type, stORdy
-        # self.terminal_type = terminal_type
-        # self.stORdy = stORdy
-        self.terminal_type = 1
-        self.stORdy = 2
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'

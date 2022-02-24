@@ -7,7 +7,7 @@
           <xs:element name="AllLinkData">
             <xs:complexType>
               <xs:sequence>
-                <xs:element name="SerialNumber" type="xs:string" minOccurs="0" />
+                <xs:element name="HSK_DKU8_IDV2_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="HSK_DKU8_IDV2_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="HSK_DKU8_IDV2_REV" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000125_SN" type="xs:string" minOccurs="0" />
@@ -28,6 +28,12 @@
                 <xs:element name="ELC000138_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000138_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000138_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="ST_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="ST_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="ST_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="FLASH_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="FLASH_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="FLASH_REV" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC134_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC134_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC134_REV" type="xs:string" minOccurs="0" />
@@ -41,34 +47,34 @@
   <diffgr:diffgram xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:diffgr="urn:schemas-microsoft-com:xml-diffgram-v1">
     <DocumentElement xmlns="">
       <AllLinkData diffgr:id="AllLinkData1" msdata:rowOrder="0" diffgr:hasChanges="inserted">
-        <HSK_DKU8_IDV2_SN>29200100000098</HSK_DKU8_IDV2_SN>
-        <HSK_DKU8a_IDV2_PN>HSK_DKU8_IDV2_</HSK_DKU8a_IDV2_PN>
-        <HSK_DKU8_IDV2_REV>2</HSK_DKU8_IDV2_REV>
-        <ELC000125_SN>B122000052</ELC000125_SN>
+        <HSK_DKU8_IDV2_SN>29200100000100</HSK_DKU8_IDV2_SN>
+        <HSK_DKU8_IDV2_PN>HSK_DKU8_IDV2_</HSK_DKU8_IDV2_PN>
+        <HSK_DKU8_IDV2_REV>04</HSK_DKU8_IDV2_REV>
+        <ELC000125_SN>J207000062</ELC000125_SN>
         <ELC000125_PN>ELC000125-V2</ELC000125_PN>
-        <ELC000125_REV>A</ELC000125_REV>
+        <ELC000125_REV>B</ELC000125_REV>
         <CPLD_RX_SN />
         <CPLD_RX_PN>SWCHP131-RXU125V2.0</CPLD_RX_PN>
         <CPLD_RX_REV>A</CPLD_RX_REV>
-        <ELC000127_SN>B123000157</ELC000127_SN>
+        <ELC000127_SN>J206000042</ELC000127_SN>
         <ELC000127_PN>ELC000127-V2</ELC000127_PN>
-        <ELC000127_REV>A</ELC000127_REV>
+        <ELC000127_REV>B</ELC000127_REV>
         <CPLD_TX_SN />
         <CPLD_TX_PN>SWCHP131-TXU127V2.0</CPLD_TX_PN>
         <CPLD_TX_REV>A</CPLD_TX_REV>
         <PIC_SN />
         <PIC_PN>SWCHP284-TXU127V2A</PIC_PN>
         <PIC_REV>A</PIC_REV>
-        <ELC000138_SN>B122000081</ELC000138_SN>
+        <ELC000138_SN>J206000082</ELC000138_SN>
         <ELC000138_PN>ELC000138-V01</ELC000138_PN>
-        <ELC000138_REV>B</ELC000138_REV>
+        <ELC000138_REV>D</ELC000138_REV>
         <ST_SN />
         <ST_PN>SWCHP038-DPS138</ST_PN>
         <ST_REV>A</ST_REV>
         <FLASH_SN />
         <FLASH_PN>SWCHP276-DPS138</FLASH_PN>
         <FLASH_REV>A</FLASH_REV>
-        <ELC134_SN>B12700069</ELC134_SN>
+        <ELC134_SN>J206000102</ELC134_SN>
         <ELC134_PN>ELC134-V1</ELC134_PN>
         <ELC134_REV>C</ELC134_REV>
       </AllLinkData>

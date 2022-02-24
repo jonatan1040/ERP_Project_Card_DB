@@ -348,15 +348,16 @@ class XmlToDataframe:
         self.db.upload_terminal_version_file_to_mongo(jabil_eco)
         # print(jabil_eco)
 
+
     def compare_ecos(self):
         jabil_eco = self.db.jabil_eco_json('29200100000100')
-        if jabil_eco['Part_Number'] == self.hisky_eco['Part_Number']:
-            print("True")
-        else:
-            print('False')
-        jabil_eco_json = json.dumps(jabil_eco, sort_keys=True, default=str)
-        hisky_eco_json = json.dumps(self.hisky_eco, sort_keys=True, default=str)
-        print(jabil_eco_json == hisky_eco_json)
+        # if jabil_eco['Part_Number'] == self.hisky_eco['Part_Number']:
+        #     print("True")
+        # else:
+        #     print('False')
+        # jabil_eco_json = json.dumps(jabil_eco, sort_keys=True, default=str)
+        # hisky_eco_json = json.dumps(self.hisky_eco, sort_keys=True, default=str)
+        # print(jabil_eco_json == hisky_eco_json)
         # pp.pprint(hisky_eco)
         # pp.pprint(jabil_eco)
 

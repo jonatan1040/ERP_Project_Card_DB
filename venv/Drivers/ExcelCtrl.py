@@ -51,7 +51,7 @@ class MyExcel():
         if self.product_type == "Ka":
             params_file_path = '../TesterGUI/parameters.json'
         elif self.product_type == "Ku":
-            params_file_path = '../TesterGUI/parameters-ku.json'
+            params_file_path = '../TesterGUI/ku_configs.json'
 
         with open(params_file_path) as pf:
             self.parameters = json.load(pf)
