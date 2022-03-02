@@ -1,0 +1,10 @@
+DEBUG:comtypes:CoInitializeEx(None, 2)
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:root:checksum is:  1355
+INFO:root:a is 5
+INFO:root:b is 75
+INFO:start_gui:PASS - ecos are match
+DEBUG:comtypes:Calling CoUnititialize()
+DEBUG:comtypes:CoUnititialize() done.

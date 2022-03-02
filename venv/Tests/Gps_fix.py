@@ -8,7 +8,6 @@ import TesterGUI.init_gui as im
 from Tests.all_init import *
 import time
 import json
-from datetime import datetime
 
 
 class gpsfix(allInitDefinitions):
@@ -29,7 +28,7 @@ class gpsfix(allInitDefinitions):
         if product_type == "Ka":
             self.params_file_path = '../TesterGUI/parameters.json'
         elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
+            self.params_file_path = '../TesterGUI/parameters-ku.json'
 
         with open(self.params_file_path) as pf:
             self.parameters = json.load(pf)
@@ -47,7 +46,6 @@ class gpsfix(allInitDefinitions):
         ctime = time.time()
         try:
             for [data, addr] in self.rcvD.start_receiving():
-                print(f"(self.data, addr) is {self.data} , {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 if time.time() - ctime > 0.1:
                     self.update_gpsstat()
@@ -72,7 +70,6 @@ class gpsfix(allInitDefinitions):
             self.rcv_the_packets()
 
     def update_gpsstat(self):
-        print(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
         if self.ang_x is None or self.ang_y is None:
             print(f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
             # im.logger.log(logging.WARNING, f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
@@ -157,9 +154,9 @@ class gpsfix(allInitDefinitions):
             t1.join()
 
             print(f"self.fixedTime - {self.fixedTime}")
+            print(f"self.rcvD.all_strck.gpsGgaMsg['status']: {self.rcvD.all_strck.gpsGgaMsg['status']}")
             # db
             gps_status_dict = {
-                "date": datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],
@@ -177,6 +174,8 @@ class gpsfix(allInitDefinitions):
                 self.ws2.append(self.status)
                 gps_status_dict["final_result"] = "fail"
             else:
+                self.GpsfixStatus.set("Pass")
+                self.gpsFixLabl.config(bg="pale green")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
                 gps_status_dict["final_result"] = "pass"

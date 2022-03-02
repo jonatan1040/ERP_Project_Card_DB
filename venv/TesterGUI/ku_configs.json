@@ -14,7 +14,8 @@
                 "rx_sigG_ip": "192.168.1.112",
                 "wifi_computer": "TP-Link Wireless",
                 "wifi_cell_device": "D-Link",
-                "eng_speed": 10
+                "eng_speed": 10,
+                "hisky_eco_version": "1"
             }
         },
         {

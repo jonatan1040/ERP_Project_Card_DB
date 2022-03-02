@@ -22,7 +22,8 @@ class GetJabilXML:
         # print('res is:' + res)
         # print('res2 is:' + res2)
         # print(end='\n')
-        # print(f'{r.status_code}')
+        print(f'r.status_code: {r.status_code}')
+        print(f'r.content: {r.content}')
         try:
             if r.status_code == 200:
                 return res2
