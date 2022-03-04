@@ -72,7 +72,7 @@ class MvpIcd:
         while True:
             (data, addr) = self.sock.recvfrom(self.packet_size)
             time.sleep(0.005)
-            print([data, addr])
+            # print([data, addr])
 
     def printing_received_data(self):
         print("receiving ...")

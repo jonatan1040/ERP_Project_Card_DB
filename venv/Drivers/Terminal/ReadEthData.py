@@ -67,7 +67,7 @@ class ReceiveData:
 
     def start_receiving(self):
         logging.info("Listening on udp %s:%s" % (self.host, self.port))
-        # print("Listening on udp %s:%s" % (self.host, self.port))
+        print("Listening on udp %s:%s" % (self.host, self.port))
         try:
             while True:
                 (self.data, addr) = self.sock.recvfrom(self.packet_size)

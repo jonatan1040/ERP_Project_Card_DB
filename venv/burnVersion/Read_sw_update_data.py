@@ -176,12 +176,12 @@ class ReceiveData:
 
     def receive_rx(self):
         (self.data, addr) = self.sock.recvfrom(self.packet_size)
-        print(f"(self.data, addr) is {self.data} , {addr}")
+        # print(f"(self.data, addr) is {self.data} , {addr}")
         self.updateFeildsFromInputMsg()
 
     def receive_stream(self):
         (self.data, addr) = self.sock_stream.recvfrom(self.packet_size)
-        print(f"(self.data, addr) is {self.data} , {addr}")
+        # print(f"(self.data, addr) is {self.data} , {addr}")
         self.updateFeildsFromInputMsg()
 
     def start_receiving(self):
@@ -211,7 +211,7 @@ class ReceiveData:
         try:
             while True:
                 (self.data, addr) = self.sock_stream.recvfrom(self.packet_size)
-                print(f"(self.data, addr) is {self.data} , {addr}")
+                # print(f"(self.data, addr) is {self.data} , {addr}")
                 time.sleep(0.005)
                 yield [self.data, addr]
         except socket.timeout:

@@ -17,15 +17,8 @@ class TxCalib(allInitDefinitions):
         self.status = []
         self.TxCalStatus = TxCalStatus
         self.txCalibLbl = txCalLbl
-        self.prodType = product_type
-
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         super().__init__()
 
@@ -265,6 +258,6 @@ class TxCalib(allInitDefinitions):
             turn_tx_off()
             self.mybb60csa.close_spike()
             im.logger.log(logging.INFO, "saving excel...")
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 

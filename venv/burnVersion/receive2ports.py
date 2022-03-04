@@ -48,7 +48,7 @@ sock.sendto(bytearray(current_buf), (udp_host, udp_port))
 time.sleep(0.01)
 
 (data, addr) = sock.recvfrom(packet_size)
-print(f"(data, addr) is {data} , {addr}")
+# print(f"(data, addr) is {data} , {addr}")
 # sock.close()
 
 
@@ -67,7 +67,7 @@ sock2.sendto(bytearray(current_buf), (udp_host, udp_port))
 time.sleep(0.01)
 
 (data, addr) = sock2.recvfrom(packet_size)
-print(f"(data, addr) is {data} , {addr}")
+# print(f"(data, addr) is {data} , {addr}")
 
 time.sleep(3)
 print("Done")

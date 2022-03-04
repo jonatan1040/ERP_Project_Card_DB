@@ -26,14 +26,8 @@ class imuNgps(allInitDefinitions):
         self.gpsTest = True
         self.is_azimuth = True
 
-        self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-          self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
@@ -190,6 +184,9 @@ class imuNgps(allInitDefinitions):
                 imu_x_delta = max(self.yaw_data) - min(self.yaw_data)
             if abs(imu_x_delta) > imu_x_min_lim:
                 print(f"imu yaw is working as excected, lim x is {imu_x_min_lim}")
+                self.status.append("imu yaw is working as excected, lim x is {imu_x_min_lim}")
+                self.imuGpsStatus.set("Pass")
+                self.imuGpslbl.config(bg="pale green")
                 self.ws2.append(["imu yaw Pass"])
                 self.imu_status_dict["imu_yaw_status"] = "pass"
                 im.logger.log(logging.INFO, "imu yaw Pass")
@@ -304,6 +301,8 @@ class imuNgps(allInitDefinitions):
                 self.ws2.append(["", "test status is Fail:"])
                 self.ws2.append(self.status)
             else:
+                self.imuGpsStatus.set("Pass")
+                self.imuGpslbl.config(bg="pale green")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
 
@@ -319,7 +318,7 @@ class imuNgps(allInitDefinitions):
             if len(self.yaw_data) > 0:
                 self.ws2.append(["imu_x_max", "imu_x_min"])
                 self.ws2.append([max(self.yaw_data), min(self.yaw_data)])
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
             # db
             self.imu_status_dict["_id"] = id_general

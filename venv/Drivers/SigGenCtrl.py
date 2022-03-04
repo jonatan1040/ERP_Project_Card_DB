@@ -1,12 +1,16 @@
+import tkinter
+
 import pyvisa
 import time
 import json
 
 
+
+
 class MySignalGenerator():
     def __init__(self, TestType="tx"):
-        with open('../TesterGUI/ku_configs.json') as pf:
-          self.parameters = json.load(pf)
+        from Tests.commFunctions import get_params_file
+        self.parameters = get_params_file()
         tx_sigG_ip = self.parameters["cells"][0]["general_parameters"]["tx_sigG_ip"] # 192.168.1.111
         rx_sigG_ip = self.parameters["cells"][0]["general_parameters"]["rx_sigG_ip"] # 192.168.1.112
 

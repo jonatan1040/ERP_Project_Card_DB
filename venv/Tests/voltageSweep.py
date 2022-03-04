@@ -54,7 +54,7 @@ class VoltageSweepTest(allInitDefinitions):
         for i in range(len(self.voltages)):
             self.ws1.append([self.voltages[i], self.currents[i], self.powers[i]])
 
-        self.me.set_product_type(product_type)
+        set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
 
         # db

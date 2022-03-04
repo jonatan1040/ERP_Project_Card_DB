@@ -18,6 +18,7 @@ import json
 import os
 import numpy as np
 import pymongo
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 
 class PicVresionError(Exception):
@@ -29,118 +30,128 @@ class LowpwrCurr(Exception):
 
 
 unitSerialnum = ""
+productType = ""
+hwVersion = ""
+params_file = dict()
+stOrDyInt = 0
+stOrDy = ''
 
 
-def updateSnum(unitSN="29200100000086"):
+def set_serial_number(unitSN=""):
     global unitSerialnum
     unitSerialnum = str(unitSN)
 
 
-productType = "Ku"
-hwVersion = "1"
-params_file_path = "../TesterGUI/ku_configs.json"
-stOrDyInt = 1
-stOrDy = 'static'
+def get_serial_number():
+    return unitSerialnum
+
+
+def set_static_or_dynamic(static_or_dynamic):
+    global stOrDyInt
+    global stOrDy
+    if static_or_dynamic[0].lower() == 'd':
+        stOrDy = 'dynamic'
+        stOrDyInt = 2  # dynamic
+    else:
+        stOrDy = 'static'
+        stOrDyInt = 1  # static
+
+
+def get_static_or_dynamic():
+    return stOrDy
+
+
+def get_st_or_dy_int():
+    return stOrDyInt
+
+
+def set_product_type(product_type):
+    global productType
+    product_type = product_type.lower()
+    if 'ku' in product_type:
+        productType = 'Ku'
+    else:
+        productType = 'Ka'
+    return productType
+
+
+def get_product_type():
+    return productType
+
+
+def set_hw_version(hw_version):
+    global hwVersion
+    hwVersion = hw_version.partition('ID')[-1]
+    return hwVersion
+
+
+def get_hw_version():
+    return hwVersion
+
+
+def set_params_file():
+    global params_file
+    print("getting system parameters file from DB")
+    im.logger.log(logging.INFO, "getting system parameters file from DB")
+    MONGO_DB_PASSWORD = "MG841752!"
+    con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+    myclient = pymongo.MongoClient(con_str)
+    mydb = myclient.testDB
+    col_name = "system_parameters"
+    try:
+
+        collection = mydb[col_name]
+        params_file_from_db = collection.find_one(
+            {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
+             'cells.general_parameters.product_type': productType})
+        params_file = dict(params_file_from_db)
+        return params_file
+    except Exception as e:
+        print(f"Error in mongo connection to collection {col_name} is: (can not file document of terminal "
+              f"params)", e)
+
+
+def get_params_file():
+    return params_file
 
 
 class GetParamsFromTerminal:
     def __init__(self):
-        # get HW version + product type + stOrDy from JABIL:
-        try:
-            self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
-            self.myclient = pymongo.MongoClient(self.con_str)
-            self.mydb = self.myclient.testDB
-            self.col_name = "Ecos_versions"
-            self.collection = self.mydb[self.col_name]
-            self.jabil_dict = self.collection.find_one({'name': 'jabil_dict'})
-        except Exception as e:
-            print("Error in mongo connection is:", e)
+        # get from jabil xml the terminal name according to terminal serial number
+        print("get terminal system name from jabil xml")
+        im.logger.log(logging.INFO, "get terminal system name from jabil xml")
+        jabil_init = GetJabilXML(unitSerialnum)
+        jabil_init.get_data_from_serial_number()
+        self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
 
-    def updateProductType(self):
-        global productType
-        global params_file_path
-        name_arr = self.jabil_dict['Part Number'].split('_')
-        type = name_arr[1].lower()
-        if 'ku' in type:
-            productType = 'Ku'
-            params_file_path = '../TesterGUI/ku_configs.json'
-        else:
-            productType = 'Ka'
-            params_file_path = '../TesterGUI/parameters.json'
-        return [productType, params_file_path]
-
-    def update_hw_version(self, ver="V1"):
-        global hwVersion
-        if '02' in self.jabil_dict['Rev']:
-            ver = 'V2'
-        hwVersion = str(ver)
-        return hwVersion
-
-    def stOrDy_val(self, stOrDyInput='dynamic'):
-        global stOrDyInt
-        global stOrDy
-        name_arr = self.jabil_dict['Part Number'].split('_')
-        if name_arr[1][0].lower() == 'd':
-            stOrDyInput = 'dynamic'
-        else:
-            stOrDyInput = 'static'
-        if stOrDyInput == "static":
-            stOrDyInt = 1  # static
-            stOrDy = 'static'
-        else:
-            stOrDyInt = 2  # dynamic
-            stOrDy = 'dynamic'
-        return [stOrDyInt, stOrDy]  # guiinputes[28]=stOrDyInt
+        print("setting system parameters")
+        im.logger.log(logging.INFO, "setting system parameters")
+        self.terminal_name_arr = self.terminal_name.split('_')
+        # now that we have he terminal name from jabil lets set all the terminal global params
+        set_product_type(self.terminal_name_arr[1])
+        set_hw_version(self.terminal_name_arr[2])
+        set_static_or_dynamic(self.terminal_name_arr[1])
+        # get the params file from db according to global params
+        set_params_file()
 
 
-def updateProductType(prodType="Ku"):
-    global productType
-    global params_file_path
-    productType = str(prodType)
-    if prodType == "Ka":
-        params_file_path = '../TesterGUI/parameters.json'
-        productType = 'Ka'
-    elif prodType == "Ku":
-        params_file_path = '../TesterGUI/ku_configs.json'
-        productType = 'Ku'
-    return [productType, params_file_path]
-
-
-def update_hw_version(ver="V1"):
-    global hwVersion
-    hwVersion = str(ver)
-    return hwVersion
-
-
-def stOrDy_val(stOrDyInput='dynamic'):
-    global stOrDyInt
-    if stOrDyInput == "static":
-        stOrDyInt = 1  # static
-        stOrDy = 'static'
-    else:
-        stOrDyInt = 2  # dynamic
-        stOrDy = 'dynamic'
-    return [stOrDyInt, stOrDy]
-
-def printSN():
+def print_sn():
     print(unitSerialnum)
 
 
-def ipusAll():
-    global hwVersion
+def ipus_all():
+    # global hwVersion
     im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
-    if hwVersion == "V2":
-        turn_ps_on()
-        im.logger.log(logging.INFO, "Turning unit ON with power supply...")
-        print("Turning unit ON with power supply...")
-        time.sleep(35)
+    turn_ps_on()
+    im.logger.log(logging.INFO, "Turning unit ON with power supply...")
+    print("Turning unit ON with power supply...")
+    time.sleep(5)
 
     DigAtt_putMax()
     # signal_off()
-    checkWifi()
-    # connectToHubWifi()
+    # checkWifi()
+    connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
     turn_search_mode()  # turning search off
@@ -168,7 +179,7 @@ def reset_tester_card():
 
 
 def get_params_path():
-    global params_file_path
+    global params_file
     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
     script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
     spilted_script = script_dir.split("\\")
@@ -178,9 +189,9 @@ def get_params_path():
         abs_file_path += f'{dir}/'
         if dir == 'venv':
             break
-    abs_file_path += params_file_path
-    # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file_path}'
-    # print(f'params_file_path is {params_file_path}')
+    abs_file_path += params_file
+    # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file}'
+    # print(f'params_file is {params_file}')
     # print(f'abs path is {abs_file_path}')
     return abs_file_path
 
@@ -191,19 +202,20 @@ times_trying = 0
 def checkWifi():
     global unitSerialnum
     global times_trying
+    global params_file
     # global productType
     # global updateProductType
     # print("this is the unitSerialnum:" + unitSerialnum)
     # print("this is the times_trying:" + str(times_trying))
     # print("this is the productType:" + productType)
-    print("this is the params_file_path for TERMINAL:" + params_file_path)
+    # print("this is the params_file for TERMINAL:" + params_file)
 
-    with open(f'{params_file_path}') as pf:
-        parameters = json.load(pf)
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
-    print("this is the parameters path:" + str(parameters))
+    print("this is the parameters path:" + str(params_file))
 
-    uut_ip = parameters["cells"][0]["general_parameters"]["unit_wifip"]
+    uut_ip = params_file["cells"][0]["general_parameters"]["unit_wifip"]
     print("this is the uut_ip:" + str(uut_ip))
 
     try:
@@ -237,7 +249,7 @@ def checkWifi():
                 im.logger.log(logging.INFO, f"connected to {net}")
                 times_trying = 0
                 print("this is the RTT response from CheckPingAllAngles" + CheckPingAllAngles(
-                    parameters["cells"][0]["general_parameters"]["unit_wifip"], 3))
+                    params_file["cells"][0]["general_parameters"]["unit_wifip"], 3))
                 return 1
         except:
             print("Exception occured, trying again.")
@@ -247,19 +259,20 @@ def checkWifi():
 
 def connectToHubWifi():
     global times_trying
+    global params_file
     '''check wifi to the hub'''
 
-    with open(params_file_path) as pf:
-        parameters = json.load(pf)
-
-    # with open(f'{params_file_path}') as pf:
+    # with open(params_file) as pf:
     #     parameters = json.load(pf)
 
-    hub_ip = parameters["cells"][0]["general_parameters"]["hub_ip"]
-    print("this is the HUB-IP:" + hub_ip)
-    print("this is the params_file_path for HUB:" + params_file_path)
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
-    # with open(f'{params_file_path}') as pf:
+    hub_ip = params_file["cells"][0]["general_parameters"]["hub_ip"]
+    print("this is the HUB-IP:" ,hub_ip)
+    print("this is the params_file for HUB:" ,params_file)
+
+    # with open(f'{params_file}') as pf:
     #     parameters = json.load(pf)
     # uut_ip = '192.168.1.35'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
     a = CheckPingAllAngles(hub_ip, 3)
@@ -368,11 +381,12 @@ def mkDir(dirpath):
 
 
 def find_all_sn_data(unitSNumber):
+    global params_file
     sn_found = False
-    with open(f'{params_file_path}') as pf:
-        parameters = json.load(pf)
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
-    RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+    RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
 
     wb = load_workbook(RH_excel_file)
     ws = wb.active
@@ -402,17 +416,17 @@ def is_float(text):
 
 
 def getRHprops(unitSNumber):
-    global params_file_path
-    # params_file_path = '/TesterGUI/parameters-ku.json'
+    global params_file
+    # params_file = '/TesterGUI/parameters-ku.json'
     all_sn_data = []
     all_headlines = []
 
     all_sn_data = find_all_sn_data(unitSNumber)
 
-    with open(f'{params_file_path}') as pf:
-        parameters = json.load(pf)
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
-    RH_excel_file = parameters["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+    RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
 
     wb = load_workbook(RH_excel_file)
     ws = wb.active
@@ -439,7 +453,8 @@ def check_if_exist(unitSNumber):
         with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
             tpc_data = json.load(f)
     else:
-        with open('C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
+        with open(
+                'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
             tpc_data = json.load(f)
 
     save_json(unitSNumber, tpc_data)
@@ -850,12 +865,12 @@ def make_a_sound():
 
 
 def find_calib(freq):
-    global params_file_path
-    with open(f'{params_file_path}') as pf:
-        parameters = json.load(pf)
+    global params_file
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
     # dictionary of freq and calib:
-    calib_unit_to_sa = parameters["cells"][1]["calibration"]["tx_unit_to_SA"]
+    calib_unit_to_sa = params_file["cells"][1]["calibration"]["tx_unit_to_SA"]
     short_freq = round((freq / 1000), 1)
 
     if 24 <= short_freq < 26:
@@ -918,12 +933,13 @@ def turn_search_mode(stat=1):
 
 
 def find_tpc(freq=29000):
-    with open(f'{params_file_path}') as pf:
-        parameters = json.load(pf)
+    global params_file
+    # with open(f'{params_file}') as pf:
+    #     parameters = json.load(pf)
 
     # dictionary of freq and calib:
-    tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
-    tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
+    tpc_results = params_file["cells"][3]["general_results"]["p1db"]["tpc_result"]
+    tpc_freqs_checked = params_file["cells"][3]["general_results"]["p1db"]["freq_GHz"]
 
     if freq / 1000 in tpc_freqs_checked:
         for freqc in tpc_freqs_checked:
@@ -1098,7 +1114,7 @@ if __name__ == "__main__":
     # turn_tx_on()
     # send_reboot()
     # get_params_path()
-    checkWifi()
+    # checkWifi()
     # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
     # turn_ps_on(1)   # 1 - on , 0 - off
     # ctrl_relay(chNum=2, openOclose=1)

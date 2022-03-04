@@ -13,14 +13,8 @@ class LinkError(Exception):
 
 class full_link(allInitDefinitions):
     def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version):
-        self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         self.freq_tx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_tx_tested"]
         self.freq_rx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_rx_tested"]
@@ -1578,7 +1572,7 @@ class full_link(allInitDefinitions):
         print("finishing test...")
         im.logger.log(logging.INFO, "finishing test...")
         logging.info("finishing test...")
-        self.me.set_product_type(self.prodType)
+        set_product_type(self.prodType)
         self.me.saveTheWorkBookWithtimestamp()
 
 

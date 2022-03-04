@@ -13,15 +13,8 @@ from datetime import datetime
 
 class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
-        self.prodType = product_type
-
-        if self.prodType == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif self.prodType == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
         print(f'EIRP self.parameters:{self.parameters}')
         print(f'EIRP product_type:{self.prodType}')
 
@@ -416,7 +409,7 @@ class eirp_tx(allInitDefinitions):
 
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "saving excel and params json.")
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             with open(self.params_file_path, 'w') as json_file:

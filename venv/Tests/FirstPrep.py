@@ -4,6 +4,7 @@ from Drivers.Terminal.ReadEthData import *
 from Tests.commFunctions import *
 from Drivers.conSSH import *
 from Tests.all_init import *
+
 import TesterGUI.init_gui as im
 import TesterGUI.ExAbilities.guiPopupEx as appu
 from Drivers.mac_add_assign import mac_management
@@ -51,15 +52,15 @@ class firstPrep(allInitDefinitions):
         self.cur_negative_test = "fail"
         self.temp_rais_test = "fail"
 
-        self.params_file_path = ''
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
-
+        # self.params_file_path = ''
+        # if product_type == "Ka":
+        #     self.params_file_path = '../TesterGUI/parameters.json'
+        # elif product_type == "Ku":
+        #     self.params_file_path = '../TesterGUI/ku_configs.json'
+        #
+        # with open(self.params_file_path) as pf:
+        #     self.parameters = json.load(pf)
+        self.parameters = get_params_file()
         self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
         super().__init__()
 
@@ -69,7 +70,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "thread rcv started...")
         try:
             for [data, addr] in self.rcvD.start_receiving():
-                logging.debug(f"data {data} addr {addr}")
+                # logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 self.updatePicRegs()
                 if time.time() - ctime > 10:
@@ -86,7 +87,8 @@ class firstPrep(allInitDefinitions):
             self.rcv_the_packets()'''
 
     def updatePicRegs(self):
-        print(f"self.rcvD.all_strck.PICReadWriteMsg: {self.rcvD.all_strck.PICReadWriteMsg['addr']}")
+        # print(f"self.rcvD.all_strck.PICReadWriteMsg['addr']: {self.rcvD.all_strck.PICReadWriteMsg['addr']}")
+        print(f"self.rcvD.all_strck.PICReadWriteMsg['data']: {self.rcvD.all_strck.PICReadWriteMsg['data']}")
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0: #sw
             self.unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1: #hw
@@ -220,8 +222,6 @@ class firstPrep(allInitDefinitions):
                 break
 
     def sendReboot(self):
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
 
         unit_ip = self.parameters["cells"][0]["general_parameters"]["unit_ip"]
 
@@ -238,16 +238,16 @@ class firstPrep(allInitDefinitions):
         time.sleep(10)
 
     def currentConsumptionTest(self):
-        turn_tx_off()
+        # turn_tx_off()
         self.curTest = True
         # check bat status every 10 sec and upload to excel
         print("checking battery status ...")
         im.logger.log(logging.INFO, "checking battery status ...")
-        if self.stOrDy != 1:
-            self.ws1.append(["bat Status: "])
-            self.ws1.append(
-                ["voltage", "current", "RunTime2Empty", "AvgTime2Full", "Bat Precent", "Bat Temp", "Digital Temp",
-                 "Rf Temp"])
+        # if self.stOrDy != 1:
+        #     self.ws1.append(["bat Status: "])
+        #     self.ws1.append(
+        #         ["voltage", "current", "RunTime2Empty", "AvgTime2Full", "Bat Precent", "Bat Temp", "Digital Temp",
+        #          "Rf Temp"])
 
         self.stop_thread = False
         t1 = threading.Thread(target=self.rcv_the_packets)
@@ -271,10 +271,10 @@ class firstPrep(allInitDefinitions):
         self.curTest = False
         # unplug unit from external voltage
         # wait for 10 min - check voltage/ current graph
-        if len(self.status) == 0:
-            return "Pass"
-        else:
-            return "fail"
+        # if len(self.status) == 0:
+        #     return "Pass"
+        # else:
+        #     return "fail"
 
     def temptest(self):
         # asking user to unplug voltage wire from unit:
@@ -307,7 +307,7 @@ class firstPrep(allInitDefinitions):
         t2.start()
         print("waiting for the test to finish...")
         im.logger.log(logging.INFO, "waiting for the test to finish...")
-        time.sleep(self.time_to_test)  # here should wait 10 minutes
+        time.sleep(self.time_to_test)  # here should wait 10 seconds
         print("finished waiting.")
         im.logger.log(logging.INFO, "finished waiting.")
         self.stop_thread = True
@@ -506,36 +506,36 @@ class firstPrep(allInitDefinitions):
         #     mycol.insert_one(gui_textbx_dict)
         self.ws1.append([])
 
-        im.logger.log(logging.INFO, "reset the unit and look at the colors of the LED: (press ENTER)")
-        # input("reset the unit and look at the colors of the LED: (press ENTER)")
-        make_a_sound()
-        im.logger.log(logging.INFO, "Do you see red color when restarted (if yes - press OK)?")
-        # redStatus = input("Do you see red color when restarted (if yes - press OK)?")
-        w = appu.popupWindow(self.master, 'Do you see red color when restarted?')
-        while not w.value:
-            time.sleep(0.01)
-        redStatus = w.value
-        self.ws1.append(["redStatus", "result"])
-        self.ws1.append(["", redStatus])
-        print("wait for wifi... ")
-        im.logger.log(logging.INFO, "wait for wifi... ")
-        checkWifi() #checks if connected to wifi by sending ping, if not connected its trying to connect and ping via wifi
-        im.logger.log(logging.INFO,
-                      "Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
-        print("Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
-        make_a_sound()
-        w = appu.popupWindow(self.master, 'Do you see blue color when restarted?')
-        self.master.wait_window(w.top)
-        blueStatus = w.value  # 'OK'
-        self.ws1.append(["blueStatus", "result"])
-        self.ws1.append(["", blueStatus])
-
-        #db
-        led_status_dict = {"_id": id_general, "red": str(redStatus), "blue": str(blueStatus)}
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[4]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(led_status_dict)
+        # im.logger.log(logging.INFO, "reset the unit and look at the colors of the LED: (press ENTER)")
+        # # input("reset the unit and look at the colors of the LED: (press ENTER)")
+        # make_a_sound()
+        # im.logger.log(logging.INFO, "Do you see red color when restarted (if yes - press OK)?")
+        # # redStatus = input("Do you see red color when restarted (if yes - press OK)?")
+        # w = appu.popupWindow(self.master, 'Do you see red color when restarted?')
+        # while not w.value:
+        #     time.sleep(0.01)
+        # redStatus = w.value
+        # self.ws1.append(["redStatus", "result"])
+        # self.ws1.append(["", redStatus])
+        # print("wait for wifi... ")
+        # im.logger.log(logging.INFO, "wait for wifi... ")
+        # checkWifi() #checks if connected to wifi by sending ping, if not connected its trying to connect and ping via wifi
+        # im.logger.log(logging.INFO,
+        #               "Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
+        # print("Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
+        # make_a_sound()
+        # w = appu.popupWindow(self.master, 'Do you see blue color when restarted?')
+        # self.master.wait_window(w.top)
+        # blueStatus = w.value  # 'OK'
+        # self.ws1.append(["blueStatus", "result"])
+        # self.ws1.append(["", blueStatus])
+        #
+        # #db
+        # led_status_dict = {"_id": id_general, "red": str(redStatus), "blue": str(blueStatus)}
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[4]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(led_status_dict)
 
         # im.logger.log(logging.INFO, "What is the ambient temperature ?")
         # w = appu.popupWindow(self.master)
@@ -603,8 +603,9 @@ class firstPrep(allInitDefinitions):
         test_started_time = datetime.now()
         self.ws1.append(["time", test_started_time])
         self.ws1.append(["", "current_Consumption_Test"])
-        cct = self.currentConsumptionTest() # pass/fail for current consumption test
-        self.ws1.append(["current Consumption Test result:", cct])
+        # cct =
+        self.currentConsumptionTest() # pass/fail for current consumption test
+        # self.ws1.append(["current Consumption Test result:", cct])
 
         # db
         cur_dict = {
@@ -624,7 +625,7 @@ class firstPrep(allInitDefinitions):
                             "digitaltemp": self.digital_temp,
                             "rftemp": self.rf_temp
                         },
-                    "Temp Test result": cct
+                    # "Temp Test result": cct
                 },
             "end_time": datetime.now()
         }
@@ -818,7 +819,7 @@ class firstPrep(allInitDefinitions):
         col_name = self.collection_names[5]
         mycol = self.mydb[col_name]
         mycol.insert_one(pic_read_dict)
-        # -------------------------------------
+        # # -------------------------------------
         if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")
             self.firstPrepLabl.config(bg="tomato")
@@ -852,11 +853,11 @@ class firstPrep(allInitDefinitions):
             col_name = self.collection_names[8]
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
-
-        with open(self.params_file_path, 'w') as json_file:
-            json.dump(self.parameters, json_file, indent=4)
-
-        self.me.set_product_type(product_type)
+        #
+        # with open(self.params_file_path, 'w') as json_file:
+        #     json.dump(self.parameters, json_file, indent=4)
+        #
+        set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
         self.updateTpcjson(unitSnumber)
 

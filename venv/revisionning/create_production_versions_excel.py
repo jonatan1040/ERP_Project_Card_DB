@@ -10,7 +10,8 @@ import pandas as pd
 import pymongo
 from Tests import commFunctions
 import TesterGUI.init_gui as im
-from GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_number
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -119,9 +120,9 @@ class MongoEcos:
         self.col_name = None
         self.collection = None
 
-        with open('../TesterGUI/ku_configs.json') as pf:
-            self.parameters = json.load(pf)
-
+        # with open('../TesterGUI/ku_configs.json') as pf:
+        #     self.parameters = json.load(pf)
+        # print(type(self.parameters))
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
@@ -134,15 +135,16 @@ class MongoEcos:
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
         self.collection = self.mydb[self.col_name]
+        params_file = get_params_file()
         return self.collection.find_one(
-            {"Version": self.parameters["cells"][0]["general_parameters"]["hisky_eco_version"]},
+            {"Version": params_file["cells"][0]["general_parameters"]["hisky_eco_version"]},
         )
 
     def get_jabil_eco_from_db(self, sn):
         self.col_name = "jabil_ecos"
         self.collection = self.mydb[self.col_name]
         return self.collection.find_one(
-            {"Name": 'jabil_eco', 'Serial_Number': sn},  # self.terminal_type self.stORdy = stORdy
+            {"Name": 'jabil_eco', 'Serial_Number': unitSerialnum},
         )
 
     def save_ecos_to_db(self, final_dict):
@@ -150,11 +152,8 @@ class MongoEcos:
             try:
                 self.col_name = "hisky_ecos"
                 self.collection = self.mydb[self.col_name]
-                self.collection.update_one(
-                    {'Name': final_dict['Name']},
-                    {"$set": final_dict},
-                    upsert=True
-                )
+                self.collection.insert_one(final_dict)
+
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
@@ -169,20 +168,18 @@ class MongoEcos:
 
 class CreateJabilEcos:
     def __init__(self):
-        # self.xml = xml
-        # self.hi_sky_eco = hi_sky_eco
         self.db = MongoEcos()  # connect to mongodb
         self.hisky_eco = self.db.get_hisky_eco_from_db()
         self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
-        # print(f"type(self.jabil_ecos_from_hisky_copy): {type(self.jabil_ecos_from_hisky_copy)}")
-        # print(f"jabil_ecos_from_hisky_copy: {self.jabil_ecos_from_hisky_copy}")
-        self.jabil_ecos_as_xml = GetJabilXML()
+        self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
-        print(f"self.jabilXML: {type(self.jabilXML)}")
+        print("jabil xml and hisky eco retrieved successfully")
+        im.logger.log(logging.INFO, "jabil xml and hisky eco retrieved successfully")
 
     def create_jabil_eco_and_compare_with_hisky(self):
+        print("check jabil and hisky ecos match")
+        im.logger.log(logging.INFO, "check jabil and hisky ecos match")
         # open the file
-        # fileptr = open(self.jabilXML, "r")
         # fileptr = open('newDummy.xml', "r")
 
         # read xml content from the file
@@ -190,14 +187,9 @@ class CreateJabilEcos:
 
         # change xml format to ordered dict
         jabil_xml = xmltodict.parse(self.jabilXML)
-        # jabil_xml = self.jabilXML
-        # my_ordered_dict = self.xml
 
         jabil_xml = jabil_xml["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
-        # print(type(jabil_xml))
         jabil_xml = dict(jabil_xml)
-        # print(f"type(jabil_xml):{type(jabil_xml)}")
-        # print(f"jabil_xml:{jabil_xml}")
 
         # for creating the ecos jabil Part_Number values needs to be the same as hisky Part_Number!!!
         self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
@@ -259,21 +251,18 @@ class CreateJabilEcos:
                     check_match(child)
 
         check_match(self.jabil_ecos_from_hisky_copy)
-        # pp.pprint(f"pn_matches:{pn_matches}")
-        # pp.pprint(f"pn_no_matches:{pn_no_matches}")
-        # pp.pprint(f"rev_no_match:{rev_no_match}")
-        # pp.pprint(f"changed:{changed}")
-        # pp.pprint(f"self.jabil_ecos_from_hisky_copy:{self.jabil_ecos_from_hisky_copy}")
 
         if not pn_no_matches and not rev_no_match:
-            print('PASS - ecos are match')
-            im.logger.log(logging.INFO, f"PASS - ecos are match")
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
             self.db.save_ecos_to_db(self.jabil_ecos_from_hisky_copy)
+            print("jabil and hisky eco - match! saving to DB")
+            im.logger.log(logging.INFO, "jabil and hisky eco - match! saving to DB")
 
         else:
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Fail'})
             self.db.save_ecos_to_db(self.jabil_ecos_from_hisky_copy)
+            print("jabil and hisky eco - not match! saving to DB")
+            im.logger.log(logging.INFO, "jabil and hisky eco - not match! saving to DB")
             print(f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                   f"part number {pn_no_matches} or revision{rev_no_match}")
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
@@ -289,7 +278,4 @@ if __name__ == "__main__":
     #
     d = CreateJabilEcos()
     d.create_jabil_eco_and_compare_with_hisky()
-    # pp.pprint(f"racheli_dict after change:{jabil_dict}")
 
-    # db.upload_terminal_version_file_to_mongo(racheli_dict)  # update_one to mongo
-    # db.upload_terminal_version_file_to_mongo(jabil_dict)

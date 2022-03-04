@@ -9,8 +9,8 @@ import json
 class all_tests():
     def __init__(self, win):
         self.master = win
-        self.unitSnum = 0
-        self.stOrDy = 0
+        self.unitSnum = unitSerialnum
+        self.stOrDy = get_st_or_dy_int()
         self.last_id_in_col = tk.IntVar()
 
         MONGO_DB_PASSWORD = "MG841752!"
@@ -116,7 +116,7 @@ class all_tests():
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
-        ipusAll()
+        ipus_all()
         if EirpRx or RxGainNF:
             self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
         if EirpRx:
@@ -176,8 +176,6 @@ class all_tests():
         self.mycol.insert_one(general_data_diction)
 
     def activateAll(self, *guiInputs):
-        for index, value in enumerate(guiInputs):
-            print((index, value))
         # what test was chosen:
         firstprep = guiInputs[0]
         imuGps = guiInputs[1]
@@ -192,10 +190,10 @@ class all_tests():
         testType = guiInputs[10]
         testerName = guiInputs[11]
         product_type = guiInputs[12]  # "Ka" / "Ku"
-        if guiInputs[13] == "static":
-            self.stOrDy = 1  # static
-        else:
-            self.stOrDy = 2  # dynamic
+        # if guiInputs[13] == "static":
+        #     self.stOrDy = 1  # static
+        # else:
+        #     self.stOrDy = 2  # dynamic
 
         # status of tests:
         firstprepStatus = guiInputs[14]
@@ -244,17 +242,17 @@ class all_tests():
             tkinter.messagebox.showerror(title="Automation Data base",
                                          message="Couldn't connect to data base, check the internet connection.")
             exit(-1)
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-        with open(self.params_file_path) as pf:
-            parameters = json.load(pf)
-        parameters["cells"][0]["general_parameters"]["unit_serial_number"] = self.unitSnum.get()
-        with open(self.params_file_path, 'w') as json_file:
-            json.dump(parameters, json_file, indent=4)
+        # if product_type == "Ka":
+        #     self.params_file_path = '../TesterGUI/parameters.json'
+        # elif product_type == "Ku":
+        #     self.params_file_path = '../TesterGUI/ku_configs.json'
+        # with open(self.params_file_path) as pf:
+        #     parameters = json.load(pf)
+        # parameters["cells"][0]["general_parameters"]["unit_serial_number"] = self.unitSnum.get()
+        # with open(self.params_file_path, 'w') as json_file:
+        #     json.dump(parameters, json_file, indent=4)
 
-        ipusAll() #only for checking hwversion
+        ipus_all() # restart all equipment for tester
 
         print("Starting the test...")
         im.logger.log(logging.INFO, "Starting the test...")
@@ -297,7 +295,9 @@ class all_tests():
             make_a_sound()
             tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
-        general_result = "pass"
+        general_result = "Pass"
+        passFailGen.set("pass")
+        generalResLbl.config(bg="pale green")
         tests_failed = []
         if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
                 or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail" \

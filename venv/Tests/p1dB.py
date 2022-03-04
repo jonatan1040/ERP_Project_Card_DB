@@ -26,14 +26,8 @@ class p1db(allInitDefinitions):
 
         with open(f'{get_unit_path(self.unitSnum)}/tpc.json') as f:
             self.tpc_data = json.load(f)
-        self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-          self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
         self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
@@ -483,7 +477,7 @@ class p1db(allInitDefinitions):
             with open(self.params_file_path, 'w') as json_file:
                 json.dump(self.parameters, json_file, indent=4)
 
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
 

@@ -2,7 +2,6 @@
 #  imports
 # =================
 # print('__file__={0:<35} | __name__={1:<20} | __package__={2:<20}'.format(__file__,__name__,str(__package__)))
-import Tests.commFunctions as globals
 import tkinter as tk
 from tkinter import ttk
 from tkinter import scrolledtext
@@ -18,6 +17,8 @@ import TesterGUI.init_gui as im
 # import queue
 import json
 from Tests.commFunctions import GetParamsFromTerminal
+from revisionning.create_production_versions_excel import CreateJabilEcos
+
 
 class HiSkyTGui(gui_vars):
     def __init__(self):
@@ -30,8 +31,7 @@ class HiSkyTGui(gui_vars):
         self.entryLen = 25
         super().__init__()
 
-        with open("./ku_configs.json") as pf:
-            self.parameters = json.load(pf)
+        self.parameters = get_params_file()
 
         self.create_widgets()
 
@@ -160,9 +160,10 @@ class HiSkyTGui(gui_vars):
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
-        self.firstPrepLbl = tk.Label(self.testsFrame, textvariable=self.firstprepStatus, bg=self.colors[10])
+        self.firstPrepLbl = tk.Label(self.testsFrame, textvariable=self.firstprepStatus)
         self.firstPrepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.firstprepStatus.set(self.parameters["cells"][2]["tests"][0]["firstPrep"]["status"])
+        print(self.parameters)
+        # self.firstprepStatus.set(self.parameters["cells"][2]["tests"][0]["firstPrep"]["status"])
 
         # ------------Test 2 ---------
         self.prodtabRowI += 1
@@ -173,9 +174,9 @@ class HiSkyTGui(gui_vars):
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.imuGpsStatus = tk.StringVar()
-        self.imuGpsLbl = tk.Label(self.testsFrame, textvariable=self.imuGpsStatus, bg=self.colors[10])
+        self.imuGpsLbl = tk.Label(self.testsFrame, textvariable=self.imuGpsStatus)
         self.imuGpsLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.imuGpsStatus.set(self.parameters["cells"][2]["tests"][1]["imuGps"]["status"])
+        self.imuGpsStatus.set('N/A')
         # ------------Test 3 ---------
         self.prodtabRowI += 1
         self.TcxoCal = tk.IntVar()
@@ -185,9 +186,9 @@ class HiSkyTGui(gui_vars):
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TcxoCalStatus = tk.StringVar()
-        self.tcxoCalLbl = tk.Label(self.testsFrame, textvariable=self.TcxoCalStatus, bg=self.colors[10])
+        self.tcxoCalLbl = tk.Label(self.testsFrame, textvariable=self.TcxoCalStatus)
         self.tcxoCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.TcxoCalStatus.set(self.parameters["cells"][2]["tests"][2]["tcxo_freq_cal"]["status"])
+        self.TcxoCalStatus.set('N/A')
         # ------------Test 4 ---------
         self.prodtabRowI += 1
         self.EirpTx = tk.IntVar()
@@ -197,9 +198,9 @@ class HiSkyTGui(gui_vars):
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpTxtatus = tk.StringVar()
-        self.eirpTxLbl = tk.Label(self.testsFrame, textvariable=self.EirpTxtatus, bg=self.colors[10])
+        self.eirpTxLbl = tk.Label(self.testsFrame, textvariable=self.EirpTxtatus)
         self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.EirpTxtatus.set(self.parameters["cells"][2]["tests"][3]["eirp_tx"]["status"])
+        self.EirpTxtatus.set('N/A')
         # ------------Test 5 ---------
         self.prodtabRowI += 1
         self.p1dB = tk.IntVar()
@@ -209,9 +210,9 @@ class HiSkyTGui(gui_vars):
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
-        self.p1dbLbl = tk.Label(self.testsFrame, textvariable=self.p1dBStatus, bg=self.colors[10])
+        self.p1dbLbl = tk.Label(self.testsFrame, textvariable=self.p1dBStatus)
         self.p1dbLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.p1dBStatus.set(self.parameters["cells"][2]["tests"][4]["p1db"]["status"])
+        self.p1dBStatus.set('N/A')
         # ------------Test 6 ---------
         self.prodtabRowI += 1
         self.TxCal = tk.IntVar()
@@ -221,9 +222,9 @@ class HiSkyTGui(gui_vars):
         Test6check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TxCalStatus = tk.StringVar()
-        self.txCalLbl = tk.Label(self.testsFrame, textvariable=self.TxCalStatus, bg=self.colors[10])
+        self.txCalLbl = tk.Label(self.testsFrame, textvariable=self.TxCalStatus)
         self.txCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.TxCalStatus.set(self.parameters["cells"][2]["tests"][5]["tx_cal"]["status"])
+        self.TxCalStatus.set('N/A')
         # ------------Test 7 ---------
         self.prodtabRowI += 1
         self.EirpRx = tk.IntVar()
@@ -233,9 +234,9 @@ class HiSkyTGui(gui_vars):
         Test7check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpRxStatus = tk.StringVar()
-        self.eirpRxLbl = tk.Label(self.testsFrame, textvariable=self.EirpRxStatus, bg=self.colors[10])
+        self.eirpRxLbl = tk.Label(self.testsFrame, textvariable=self.EirpRxStatus)
         self.eirpRxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.EirpRxStatus.set(self.parameters["cells"][2]["tests"][6]["eirp_rx"]["status"])
+        self.EirpRxStatus.set('N/A')
         # ------------Test 8 ---------
         self.prodtabRowI += 1
         self.RxGainNF = tk.IntVar()
@@ -245,9 +246,9 @@ class HiSkyTGui(gui_vars):
         Test8check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.RxGainNFStatus = tk.StringVar()
-        self.rxGainNFLbl = tk.Label(self.testsFrame, textvariable=self.RxGainNFStatus, bg=self.colors[10])
+        self.rxGainNFLbl = tk.Label(self.testsFrame, textvariable=self.RxGainNFStatus)
         self.rxGainNFLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.RxGainNFStatus.set(self.parameters["cells"][2]["tests"][7]["rx_gain_nf"]["status"])
+        self.RxGainNFStatus.set('N/A')
         # ------------Test Gps fix ---------
         self.prodtabRowI += 1
         self.gps_fix = tk.IntVar()
@@ -257,9 +258,9 @@ class HiSkyTGui(gui_vars):
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
-        self.gpsFixLbl = tk.Label(self.testsFrame, textvariable=self.gpsfixStatus, bg=self.colors[10])
+        self.gpsFixLbl = tk.Label(self.testsFrame, textvariable=self.gpsfixStatus)
         self.gpsFixLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.gpsfixStatus.set(self.parameters["cells"][2]["tests"][8]["gps_fix"]["status"])
+        self.gpsfixStatus.set('N/A')
 
         # ------------Test Voltage Sweep ---------
         self.prodtabRowI += 1
@@ -270,9 +271,9 @@ class HiSkyTGui(gui_vars):
         TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.voltageSweepStatus = tk.StringVar()
-        self.voltageSweepLbl = tk.Label(self.testsFrame, textvariable=self.voltageSweepStatus, bg=self.colors[10])
+        self.voltageSweepLbl = tk.Label(self.testsFrame, textvariable=self.voltageSweepStatus)
         self.voltageSweepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.voltageSweepStatus.set(self.parameters["cells"][2]["tests"][9]["voltage_sweep"]["status"])
+        self.voltageSweepStatus.set('N/A')
 
         # ------------Test 9 ---------
         self.prodtabRowI += 1
@@ -283,9 +284,9 @@ class HiSkyTGui(gui_vars):
         Test9check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.full_linkStatus = tk.StringVar()
-        self.fullLinkLbl = tk.Label(self.testsFrame, textvariable=self.full_linkStatus, bg=self.colors[10])
+        self.fullLinkLbl = tk.Label(self.testsFrame, textvariable=self.full_linkStatus)
         self.fullLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.full_linkStatus.set(self.parameters["cells"][2]["tests"][10]["full_link"]["status"])
+        self.full_linkStatus.set('N/A')
 
         # ------------------ result summary -------------------------
         self.prodtabRowI += 1
@@ -293,9 +294,9 @@ class HiSkyTGui(gui_vars):
         tk.Label(self.testsFrame, text="General result : ", bg=self.colors[4]).grid(column=1,
                                                                                     row=self.prodtabRowI,
                                                                                     sticky=tk.W)
-        self.generalResLbl = tk.Label(self.testsFrame, textvariable=self.passFailGen, bg=self.colors[10])
+        self.generalResLbl = tk.Label(self.testsFrame, textvariable=self.passFailGen)
         self.generalResLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.passFailGen.set(self.parameters["cells"][2]["tests"][11]["general_result"]["status"])
+        self.passFailGen.set('N/A')
 
     def allprintedTextToClient(self):
         # ---------------Create print frame -----------------------
@@ -363,50 +364,43 @@ class HiSkyTGui(gui_vars):
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
 
-    def start_test_click(self): #everything that has .get() is if the checkbox/input field was checked or not,all others are the text labels of the field
-        # get HW version + product type + stOrDy from JABIL:
-        updateSnum(self.unitSnumber.get())
-        # terminal_params = GetParamsFromTerminal()
-        productTypeArr = updateProductType() #[productType,params_file_path]
-        hwVersion = update_hw_version() #hwVersion
-        stOrDy = stOrDy_val() #[stOrDyInt, stOrDy]
+    def start_test_click(self):  # everything that has .get() is if the checkbox/input field was checked or not,
+        # all others are the text labels of the field
+        set_serial_number(self.unitSnumber.get())
+        # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
+        GetParamsFromTerminal()
+        # check jabil eco against hisky eco
+        d = CreateJabilEcos()
+        d.create_jabil_eco_and_compare_with_hisky()
 
-        #checking for ECOs versionning between jabil and hisky
-        # jabilXML = GetAllLinkDataAndPropertyFromSerialNumber(unitSnumber)
-        # XmlToDataframe(jabilXML)
+        product_type = get_product_type()
+        hw_version = get_hw_version()
+        st_or_dy = get_static_or_dynamic()
+
+        #
+        # if self.passFailGen.get() == 'N/A':
+        #     my_ps = PowerSuplyGPD()
+        #     my_ps.send_cmd(f"OUT1")
+        #     my_ps.close()
 
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.Full_link.get(), self.gps_fix.get(),  # 7-9
-                     self.testType.get(), self.testerName.get(), productTypeArr[0], stOrDy[1],  # 10-13
+                     self.testType.get(), self.testerName.get(), product_type, st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.full_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
-                     self.testType, self.testerName, self.unitSnumber, productTypeArr[0],  # 25-28
+                     self.testType, self.testerName, self.unitSnumber, product_type,  # 25-28
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hwVersion  # 42-43
+                     self.voltage_sweep.get(), hw_version  # 42-43
                      ]
-        #28,43,13
-        print(f"stOrDy is {guiInputs[13]}")
-        for index, value in enumerate(guiInputs):
-            print((index, value))
-        # self.start_test.state(["disabled"])  # Disable the button.
 
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
-
-
-
-        # print(f"this is the self.unitSnumber.get():{self.unitSnumber.get()}")
-        # print(f"this is the self.product_type.get():{self.product_type.get()}")
-        # print(f"this is the self.hw_version.get():{self.hw_version.get()}")
-        # print(f"this is the productType:{globals.productType}")
-        # print(f"this is the hwVersion:{globals.hwVersion}")
-        # print(f"this is the params_file_path:{globals.params_file_path}")
 
         self.my_all_test = all_tests(self.win)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,

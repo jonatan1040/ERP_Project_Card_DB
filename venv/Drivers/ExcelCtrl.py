@@ -7,6 +7,8 @@ import time
 import json
 from datetime import datetime
 
+from Tests.commFunctions import *
+
 
 class MyExcel():
     # formats of diffrent date and time to determine the Excel file name:
@@ -20,7 +22,8 @@ class MyExcel():
         self.sheetNames = self.wb.sheetnames
         self.my_sheet = self.wb[self.sheetNames[0]]
         self.serNo = serN
-        self.product_type = "Ka"
+        self.product_type = get_product_type()
+        self.parameters = get_params_file()
         super().__init__()
 
     def get_sheet_names(self):
@@ -47,14 +50,6 @@ class MyExcel():
     def saveTheWorkBookWithtimestamp(self):
         print("Saving to xlsx file")
 
-        params_file_path = ''
-        if self.product_type == "Ka":
-            params_file_path = '../TesterGUI/parameters.json'
-        elif self.product_type == "Ku":
-            params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(params_file_path) as pf:
-            self.parameters = json.load(pf)
         self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
 
         sndatePath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"

@@ -17,14 +17,8 @@ from datetime import datetime
 class rx_gain_nf(allInitDefinitions):
 
     def __init__(self, RxGainNFStatus, rxGainNFLbl, id_general, product_type):
-        self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         self.freq_s = self.parameters["cells"][2]["tests"][7]["rx_gain_nf"]["freq_tested"]
 
@@ -450,7 +444,7 @@ class rx_gain_nf(allInitDefinitions):
             turn_tx_off()
             modemSelCW(val=1)  # return to modem
 
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             # db

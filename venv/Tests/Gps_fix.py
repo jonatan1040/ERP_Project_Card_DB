@@ -24,14 +24,8 @@ class gpsfix(allInitDefinitions):
         self.ctime = time.time()
         self.fixedTime = 0
 
-        self.prodtype = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodtype = get_product_type()
+        self.parameters = get_params_file()
 
         self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
@@ -194,7 +188,7 @@ class gpsfix(allInitDefinitions):
             print('Done gps fix test !')
 
         finally:
-            self.me.set_product_type(self.prodtype)
+            set_product_type(self.prodtype)
             self.me.saveTheWorkBookWithtimestamp()
 
             print(datetime.now())

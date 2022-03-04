@@ -28,14 +28,8 @@ class tcxo_cal(allInitDefinitions):
         self.sa_test_index = 0
         self.status = []
 
-        self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/ku_configs.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
 
         self.unit_Freq = self.parameters["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
 
@@ -341,7 +335,7 @@ class tcxo_cal(allInitDefinitions):
             else:
                 self.ws3.append(["", "Pass"])
 
-            self.me.set_product_type(self.prodType)
+            set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             # db

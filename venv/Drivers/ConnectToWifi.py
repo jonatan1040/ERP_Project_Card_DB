@@ -5,16 +5,17 @@ import json
 from pywifi import const
 
 
+
 class Wifi_Connection:
     def __init__(self):
+        from Tests.commFunctions import get_params_file
         self.wifi = PyWiFi()
         self.unit_net_name = ''
         self.unit_net_exist = False
         self.hub_net_name = ''
         self.hub_net_exist = False
         self.iface = ''
-        with open('../TesterGUI/ku_configs.json') as pf:
-            self.parameters = json.load(pf)
+        self.parameters = get_params_file()
 
         self.pc_wifi = self.parameters["cells"][0]["general_parameters"]["wifi_computer"]
         self.usb_device_wifi = self.parameters["cells"][0]["general_parameters"]["wifi_cell_device"]
