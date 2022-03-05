@@ -1,0 +1,236 @@
+{
+    "cells count": 4,
+    "cells": [
+        {
+            "index": 0,
+            "general_parameters": {
+                "wifi_ssid_name": "Dynamic",
+                "_comment": "wifi ssid can be Static, unit_ip:192.168.1.5, hub_ip:192.168.1.35",
+                "unit_serial_number": "29200100000086",
+                "unit_ip": "192.168.1.5",
+                "unit_wifip": "192.168.43.1",
+                "hub_ip": "192.168.1.35",
+                "tx_sigG_ip": "192.168.1.111",
+                "rx_sigG_ip": "192.168.1.112",
+                "wifi_computer": "TP-Link Wireless",
+                "wifi_cell_device": "D-Link",
+                "eng_speed": 10
+            }
+        },
+        {
+            "index": 1,
+            "calibration": {
+                "tx_unit_to_SA": {
+                    "13.5GHz": 90,
+                    "13.7GHz": 90,
+                    "13.9GHz": 90,
+                    "14GHz": 91,
+                    "14.2GHz": 92,
+                    "14.5GHz": 92
+                },
+                "tx_unit_to_hub": {
+                    "13.5GHz": 90,
+                    "13.7GHz": 90,
+                    "13.9GHz": 90,
+                    "14GHz": 91,
+                    "14.2GHz": 92,
+                    "14.5GHz": 92
+                },
+                "rx_unit_to_hub": {
+                    "10.7GHz": 90,
+                    "11GHz": 90,
+                    "11.5GHz": 90,
+                    "12GHz": 91,
+                    "12.5GHz": 92
+                },
+                "rx_unit_to_SG": {
+                    "10.7GHz": 90,
+                    "11GHz": 90,
+                    "11.5GHz": 90,
+                    "12GHz": 91,
+                    "12.5GHz": 92
+                }
+            }
+        },
+        {
+            "index": 2,
+            "tests count": 9,
+            "tests": [
+                {
+                    "index": 0,
+                    "firstPrep": {
+                        "_comment": "wifi ssid can be Static",
+                        "time_to_test": 90,
+                        "RH_Excel_file": "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/ExcelFiles/RH_prop_example.xlsx",
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 1,
+                    "imuGps": {
+                        "tx_freq": 14000,
+                        "rx_freq": 12000,
+                        "ang_range_x": [
+                            -90,
+                            91,
+                            2
+                        ],
+                        "ang_range_y": [
+                            -25,
+                            91,
+                            2
+                        ],
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 2,
+                    "tcxo_freq_cal": {
+                        "tx_freq": 14000,
+                        "rx_freq": 12000,
+                        "eng_angle": [
+                            0,
+                            0
+                        ],
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 3,
+                    "eirp_tx": {
+                        "freq_tested": [
+                            14000
+                        ],
+                        "rx_freq": 12000,
+                        "ang_range": [
+                            -25,
+                            31,
+                            2
+                        ],
+                        "pointing_angle": [
+                            [
+                                20,
+                                0
+                            ],
+                            [
+                                0,
+                                20
+                            ]
+                        ],
+                        "tpc_for_eirp": 18,
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 4,
+                    "p1db": {
+                        "freq_tested": [
+                            13750,
+                            14000,
+                            14500
+                        ],
+                        "rx_freq": 12000,
+                        "ang_boresight": [
+                            0,
+                            0
+                        ],
+                        "_comment": "freq_tested: [ 25000, 26000, 27000, 28000, 29000, 30000 ], ang_boresight: if we didn't commit test eirp ",
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 5,
+                    "tx_cal": {
+                        "freq_tested": [
+                            13500,
+                            14000,
+                            14500
+                        ],
+                        "rx_freq": 12000,
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 6,
+                    "eirp_rx": {
+                        "freq_tested": [
+                            11000
+                        ],
+                        "tx_freq": 14000,
+                        "ang_range": [
+                            -25,
+                            31,
+                            2
+                        ],
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 7,
+                    "rx_gain_nf": {
+                        "freq_tested": [
+                            11000
+                        ],
+                        "tx_freq": 14000,
+                        "SG_min_power": -100.0,
+                        "ang_boresight": [
+                            0,
+                            0
+                        ],
+                        "_comment": "ang_boresight : if we didn't commit test eirp",
+                        "status": "Pass"
+                    }
+                },
+                {
+                    "index": 8,
+                    "full_link": {
+                        "EbNo_tested": [
+                            0
+                        ],
+                        "freq_tx_tested": [
+                            14000
+                        ],
+                        "freq_rx_tested": [
+                            11000
+                        ],
+                        "ang_in_boresight": [
+                            0,
+                            0
+                        ],
+                        "poll": 1,
+                        "_comment": "ang_in_boresight: if we didn't commit test eirp, poll: 0 if don't wan't to test",
+                        "status": "Pass"
+                    }
+                }
+            ]
+        },
+        {
+            "index": 3,
+            "general_results": {
+                "p1db": {
+                    "freq_GHz": [
+                        13.5,
+                        14,
+                        14.5
+                    ],
+                    "tpc_result": [
+                        17,
+                        12,
+                        15
+                    ]
+                },
+                "tcxo_cal": {
+                    "val2dac": 4010
+                },
+                "boresight_tx": {
+                    "x_azimuth": "-3",
+                    "y_elevation": "0"
+                },
+                "boresight_rx": {
+                    "x_azimuth": "0",
+                    "y_elevation": "0"
+                }
+            }
+        }
+    ]
+}

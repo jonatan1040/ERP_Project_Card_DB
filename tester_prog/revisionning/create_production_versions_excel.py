@@ -1,0 +1,281 @@
+import copy
+import json
+import logging
+import pprint
+import re
+from datetime import datetime
+import xmltodict
+import numpy as np
+import pandas as pd
+import pymongo
+from Tests import commFunctions
+import TesterGUI.init_gui as im
+from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_number
+from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+
+pp = pprint.PrettyPrinter(indent=1)
+
+
+# class CreateDataExcel:
+#     def __init__(self, source_path, output_path):
+#         self.source_path = source_path
+#         self.output_path = output_path
+#         self.xlsx_file = pd.ExcelFile(self.source_path)
+#         self.data_sheet = pd.read_excel(self.xlsx_file)  # open Excel file
+#         self.data_sheet1 = None
+#         self.col_length = None
+#
+#     def get_data_frame_from_excel(self):
+#         self.col_length = len(self.data_sheet.columns)  # check by col length which Excel format we opened
+#         if self.col_length == 5:  # excel format 1
+#             terminal_version = self.data_sheet.loc[0, ["Part Number", "Rev"]]
+#             self.data_sheet = self.data_sheet.drop(self.data_sheet.index[0:2])
+#             part_number = terminal_version.iloc[0]
+#             rev = terminal_version.iloc[1]
+#             d = {'Part Number': [part_number], 'Description': [np.nan], 'Unnamed: 2': [np.nan], 'Unnamed: 3': [np.nan],
+#                  'Rev': [rev]}
+#             added_series = pd.DataFrame(data=d)
+#             col_names = self.data_sheet.iloc[0].copy()
+#             d1 = {'Part Number': [col_names.iloc[0]], 'Description': [col_names.iloc[1]],
+#                   'Unnamed: 2': [col_names.iloc[2]], 'Unnamed: 3': [col_names.iloc[3]],
+#                   'Rev': [col_names.iloc[4]]}
+#             added_series1 = pd.DataFrame(data=d1)
+#             self.data_sheet = self.data_sheet.drop(self.data_sheet.index[0])
+#             self.data_sheet = pd.concat([added_series1, added_series, self.data_sheet], ignore_index=True)
+#         if self.col_length == 11:  # excel format 2
+#             self.data_sheet = self.data_sheet.drop(self.data_sheet.index[0:14])
+#         for k, v in self.data_sheet.items():  # set the cols names according to the cols row
+#             if v.iloc[0] == "REV":  # if Excel has col REV instead Rev we change it to have unity between files
+#                 v.iloc[0] = "Rev"
+#             self.data_sheet = self.data_sheet.rename(
+#                 columns={k: v.iloc[0]})
+#
+#             # section for getting all rows that have value in their Rev col
+#         self.data_sheet = self.data_sheet.drop(self.data_sheet.index[0])
+#         self.data_sheet1 = self.data_sheet.reset_index(drop=True)
+#         if self.col_length == 5:  # excel format 1
+#             data_sheet2 = pd.DataFrame({'Part Number': [self.data_sheet.loc[1, ["Part Number", "Rev"]].iloc[0]],
+#                                         'Rev': [self.data_sheet.loc[1, ["Part Number", "Rev"]].iloc[1]]})
+#             self.data_sheet1 = self.data_sheet1.loc[self.data_sheet1["Rev"].notna(), ["Part Number", "Rev"]]
+#             self.data_sheet1 = self.data_sheet1.reset_index(drop=True)
+#             for k, v in self.data_sheet1.items():
+#                 if k == 'Rev':
+#                     for k1, v1 in v.items():
+#                         if type(v1) == str:
+#                             test_obj = re.match('(?!^\d+$|Rev|\d.0+$)^.+$', v1)
+#                             if test_obj:
+#                                 data_sheet2 = pd.concat([data_sheet2, self.data_sheet1.loc[[k1]]],
+#                                                         ignore_index=True)
+#             self.data_sheet1 = data_sheet2
+#         if self.col_length == 11:  # excel format 2
+#             self.data_sheet1 = self.data_sheet1.loc[self.data_sheet1["Rev"].notna(), ["Part No", "Rev"]]
+#         self.data_sheet1 = self.data_sheet1.reset_index(drop=True)
+#         return self.data_sheet1
+#
+#     def create_excel_from_data_frame(self):
+#         # section for creating excel with a book and sheet
+#         startrow = 2
+#         writer = pd.ExcelWriter(self.output_path, engine='xlsxwriter')
+#         workbook = writer.book
+#         worksheet = workbook.add_worksheet('hardware Versions')
+#         writer.sheets['hardware Versions'] = worksheet
+#
+#         # set the cols name in the new excel
+#         worksheet.write_string(0, 1, "Part Number")
+#         worksheet.write_string(0, 2, "Rev")
+#
+#         # set the terminal rev in the first row of the new excel
+#         if self.col_length == 5:
+#             worksheet.write_string(startrow - 1, 0, str(startrow - 2))
+#             worksheet.write_string(startrow - 1, 1, self.data_sheet1.iloc[[0], [0]].to_string(header=None, index=False))
+#             worksheet.write_string(startrow - 1, 2, self.data_sheet1.iloc[[0], [1]].to_string(header=None, index=False))
+#         if self.col_length == 11:
+#             startrow = 1
+#
+#         for k, v in self.data_sheet1.items():  # looping each col in the sheet
+#             if k == 'Rev':
+#                 for k1, v1 in v.items():  # looping each row in a col
+#                     if type(v1) == str:
+#                         test_obj = re.match('(?!^\d+$|Rev|\d.0+$)^.+$', v1)
+#                         startcol = 0
+#                         if test_obj:
+#                             d = self.data_sheet1.iloc[[k1], [0]].to_string(header=None, index=False)
+#                             d1 = self.data_sheet1.iloc[[k1], [1]].to_string(header=None, index=False)
+#                             worksheet.write_string(startrow, startcol, str(startrow - 1))
+#                             startcol += 1
+#                             worksheet.write_string(startrow, startcol, d)
+#                             startcol += 1
+#                             worksheet.write_string(startrow, startcol, d1)
+#                             startrow += 1
+#         writer.save()
+#
+#     def data_frame_to_json(self):
+#         json_result = self.data_sheet1.to_json(orient="index")
+#         dict_json = json.loads(json_result)
+#         return dict_json
+
+
+class MongoEcos:
+    def __init__(self):
+        self.col_name = None
+        self.collection = None
+
+        # with open('../TesterGUI/ku_configs.json') as pf:
+        #     self.parameters = json.load(pf)
+        # print(type(self.parameters))
+        try:
+            self.MONGO_DB_PASSWORD = "MG841752!"
+            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+            self.myclient = pymongo.MongoClient(self.con_str)
+            self.mydb = self.myclient.testDB
+
+        except Exception as e:
+            print("Error in mongo connection is:", e)
+
+    def get_hisky_eco_from_db(self):
+        self.col_name = "hisky_ecos"
+        self.collection = self.mydb[self.col_name]
+        params_file = get_params_file()
+        return self.collection.find_one(
+            {"Version": params_file["cells"][0]["general_parameters"]["hisky_eco_version"]},
+        )
+
+    def get_jabil_eco_from_db(self, sn):
+        self.col_name = "jabil_ecos"
+        self.collection = self.mydb[self.col_name]
+        return self.collection.find_one(
+            {"Name": 'jabil_eco', 'Serial_Number': unitSerialnum},
+        )
+
+    def save_ecos_to_db(self, final_dict):
+        if final_dict['Name'] == "hisky_eco":
+            try:
+                self.col_name = "hisky_ecos"
+                self.collection = self.mydb[self.col_name]
+                self.collection.insert_one(final_dict)
+
+            except Exception as e:
+                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
+
+        elif final_dict['Name'] == "jabil_eco":
+            try:
+                self.col_name = "jabil_ecos"
+                self.collection = self.mydb[self.col_name]
+                self.collection.insert_one(final_dict)
+            except Exception as e:
+                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
+
+
+class CreateJabilEcos:
+    def __init__(self):
+        self.db = MongoEcos()  # connect to mongodb
+        self.hisky_eco = self.db.get_hisky_eco_from_db()
+        self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
+        self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
+        self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
+        print("jabil xml and hisky eco retrieved successfully")
+        im.logger.log(logging.INFO, "jabil xml and hisky eco retrieved successfully")
+
+    def create_jabil_eco_and_compare_with_hisky(self):
+        print("check jabil and hisky ecos match")
+        im.logger.log(logging.INFO, "check jabil and hisky ecos match")
+        # open the file
+        # fileptr = open('newDummy.xml', "r")
+
+        # read xml content from the file
+        # xml_content = fileptr.read()
+
+        # change xml format to ordered dict
+        jabil_xml = xmltodict.parse(self.jabilXML)
+
+        jabil_xml = jabil_xml["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
+        jabil_xml = dict(jabil_xml)
+
+        # for creating the ecos jabil Part_Number values needs to be the same as hisky Part_Number!!!
+        self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
+        del self.jabil_ecos_from_hisky_copy['_id']
+        self.jabil_ecos_from_hisky_copy['Date'] = datetime.now()
+
+        d = {}
+        res = []
+        for key, value in jabil_xml.items():
+            if key not in ['@diffgr:id', '@msdata:rowOrder', '@diffgr:hasChanges']:
+                if len(d.keys()) == 3:
+                    res.append(d)
+                    d = {}
+                d[key.split('_')[-1:][0]] = value
+        res.append(d)
+
+        # jabil eco xml to 3 lists SN/PN/REV
+        sns = []
+        pns = []
+        revs = []
+
+        for item in res:
+            sns.append(item['SN'])
+            pns.append(item['PN'])
+            revs.append(item['REV'])
+
+        pn_matches = []
+        pn_no_matches = []
+        rev_no_match = []
+        changed = {}
+
+        # d is hisky eco copy
+        # check hisky part number is exist in jabil xml if not exist it will added to pn_no_matches list (but will not be changed in jabil eco doc!!)
+        # if hisky rev is not equal to jabil xml rev it will be saved to jabil eco doc and added to rev_no_match list (as long the PN was the same)
+        # SN will always saved to jabil doc (as long the PN was the same)
+        def check_match(d):
+            Children = d.get('Children')
+            Part_Number = d.get('Part_Number')
+            Rev = d.get('Rev')
+            Serial_Number = d.get('Serial_Number')
+            try:
+                pn_index = pns.index(Part_Number)
+                pn_matches.append(Part_Number)
+                rev_from_to = None
+                sn_from_to = None
+                if revs[pn_index] != Rev:
+                    rev_from_to = f"{d['Rev']} => {revs[pn_index]}"
+                    d['Rev'] = revs[pn_index]
+                    rev_no_match.append(rev_from_to)
+                if sns[pn_index] != Serial_Number:
+                    sn_from_to = f"{d['Serial_Number']} => {sns[pn_index]}"
+                    d['Serial_Number'] = sns[pn_index]
+                if rev_from_to or sn_from_to:
+                    changed[Part_Number] = {'sn': sn_from_to, 'rev': rev_from_to}
+            except ValueError:
+                pn_no_matches.append(Part_Number)
+            if Children and len(Children):
+                for child in Children:
+                    check_match(child)
+
+        check_match(self.jabil_ecos_from_hisky_copy)
+
+        if not pn_no_matches and not rev_no_match:
+            self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
+            self.db.save_ecos_to_db(self.jabil_ecos_from_hisky_copy)
+            print("jabil and hisky eco - match! saving to DB")
+            im.logger.log(logging.INFO, "jabil and hisky eco - match! saving to DB")
+
+        else:
+            self.jabil_ecos_from_hisky_copy.update({'Status': 'Fail'})
+            self.db.save_ecos_to_db(self.jabil_ecos_from_hisky_copy)
+            print("jabil and hisky eco - not match! saving to DB")
+            im.logger.log(logging.INFO, "jabil and hisky eco - not match! saving to DB")
+            print(f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
+                  f"part number {pn_no_matches} or revision{rev_no_match}")
+            im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
+                                        f"part number {pn_no_matches} or revision{rev_no_match}")
+
+
+if __name__ == "__main__":
+    # CreateDataInits = CreateDataExcel('./rev_from_rachli/hsk_dku8_idv2_-3.xlsx',
+    #                                   './rachli_revisions/terminal_versions.xlsx')  # path to source file,path to output file
+    # data_frame_from_excel = CreateDataInits.get_data_frame_from_excel()
+    # CreateDataInits.create_excel_from_data_frame()
+    # json1 = CreateDataInits.data_frame_to_json()
+    #
+    d = CreateJabilEcos()
+    d.create_jabil_eco_and_compare_with_hisky()
+

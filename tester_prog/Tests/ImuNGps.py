@@ -1,0 +1,338 @@
+from Drivers.ExcelCtrl import *
+from Drivers.Terminal.SendDataMsg import *
+# from Drivers.Terminal.ReadEthData import *
+from Tests.commFunctions import *
+from Drivers.StepEngineCtrl import *
+from datetime import *
+import TesterGUI.init_gui as im
+from Tests.all_init import *
+from tkinter import messagebox
+from datetime import datetime
+import time
+import json
+
+
+class imuNgps(allInitDefinitions):
+    def __init__(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
+        self.stop_thread = False
+        self.ang_x = self.ang_y = 0
+        self.speed = "10"
+        self.imuGpsStatus = imuGpsStatus
+        self.imuGpslbl = imuGpsLbl
+        self.status = []
+        self.end_ang = []
+        self.yaw_data = []
+        self.my_eng = MyStepEngine("azimuth")
+        self.gpsTest = True
+        self.is_azimuth = True
+
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
+
+        self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
+        self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
+        if hw_version == "V2":
+            self.ang_range_y[0] = 0
+        # db
+        self.imu_status_dict = {
+            "date": datetime.now(),
+            "_id": 1,
+            "start_time": 1,
+            "imu_yaw_status": "Pass",
+            "imu_pitch_status": "Pass",
+            "ends_of_ang": {
+                "imu_x_start": 1,
+                "imu_x_stop": 1,
+                "imu_y_start": 1,
+                "imu_y_stop": 1,
+            },
+            "end_time": datetime.now(),
+            "details": self.status
+        }
+
+        super().__init__()
+
+    # read imu - roll, pitch, yaw
+    def rcv_the_packets(self):
+        FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
+        logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
+
+        ctime = time.time()
+        try:
+            for [data, addr] in self.rcvD.start_receiving():
+                self.rcvD.updateFeildsFromInputMsg()
+                if time.time() - ctime > 0.1:
+                    self.update_batstat_excel()
+                    ctime = time.time()
+                if self.stop_thread:
+                    break
+        except ValueError:
+            print("trying to connect to uut again...", ValueError)
+            im.logger.log(logging.WARNING, "trying to connect to uut again...", ValueError)
+            checkWifi()
+            time.sleep(0.1)
+            self.rcv_the_packets()
+        except:
+            im.logger.log(logging.WARNING, "trying to connect to uut again...")
+            checkWifi()
+            time.sleep(0.1)
+            self.rcv_the_packets()
+
+    def update_batstat_excel(self):
+        if self.ang_x is None or self.ang_y is None:
+            print(f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
+            im.logger.log(logging.WARNING, f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
+            print(f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
+            im.logger.log(logging.WARNING, f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
+        elif self.rcvD.all_strck.PointAntStruct["imuRoll"] != 0:
+            # if self.gpsTest:
+            #     if self.rcvD.all_strck.gpsGgaMsg["status"] == 0:
+                    # self.status.append(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
+                    # self.gpsTest = False
+
+            if self.is_azimuth:
+                self.yaw_data.append(self.rcvD.all_strck.PointAntStruct["imuYaw"])
+            self.ws2.append([float(self.ang_x), float(self.ang_y), self.rcvD.all_strck.PointAntStruct["imuRoll"],
+                             self.rcvD.all_strck.PointAntStruct["imuPitch"], self.rcvD.all_strck.PointAntStruct["imuYaw"],
+                             self.rcvD.all_strck.gpsGgaMsg["status"], self.rcvD.all_strck.gpsGgaMsg["latitude"],
+                             self.rcvD.all_strck.gpsGgaMsg['longitude'] , self.rcvD.all_strck.gpsGgaMsg["altitude"]])
+
+    def moveEngine(self):
+        self.ang_x = self.ang_y = 0
+        self.my_eng.set_speed(self.speed)
+        if self.my_eng.engineType == "azimuth":
+            min_ang = self.ang_range_x[0]
+            max_ang = self.ang_range_x[1]
+            step_ang = self.ang_range_x[2]
+        elif self.my_eng.engineType == "elevation":
+            min_ang = self.ang_range_y[0]
+            max_ang = self.ang_range_y[1]
+            step_ang = self.ang_range_y[2]
+        rangeList = range(min_ang, max_ang, step_ang)
+        lastNumber = rangeList[-1]
+        for ang in rangeList:
+            self.my_eng.rotate_absolute(str(ang))
+            if ang == min_ang or ang == lastNumber:
+                # wait for unit to refresh:
+                self.wait_no_con()
+                print("waiting for ang to refresh...")
+                im.logger.log(logging.INFO, "waiting for ang to refresh...")
+                self.wait_unit_place_report()
+            cur_ang = self.my_eng.location
+            while abs(float(self.my_eng.location) - ang) != 0.0:
+                time.sleep(0.01)
+                self.my_eng.get_location()
+            cur_ang = self.my_eng.location
+            if self.my_eng.engineType == "azimuth":
+                self.ang_x = cur_ang
+                self.ang_y = 10
+            elif self.my_eng.engineType == "elevation":
+                self.ang_y = cur_ang
+            time.sleep(0.5)
+        self.my_eng.get_to_home()
+        if self.my_eng.engineType == "azimuth":
+            self.ang_x = 0
+        elif self.my_eng.engineType == "elevation":
+            self.ang_y = 0
+
+    def wait_no_con(self):
+        imu_index = 0
+        while self.rcvD.all_strck.PointAntStruct['imuYaw'] == 0 or self.rcvD.all_strck.PointAntStruct['imuPitch'] == 0:
+            imu_index += 1
+            time.sleep(0.001)
+            if imu_index > 1500:
+                tkinter.messagebox.showwarning(title="Automation Warning" ,
+                                               message="IMU Error - yaw and pitch are 0, check unit...")
+
+    def wait_unit_place_report(self):
+        '''waits while imu angle (x or y) is changing'''
+        x = y = 0
+        delta_x = delta_y = 10
+        im.logger.log(logging.INFO, "waiting for imu to stop changing...")
+        if self.my_eng.engineType == "azimuth":
+            x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
+            print(f"PointAntStruct['imuYaw'] x is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
+            while abs(delta_x) > 1:
+                time.sleep(15)
+                delta_x = self.rcvD.all_strck.PointAntStruct["imuYaw"] - x
+                print(f"PointAntStruct['imuYaw'] x is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
+                print(f"delta x is {delta_x}")
+                time.sleep(0.1)
+                x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
+            self.end_ang.append(x)
+        elif self.my_eng.engineType == "elevation":
+            y = self.rcvD.all_strck.PointAntStruct["imuPitch"]
+            print(f"PointAntStruct['imuPitch'] y is {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
+            while abs(delta_y) > 1:
+                time.sleep(2)
+                delta_y = self.rcvD.all_strck.PointAntStruct["imuPitch"] - y
+                print(f"PointAntStruct['imuPitch'] y is {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
+                print(f"delta y is {delta_y}")
+                time.sleep(0.1)
+                y = self.rcvD.all_strck.PointAntStruct["imuPitch"]
+            self.end_ang.append(y)
+
+    def check_imu(self):
+        '''this function checks according to expected results if imu is working.'''
+        imu_x_min_lim = round((self.ang_range_x[1] - self.ang_range_x[0]) / 2)
+        imu_y_min_lim = round((self.ang_range_y[1] - self.ang_range_y[0]) / 2)
+
+        print(f"self.end_ang is {self.end_ang}")
+        if len(self.end_ang) >= 2:
+            imu_x_delta = self.end_ang[1] - self.end_ang[0]
+            if len(self.yaw_data) > 0:
+                imu_x_delta = max(self.yaw_data) - min(self.yaw_data)
+            if abs(imu_x_delta) > imu_x_min_lim:
+                print(f"imu yaw is working as excected, lim x is {imu_x_min_lim}")
+                self.status.append("imu yaw is working as excected, lim x is {imu_x_min_lim}")
+                self.imuGpsStatus.set("Pass")
+                self.imuGpslbl.config(bg="pale green")
+                self.ws2.append(["imu yaw Pass"])
+                self.imu_status_dict["imu_yaw_status"] = "pass"
+                im.logger.log(logging.INFO, "imu yaw Pass")
+            else:
+                print("imu yaw is not working as excected")
+                self.status.append("imu yaw is not working as excected")
+                self.imuGpsStatus.set("Fail")
+                self.imuGpslbl.config(bg="tomato")
+                self.ws2.append(["imu yaw Fail"])
+                self.imu_status_dict["imu_yaw_status"] = "fail"
+                im.logger.log(logging.INFO, "imu yaw Fail")
+        else:
+            print("no data from x axis to determine if imu yaw report from unit is correct.")
+        if len(self.end_ang) > 3:
+            imu_y_delta = self.end_ang[3] - self.end_ang[2]
+            if abs(imu_y_delta) > imu_y_min_lim:
+                print(f"imu pitch is working as excected, lim y is {imu_y_min_lim}")
+                self.ws2.append(["imu pitch Pass"])
+                self.imu_status_dict["imu_pitch_status"] = "pass"
+                im.logger.log(logging.INFO, "imu pitch Pass")
+            else:
+                print("imu pitch is not working as excected")
+                self.status.append("imu pitch is not working as excected")
+                self.imuGpsStatus.set("Fail")
+                self.imuGpslbl.config(bg="tomato")
+                self.ws2.append(["imu pitch Fail"])
+                self.imu_status_dict["imu_pitch_status"] = "fail"
+                im.logger.log(logging.INFO, "imu pitch Fail")
+        else:
+            print("no data from y axis to determine if imu pitch report from unit is correct.")
+
+    def activate(self, id_general):
+        try:
+            start_time = datetime.now()
+            print(start_time)
+            im.logger.log(logging.INFO, f"test imu gps starts at: {start_time}")
+            self.my_eng.check_communication()
+            self.my_eng.set_speed(self.speed)
+            self.mytestercard.turn_gps()
+
+            self.ws2.append(["time", datetime.now()])
+            im.logger.log(logging.INFO, f"imu test ...")
+            print("imu test ...")
+            self.my_eng.engineType = "azimuth"
+            self.ws2.append(["imU Test", "azimuth - X axis", ""])
+            self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+
+            self.stop_thread = False
+            t1 = threading.Thread(target=self.rcv_the_packets)
+            t1.start()
+            #move the engine from -90 to +90 (azimuth - X axis)
+            self.my_eng.change_engine_type()
+            self.my_eng.rotate_absolute("10")
+            self.my_eng.change_engine_type()
+            self.moveEngine()
+            self.is_azimuth = False  # stops the yaw_data
+            #always read
+
+            self.ws2.append(["time", datetime.now()])
+            self.my_eng.engineType = "elevation"
+            self.my_eng.rotate_absolute("0")
+            self.my_eng.get_to_home()
+            # self.ws2.append(["imU Test", "elevation - Y axis", ""])
+            # self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+            #
+            # #move the engine from -90 to +90 (elevation - Y axis)
+            # self.moveEngine()
+            #always read
+
+            self.stop_thread = True
+            t1.join()
+
+            self.check_imu()
+
+            #GPS - check status == 1
+            '''
+            self.ws2.append(["time", datetime.now()])
+            print("Gps test ...")
+            im.logger.log(logging.INFO, f"gps test ...")
+            if self.rcvD.all_strck.dynPointParamMsg["status"]:
+                self.gpsTest = True
+            self.my_eng.engineType = "azimuth"
+            self.ws2.append(["GPs Test", "azimuth - X axis", ""])
+            self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+
+            self.stop_thread = False
+            t2 = threading.Thread(target=self.rcv_the_packets)
+            t2.start()
+            #move the engine from -90 to +90 (azimuth - X axis)
+            im.logger.log(logging.INFO, "moving engine ... ")
+            self.moveEngine()
+            #always read GPS - check status = 1
+
+            self.my_eng.engineType = "elevation"
+            self.ws2.append(["time", datetime.now()])
+            self.ws2.append(["GPs Test", "elevation - Y axis", ""])
+            self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+            #move the engine from -90 to +90 (elevation - Y axis)
+            im.logger.log(logging.INFO, "moving engine ... ")
+            self.moveEngine()
+            #always read GPS - check status = 1
+            self.stop_thread = True
+            self.gpsTest = False
+            t2.join()
+
+            self.check_imu()
+            '''
+
+            if len(self.status) > 0:
+                self.imuGpsStatus.set("Fail")
+                self.imuGpslbl.config(bg="tomato")
+                self.ws2.append(["", "test status is Fail:"])
+                self.ws2.append(self.status)
+            else:
+                self.imuGpsStatus.set("Pass")
+                self.imuGpslbl.config(bg="pale green")
+                self.ws2.append(["", "test status is:"])
+                self.ws2.append(["", "Pass"])
+
+            self.ws2.append(["time", datetime.now()])
+            im.logger.log(logging.INFO, "Done imu and gps test ! ")
+            print('Done imu and gps test !')
+
+        finally:
+            self.ws2.append(["ends of ang:"])
+            self.ws2.append(["imu_x_start", "imu_x_stop", "imu_y_start", "imu_y_stop"])
+            # "gps_x_start", "gps_x_stop", "gps_y_start", "gps_y_stop"
+            self.ws2.append(self.end_ang)
+            if len(self.yaw_data) > 0:
+                self.ws2.append(["imu_x_max", "imu_x_min"])
+                self.ws2.append([max(self.yaw_data), min(self.yaw_data)])
+            set_product_type(self.prodType)
+            self.me.saveTheWorkBookWithtimestamp()
+            # db
+            self.imu_status_dict["_id"] = id_general
+            self.imu_status_dict["start_time"] = start_time
+            self.imu_status_dict["ends_of_ang"] = self.end_ang
+            self.imu_status_dict["end_time"] = datetime.now()
+            self.imu_status_dict["details"] = self.status
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[15]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.imu_status_dict)
+
+            print(self.end_ang)
+            print(datetime.now())
+            im.logger.log(logging.INFO, f"Test imu ends at {datetime.now()}")
+            self.my_eng.close_engine()
+

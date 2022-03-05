@@ -1,0 +1,144 @@
+import serial
+import time
+import tkinter.messagebox
+
+# ISET<X>:<NR2>             Sets the output current.                range 0～3.200A
+# ISET<X>?                  Returns the output current setting.
+# VSET<X>:<NR2>             Sets the output voltage.                range 0～32.000V
+# VSET<X>?                  Returns the output voltage setting.
+# IOUT<X>?                  Returns the actual output current.
+# VOUT<X>?                  Returns the actual output voltage.
+# TRACK<NR1>                Selects the operation mode.
+# BEEP<BOOLEAN>             Turn on or off the beep.
+# OUT<BOOLEAN>              Turn on or off the output.              1 - ON, 0 - OFF
+# STATUS?                   Returns the GPD-X303S status.
+# *IDN?                     Returns the GPD-X303S identification.
+# RCL<NR1>                  Recalls a panel setting.
+# SAV<NR1>                  Saves the panel setting.
+# HELP?                     Shows the command list.
+# ERR?                      Returns the instrument error messages.
+# BAUD<NR1>                 Sets the baud rate.                     0: 115200bps, 1: 57600bps, 2: 9600bps
+# LOCAL                     Returns the instrument to local mode.
+
+
+class PowerSuplyGPD:
+    def __init__(self):
+        try:
+            self.ser = serial.Serial('COM3', baudrate=9600, timeout=1)
+        except serial.serialutil.SerialException as exp:
+            print(exp.args[0])
+            tkinter.messagebox.showwarning(title="Automation Power Supply",
+                                           message="Couldn't connect to Power Supply, check the USB cable.")
+        print("connected to ps...")
+        self.cmd_list = [
+            '*IDN?',
+            'ISET1?',
+            'ISET2?',
+            'VSET1?',
+            'VSET2?',
+            'IOUT1?',
+            'IOUT2?',
+            'VOUT1?',
+            'VOUT2?',
+            "VSET1:13.5",
+            "ISET1:3.1"
+        ]
+
+    def send_cmd(self, cmd='*IDN?'):
+        try:
+            self.ser.write((cmd + '\n').encode())
+        except AttributeError as ae:
+            print("The cmd couldn't be sent, error is: ", ae)
+        time.sleep(0.2)
+
+    def read_data(self):
+        data_from_serial = ''
+        if self.ser.in_waiting:
+            data_from_serial = self.ser.readline().decode('utf-8')
+
+        return data_from_serial.split('\r')[0]
+
+    def close(self):
+        time.sleep(0.2)
+        self.ser.close()
+        print("connection to ps is closed...")
+
+
+def test_control():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("VSET1?")
+    ans = my_ps.read_data()
+    print(ans)
+    my_ps.send_cmd()
+    ans = my_ps.read_data()
+    print(ans)
+    my_ps.send_cmd(my_ps.cmd_list[1])
+    ans = my_ps.read_data()
+    print(ans)
+    my_ps.send_cmd('ERR?')
+    ans = my_ps.read_data()
+    print(ans)
+    my_ps.send_cmd("VSET1:12.0")
+    my_ps.send_cmd("ISET1:3.2")
+    my_ps.send_cmd("OUT0")
+    my_ps.close()
+
+
+def check_status():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("OUT1")
+    my_ps.send_cmd('STATUS?')
+    ans = my_ps.read_data()
+    my_ps.close()
+    print(ans[5])
+
+
+def sum_ch_i():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("IOUT1?")
+    ans1 = my_ps.read_data()
+    my_ps.send_cmd("IOUT2?")
+    ans2 = my_ps.read_data()
+
+    my_ps.close()
+    print(f"I1 - {ans1} , I2 - {ans2} , sum= {float(ans1[:-1]) + float(ans2[:-1])}")
+
+
+def test_voltage():
+    voltages = []
+    currents = []
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd(f"VSET1:25")
+    # my_ps.send_cmd("OUT1")
+    time.sleep(1)
+    for v in range(10, 33):
+        my_ps.send_cmd(f"VSET1:{v}")
+        time.sleep(2.5)
+        my_ps.send_cmd("VOUT1?")
+        ans = my_ps.read_data()
+        voltages.append(ans)
+        time.sleep(0.5)
+        my_ps.send_cmd("IOUT1?")
+        ans = my_ps.read_data()
+        currents.append(ans)
+        time.sleep(0.5)
+    # my_ps.send_cmd("OUT0")
+    my_ps.close()
+    print(f'voltages are {voltages}')
+    print(f'currents are {currents}')
+
+
+def turn_ps_output_on():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("OUT1")
+    my_ps.send_cmd(f"VSET1:15")
+    my_ps.close()
+
+
+if __name__ == "__main__":
+    # test_control()
+    # test_voltage()
+    # check_status()
+    # sum_ch_i()
+    turn_ps_output_on()
+    print("Done")
