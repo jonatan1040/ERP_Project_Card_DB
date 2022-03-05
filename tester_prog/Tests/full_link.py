@@ -1,0 +1,1582 @@
+import json
+import logging
+from Tests.commFunctions import *
+from Drivers.Terminal.ReadEth import *
+from Drivers.Terminal.ReadEthData import *
+import tkinter.messagebox
+from Tests.all_init import *
+from datetime import datetime
+
+class LinkError(Exception):
+    pass
+
+
+class full_link(allInitDefinitions):
+    def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version):
+        self.prodType = get_product_type()
+        self.parameters = get_params_file()
+
+        self.freq_tx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_tx_tested"]
+        self.freq_rx = self.parameters["cells"][2]["tests"][10]["full_link"]["freq_rx_tested"]
+        self.EbNo2Test =  self.parameters["cells"][2]["tests"][10]["full_link"]["EbNo_tested"]
+        self.dacval = self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
+
+        self.full_linkStatus = full_linkStatus
+        self.fullLinkLabl = fullLinkLbl
+        self.stop_terminal_thread = False
+        self.stop_hub_thread = False
+        self.stOrDy = stOrDy
+        self.hwVersion = hw_version
+
+        self.numOfTry = 0
+        self.ebnoTarget = 0
+        self.cur_att = 49.5
+        self.dig_temp = 0
+        self.RfTemp_Adr8 = 0
+        self.anoki_temp_tx = 0
+        self.anoki_temp_rx = 0
+        self.ebno_tolimit_find = 1
+        self.status = []
+        self.index59 = 0
+        self.dlindx = 0
+        self.id_general = id_general
+        self.freq_offset_terminal = 0
+
+        # freq definition:
+        if product_type == "Ka":
+            self.term_tx = 29000
+            self.term_rx = 19000
+        elif product_type == "Ku":
+            self.term_tx = 14000
+            self.term_rx = 11000
+        self.hub_tx = 1370
+        self.hub_rx = 3100
+
+        # -------------------------db dictionaries-------------------------------------
+        self.full_link_DL_toTerminal_static = {
+            "test_id": self.id_general,
+            "target_EbNo": [],
+            "EbNo": [],
+            "Freq_Offset": [],
+            "sync": [],
+            "packets_total": [],
+            "crc": [],
+            "droped": [],
+            "HW_att": [],
+            "dig_Att": [],
+            "dig_Temp": [],
+            "Rf_Temp": []
+        }
+
+        self.full_link_UL_toHub_static = {
+            "test_id": self.id_general,
+            "target_EbNo": [],
+            "EbNo": [],
+            "Freq_Offset": [],
+            "sync": [1],
+            "packets_total": [],
+            "crc": [],
+            "droped": [],
+            "HW_att": [],
+            "dig_Att": [],
+            "dig_Temp": [],
+            "Rf_Temp": []
+        }
+
+        self.full_link_DL_toTerminal_dynamic = {
+            "test_id": self.id_general,
+            "target_EbNo": [],
+            "EbNo": [],
+            "Freq_Offset": [],
+            "sync": [],
+            "packets_total": [],
+            "crc": [],
+            "droped": [],
+            "HW_att": [],
+            "dig_Att": [],
+            "dig_Temp": [],
+            "Rf_Temp": [],
+            "Rf_anoki_tx": [],
+            "Rf_anoki_rx": []
+        }
+
+        self.full_link_UL_toHub_dynamic = {
+            "test_id": self.id_general,
+            "target_EbNo": [],
+            "EbNo": [],
+            "Freq_Offset": [],
+            "sync": [],
+            "packets_total": [],
+            "crc": [],
+            "droped": [],
+            "HW_att": [],
+            "dig_Att": [],
+            "dig_Temp": [],
+            "Rf_Temp": [],
+            "Rf_anoki_tx": [],
+            "Rf_anoki_rx": []
+        }
+
+        self.cross_poll_test_dict = {
+            "_id": self.id_general,
+            "Start_date": "3/09/2020 16:51:46 PM",
+            "freq_left_pol_GHz": [],
+            "results_left_pol_dbm": [],
+            "freq_right_pol_GHz": [],
+            "results_right_pol_dbm": [],
+            "delta_pwr": [],
+            "result": [],
+            "End_date": "3/09/2020 16:58:46 PM"
+        }
+
+        # ---------------------------------------------------------------
+        # ---------------- Variables of the link ------------------------
+        # ---------------------------------------------------------------
+        self.totPacksT = 0
+        self.crcT = 0
+        self.dropedT = 0
+        self.totPacksH = 0
+        self.crcH = 0
+        self.dropedH = 0
+        # ---------------------------------------------------------------
+
+        ConfigHubTxAtt(self.cur_att)
+        self.dsn = self.myAtt.read_sn()
+        while len(self.dsn) < 5:
+            self.dsn = self.myAtt.read_sn()
+        da = self.read_dig_att()
+
+        self.cur_digatt = float(da)
+        print(f"cur_digatt is {self.cur_digatt}")
+        im.logger.log(logging.INFO,f"cur_digatt is {self.cur_digatt}")
+        self.deb_i = 0
+        self.ws9.append(["", "full link test"])
+        # connect to both wifi-s: terminal and hub
+        checkWifi()
+        # connectToHubWifi()
+        time.sleep(3)
+        print("this is the uut_ip:" + str(self.parameters["cells"][0]["general_parameters"]["unit_wifip"]))
+        # self.parameters["cells"][0]["general_parameters"]["unit_ip"]
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+        print("this is the pingToUUT:" + str(pingToUUT))
+        while pingToUUT == -1:
+            tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+            time.sleep(0.5)
+
+        print(f"pingToUUT - {pingToUUT}")
+        im.logger.log(logging.DEBUG, f"pingToUUT - {pingToUUT}")
+        logging.info(f"pingToUUT - {pingToUUT}")
+
+        #pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        #while pingToHUB == -1:
+        #    tkinter.messagebox.showwarning(title="Aotumation", message="check HUB wifi and press ENTER...")
+        #    pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        #    time.sleep(0.5)
+
+        #print(f"pingToHUB - {pingToHUB}")
+        #im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
+        #logging.info(f"pingToHUB - {pingToHUB}")
+
+        self.rcvD.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.5)
+        set_cw(0)
+        # calib to default -> off
+        turn_tpc_calib(1)
+        turn_lo_calib(1)
+
+    def read_dig_att(self):
+
+        print(f"dig att sn is: {self.dsn}")
+        im.logger.log(logging.INFO, f"dig att sn is: {self.dsn}")
+        da = self.myAtt.get_att()
+        # if '1' in da:
+        #     self.myAtt.set_attenuation(40)
+        print(f"da is {da} with type {type(da)}")
+        logging.log(logging.INFO, f"da is {da} with type {type(da)}")
+        index_da = 0
+        while 'DAT' in da or self.dsn in da or da == '1' or not self.is_float(da) :
+            time.sleep(1)
+            da = self.myAtt.get_att()
+            print(f"da is {da} with type {type(da)}")
+            logging.log(logging.INFO, f"da is {da} with type {type(da)}")
+            index_da += 1
+            if index_da % 20 == 0:
+                im.logger.log(logging.INFO, f"Trying to get digital att. [value is {da}]")
+
+        im.logger.log(logging.INFO, f"digital att. value is {da} with type {type(da)}")
+        if float(da) > 60 or float(da) < 0:
+            self.read_dig_att()
+        if float(da) == 59:
+            if self.index59 == 0:
+                self.index59 += 1
+                self.read_dig_att()
+            else:
+                self.index59 = 0
+        return da
+
+    def is_float(self, text):
+        # check for nan/infinity etc.
+        if text.isalpha():
+            return False
+        try:
+            float(text)
+            return True
+        except ValueError:
+            return False
+
+    def zero_link_params(self):
+        self.totPacksT = 0
+        self.crcT = 0
+        self.dropedT = 0
+        self.totPacksH = 0
+        self.crcH = 0
+        self.dropedH = 0
+
+    def config_hub(self):
+        #connectToHubWifi()
+        time.sleep(5)
+        print("configuring hub...")
+        im.logger.log(logging.INFO, "configuring hub...")
+        logging.info("configuring hub...")
+        for n in range(2):
+            ConfigHubRxFreq(self.hub_rx)
+            ConfigHubTxFreq(self.hub_tx)
+            ConfigHubTxAtt(75.0)
+            modemSelCW(1)
+
+            config_Hub_modem_rx()
+            config_Hub_modem_tx()
+            time.sleep(2)
+
+        logging.info("finished configuring hub.")
+        im.logger.log(logging.INFO, "finished configuring hub.")
+
+        #checkWifi()
+        time.sleep(4)
+
+    def create_downLink(self):
+        # connectToHubWifi()
+        time.sleep(2)
+        start_point = 30
+        start_point_att2 = 0
+        hub_hw_att = 5
+
+        config_Hub_modem_tx()  # sends reset to modem
+        time.sleep(0.5)
+        config_Hub_modem_rx()  # sends reset to modem
+        time.sleep(0.5)
+        if self.prodType == "Ka":
+            self.cur_att = 20
+            start_point = 60
+        elif self.prodType == "Ku":
+            self.cur_att = 0
+            start_point = 30
+        else:
+            self.cur_att = 0
+            start_point = 30
+        # HUB HW attenuator will be fixed 10:
+
+        ConfigHubTxAtt(hub_hw_att)
+        self.config_card_att(start_point)
+        time.sleep(2)
+        for i in np.arange(start_point, self.cur_att, -0.5):
+            self.config_card_att(i)
+            if i % 4 == 0:
+                print(f"UDC hardware atten of HUB is {i}")
+                im.logger.log(logging.INFO, f"UDC hardware atten of HUB is {i}")
+                logging.info(f"UDC hardware atten of HUB is {i}")
+            time.sleep(0.8)
+            if self.rcvD.all_strck.modemParamMsg["modemSnr"] > 0:
+                self.cur_att = i
+                print(f"------------------downlink was established------------")
+                im.logger.log(logging.INFO, f"----------------downlink was established-------------")
+                logging.info(f"---------------downlink was established------------------")
+                break
+
+        config_Hub_modem_tx()
+        time.sleep(0.5)
+        config_Hub_modem_rx()
+        time.sleep(0.5)
+        config_modem_rx()
+        time.sleep(0.5)
+        config_modem_tx()
+        if self.prodType == "Ku":
+            turn_tx_off()  # making sure that unit tx is off when RX is tested.
+        # checkWifi()
+        time.sleep(3)
+
+    def create_uplink(self):
+        self.config_tester_card_uplink()
+        for i in range(52, 20, -1):
+            self.myAtt.set_attenuation(float(i))
+            self.cur_digatt = float(i)
+            if i % 4 == 0:
+                print(f"RUDAT Dig atten is {float(i)}")
+                im.logger.log(logging.INFO, f"RUDAT Dig atten is {float(i)} and decreasing...")
+                logging.info(f"RUDAT Dig atten is {float(i)}")
+                config_Hub_modem_tx()
+                config_Hub_modem_tx()
+                time.sleep(2)
+            time.sleep(1)
+            if self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 0:
+                print(f"--------------uplink was established----------------")
+                im.logger.log(logging.INFO, f"------------uplink was established----------------")
+                logging.info(f"----------------uplink was established--------------------")
+                break
+        time.sleep(3)
+
+    def config_uut_ka(self):
+        # Config the UUT Terminal :
+        im.logger.log(logging.INFO, "Configuring terminal...")
+        turn_fn_calib()
+        dynamic_antenna(rxtx=0, leftright=1, freq=self.term_rx, verShift=0, horShift=0)
+        config_modem_rx()  # sends reset to modem
+        config_modem_tx()  # sends reset to modem
+        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        time.sleep(0.1)
+        self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
+        time.sleep(0.1)
+        self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+        time.sleep(0.1)
+
+    def create_link(self):
+        # ------------------------------------------------------
+        # ----------- create Downlink (UUT RX)------------------
+        # ------------------------------------------------------
+        self.myAtt.set_attenuation(59.0)
+        print(f"dig att is {self.read_dig_att()}")
+        self.config_hub()
+
+        self.configTesterCard()
+
+        self.config_uut_ka()
+
+        freq_tx = self.term_tx
+        freq_rx = self.term_rx
+        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        time.sleep(0.1)
+
+        self.all_strck.Admv4420FreqMsg["rfFreq"] = freq_rx
+        self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
+        time.sleep(0.1)
+
+        print(f"configuring dacval: {self.dacval}")
+        im.logger.log(logging.INFO, f"configuring dacval: {self.dacval}")
+        for n in range(2):
+            self.all_strck.clkDacMsg["val"] = self.dacval
+            self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+            time.sleep(0.1)
+
+        # turn_tx_on() - will happen automatically if downlink will be established
+
+        time.sleep(0.1)
+        # read status of link in RX:
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+        while pingToUUT == -1:
+            tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+            self.config_uut_ka()
+
+        print(f"pingToUUT - {pingToUUT}")
+        im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
+        logging.info(f"pingToUUT - {pingToUUT}")
+
+        self.stop_terminal_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_terminal)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_tereminal)
+        t2.start()
+        time.sleep(20)
+        print("trying to establish downlink...")
+        im.logger.log(logging.INFO, f"trying to establish downlink...")
+        config_modem_tx()
+        config_modem_rx()
+        self.create_downLink()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1 and self.dlindx == 0:
+            print("failed to establish downlink, trying again...")
+            im.logger.log(logging.INFO, f"failed to establish downlink, trying again...")
+            self.dlindx += 1
+            self.reboot_units()
+            self.create_link()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
+            make_a_sound()
+            raise LinkError('failed to establish downlink, check the unit.')
+        self.stop_terminal_thread = True
+        t1.join()
+        t2.join()
+
+        config_modem_rx()
+        config_modem_tx()
+        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+
+        # -----------------------------------------------------
+        # ----------- create Uplink (UUT TX) ------------------
+        # -----------------------------------------------------
+        # self.create_uplink()
+
+        # self.configTesterCard()
+
+        # read status of link in TX:
+        # connectToHubWifi()
+        time.sleep(1)
+        dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
+        pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        while pingToHUB == -1:
+            # connectToHubWifi()
+            pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+            self.config_hub()
+
+        print(f"pingToHUB - {pingToHUB}")
+        im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
+        logging.info(f"ping - {pingToHUB}")
+        self.stop_hub_thread = False
+        t2 = threading.Thread(target=self.rcv_the_packets_hub)
+        t2.start()
+        t3 = threading.Thread(target=self.send_packets_hub)
+        t3.start()
+        time.sleep(20)
+        print("trying to establish uplink...")
+        im.logger.log(logging.INFO, f"trying to establish uplink...")
+        config_Hub_modem_tx()
+        config_Hub_modem_tx()
+        self.create_uplink()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
+            print("failed to establish uplink, trying again...")
+            im.logger.log(logging.INFO, f"failed to establish uplink, trying again...")
+            config_Hub_modem_tx()
+            config_Hub_modem_tx()
+            self.create_uplink()
+        time.sleep(20) # updating modemParamMsg["modemSync"]
+        if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
+            make_a_sound()
+            raise LinkError('failed to establish uplink, check the unit.')
+        self.stop_hub_thread = True
+        t2.join()
+        t3.join()
+
+    def create_downlink_ku(self):
+        # ------------------------------------------------------
+        # ----------- create Downlink (UUT RX)------------------
+        # ------------------------------------------------------
+        self.myAtt.set_attenuation(59.0)
+        print(f"dig att is {self.read_dig_att()}")
+        self.config_hub()
+
+        self.config_tester_card_downlink()
+        dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
+        # Config the UUT Terminal :
+        turn_fn_calib()
+        config_modem_rx()  # sends reset to modem
+        config_modem_tx()  # sends reset to modem
+
+        freq_tx = self.term_tx
+        freq_rx = self.term_rx
+        for n in range(2):
+            self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+            self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+            time.sleep(0.1)
+
+            self.all_strck.Admv4420FreqMsg["rfFreq"] = freq_rx
+            self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
+            time.sleep(0.1)
+            config_modem_tx()
+            config_modem_rx()
+
+        print(f"configuring dacval: {self.dacval}")
+        im.logger.log(logging.INFO, f"configuring dacval: {self.dacval}")
+        for n in range(2):
+            self.all_strck.clkDacMsg["val"] = self.dacval
+            self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+            time.sleep(0.1)
+
+        # turn_tx_on() - will happen automatically if downlink will be established
+
+        time.sleep(0.1)
+        # read status of link in RX:
+        pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+        while pingToUUT == -1:
+            tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
+            pingToUUT = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)
+
+        print(f"pingToUUT - {pingToUUT}")
+        im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
+        logging.info(f"pingToUUT - {pingToUUT}")
+        self.stop_terminal_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_terminal)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_tereminal)
+        t2.start()
+        self.config_tester_card_downlink()
+        time.sleep(20)
+        print("trying to establish downlink...")
+        im.logger.log(logging.INFO, f"trying to establish downlink...")
+        config_modem_tx()
+        config_modem_rx()
+        self.create_downLink()
+        if self.prodType == "Ku":
+            turn_tx_off()  # making sure that unit tx is off when RX is tested.
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1 and self.dlindx == 0:
+            print("failed to establish downlink, trying again...")
+            im.logger.log(logging.INFO, f"failed to establish downlink, trying again...")
+            self.dlindx += 1
+            self.reboot_units()
+            self.create_downlink_ku()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
+            make_a_sound()
+            raise LinkError('failed to establish downlink, check the unit.')
+        self.stop_terminal_thread = True
+        t1.join()
+        t2.join()
+
+        config_modem_rx()
+        config_modem_tx()
+        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+
+    def create_uplink_ku(self):
+        self.config_tester_card_uplink()
+        time.sleep(1)
+        dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
+        turn_tx_on()
+        pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+        while pingToHUB == -1:
+            # connectToHubWifi()
+            pingToHUB = CheckPingAllAngles('192.168.1.35', 5)
+
+        print(f"pingToHUB - {pingToHUB}")
+        im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
+        logging.info(f"ping - {pingToHUB}")
+        self.stop_hub_thread = False
+        t2 = threading.Thread(target=self.rcv_the_packets_hub)
+        t2.start()
+        t3 = threading.Thread(target=self.send_packets_hub)
+        t3.start()
+        time.sleep(20)
+        print("trying to establish uplink...")
+        im.logger.log(logging.INFO, f"trying to establish uplink...")
+        config_Hub_modem_tx()
+        config_Hub_modem_tx()
+
+        self.create_uplink()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
+            print("failed to establish uplink, trying again...")
+            im.logger.log(logging.INFO, f"failed to establish uplink, trying again...")
+            config_Hub_modem_tx()
+            config_Hub_modem_tx()
+            self.create_uplink()
+        time.sleep(20)  # updating modemParamMsg["modemSync"]
+        if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
+            make_a_sound()
+            raise LinkError('failed to establish uplink, check the unit.')
+        self.stop_hub_thread = True
+        t2.join()
+        t3.join()
+
+    def config_tester_card_uplink(self):
+        reset_tester_card()
+
+        print("config tester card uplink...")
+        im.logger.log(logging.INFO, "config tester card uplink...")
+        self.mytestercard.recover_connection()
+        # self.mytestercard.turn_on_amp_to_sa()
+
+        if self.prodType == "Ka":
+            self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+            time.sleep(5)
+            self.config_card_att(self.cur_att)
+            time.sleep(0.5)
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        elif self.prodType == "Ku":
+            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+
+        time.sleep(5)
+
+    def config_tester_card_downlink(self):
+        reset_tester_card()
+        print("config tester card downlink...")
+        im.logger.log(logging.INFO, "config tester card downlink...")
+        self.mytestercard.recover_connection()
+        # self.mytestercard.turn_on_amp_to_sa()
+        time.sleep(1)
+        self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+        time.sleep(5)
+        self.mytestercard.set_upConverterATT1(30)
+        time.sleep(1)
+        self.mytestercard.set_upConverterATT2(0)
+        time.sleep(1)
+
+    def configTesterCard(self):
+        reset_tester_card()
+        print("config tester card ...")
+        im.logger.log(logging.INFO, "config tester card ...")
+        self.mytestercard.recover_connection()
+        self.mytestercard.turn_on_amp_to_sa()
+        time.sleep(1)
+        self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+        time.sleep(5)
+        self.mytestercard.set_upConverterATT1(30)
+        time.sleep(1)
+        self.mytestercard.set_upConverterATT2(0)
+        time.sleep(1)
+        # self.mytestercard.recover_connection()
+
+        if self.prodType == "Ka":
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        elif self.prodType == "Ku":
+            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        time.sleep(10)
+
+    def rcv_the_packets_terminal(self):
+        print("receiving terminal ...")
+        im.logger.log(logging.DEBUG, "receiving terminal ...")
+        logging.info("receiving terminal ...")
+        self.rcvD.send_receive_order()
+        time.sleep(0.1)
+        try:
+            self.deb_i = 0
+            for [data, addr] in self.rcvD.start_receiving():
+                # print(f"data {data} addr {addr}")
+                self.rcvD.updateFeildsFromInputMsg()
+                self.update_EbNo_CRC_Link_terminal()
+                self.update_temp_terminal()
+                self.update_freq_offset_terminal()
+                if self.stop_terminal_thread:
+                    break
+        except ValueError:
+            print(f"Error in rcv_the_packets_terminal: {ValueError}")
+            im.logger.log(logging.INFO, f"Error in rcv_the_packets_terminal: {ValueError}")
+        except:
+            print("trying receive again...")
+            im.logger.log(logging.INFO, "trying receive again...")
+            logging.debug("trying receive again...")
+            self.numOfTry += 1
+            if self.numOfTry > 5:
+                self.rcvD.send_receive_order()
+                time.sleep(0.5)
+                logging.debug("trying too many times, restart...")
+                tkinter.messagebox.showwarning(title="Automation" ,message="trying too many times, restart...")
+                self.numOfTry = 0
+            time.sleep(1)
+            self.rcv_the_packets_terminal()
+
+    def update_temp_terminal(self):
+        if self.stOrDy != 1:
+            if self.rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] == 0:
+                self.anoki_temp_rx = self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
+            if self.rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] == 4:
+                self.anoki_temp_tx = self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
+        self.dig_temp = self.rcvD.all_strck.batParamRep["digTemp"]
+        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+            self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+
+    def update_freq_offset_terminal(self):
+        if self.hwVersion == "V1" :
+            if self.rcvD.all_strck.modemParamMsg["modemEstFreq"] != 0:
+                self.freq_offset_terminal = float((self.rcvD.all_strck.modemParamMsg["modemEstFreq"] *
+                                                   pow(2, 16)) / 40000)
+        elif self.hwVersion == "V2":
+            self.freq_offset_terminal = float(self.rcvD.all_strck.modemParamMsg["modemEstFreq"])
+
+    def update_EbNo_CRC_Link_terminal(self):
+        self.link_params = [self.rcvD.all_strck.modemParamMsg["modemSnr"], (self.rcvD.all_strck.modemParamMsg["modemEstFreq"] / math.pow(2, 16)) * 40000,
+                            self.rcvD.all_strck.modemParamMsg["modemSync"], self.rcvD.all_strck.dataStatusRepMsg["rcvMsgCnt"],
+                            self.rcvD.all_strck.dataStatusRepMsg["crcErrCnt"], self.rcvD.all_strck.dataStatusRepMsg["dropPackCnt"]]
+        self.update_link_params_T()
+        if self.rcvD.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvD.all_strck.modemParamMsg["modemSync"] != 0:
+            print(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.info(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+        elif self.rcvD.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvD.all_strck.modemParamMsg["modemSync"] == 0:
+            print(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.info(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+        else:
+            print(f"jibrish - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.info(f"jibrish - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            self.deb_i += 1
+            if self.deb_i % 20 == 0:
+                self.rcvD.send_receive_order()
+                time.sleep(0.1)
+
+    def update_link_params_T(self):
+        self.totPacksT += self.rcvD.all_strck.dataStatusRepMsg["rcvMsgCnt"]
+        if self.totPacksT > 65535:
+            self.totPacksT = 0
+        self.crcT += self.rcvD.all_strck.dataStatusRepMsg["crcErrCnt"]
+        if self.crcT > 65535:
+            self.crcT = 0
+        self.dropedT += self.rcvD.all_strck.dataStatusRepMsg["dropPackCnt"]
+        if self.dropedT > 65535:
+            self.dropedT = 0
+        print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
+
+    def send_packets_tereminal(self):
+        time_to_wait = 0.5
+        while not self.stop_terminal_thread:
+            # print("sending to terminal...")
+            # im.logger.log(logging.DEBUG, "sending to terminal...")
+            logging.info("sending to terminal...")
+            self.rcvD.send_receive_order()
+            #send receive temperature orders
+            # read rf temp
+            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.PICReadWriteMsg["addr"] = 8
+            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+            time.sleep(0.2)
+            if self.stOrDy != 1:
+                # read anoki tx temp
+                self.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+                self.sdm.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
+                time.sleep(0.2)
+                # read anoki rx temp
+                self.all_strck.dynamicAnokiTemp["dynamicAntType"] = 0
+                self.sdm.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
+            time.sleep(time_to_wait)
+            if self.stop_terminal_thread:
+                break
+
+    def rcv_the_packets_hub(self):
+        print("receiving hub ...")
+        im.logger.log(logging.DEBUG, "receiving hub ...")
+        logging.info("receiving hub ...")
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.1)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.1)
+        try:
+            self.deb_i = 0
+            for [data, addr] in self.rcvDH.start_receiving():
+                #print(f"data {data} addr {addr}")
+                self.rcvDH.updateFeildsFromInputMsg()
+                self.update_EbNo_CRC_Link_hub()
+                if self.stop_hub_thread:
+                    break
+        except TimeoutError:
+            print(f"Error in rcv_the_packets_hub: {TimeoutError}")
+            print("trying receive again...")
+            im.logger.log(logging.ERROR, f"Error in rcv_the_packets_hub: {TimeoutError}, trying receive again...")
+            logging.debug("trying receive again...")
+            self.numOfTry += 1
+            if self.numOfTry > 5:
+                self.rcvDH.send_receive_order()
+                time.sleep(0.5)
+                self.rcvDH.send_hub_receive_order()
+                time.sleep(0.5)
+                tkinter.messagebox.showerror(logging.ERROR, "trying too many times, restart or check wifi and press any key...")
+                logging.debug("trying too many times, restart or check wifi and press any key...")
+                time.sleep(10)
+                self.numOfTry = 0
+            time.sleep(1)
+            self.rcv_the_packets_hub()
+        except ValueError:
+            print(f"Error in rcv_the_packets_hub: {ValueError}")
+            print("trying receive again...")
+            im.logger.log(logging.ERROR, f"Error in rcv_the_packets_hub: {ValueError}, trying receive again...")
+            logging.debug("trying receive again...")
+            self.numOfTry += 1
+            if self.numOfTry > 5:
+                self.rcvDH.send_receive_order()
+                time.sleep(0.5)
+                self.rcvDH.send_hub_receive_order()
+                time.sleep(0.5)
+                logging.debug("trying too many times, restart or check wifi and press any key...")
+                tkinter.messagebox.showerror(logging.ERROR, "trying too many times, restart or check wifi and press any key...")
+                self.numOfTry = 0
+            time.sleep(1)
+            self.rcv_the_packets_hub()
+        except:
+            print("trying receive again...")
+            logging.debug("trying receive again...")
+            im.logger.log(logging.ERROR, f"trying receive again...")
+            self.numOfTry += 1
+            if self.numOfTry > 5:
+                self.rcvDH.send_receive_order()
+                time.sleep(0.5)
+                self.rcvDH.send_hub_receive_order()
+                time.sleep(0.5)
+                logging.debug("trying too many times, restart or check wifi and press any key...")
+                tkinter.messagebox.showerror(logging.ERROR, "trying too many times, restart or check wifi and press any key...")
+                self.numOfTry = 0
+            time.sleep(1)
+            self.rcv_the_packets_hub()
+
+    def update_EbNo_CRC_Link_hub(self):
+        self.link_params = [self.rcvDH.all_strck.modemParamMsg["modemSnr"], (self.rcvDH.all_strck.modemParamMsg["modemEstFreq"] / math.pow(2, 16)) * 40000,
+                            self.rcvDH.all_strck.modemParamMsg["modemSync"], self.rcvDH.all_strck.dataStatusRepMsg["rcvMsgCnt"],
+                            self.rcvDH.all_strck.dataStatusRepMsg["crcErrCnt"], self.rcvDH.all_strck.dataStatusRepMsg["dropPackCnt"]]
+        self.update_link_params_H()
+        if self.rcvDH.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvDH.all_strck.modemParamMsg["modemSync"] != 0:
+            print(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.info(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+        elif self.rcvDH.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvDH.all_strck.modemParamMsg["modemSync"] == 0:
+            print(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.info(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+        else:
+            print(f"jibrish - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            logging.debug(f"jibrish - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt: {self.link_params} \n")
+            self.deb_i += 1
+            if self.deb_i % 20 == 0:
+                self.rcvDH.send_receive_order()
+                time.sleep(0.1)
+                self.rcvDH.send_hub_receive_order()
+                time.sleep(0.1)
+
+    def update_link_params_H(self):
+        self.totPacksH += self.rcvDH.all_strck.dataStatusRepMsg["rcvMsgCnt"]
+        if self.totPacksH > 65535:
+            self.totPacksH = 0
+        self.crcH += self.rcvDH.all_strck.dataStatusRepMsg["crcErrCnt"]
+        if self.crcH > 65535:
+            self.crcH = 0
+        self.dropedH += self.rcvDH.all_strck.dataStatusRepMsg["dropPackCnt"]
+        if self.dropedH > 65535:
+            self.dropedH = 0
+        print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
+
+    def send_packets_hub(self):
+        time_to_wait = 5
+        while not self.stop_hub_thread:
+            print("sending to hub...")
+            #im.logger.log(logging.INFO, "sending to hub...")
+            logging.info("sending to hub...")
+            self.rcvDH.send_hub_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_receive_order()
+            time.sleep(time_to_wait)
+            if self.stop_hub_thread:
+                break
+
+    def terminal_ebno_goto(self, ebNo_trgt = 0):
+        self.ebnoTarget = ebNo_trgt
+        ebno = self.read_ebno_terminal()
+        timesTest = 0
+        while (ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find) \
+                and timesTest < 60:
+            if ebno > self.ebnoTarget + 1:
+                self.dec_att(ebno)
+            elif ebno < self.ebnoTarget - 1:
+                self.inc_att(ebno)
+            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            im.logger.log(logging.INFO,
+                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            timesTest += 1
+            ebno = self.read_ebno_terminal()
+
+        if timesTest >= 30:
+            print("you didn't have link from the first place !")
+            im.logger.log(logging.WARNING, "you don't have link from the first place !")
+            logging.error("you don't have link from the first place !")
+        else:
+            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            im.logger.log(logging.INFO,
+                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            return ebno
+
+    def read_ebno_terminal(self):
+        sum_ebno = 0
+        avg_range = 5
+        #checkWifi()
+        time.sleep(3)
+        self.stop_terminal_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_terminal)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_tereminal)
+        t2.start()
+        for n in range(avg_range):
+            deb_i = 0
+            self.rcvD.send_receive_order()
+            time.sleep(2.5)
+            while self.rcvD.all_strck.modemParamMsg["modemSync"] == 0 :
+                print(f"no sync sync = {self.rcvD.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                im.logger.log(logging.DEBUG,
+                              f"no sync sync = {self.rcvD.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                logging.error(f"no sync sync = {self.rcvD.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                deb_i += 1
+                if deb_i % 20 == 0:
+                    self.rcvD.send_receive_order()
+                    time.sleep(0.5)
+                time.sleep(0.1)
+            sum_ebno = sum_ebno + self.rcvD.all_strck.modemParamMsg["modemSnr"]
+            print(f"collecting sample number {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+            im.logger.log(logging.INFO, f"collecting sample number {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+            logging.info(f"n is {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+            time.sleep(0.5) # waiting for change in ebno value
+        self.stop_terminal_thread = True
+        t1.join()
+        t2.join()
+        return float(sum_ebno / avg_range)
+
+    def hub_ebno_goto(self, ebNo_trgt = 0):
+        da = self.read_dig_att()
+        self.cur_digatt = float(da)
+
+        self.ebnoTarget = ebNo_trgt
+        ebno = self.read_ebno_hub()
+        print(f"ebno read is {ebno}")
+        im.logger.log(logging.INFO, f"ebno read is {ebno}")
+        logging.info(f"ebno read is {ebno}")
+        timesTest = 0
+        while (ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find) \
+                and timesTest < 100:
+            if ebno > self.ebnoTarget + 1:
+                self.dec_digatt(ebno)
+            elif ebno < self.ebnoTarget - 1:
+                self.inc_digatt(ebno)
+            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            im.logger.log(logging.INFO, f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            timesTest += 1
+            ebno = self.read_ebno_hub()
+            print(f"ebno read is {ebno}")
+            im.logger.log(logging.INFO, f"ebno read is {ebno}")
+            logging.info(f"ebno read is {ebno}")
+
+        if timesTest >= 30:
+            print("you don't have link from the first place !")
+            im.logger.log(logging.WARNING, "you don't have link from the first place !")
+            logging.error("you don't have link from the first place !")
+        else:
+            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            im.logger.log(logging.INFO,
+                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} dig cur_att is {self.cur_digatt}")
+            return ebno
+
+    def read_ebno_hub(self):
+        sum_ebno = 0
+        last_ebno = 0
+        avg_range = 4
+        #connectToHubWifi()
+        time.sleep(15)
+        self.stop_hub_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_hub)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_hub)
+        t2.start()
+        for n in range(avg_range):
+            deb_i = 0
+            self.rcvDH.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_hub_receive_order()
+            time.sleep(5)
+            while self.rcvDH.all_strck.modemParamMsg["modemSync"] == 0 :
+                print(f"no sync sync = {self.rcvDH.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                im.logger.log(logging.INFO,
+                              f"no sync sync = {self.rcvDH.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                logging.error(f"no sync sync = {self.rcvDH.all_strck.modemParamMsg['modemSync']}, ebno = {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                deb_i += 1
+                if deb_i % 20 == 0:
+                    self.rcvDH.send_receive_order()
+                    time.sleep(0.5)
+                    self.rcvDH.send_hub_receive_order()
+                    time.sleep(0.5)
+                    da = self.read_dig_att()
+                    self.cur_digatt = float(da)
+                    ebno = self.rcvDH.all_strck.modemParamMsg['modemSnr']
+                    while ebno < -7 :
+                        self.inc_digatt(ebno)
+                        ebno = self.rcvDH.all_strck.modemParamMsg['modemSnr']
+                        time.sleep(15)
+                time.sleep(0.1)
+            sum_ebno = sum_ebno + self.rcvDH.all_strck.modemParamMsg["modemSnr"]
+            last_ebno = self.rcvDH.all_strck.modemParamMsg["modemSnr"]
+            print(f"collecting sample number {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+            im.logger.log(logging.INFO,
+                          f"collecting sample number {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+            logging.info(f"n is {n}, sum_ebno is {sum_ebno}, ebno is {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+            time.sleep(0.5) # waiting for change in ebno value
+        self.stop_hub_thread = True
+        t1.join()
+        t2.join()
+        return last_ebno # float(sum_ebno / avg_range)
+
+    def dec_att(self, cur_ebno):
+        resolution = abs(cur_ebno - self.ebnoTarget)
+        logging.info(f"dec_att with resolution {resolution}")
+        print(f"dec_att with resolution {resolution}")
+        if resolution < 4:
+            att_change = 1
+        else:
+            att_change = 4
+
+        # change hardware att according to requirements
+        # connectToHubWifi()
+        self.cur_att = self.cur_att + att_change
+        self.config_card_att(self.cur_att)
+        # ConfigHubTxAtt(self.cur_att)
+
+    def inc_att(self, cur_ebno):
+        resolution = abs(cur_ebno - self.ebnoTarget)
+        logging.info(f"inc_att with resolution {resolution}")
+        print(f"inc_att with resolution {resolution}")
+        if resolution < 5:
+            att_change = 1
+        else:
+            att_change = 5
+
+        # change hardware att according to requirements
+        # connectToHubWifi()
+        self.cur_att = self.cur_att - att_change
+        self.config_card_att(self.cur_att)
+        # ConfigHubTxAtt(self.cur_att)
+
+    def dec_digatt(self, cur_ebno):
+        resolution = abs(cur_ebno - self.ebnoTarget)
+        logging.info(f"dec_digatt with resolution {resolution}")
+        if resolution < 5:
+            att_change = 1
+        else:
+            att_change = 5
+
+        # change dig att according to requirements
+
+        self.cur_digatt = self.cur_digatt + att_change
+        print(f"dec_digatt config dig att to {self.cur_digatt}")
+        im.logger.log(logging.INFO, f"dec_digatt config dig att to {self.cur_digatt}")
+        logging.info(f"dec_digatt config dig att to {self.cur_digatt}")
+        self.myAtt.set_attenuation(float(self.cur_digatt))
+
+    def inc_digatt(self, cur_ebno):
+        resolution = abs(cur_ebno - self.ebnoTarget)
+        logging.info(f"inc_digatt with resolution {resolution}")
+        if resolution < 4:
+            att_change = 1
+        else:
+            att_change = 4
+
+        # change dig att according to requirements
+
+        self.cur_digatt = self.cur_digatt - att_change
+        if self.cur_digatt < 0:
+            self.cur_digatt = 0
+        elif self.cur_digatt > 60:
+            self.cur_digatt = 60
+        print(f"inc_digatt config dig att to {self.cur_digatt}")
+        im.logger.log(logging.INFO, f"inc_digatt config dig att to {self.cur_digatt}")
+        logging.info(f"inc_digatt config dig att to {self.cur_digatt}")
+        self.myAtt.set_attenuation(float(self.cur_digatt))
+
+    def config_card_att(self, att=0):
+        self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+        time.sleep(2)
+        if att <= 30:
+            self.mytestercard.set_upConverterATT1(att_dB=att)
+        else:
+            start_point_att2 = att - 30
+            self.mytestercard.set_upConverterATT1(att_dB=30)
+            self.mytestercard.set_upConverterATT2(att_dB=start_point_att2)
+
+    def reboot_units(self):
+        send_reboot()
+        # make_a_sound()
+        # tkinter.messagebox.showinfo(title="Automation", message="PLease reboot hub.")
+        im.logger.log(logging.INFO, f"rebooting hub...")
+        ctrl_relay(chNum=1, openOclose=2)
+        time.sleep(5)
+        ctrl_relay()
+        im.logger.log(logging.INFO, f"waiting for units to wake up...")
+        time.sleep(90)
+        if self.prodType == "Ku":
+            time.sleep(30)
+        # checkWifi()
+        # connectToHubWifi()
+        self.rcvD.send_receive_order()
+        time.sleep(15)
+        turn_search_mode()  # 1d - 1
+
+    def tolerance_limits(self):
+        """ Check if unit stands in expected limits """
+        if self.prodType == "Ka":
+            if self.stOrDy == 1:
+                if self.cur_att < 40:
+                    self.status.append(f"ststic - rx fail HW att {self.cur_att} < 40.")
+            else:
+                if self.cur_att < 37:
+                    self.status.append(f"dynamic - rx fail HW att {self.cur_att} < 37.")
+
+        if self.prodType == "Ka":
+            if self.stOrDy != 1:
+                if self.cur_digatt < 33 :
+                    self.status.append(f"ststic - rx fail dig att {self.cur_digatt} < 33.")
+            else:
+                if self.cur_digatt < 35 :
+                    self.status.append(f"dynamic - rx fail dig att {self.cur_digatt} < 35.")
+
+        if self.prodType == "Ku":
+            if self.cur_att < 17:
+                self.status.append(f"KU - rx fail HW att {self.cur_att} < 17.")
+
+        if self.prodType == "Ku":
+            if self.cur_digatt < 33:
+                self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
+
+    def activate_full_link(self):
+        print(f"stOrDy is {self.stOrDy}")
+        self.dlindx = 0
+
+        my_date = datetime.now().date()
+        t = time.localtime()
+        current_time = time.strftime("%H_%M_%S", t)
+        logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+
+        self.reboot_units()
+
+        init_time = datetime.now()
+        print(init_time)
+        im.logger.log(logging.INFO, f"activate_full_link starts at {init_time}")
+        logging.info(init_time)
+        self.ws9.append(["start time", init_time])
+        if self.stOrDy == 1:
+            self.ws9.append(
+                ["target EbNo", "EbNo", "Freq Offset", "sync", "packets total", "crc", "dropped",
+                 "HW att - Terminal Rx/ HUB Tx", "dig Att - Terminal Tx/ HUB Rx", "dig Temp", "Rf Temp"])
+        else:
+            self.ws9.append(
+                ["target EbNo", "EbNo", "Freq Offset", "sync", "packets total", "crc", "dropped",
+                 "HW att - Terminal Rx/ HUB Tx", "dig Att - Terminal Tx/ HUB Rx", "dig Temp", "Rf Temp",
+                 "Rf anoki tx", "Rf anoki rx"])
+
+        turn_search_mode()  # 1d - 1
+        reset_freq_offset()
+
+        if self.prodType == "Ka":
+            try:
+                self.create_link()
+            except LinkError:
+                tkinter.messagebox.showerror(logging.ERROR, f"unit couldn't establish link, stop the test.{LinkError}")
+                exit(-1)
+                return
+
+        elif self.prodType == "Ku":
+            self.create_downlink_ku()
+
+        try:
+            self.ws9.append(["", "", "Terminal Data"])
+            print("starting downlink...")
+            for n in self.EbNo2Test:
+                ebno = self.terminal_ebno_goto(n)
+                link_per = self.get_link_Per_terminal()
+                if self.stOrDy == 1:
+                    self.ws9.append([n, float(ebno), self.freq_offset_terminal,
+                                     float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
+                                     float(link_per[0]),
+                                     float(link_per[1]),
+                                     float(link_per[2]),
+                                     self.cur_att, self.cur_digatt,
+                                     self.dig_temp, self.RfTemp_Adr8
+                                     ])
+
+                    # -------------------------db-------------------------------------
+                    self.full_link_DL_toTerminal_static["target_EbNo"].append(n)
+                    self.full_link_DL_toTerminal_static["EbNo"].append(float(ebno))
+                    self.full_link_DL_toTerminal_static["Freq_Offset"].\
+                        append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+                    self.full_link_DL_toTerminal_static["sync"].\
+                        append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
+                    self.full_link_DL_toTerminal_static["packets_total"].append(float(link_per[0]))
+                    self.full_link_DL_toTerminal_static["crc"].append(float(link_per[1]))
+                    self.full_link_DL_toTerminal_static["droped"].append(float(link_per[2]))
+                    self.full_link_DL_toTerminal_static["HW_att"].append(self.cur_att)
+                    self.full_link_DL_toTerminal_static["dig_Att"].append(self.cur_digatt)
+                    self.full_link_DL_toTerminal_static["dig_Temp"].append(self.dig_temp)
+                    self.full_link_DL_toTerminal_static["Rf_Temp"].append(self.RfTemp_Adr8)
+
+                    im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_static to DB...")
+
+                    col_name = self.collection_names[11]
+                    mycol = self.mydb[col_name]
+                    mycol.insert_one(self.full_link_DL_toTerminal_static.copy())
+
+                else:
+                    self.ws9.append([n, float(ebno),
+                                     float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                                     float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
+                                     float(link_per[0]),
+                                     float(link_per[1]),
+                                     float(link_per[2]),
+                                     self.cur_att, round(self.cur_digatt, 1),
+                                     self.dig_temp, self.RfTemp_Adr8,
+                                     self.anoki_temp_tx, self.anoki_temp_rx
+                                     ])
+
+                    # -------------------------db-------------------------------------
+                    self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(n)
+                    self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(ebno))
+                    self.full_link_DL_toTerminal_dynamic["Freq_Offset"]. \
+                        append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+                    self.full_link_DL_toTerminal_dynamic["sync"]. \
+                        append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
+                    self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(link_per[0]))
+                    self.full_link_DL_toTerminal_dynamic["crc"].append(float(link_per[1]))
+                    self.full_link_DL_toTerminal_dynamic["droped"].append(float(link_per[2]))
+                    self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.cur_att)
+                    self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
+                    self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
+                    self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
+                    self.full_link_DL_toTerminal_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
+                    self.full_link_DL_toTerminal_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
+
+                    im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
+
+                    col_name = self.collection_names[11]
+                    mycol = self.mydb[col_name]
+                    mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
+
+            self.terminal_ebno_goto()
+            self.ws9.append(["", "", "HUB Data"])
+            print("finished downlink...")
+
+            reset_freq_offset()
+            if self.prodType == "Ku":
+                self.create_uplink_ku()
+
+            time.sleep(5)
+            print("starting uplink...")
+            for n in self.EbNo2Test:
+                ebno = self.hub_ebno_goto(n)
+                link_per = self.get_link_Per_hub()
+                # read real value
+                if self.cur_digatt > 53:
+                    self.cur_digatt = self.read_dig_att()
+                if self.stOrDy == 1:
+                    self.ws9.append([n, float(ebno),
+                                     float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                                     float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
+                                     float(link_per[0]),
+                                     float(link_per[1]),
+                                     float(link_per[2]),
+                                     self.cur_att, self.cur_digatt,
+                                     self.dig_temp, self.RfTemp_Adr8
+                                     ])
+
+                    # -------------------------db-------------------------------------
+                    self.full_link_UL_toHub_static["target_EbNo"].append(n)
+                    self.full_link_UL_toHub_static["EbNo"].append(float(ebno))
+                    self.full_link_UL_toHub_static["Freq_Offset"]. \
+                        append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+                    self.full_link_UL_toHub_static["sync"]. \
+                        append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
+                    self.full_link_UL_toHub_static["packets_total"].append(float(link_per[0]))
+                    self.full_link_UL_toHub_static["crc"].append(float(link_per[1]))
+                    self.full_link_UL_toHub_static["droped"].append(float(link_per[2]))
+                    self.full_link_UL_toHub_static["HW_att"].append(self.cur_att)
+                    self.full_link_UL_toHub_static["dig_Att"].append(self.cur_digatt)
+                    self.full_link_UL_toHub_static["dig_Temp"].append(self.dig_temp)
+                    self.full_link_UL_toHub_static["Rf_Temp"].append(self.RfTemp_Adr8)
+
+                    im.logger.log(logging.INFO, "saving full_link_UL_toHub_static to DB...")
+
+                    col_name = self.collection_names[12]
+                    mycol = self.mydb[col_name]
+                    mycol.insert_one(self.full_link_UL_toHub_static.copy())
+
+                else:
+                    self.ws9.append([n, float(ebno),
+                                     float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                                     float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
+                                     float(link_per[0]),
+                                     float(link_per[1]),
+                                     float(link_per[2]),
+                                     self.cur_att, self.cur_digatt,
+                                     self.dig_temp, self.RfTemp_Adr8,
+                                     self.anoki_temp_tx, self.anoki_temp_rx
+                                     ])
+
+                    # -------------------------db-------------------------------------
+                    self.full_link_UL_toHub_dynamic["target_EbNo"].append(n)
+                    self.full_link_UL_toHub_dynamic["EbNo"].append(float(ebno))
+                    self.full_link_UL_toHub_dynamic["Freq_Offset"]. \
+                        append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+                    self.full_link_UL_toHub_dynamic["sync"]. \
+                        append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
+                    self.full_link_UL_toHub_dynamic["packets_total"].append(float(link_per[0]))
+                    self.full_link_UL_toHub_dynamic["crc"].append(float(link_per[1]))
+                    self.full_link_UL_toHub_dynamic["droped"].append(float(link_per[2]))
+                    self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
+                    self.full_link_UL_toHub_dynamic["dig_Att"].append(self.cur_digatt)
+                    self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
+                    self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
+                    self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
+                    self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
+
+                    im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
+
+                    col_name = self.collection_names[12]
+                    mycol = self.mydb[col_name]
+                    mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
+
+            self.hub_ebno_goto()
+            self.tolerance_limits()
+
+            if self.stOrDy != 1:
+                self.cross_poll_dynamic()
+
+            greenLedStat = self.check_green_color()
+
+            if len(self.status) > 0:
+                self.full_linkStatus.set("Fail")
+                self.fullLinkLabl.config(bg="tomato")
+                self.ws9.append(["status:", "Fail"])
+                self.ws9.append(self.status)
+
+            end_time = datetime.now()
+            # db
+            full_link_general = {
+                "date": datetime.now(),
+                "_id": self.id_general,
+                "Start_date": init_time,
+                "End_date": end_time,
+                "green_led": greenLedStat,  # should be "yes"
+                "status": self.full_linkStatus.get(),
+                "details": self.status
+            }
+            im.logger.log(logging.INFO, "saving full_link_general to DB...")
+
+            col_name = self.collection_names[13]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(full_link_general)
+
+            print(end_time)
+            im.logger.log(logging.INFO, f"activate_full_link ends at {end_time}")
+            logging.info(f"activate_full_link ends at {end_time}")
+            self.ws9.append(["end time", end_time])
+
+        finally:
+            self.finish_test()
+
+        end_time = datetime.now()
+        print(end_time)
+        im.logger.log(logging.INFO, f"ends at {end_time}")
+        logging.info(end_time)
+        self.ws9.append(["end time", end_time])
+        print(f"sum ot time is: {end_time - init_time}")
+        im.logger.log(logging.INFO, f"sum ot time is: {end_time - init_time}")
+        logging.info(f"sum ot time is: {end_time - init_time}")
+        self.ws9.append(["sum ot time:", end_time - init_time])
+        print("Done !")
+        im.logger.log(logging.INFO, "Done !")
+        logging.info("Done !")
+
+    def get_link_Per_terminal(self, during=30):
+        '''count the crc and drop, return total, crc and droped packets'''
+        print("calculating PER...")
+        im.logger.log(logging.INFO, "calculating PER...")
+        self.zero_link_params()
+        self.stop_terminal_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_terminal)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_tereminal)
+        t2.start()
+        time.sleep(during)
+        self.stop_terminal_thread = True
+        t1.join()
+        t2.join()
+        return [self.totPacksT, self.crcT, self.dropedT]
+
+    def get_link_Per_hub(self, during=30):
+        '''count the crc and drop, return total, crc and droped packets'''
+        print("calculating PER...")
+        im.logger.log(logging.INFO, "calculating PER...")
+        self.zero_link_params()
+        self.stop_hub_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets_hub)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets_hub)
+        t2.start()
+        time.sleep(during)
+        self.stop_hub_thread = True
+        t1.join()
+        t2.join()
+        return [self.totPacksH, self.crcH, self.dropedH]
+
+    def check_green_color(self):
+        make_a_sound()
+        im.logger.log(logging.INFO, "Do you see green color (if yes - press OK)?")
+
+        greenStatus = tkinter.messagebox.askquestion(title="Automation",
+                                                     message="Do you see green color (if yes - press YES)?",
+                                                     icon='question')
+        self.ws9.append(["greenStatus OK?", "result"])
+        self.ws9.append(["", greenStatus])
+        return greenStatus
+
+    def get_result_from_sa(self):
+        try:
+            result = self.mybb60csa.peak_search()
+            while result == None:
+                time.sleep(5)
+                result = self.get_result_from_sa()
+                time.sleep(5)
+            while result[1] == 0 or result[0] == 0:
+                time.sleep(5)
+                result = self.get_result_from_sa()
+                time.sleep(5)
+            return result
+        except TypeError:
+            print("caught TypeError")
+            time.sleep(8)
+            self.mybb60csa.recover()
+            self.get_result_from_sa()
+        except:
+            print("caught Exception")
+            time.sleep(8)
+            self.mybb60csa.recover()
+            self.get_result_from_sa()
+
+    def cross_poll_dynamic(self):
+        init_time = datetime.now()
+        print(init_time)
+        im.logger.log(logging.INFO, f"cross_poll_dynamic starts at {init_time}")
+        logging.info(init_time)
+        self.ws9.append(["", "cross_poll_dynamic test"])
+        self.ws9.append(["start time", init_time])
+
+        if self.prodType == "Ka":
+            self.configTesterCard()
+        elif self.prodType == "Ku":
+            self.mytestercard.turn_on_amp_to_sa()
+            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+            time.sleep(5)
+
+        self.mybb60csa = bb60c_scpi()
+        time.sleep(0.5)
+        self.mybb60csa.freq(self.hub_rx * 1e6)
+        time.sleep(0.5)
+        self.mybb60csa.rbw(3 * 1e6)
+        time.sleep(0.5)
+        self.mybb60csa.vbw(3 * 1e4)
+        time.sleep(0.5)
+        self.mybb60csa.span(50.0 * 1e6)
+        time.sleep(0.5)
+        self.mybb60csa.ref_lvl(-20.0)
+        time.sleep(0.5)
+
+        # put LEFT polarization
+        dynamic_antenna(rxtx=1, freq=self.term_tx, verShift=0, horShift=0, leftright=1)
+        time.sleep(0.5)
+
+        TxResult1 = self.get_result_from_sa()
+        print(f"TxResult1 is {TxResult1}")
+        im.logger.log(logging.INFO, f"TxResult1 is {TxResult1}")
+        self.ws9.append(["freq", "power"])
+        self.ws9.append([TxResult1[0], TxResult1[1]])
+
+        time.sleep(3)
+
+        # put RIGHT polarization
+        dynamic_antenna(rxtx=1, freq=self.term_tx, verShift=0, horShift=0, leftright=0)
+        time.sleep(0.5)
+
+        TxResult2 = self.get_result_from_sa()
+
+        print(f"TxResult2 is {TxResult2}")
+        im.logger.log(logging.INFO, f"TxResult2 is {TxResult2}")
+        self.ws9.append(["freq", "power"])
+        self.ws9.append([TxResult2[0], TxResult2[1]])
+        print(f"the delta power is: {abs(TxResult1[1] - TxResult2[1])}")
+        im.logger.log(logging.INFO, f"the delta power is: {abs(TxResult1[1] - TxResult2[1])}")
+        self.ws9.append(["", "the delta power is:"])
+
+        delta_cros_pol = abs(TxResult1[1] - TxResult2[1])
+        self.ws9.append(["", delta_cros_pol])
+        delta_cros_pol_limit = 1.5
+        self.ws9.append(["expected", "result"])
+        # decide if test pass or fail
+        cross_poll_test_result = ""
+        if delta_cros_pol >= delta_cros_pol_limit:
+            cross_poll_test_result = "Fail"
+        if delta_cros_pol < delta_cros_pol_limit:
+            cross_poll_test_result = "Pass"
+        self.ws9.append([delta_cros_pol_limit, cross_poll_test_result])
+
+        self.finish_test()
+        self.mybb60csa.close_device()
+        self.mybb60csa.close_spike()
+
+        end_time = datetime.now()
+        print(end_time)
+
+        # -----------db --------------------------------
+        self.cross_poll_test_dict = {
+            "_id": self.id_general,
+            "Start_date": init_time,
+            "freq_MHz": self.term_tx,
+            "freq_right_pol_Hz": TxResult1[0],
+            "results_left_pol_dbm": TxResult1[1],
+            "freq_right_pol_Hz": TxResult2[0],
+            "results_right_pol_dbm": TxResult2[1],
+            "delta_pwr": delta_cros_pol,
+            "result": cross_poll_test_result,
+            "End_date": end_time
+        }
+        im.logger.log(logging.INFO, "saving cross_poll_test_dict to DB...")
+        col_name = self.collection_names[19]
+        mycol = self.mydb[col_name]
+        mycol.insert_one(self.cross_poll_test_dict)
+
+        im.logger.log(logging.INFO, f"end_time at {end_time}")
+        logging.info(end_time)
+        self.ws9.append(["end time", end_time])
+        print(f"sum ot time is: {end_time - init_time}")
+        im.logger.log(logging.INFO, f"sum ot time is: {end_time - init_time}")
+
+    def read_both(self):
+        self.myTxSig.turnRfOn()
+        self.myRxSig.turnRfOn()
+        # self.myAtt.set_attenuation(30.0)
+
+        print("terminal part: ")
+        #checkWifi()
+        self.stop_terminal_thread = False
+        print("ping -" + {CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)})
+        time.sleep(1)
+        t1 = threading.Thread(target=self.rcv_the_packets_terminal)
+        t1.start()
+        #t2 = threading.Thread(target=self.send_packets_tereminal)
+        #t2.start()
+        time.sleep(20)
+        self.stop_terminal_thread = True
+        t1.join()
+        #t2.join()
+
+        time.sleep(2)
+
+        print("hub part: ")
+        #connectToHubWifi()
+        self.stop_hub_thread = False
+        print(f"ping - {CheckPingAllAngles('192.168.1.35', 5)}")
+        time.sleep(1)
+        t3 = threading.Thread(target=self.rcv_the_packets_hub)
+        t3.start()
+        #t4 = threading.Thread(target=self.send_packets_hub)
+        #t4.start()
+        time.sleep(20)
+        self.stop_hub_thread = True
+        t3.join()
+        #t4.join()
+
+    def finish_test(self):
+        print("finishing test...")
+        im.logger.log(logging.INFO, "finishing test...")
+        logging.info("finishing test...")
+        set_product_type(self.prodType)
+        self.me.saveTheWorkBookWithtimestamp()
+
+
+if __name__ == "__main__":
+    fl = full_link()
+    fl.create_downlink_ku()
+
