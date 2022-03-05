@@ -204,7 +204,7 @@ def get_params_path():
     abs_file_path = ''
     for dir in spilted_script:
         abs_file_path += f'{dir}/'
-        if dir == 'venv':
+        if dir == 'tester_prog':
             break
     abs_file_path += params_file
     # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file}'

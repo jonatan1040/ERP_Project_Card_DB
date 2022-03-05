@@ -6,7 +6,7 @@
 from ctypes import *
 import numpy
 
-bblib = CDLL("C:/Users/erezp/PycharmProjects/ERP_Project_Card_DB/venv/bbdevice/bb_api.dll")
+bblib = CDLL("C:/Users/erezp/PycharmProjects/ERP_Project_Card_DB/tester_prog/bbdevice/bb_api.dll")
 
 
 # ---------------------------------- Defines -----------------------------------

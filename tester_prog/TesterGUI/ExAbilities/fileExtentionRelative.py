@@ -11,4 +11,4 @@ print(abs_file_path)
 print("Done")
 
 
-# result : 'C:/Users/Erezp/PycharmProjects/ERP_Project/venv/TesterGUI/TesterGUI/ku_configs.json'
+# result : 'C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI/TesterGUI/ku_configs.json'

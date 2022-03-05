@@ -37,7 +37,7 @@ class HiSkyTGui(gui_vars):
 
     def create_widgets(self):
         # Change the main window icon
-        self.win.iconbitmap('./images/hisky2.ico')  # C:/Users/Erezp/PycharmProjects/ERP_Project/venv/TesterGUI
+        self.win.iconbitmap('./images/hisky2.ico')  # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
 
         style = ttk.Style()
         style.configure("BW.TFrame", background=self.colors[9])
