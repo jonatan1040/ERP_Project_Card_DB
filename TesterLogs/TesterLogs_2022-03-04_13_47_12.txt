@@ -1,3 +1,0 @@
-DEBUG:comtypes:CoInitializeEx(None, 2)
-DEBUG:comtypes:Calling CoUnititialize()
-DEBUG:comtypes:CoUnititialize() done.
