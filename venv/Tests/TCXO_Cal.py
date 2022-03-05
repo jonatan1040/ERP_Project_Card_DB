@@ -1,4 +1,5 @@
 import logging
+import pathlib
 import time
 from datetime import datetime
 from tkinter import messagebox
@@ -161,8 +162,11 @@ class tcxo_cal(allInitDefinitions):
                 BASE_DIR,
                 get_params_path().replace('{dt}', dt)
             )
+            filename = pathlib.Path(BASE_DIR, get_params_path())
+            filename.parent.mkdir(exist_ok=True)
+            filename = str(filename).replace('{dt}', dt)
             print(a)
-            logging.basicConfig(filename=a, level=logging.DEBUG)
+            logging.basicConfig(filename=filename, level=logging.DEBUG)
 
             for n in range(2):
                 self.config_uut()
