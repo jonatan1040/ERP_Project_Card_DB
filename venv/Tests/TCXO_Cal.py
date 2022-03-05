@@ -13,6 +13,7 @@ import TesterGUI.init_gui as im
 from Tests.all_init import *
 from datetime import datetime
 import json
+from ..TesterGUI.TesterHiSGui import BASE_DIR
 
 
 class tcxo_cal(allInitDefinitions):
@@ -155,7 +156,13 @@ class tcxo_cal(allInitDefinitions):
             my_date = datetime.now().date()
             t = time.localtime()
             current_time = time.strftime("%H_%M_%S", t)
-            logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+            dt = datetime.datetime().strftime('%d-%m-%Y_%H-%M-%S')
+            a = "{}{}".format(
+                BASE_DIR,
+                get_params_path().replace('{dt}', dt)
+            )
+            print(a)
+            logging.basicConfig(filename=a, level=logging.DEBUG)
 
             for n in range(2):
                 self.config_uut()

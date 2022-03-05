@@ -72,7 +72,7 @@ class ReceiveData:
             while True:
                 (self.data, addr) = self.sock.recvfrom(self.packet_size)
                 print(f"(self.data, addr) is {self.data} , {addr}")
-                time.sleep(0.005)
+                # time.sleep(0.005)
                 yield [self.data, addr]
         except socket.timeout:
             print(f"timed out, trying again ...")

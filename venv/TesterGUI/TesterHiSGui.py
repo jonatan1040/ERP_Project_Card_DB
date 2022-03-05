@@ -162,8 +162,7 @@ class HiSkyTGui(gui_vars):
         self.firstprepStatus = tk.StringVar()
         self.firstPrepLbl = tk.Label(self.testsFrame, textvariable=self.firstprepStatus)
         self.firstPrepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        print(self.parameters)
-        # self.firstprepStatus.set(self.parameters["cells"][2]["tests"][0]["firstPrep"]["status"])
+        self.firstprepStatus.set('N/A')
 
         # ------------Test 2 ---------
         self.prodtabRowI += 1
@@ -368,7 +367,7 @@ class HiSkyTGui(gui_vars):
         # all others are the text labels of the field
         set_serial_number(self.unitSnumber.get())
         # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-        GetParamsFromTerminal()
+        GetParamsFromTerminal(self.testerName)
         # check jabil eco against hisky eco
         d = CreateJabilEcos()
         d.create_jabil_eco_and_compare_with_hisky()
@@ -382,7 +381,6 @@ class HiSkyTGui(gui_vars):
         #     my_ps = PowerSuplyGPD()
         #     my_ps.send_cmd(f"OUT1")
         #     my_ps.close()
-
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
@@ -435,6 +433,10 @@ class HiSkyTGui(gui_vars):
 # Start GUI
 # ======================
 
+import pathlib
+BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
+
+# x = pathlib.Path(BASE_DIR, 'ExcelFiles/RH_prop_example.xlsx')
 
 # create an instance of the class
 Tgui = HiSkyTGui()

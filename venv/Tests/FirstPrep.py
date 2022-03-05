@@ -864,6 +864,6 @@ class firstPrep(allInitDefinitions):
         print('Done first prep !')
         im.logger.log(logging.INFO, 'Done first prep !')
 
-
-
-
+if __name__ == "__main__":
+    d = firstPrep()
+    d.currentConsumptionTest()

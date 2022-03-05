@@ -12,7 +12,7 @@ class PcSensor:
 
     def check_pc_sensor(self):
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
-            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer_V26.2/TEMPer.exe")
+            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer V26/TEMPer.exe")
             time.sleep(5.5)
 
     def print_all_proccess(self):
@@ -83,7 +83,7 @@ class PcSensor:
 if __name__ == "__main__":
     pcs = PcSensor()
     pcs.check_pc_sensor()
-    time.sleep(1)
+    time.sleep(10)
     pcs.close_temp()
     print(pcs.read_temp())
     pcs.delete_file()

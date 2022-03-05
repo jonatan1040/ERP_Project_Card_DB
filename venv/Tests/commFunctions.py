@@ -35,6 +35,7 @@ hwVersion = ""
 params_file = dict()
 stOrDyInt = 0
 stOrDy = ''
+params_file_paths = ''
 
 
 def set_serial_number(unitSN=""):
@@ -115,8 +116,23 @@ def get_params_file():
     return params_file
 
 
+def set_params_path(tester_name):
+    global params_file
+    global params_file_paths
+    params_file_arr = params_file['cells'][0]['general_parameters']['tester_paths']
+    for item in params_file_arr:
+        if item['name'] == tester_name:
+            print(item)
+            params_file_paths = item
+
+
+def get_params_path():
+    return params_file_paths
+
+
 class GetParamsFromTerminal:
-    def __init__(self):
+    def __init__(self, tester_name):
+        self.tester_name = tester_name
         # get from jabil xml the terminal name according to terminal serial number
         print("get terminal system name from jabil xml")
         im.logger.log(logging.INFO, "get terminal system name from jabil xml")
@@ -133,6 +149,7 @@ class GetParamsFromTerminal:
         set_static_or_dynamic(self.terminal_name_arr[1])
         # get the params file from db according to global params
         set_params_file()
+        set_params_path(self.tester_name)
 
 
 def print_sn():
@@ -269,8 +286,8 @@ def connectToHubWifi():
     #     parameters = json.load(pf)
 
     hub_ip = params_file["cells"][0]["general_parameters"]["hub_ip"]
-    print("this is the HUB-IP:" ,hub_ip)
-    print("this is the params_file for HUB:" ,params_file)
+    print("this is the HUB-IP:", hub_ip)
+    print("this is the params_file for HUB:", params_file)
 
     # with open(f'{params_file}') as pf:
     #     parameters = json.load(pf)
