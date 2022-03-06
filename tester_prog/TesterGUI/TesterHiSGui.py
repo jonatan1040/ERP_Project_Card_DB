@@ -440,6 +440,7 @@ class HiSkyTGui(gui_vars):
 import pathlib
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
 print(f"this is BASE DIR:{pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images')}")
+print(f"hisky2.ico:{pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'hisky2.ico')}")
 # create an instance of the class
 Tgui = HiSkyTGui()
 

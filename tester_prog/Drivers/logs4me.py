@@ -1,19 +1,25 @@
+import pathlib
 import time
 from datetime import datetime
 import logging
 import os
 
+from TesterGUI.TesterHiSGui import BASE_DIR
+from Tests.commFunctions import get_params_path
+
+
 class MyLog:
     def __init__(self):
-        my_date = datetime.now().date()
-        t = time.localtime()
-        current_time = time.strftime("%H_%M_%S", t)
+        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR / get_params_path()['logs4me'])
         try:
-            if not os.path.isdir('C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs'):
-                os.mkdir("C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs")
+            if not pathlib.Path.is_dir(filename.parent):
+                filename.parent.mkdir(exist_ok=True)
         except OSError:
             print("Creation of the directory %s failed" % os.path)
-        logging.basicConfig(filename=f'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt', filemode='w', level=logging.DEBUG, format='%(asctime)s %(message)s')
+        filename = str(filename).replace('{dt}', dt)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
+
 
     def write_debug_log(self, msg):
         logging.debug(msg)

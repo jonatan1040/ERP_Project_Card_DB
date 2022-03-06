@@ -1,10 +1,13 @@
 import logging
+import pathlib
 import time
 from datetime import datetime
 
+from TesterGUI.TesterHiSGui import BASE_DIR
+from Tests.commFunctions import get_params_path
 
-my_date = datetime.now().date()
-t = time.localtime()
-current_time = time.strftime("%H_%M_%S", t)
-logger = logging.getLogger('start_main')
-logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+filename = pathlib.Path(BASE_DIR/get_params_path()['init_main'])
+filename.parent.mkdir(exist_ok=True)
+filename = str(filename).replace('{dt}', dt)
+logging.basicConfig(filename=filename, level=logging.DEBUG)

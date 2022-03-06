@@ -1,5 +1,8 @@
+import pathlib
+
 from Drivers.Terminal.ReadEthData import *
 from Drivers.Terminal.ReadEth import *
+from TesterGUI.TesterHiSGui import BASE_DIR
 
 
 class both_socks:
@@ -10,11 +13,12 @@ class both_socks:
     stop_t_thread = False
     stop_hub_thread = False
 
-    my_date = datetime.now().date()
-    t = time.localtime()
-    current_time = time.strftime("%H_%M_%S", t)
+    dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+    filename = pathlib.Path(BASE_DIR / get_params_path()['comm_functions'])
+    filename.parent.mkdir(exist_ok=True)
+    filename = str(filename).replace('{dt}', dt)
     log = logging.getLogger('start_receiving')
-    logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+    logging.basicConfig(filename=filename, level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
@@ -126,11 +130,11 @@ class for_hub:
     # ------------------------------------------------
     stop_hub_thread = False
 
-    my_date = datetime.now().date()
-    t = time.localtime()
-    current_time = time.strftime("%H_%M_%S", t)
-    log = logging.getLogger('start_receiving')
-    logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+    dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+    filename = pathlib.Path(BASE_DIR / get_params_path()['two_servers'])
+    filename.parent.mkdir(exist_ok=True)
+    filename = str(filename).replace('{dt}', dt)
+    logging.basicConfig(filename=filename, level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'

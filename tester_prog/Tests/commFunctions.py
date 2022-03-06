@@ -380,8 +380,12 @@ def Hub_Gold_Unit_off():
 
 
 def get_unit_path(unitSN):
-    my_date = datetime.now().date()
-    snPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{unitSN}_date_{my_date}"
+    dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+    filename = pathlib.Path(BASE_DIR / get_params_path()['comm_functions'])
+    filename.parent.mkdir(exist_ok=True)
+    filename = str(filename).replace('{sn}', get_serial_number())
+    filename = str(filename).replace('{dt}', dt)
+    snPath = filename
     mkDir(snPath)
     return snPath
 

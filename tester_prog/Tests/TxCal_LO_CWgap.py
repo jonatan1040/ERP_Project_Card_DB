@@ -4,6 +4,7 @@ from Drivers.Terminal.iCDs import *
 from Drivers.ExcelCtrl import *
 from Drivers.DigAtt64bit import *
 from Drivers.Terminal.SendDataMsg import *
+from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
@@ -48,10 +49,11 @@ class TxCalib(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
-        my_date = datetime.now().date()
-        t = time.localtime()
-        current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR / get_params_path()['TxCal_LO_CWgap'])
+        filename.parent.mkdir(exist_ok=True)
+        filename = str(filename).replace('{dt}', dt)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
 
         freq_s = self.parameters["cells"][2]["tests"][5]["tx_cal"]["freq_tested"]
 
