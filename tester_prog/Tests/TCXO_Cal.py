@@ -154,18 +154,10 @@ class tcxo_cal(allInitDefinitions):
                     print("stop the test, couldn't identify the product type.")
                 time.sleep(5)
 
-            my_date = datetime.now().date()
-            t = time.localtime()
-            current_time = time.strftime("%H_%M_%S", t)
-            dt = datetime.datetime().strftime('%d-%m-%Y_%H-%M-%S')
-            a = "{}{}".format(
-                BASE_DIR,
-                get_params_path().replace('{dt}', dt)
-            )
-            filename = pathlib.Path(BASE_DIR, get_params_path())
+            dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+            filename = pathlib.Path(BASE_DIR / get_params_path()['TCXO_Cal'])
             filename.parent.mkdir(exist_ok=True)
             filename = str(filename).replace('{dt}', dt)
-            print(a)
             logging.basicConfig(filename=filename, level=logging.DEBUG)
 
             for n in range(2):

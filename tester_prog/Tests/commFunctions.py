@@ -35,7 +35,7 @@ hwVersion = ""
 params_file = dict()
 stOrDyInt = 0
 stOrDy = ''
-params_file_paths = ''
+params_file_paths = dict()
 
 
 def set_serial_number(unitSN=""):
@@ -122,8 +122,7 @@ def set_params_path(tester_name):
     params_file_arr = params_file['cells'][0]['general_parameters']['tester_paths']
     for item in params_file_arr:
         if item['name'] == tester_name:
-            print(item)
-            params_file_paths = item
+            params_file_paths = dict(item)
 
 
 def get_params_path():
@@ -151,7 +150,6 @@ class GetParamsFromTerminal:
         set_params_file()
         set_params_path(self.tester_name)
 
-
 def print_sn():
     print(unitSerialnum)
 
@@ -168,7 +166,7 @@ def ipus_all():
     DigAtt_putMax()
     # signal_off()
     # checkWifi()
-    connectToHubWifi()
+    # connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
     turn_search_mode()  # turning search off
@@ -195,22 +193,22 @@ def reset_tester_card():
     time.sleep(2)
 
 
-def get_params_path():
-    global params_file
-    script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
-    script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
-    spilted_script = script_dir.split("\\")
-    # print(f'spilted_script is {spilted_script}')
-    abs_file_path = ''
-    for dir in spilted_script:
-        abs_file_path += f'{dir}/'
-        if dir == 'tester_prog':
-            break
-    abs_file_path += params_file
-    # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file}'
-    # print(f'params_file is {params_file}')
-    # print(f'abs path is {abs_file_path}')
-    return abs_file_path
+# def get_params_path():
+#     global params_file
+#     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
+#     script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
+#     spilted_script = script_dir.split("\\")
+#     # print(f'spilted_script is {spilted_script}')
+#     abs_file_path = ''
+#     for dir in spilted_script:
+#         abs_file_path += f'{dir}/'
+#         if dir == 'tester_prog':
+#             break
+#     abs_file_path += params_file
+#     # abs_file_path = f'{spilted_script[0]}/{spilted_script[1]}/{spilted_script[2]}/{spilted_script[3]}/{spilted_script[4]}/{spilted_script[5]}{params_file}'
+#     # print(f'params_file is {params_file}')
+#     # print(f'abs path is {abs_file_path}')
+#     return abs_file_path
 
 
 times_trying = 0

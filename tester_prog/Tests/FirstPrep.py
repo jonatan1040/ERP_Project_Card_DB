@@ -1,10 +1,13 @@
+import pathlib
+
 from Drivers.ExcelCtrl import *
 from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.ReadEthData import *
+from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 from Drivers.conSSH import *
 from Tests.all_init import *
-
+# from TesterGUI.TesterHiSGui import BASE_DIR
 import TesterGUI.init_gui as im
 import TesterGUI.ExAbilities.guiPopupEx as appu
 from Drivers.mac_add_assign import mac_management
@@ -418,7 +421,7 @@ class firstPrep(allInitDefinitions):
         f2.close()
 
     def  activate(self, fpArgs):
-        print(datetime.now())
+        # print(datetime.now())
         print(f"fpArgs in firstprep is {fpArgs}")
 
         testType = fpArgs[1].get()
@@ -428,6 +431,13 @@ class firstPrep(allInitDefinitions):
         self.stOrDy = fpArgs[5]
         id_general = fpArgs[6]
         self.hw_version = fpArgs[8]
+
+        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR / get_params_path()['TCXO_Cal'])
+        filename.parent.mkdir(exist_ok=True)
+        filename = str(filename).replace('{dt}', dt)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
+
 
         # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
@@ -728,7 +738,7 @@ class firstPrep(allInitDefinitions):
 
         print(f'self.stOdy_Adr1:{self.stOdy_Adr1}, self.unitVer_Adr0: {self.unitVer_Adr0}')
 
-        # stOrD = ""
+        stOrD = ""
         # print(f"this is the self.stOdy_Adr1: {self.stOdy_Adr1}")
         # if self.stOdy_Adr1 == 0:
         #     stOrD = "Static"
