@@ -37,7 +37,8 @@ class HiSkyTGui(gui_vars):
 
     def create_widgets(self):
         # Change the main window icon
-        self.win.iconbitmap('./images/hisky2.ico')  # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
+        # p = f"{str(BASE_DIR)}\\tester_prog\\TesterGUI\\images\\hisky2.ico"
+        self.win.iconbitmap(pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'hisky2.ico'))  # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
 
         style = ttk.Style()
         style.configure("BW.TFrame", background=self.colors[9])
@@ -341,7 +342,7 @@ class HiSkyTGui(gui_vars):
         s = ttk.Style()
         s.configure('my.TButton', font=('tahoma', 14))
         # ---------------------- start the test btn ---------------------
-        playImg = tk.PhotoImage(file='./images/play2image.png')
+        playImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'play2image.png'))
         tImg1 = playImg.subsample(2, 2)
         self.prodtabRowI += 1
         self.start_test = ttk.Button(self.testsFrame, text="Start the test !",
@@ -353,7 +354,7 @@ class HiSkyTGui(gui_vars):
         self.start_test.image = tImg1
 
         # ---------------------- stop the test btn ---------------------
-        stopImg = tk.PhotoImage(file='./images/stop1image.png')
+        stopImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'stop1image.png'))
         tImg2 = stopImg.subsample(2, 2)
         self.stop_test = ttk.Button(self.testsFrame, text="Stop the test !",
                                     image=tImg2,
@@ -367,7 +368,7 @@ class HiSkyTGui(gui_vars):
         # all others are the text labels of the field
         set_serial_number(self.unitSnumber.get())
         # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-        GetParamsFromTerminal(self.testerName)
+        GetParamsFromTerminal(self.testerName.get())
         # check jabil eco against hisky eco
         d = CreateJabilEcos()
         d.create_jabil_eco_and_compare_with_hisky()
@@ -375,6 +376,8 @@ class HiSkyTGui(gui_vars):
         product_type = get_product_type()
         hw_version = get_hw_version()
         st_or_dy = get_static_or_dynamic()
+
+
 
         #
         # if self.passFailGen.get() == 'N/A':
@@ -433,11 +436,10 @@ class HiSkyTGui(gui_vars):
 # Start GUI
 # ======================
 
+# create gui base dir
 import pathlib
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
-
-# x = pathlib.Path(BASE_DIR, 'ExcelFiles/RH_prop_example.xlsx')
-
+print(f"this is BASE DIR:{pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images')}")
 # create an instance of the class
 Tgui = HiSkyTGui()
 
