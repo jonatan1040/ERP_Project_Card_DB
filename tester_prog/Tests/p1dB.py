@@ -1,3 +1,4 @@
+import pathlib
 
 from Drivers.Spectrum_bb60c import *
 from Drivers.StepEngineCtrl import *
@@ -6,6 +7,7 @@ from Drivers.ExcelCtrl import *
 from Drivers.DigAtt64bit import *
 from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.ReadEthData import *
+from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
@@ -207,10 +209,11 @@ class p1db(allInitDefinitions):
 
     def activate(self, id_general):
 
-        my_date = datetime.now().date()
-        t = time.localtime()
-        current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR / get_params_path()['p1db'])
+        filename.parent.mkdir(exist_ok=True)
+        filename = str(filename).replace('{dt}', dt)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
 
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
         # turn on tx

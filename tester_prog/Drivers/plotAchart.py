@@ -1,3 +1,4 @@
+import pathlib
 
 import numpy as np
 import matplotlib.pyplot as plt
@@ -8,11 +9,12 @@ import os
 from datetime import datetime
 
 
+
 class pltAchart():
     # formats of diffrent date and time to determine the Excel file name:
-    my_date = datetime.now().date()
-    t = time.localtime()
-    current_time = time.strftime("%H_%M_%S", t)
+    # my_date = datetime.now().date()
+    # t = time.localtime()
+    # current_time = time.strftime("%H_%M_%S", t)
 
     def plotChart(self, xVals, yVals):
         self.x_vals = xVals
@@ -28,14 +30,23 @@ class pltAchart():
         self.serNo = serN
 
     def saveTheChart(self, pltName, parameters_file_path):
-        with open(parameters_file_path) as pf:
-            self.parameters = json.load(pf)
+        from TesterGUI.TesterHiSGui import BASE_DIR
+        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_file
+
+        self.parameters = get_params_file()
         self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
 
         # if main unit directory doesn't exist
-        unitPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
+        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR / get_params_path()['plotAchart'])
+        filename.parent.mkdir(exist_ok=True)
+        filename = str(filename).replace('{sn}', self.serNo)
+        filename = str(filename).replace('{dt}', dt)
+
+        unitPath = filename
         self.mkDir(unitPath)
-        snPlotPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}/plots"
+        snPlotPath = pathlib.Path(filename/'plots')
         self.mkDir(snPlotPath)
 
         self._NewFileName = f'{snPlotPath}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}_{self.current_time}.jpeg'
