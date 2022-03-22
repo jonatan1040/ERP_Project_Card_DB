@@ -256,7 +256,7 @@ class OOP_GUI():
     def new_window(self):
         self.new = tk.Toplevel(self.win)
         labelExample = tk.Label(self.new, text="New Window")
-        buttonExample = tk.Button(self.new, text="Sound button" ,command=make_a_sound)
+        buttonExample = tk.Button(self.new, text="Sound button" ,command=)
 
         labelExample.pack()
         buttonExample.pack()

@@ -18,7 +18,7 @@ import json
 import os
 import numpy as np
 import pymongo
-from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 
 class PicVresionError(Exception):
@@ -28,6 +28,38 @@ class PicVresionError(Exception):
 class LowpwrCurr(Exception):
     pass
 
+
+all_strcks = icd_strucks()
+my_strFormats = all_strcks.strFormats
+sdm = None
+sdmhub = None
+sm = None
+
+
+def set_sdm():
+    global sdm
+    sdm = Send_The_Data()
+
+
+def set_sdmhub():
+    global sdmhub
+    sdmhub = Send_The_Data(get_params_file()["cells"][0]["general_parameters"]["hub_ip"])
+
+
+def set_sm():
+    global sm
+    sm = Send_Data()
+
+# sdm = Send_The_Data()  # get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
+# sdmhub = Send_The_Data(get_params_file()["cells"][0]["general_parameters"]["hub_ip"])
+# sm = Send_Data()
+
+p1db_tpc_result_for_tx_cal = []
+
+
+def set_p1db_tpc_result(p1db_tpc_result):
+    global p1db_tpc_result_for_tx_cal
+    p1db_tpc_result_for_tx_cal = p1db_tpc_result
 
 unitSerialnum = ""
 productType = ""
@@ -100,7 +132,6 @@ def set_params_file():
     mydb = myclient.testDB
     col_name = "system_parameters"
     try:
-
         collection = mydb[col_name]
         params_file_from_db = collection.find_one(
             {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
@@ -113,13 +144,15 @@ def set_params_file():
 
 
 def get_params_file():
+    # if params_file:
     return params_file
+    # return set_params_file()
 
 
 def set_params_path(tester_name):
     global params_file
     global params_file_paths
-    params_file_arr = params_file['cells'][0]['general_parameters']['tester_paths']
+    params_file_arr = params_file['cells'][0]['general_parameters']['tester_params']
     for item in params_file_arr:
         if item['name'] == tester_name:
             params_file_paths = dict(item)
@@ -150,6 +183,7 @@ class GetParamsFromTerminal:
         set_params_file()
         set_params_path(self.tester_name)
 
+
 def print_sn():
     print(unitSerialnum)
 
@@ -165,12 +199,13 @@ def ipus_all():
 
     DigAtt_putMax()
     # signal_off()
-    # checkWifi()
+    checkWifi()
     # connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
     turn_search_mode()  # turning search off
     reset_tester_card()
+    reset_hub_card()
 
 
 def turn_ps_on(onoff=1):
@@ -184,14 +219,24 @@ def turn_ps_on(onoff=1):
     my_ps.close()
 
 
+def reset_hub_card():
+    im.logger.log(logging.INFO, "Sending reset to hub card...")
+    print("Sending reset to hub card...")
+    ctrl_relay(chNum=1, openOclose=2)
+    time.sleep(0.5)
+    ctrl_relay(chNum=1, openOclose=1)
+    time.sleep(60)
+    print(f'reset to hub...')
+
+
 def reset_tester_card():
     im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
-    time.sleep(1)
+    time.sleep(0.5)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
-
+    print(f'reset_tester_card')
 
 # def get_params_path():
 #     global params_file
@@ -213,33 +258,18 @@ def reset_tester_card():
 
 times_trying = 0
 
-
 def checkWifi():
     global unitSerialnum
     global times_trying
-    global params_file
-    # global productType
-    # global updateProductType
-    # print("this is the unitSerialnum:" + unitSerialnum)
-    # print("this is the times_trying:" + str(times_trying))
-    # print("this is the productType:" + productType)
-    # print("this is the params_file for TERMINAL:" + params_file)
 
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
-
-    print("this is the parameters path:" + str(params_file))
-
-    uut_ip = params_file["cells"][0]["general_parameters"]["unit_wifip"]
-    print("this is the uut_ip:" + str(uut_ip))
-
+    uut_ip = get_params_file()["cells"][0]["general_parameters"]["unit_wif_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
         time.sleep(2)
         a = CheckPingAllAngles(uut_ip, 3)
-    print("this is a:" + str(a))
+    # print(a)
     if a == -1:
         # check wifi to the unit
         myWifi = Wifi_Connection()
@@ -263,8 +293,6 @@ def checkWifi():
                 print(f"connected to {net}")
                 im.logger.log(logging.INFO, f"connected to {net}")
                 times_trying = 0
-                print("this is the RTT response from CheckPingAllAngles" + CheckPingAllAngles(
-                    params_file["cells"][0]["general_parameters"]["unit_wifip"], 3))
                 return 1
         except:
             print("Exception occured, trying again.")
@@ -274,25 +302,11 @@ def checkWifi():
 
 def connectToHubWifi():
     global times_trying
-    global params_file
     '''check wifi to the hub'''
 
-    # with open(params_file) as pf:
-    #     parameters = json.load(pf)
-
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
-
-    hub_ip = params_file["cells"][0]["general_parameters"]["hub_ip"]
-    print("this is the HUB-IP:", hub_ip)
-    print("this is the params_file for HUB:", params_file)
-
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
-    # uut_ip = '192.168.1.35'  # parameters["cells"][0]["general_parameters"]["hub_ip"]
-    a = CheckPingAllAngles(hub_ip, 3)
+    uut_ip = get_params_file()["cells"][0]["general_parameters"]["hub_wifi_ip"]
+    a = CheckPingAllAngles(uut_ip, 3)
     if a == -1:
-        print("a=-1")
         myWifi = Wifi_Connection()
         # try:
         print("trying to connect to Hub wifi...")
@@ -300,8 +314,7 @@ def connectToHubWifi():
         times_trying += 1
         net = myWifi.wifi_connect_to_hub()
         if times_trying > 5:
-            tkinter.messagebox.showwarning(title="Automation wifi",
-                                           message="couldn't connect to HUB wifi, check the unit.")
+            tkinter.messagebox.showwarning(title="Automation wifi", message="couldn't connect to HUB wifi, check the unit.")
             times_trying = 0
             connectToHubWifi()
         elif net == None:
@@ -543,11 +556,6 @@ def CheckPingAllAngles(host, n=0):
     return RTT
 
 
-all_strcks = icd_strucks()
-my_strFormats = all_strcks.strFormats
-sdm = Send_The_Data()  # "192.168.43.1"
-sdmhub = Send_The_Data("192.168.1.35")
-sm = Send_Data()
 
 
 def turn_tx_off():
@@ -582,6 +590,8 @@ def turn_tx_on():
 def antPwrCtrl(antTyp=4, pwrMod=1):
     all_strcks.antPwrCtrlMsg["antType"] = antTyp
     all_strcks.antPwrCtrlMsg["pwrMode"] = pwrMod
+    if sdm is None:
+        set_sdm()
     sdm.send_the_message("antPwrCtrlMsg", all_strcks.antPwrCtrlMsg)
     time.sleep(0.5)
 
@@ -590,6 +600,8 @@ def open_Tx_pic():
     all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
     all_strcks.PICReadWriteMsg["addr"] = 1
     all_strcks.PICReadWriteMsg["data"] = 0
+    if sdm is None:
+        set_sdm()
     sdm.send_the_message("PICReadWriteMsg", all_strcks.PICReadWriteMsg)
     time.sleep(0.5)
 
@@ -607,6 +619,8 @@ def iq_config_stablity():
     all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
     all_strcks.modemRegCommandMsg["addr"] = int(0x10)
     all_strcks.modemRegCommandMsg["data"] = 1
+    if sdm is None:
+        set_sdm()
     sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
     time.sleep(0.5)
     # alfa
@@ -638,6 +652,8 @@ def set_TPC(tpc_indx):
 
     print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
     # send the tpc message:
+    if sdm is None:
+        set_sdm()
     all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
     all_strcks.PICReadWriteMsg["addr"] = 4
     all_strcks.PICReadWriteMsg["data"] = tpcPIC4val
@@ -651,6 +667,8 @@ def set_TPC(tpc_indx):
 
 
 def set_i_q(i_val=0x246f, q_val=0x246f):
+    if sdm is None:
+        set_sdm()
     all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
     all_strcks.MxFEAxiRegMsg["addr"] = 0x6f
     all_strcks.MxFEAxiRegMsg["data"] = i_val
@@ -664,6 +682,8 @@ def set_i_q(i_val=0x246f, q_val=0x246f):
 
 
 def set_tpc_to_MB(tpcParamsToMB):
+    if sdm is None:
+        set_sdm()
     print(f"tpcParamsToMB from commFunctions is {tpcParamsToMB}")
     all_strcks.tpcToMB["temp_total"] = tpcParamsToMB[0]
     all_strcks.tpcToMB["tpc_total"] = tpcParamsToMB[1]
@@ -701,6 +721,8 @@ def set_tpc_to_MB(tpcParamsToMB):
 
 
 def set_cw(val=1):
+    if sdm is None:
+        set_sdm()
     if val == 1:
         print("turning cw on...")
         im.logger.log(logging.INFO, "turning cw on...")
@@ -711,6 +733,8 @@ def set_cw(val=1):
 
 
 def send_reboot():
+    if sdm is None:
+        set_sdm()
     print("sending reboot to Terminal...")
     im.logger.log(logging.INFO, "Sending reboot to Terminal...")
     sdm.send_the_message("sendReboot", all_strcks.sendReboot)
@@ -718,6 +742,8 @@ def send_reboot():
 
 
 def modemSelCW(val=2):
+    if sdmhub is None:
+        set_sdmhub()
     all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
     all_strcks.modemRegCommandMsg["cmd"] = 170
     all_strcks.modemRegCommandMsg["addr"] = 5
@@ -727,24 +753,32 @@ def modemSelCW(val=2):
 
 
 def ConfigHubRxFreq(rxfreq=3098.5):
+    if sm is None:
+        set_sm()
     all_strcks.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
     sm.send_the_message("setRxFreqMsg", all_strcks.setRxFreqMsg)
     time.sleep(0.3)
 
 
 def ConfigHubTxFreq(txfreq=1521):
+    if sm is None:
+        set_sm()
     all_strcks.setTxFreqMsg["txFreq"] = txfreq * 1000000
     sm.send_the_message("setTxFreqMsg", all_strcks.setTxFreqMsg)
     time.sleep(0.3)
 
 
 def ConfigHubTxAtt(tx_att=45.5):
+    if sm is None:
+        set_sm()
     all_strcks.setTxGainMsg["txGain"] = float(tx_att)
     sm.send_the_message("setTxGainMsg", all_strcks.setTxGainMsg)
     time.sleep(0.3)
 
 
 def config_modem_tx():
+    if sdm is None:
+        set_sdm()
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
@@ -756,6 +790,8 @@ def config_modem_tx():
 
 
 def config_modem_rx():
+    if sdm is None:
+        set_sdm()
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
@@ -767,6 +803,8 @@ def config_modem_rx():
 
 
 def config_Hub_modem_tx():
+    if sdmhub is None:
+        set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
@@ -775,6 +813,8 @@ def config_Hub_modem_tx():
 
 
 def config_Hub_modem_rx():
+    if sdmhub is None:
+        set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
@@ -783,6 +823,8 @@ def config_Hub_modem_rx():
 
 
 def reset_freq_offset():
+    if sdm is None:
+        set_sdm()
     all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
     all_strcks.modemRegCommandMsg["cmd"] = all_strcks.iCD.SPI_WRITE
     all_strcks.modemRegCommandMsg["addr"] = 80  # 0x50
@@ -924,6 +966,8 @@ def find_calib(freq):
 
 
 def turn_tpc_calib(stat=0):
+    if sdm is None:
+        set_sdm()
     time.sleep(0.8)
     all_strcks.setTpcCalibStat["data"] = stat
     sdm.send_the_message("setTpcCalibStat", all_strcks.setTpcCalibStat)
@@ -931,6 +975,8 @@ def turn_tpc_calib(stat=0):
 
 
 def turn_lo_calib(stat=0):
+    if sdm is None:
+        set_sdm()
     time.sleep(0.8)
     all_strcks.setLoCalibStat["data"] = stat
     sdm.send_the_message("setLoCalibStat", all_strcks.setLoCalibStat)
@@ -938,6 +984,8 @@ def turn_lo_calib(stat=0):
 
 
 def turn_fn_calib(stat=0):
+    if sdm is None:
+        set_sdm()
     time.sleep(0.8)
     all_strcks.setFnPllCalib["data"] = stat
     sdm.send_the_message("setFnPllCalib", all_strcks.setFnPllCalib)
@@ -945,6 +993,8 @@ def turn_fn_calib(stat=0):
 
 
 def turn_search_mode(stat=1):
+    if sdm is None:
+        set_sdm()
     time.sleep(0.8)
     all_strcks.dynSoftRegMsg["data"] = stat
     sdm.send_the_message("dynSoftRegMsg", all_strcks.dynSoftRegMsg)
@@ -952,13 +1002,15 @@ def turn_search_mode(stat=1):
 
 
 def find_tpc(freq=29000):
-    global params_file
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
+    with open(f'..{params_file_paths}') as pf:
+        parameters = json.load(pf)
 
     # dictionary of freq and calib:
-    tpc_results = params_file["cells"][3]["general_results"]["p1db"]["tpc_result"]
-    tpc_freqs_checked = params_file["cells"][3]["general_results"]["p1db"]["freq_GHz"]
+    if p1db_tpc_result_for_tx_cal != []:
+        tpc_results = p1db_tpc_result_for_tx_cal
+    else:
+        tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
+    tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
 
     if freq / 1000 in tpc_freqs_checked:
         for freqc in tpc_freqs_checked:
@@ -971,6 +1023,8 @@ def find_tpc(freq=29000):
 
 
 def dynamic_antenna(rxtx=1, leftright=1, freq=29000, verShift=0, horShift=0):
+    if sdm is None:
+        set_sdm()
     all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
     all_strcks.phaseSetDynamicMsg["freqRf"] = freq
     all_strcks.phaseSetDynamicMsg["verShift"] = verShift
@@ -1128,7 +1182,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 if __name__ == "__main__":
     # connectToHubWifi()
     # ping = -100
-    # ping = CheckPingAllAngles('192.168.1.5', 5)
+    # ping = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
     # print(ping)
     # turn_tx_on()
     # send_reboot()
@@ -1151,3 +1205,12 @@ if __name__ == "__main__":
     # modemSelCW()
 
     print("Done")
+
+
+if __name__ == '__main__':
+    ctrl_relay(chNum=1, openOclose=2)
+    ctrl_relay(chNum=2, openOclose=2)
+    ctrl_relay(chNum=1, openOclose=1)
+    ctrl_relay(chNum=2, openOclose=1)
+    # reset_hub_card()
+    print('done')

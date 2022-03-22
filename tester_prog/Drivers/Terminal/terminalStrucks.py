@@ -1,5 +1,6 @@
 import Drivers.Terminal.iCDs
 
+
 class icd_strucks:
     def __init__(self):
         self.iCD = Drivers.Terminal.iCDs
@@ -11,7 +12,7 @@ class icd_strucks:
             "setLmxTxFreqMsg": '=BBd',
             "getReportMsg": '=BB',
             "modemConfigMsg": '=Bifii',
-            "modemConfigMsg_v2" : '=BifiiB',
+            "modemConfigMsg_v2": '=BifiiB',
             "Admv4420FreqMsg": '=BBdf',
             "ADMV4420RegMsg": '=BBHB',
             "MAX2112RegMsg": '=BBBB',
@@ -29,7 +30,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg" : '=BBBdcdcd',
+            "gpsGgaMsg": '=BBBdcdcd',
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdcdcdffffBfffBiiiiiiiiiiiifffffff',
             "PointAntStruct": '=BffffffbffBfiiiff',
@@ -39,12 +40,13 @@ class icd_strucks:
             "setLoCalibStat": '=Bi',
             "setFnPllCalib": '=Bi',
             "sendReboot": '=B',
-            "dynamicAnokiPwr": '=Biiiiiiiiiiiiiiiiii', # enum in c is 32 bit (4 byte like int)
+            "dynamicAnokiPwr": '=Biiiiiiiiiiiiiiiiii',  # enum in c is 32 bit (4 byte like int)
             "dynamicAnokiTemp": '=Bii',
             "CTRLDynamic_t": '=BBI',
             "tpcToMB": '=Biiiiiiiiiiiiiiiiiiiiiffffffffff',
             "dynSoftRegMsg": "=BBH",
-            "set_tpc_point": "=BBB"
+            "set_tpc_point": "=BBB",
+            "bundelVersion": "BBB"
         }
 
         # old units structs-------------------------------------------------
@@ -72,14 +74,14 @@ class icd_strucks:
             "cmnd": 0,
             "txFreq": 29098
         }
-        
+
         self.getReportMsg = {
             "opcode": 0x63,
             "reqMsgOpcode": 0xff
         }
 
         self.modemConfigMsg = {
-            "opcode": self.iCD.IOT_MODEM_CONFIG_TX, # 119 (IOT_MODEM_CONFIG) is for Rx, 138 is for Tx
+            "opcode": self.iCD.IOT_MODEM_CONFIG_TX,  # 119 (IOT_MODEM_CONFIG) is for Rx, 138 is for Tx
             "modType": self.iCD.MOD_OQPSK,
             "symRate": 40,
             "spreadFact": 56,
@@ -98,7 +100,7 @@ class icd_strucks:
         # ----------- for KU unit: --------------------------------------------------
         self.CTRLDynamic_t = {
             "opcode": self.iCD.CPLD_CTRL_GPIO,
-            "rtx": 1, # Tx = 1, Rx = 0
+            "rtx": 1,  # Tx = 1, Rx = 0
             "controlWord": 0
             # tx - [5] = pic_reset, [4] = pll_ce, [3] = driver_en, [2] = admv / adrf_reset, [1] = anoki_main_en,
             # [0] = rf_en
@@ -148,7 +150,7 @@ class icd_strucks:
             "calib_mode20": 0,
             "calib_mode21": 0,
             "calib_mode22": 0,
-            "rateGoverner1":0,
+            "rateGoverner1": 0,
             "rateGoverner1": 0,
             "rateGoverner2": 0,
             "rateGoverner3": 0,
@@ -227,7 +229,7 @@ class icd_strucks:
         ## -----------------REGISTERS--------------------------
         self.modemRegCommandMsg = {
             "opcode": self.iCD.ARM_REGISTER,  # option B: MODEM_REGISTER
-            "cmd": self.iCD.WRITE, # for READ is READ
+            "cmd": self.iCD.WRITE,  # for READ is READ
             "addr": 255,  # 0xff
             "data": 65535  # 0xffff for READ this is 0
         }
@@ -262,16 +264,17 @@ class icd_strucks:
             "fullChargeCapacity": 0,
             "runTimeToEmpty": 0,
             "avgTimeToEmpty": 0,
-            "avgTimeToFull" :0,  # 0...65534 - remain predicted time to full charged, 65535 - battery is not being charged.
+            "avgTimeToFull": 0,
+            # 0...65534 - remain predicted time to full charged, 65535 - battery is not being charged.
             "chargingCurrent": 0,
             "chargingVoltage": 0,
-            "batteryStatus": 0 ,# See bq20z95_tech_manual.pdf page 80.
-            "designCapacity":0 , # // Design capacity in units of mAh.
+            "batteryStatus": 0,  # See bq20z95_tech_manual.pdf page 80.
+            "designCapacity": 0,  # // Design capacity in units of mAh.
             # ------Calculated individual cell voltages, in mV. -------
             "cellVoltage3": 0,
-            "cellVoltage2":0,
-            "cellVoltage1":0,
-            "digTemp" : 0   # this is needed for digital temp
+            "cellVoltage2": 0,
+            "cellVoltage1": 0,
+            "digTemp": 0  # this is needed for digital temp
         }
 
         self.batParamRep = {
@@ -299,11 +302,11 @@ class icd_strucks:
             "dummy2": 0
         }
 
-        #---------------------------New Calibrations: -------------------------------
-        #----------------------------------------------------------------------------
+        # ---------------------------New Calibrations: -------------------------------
+        # ----------------------------------------------------------------------------
         self.setTpcCalibStat = {
             "opcode": self.iCD.SET_TPC_CALIB,
-            "data": 1 # tpc calib : 1 - yes, 0 - no
+            "data": 1  # tpc calib : 1 - yes, 0 - no
         }
 
         self.setLoCalibStat = {
@@ -316,7 +319,7 @@ class icd_strucks:
             "data": 1  # FN PLL calib : 1 - yes, 0 - no
         }
         self.sendReboot = {
-            "opcode" : self.iCD.SENDING_REBOOT
+            "opcode": self.iCD.SENDING_REBOOT
         }
 
         self.dynamicAnokiPwr = {
@@ -342,7 +345,7 @@ class icd_strucks:
         }
 
         self.dynamicAnokiTemp = {
-            "opcode": self.iCD.GET_ANOKI_TEMP, # 185
+            "opcode": self.iCD.GET_ANOKI_TEMP,  # 185
             "dynamicAntType": 0,  # Tx ant = 4, Rx ant = 0
             "tempAnoki": 0
         }
@@ -352,7 +355,7 @@ class icd_strucks:
             "temp_total": 0,
             "tpc_total": 0,
             "freq_total": 0,
-            "tpc_p1dB_1":0,
+            "tpc_p1dB_1": 0,
             "tpc_p1dB_2": 0,
             "tpc_p1dB_3": 0,
             "tpc_p1dB_4": 0,
@@ -409,27 +412,27 @@ class icd_strucks:
         self.gpsGgaMsg = {
             "opcode": self.iCD.GPS_MSG,
             "gpsTypeMsg": 0,
-            "status": 0, # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+            "status": 0,  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
             "latitude": 0,
-            "nsIndicator": 0, # // North/South Indicator.
+            "nsIndicator": 0,  # // North/South Indicator.
             "longitude": 0,
-            "ewIndicator": 0, # // East/West Indicator.
+            "ewIndicator": 0,  # // East/West Indicator.
             "altitude": 0
         }
 
         self.dynPointParamMsg = {
-            "opcode": 0, # OPCODE 0xCE
+            "opcode": 0,  # OPCODE 0xCE
             "intYaw": 0,
             "intPitch": 0,
             "intRoll": 0,
             "extYaw": 0,
             "extPitch": 0,
             "extRoll": 0,
-            "status": 0, # 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+            "status": 0,  # 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
             "latitude": 0,
-            "nsIndicator": 0, # North/South Indicator.
+            "nsIndicator": 0,  # North/South Indicator.
             "longitude": 0,
-            "ewIndicator": 0, # East/West Indicator.
+            "ewIndicator": 0,  # East/West Indicator.
             "altitude": 0,
             # === Belong to  DynamicMT\ATENNA POINTING folder ===
             "angHor": 0,
@@ -438,7 +441,7 @@ class icd_strucks:
             "angAz": 0,
             # ===================================================
             "trackStat": 0,
-            "rssiAzOff" : 0,
+            "rssiAzOff": 0,
             "rssiElOff": 0,
             "northYawOff": 0,
             "record_cmd": 0,  # 0=nop 1=start recording 2=stop recording
@@ -529,27 +532,27 @@ class icd_strucks:
         ##--------------------------ATENNA POINTING-----------------------
         '''See dynPointParamMsg in ANTENNA POINTING SECTION . '''
 
-        #------------------Gen2------------------------
+        # ------------------Gen2------------------------
         ##--------------------RX STATIC----------------
         ###---------------------ADMV4420---------------
         self.Admv4420FreqMsg = {
-            "opcode" : self.iCD.ADMV4420_FREQ_SET,
-            "cmnd" : self.iCD.SPI_WRITE,
+            "opcode": self.iCD.ADMV4420_FREQ_SET,
+            "cmnd": self.iCD.SPI_WRITE,
             "rfFreq": 20346.5,
             "ifFreq": 2226
         }
 
         self.ADMV4420RegMsg = {
             "opcode": self.iCD.ADMV4420_REG_SET_GET,
-            "cmd" : self.iCD.SPI_WRITE, #for reading use SPI_READ
-            "addr": 65535, #0xffff
-            "data": 255    #0xff
+            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
+            "addr": 65535,  # 0xffff
+            "data": 255  # 0xff
         }
 
         ###---------------------MAX2112---------------
         self.MAX2112RegMsg = {
             "opcde": self.iCD.MAX2112_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE, #for reading use SPI_READ
+            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
             "addr": 255,  # 0xff
             "data": 255  # 0xff
         }
@@ -564,7 +567,7 @@ class icd_strucks:
         ##--------------------CLOCK VOLTAGE DAC----------------
         self.clkDacMsg = {
             "opcode": self.iCD.CLK_DAC_SET,
-            "val": 65535 #0xffff
+            "val": 65535  # 0xffff
         }
 
         ##--------------------TX STATIC----------------
@@ -584,7 +587,7 @@ class icd_strucks:
         ###---------------------ADMV1013----------------
         self.ADMV1013RegMsg = {
             "opcode": self.iCD.ADMV1013_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE, #for reading use SPI_READ
+            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
             "addr": 255,  # 0xff
             "data": 65535  # 0xffff
         }
@@ -611,14 +614,22 @@ class icd_strucks:
             "opcode": self.iCD.MICROBLAZE_REGFILE_SET,
             "cmd": self.iCD.SPI_WRITE,
             "addr": 0x17,
-            "data": 0x7     # 0x7 is ON, 0x3 is OFF
+            "data": 0x7  # 0x7 is ON, 0x3 is OFF
         }
 
         ##--------------------Search dynamic Turn OFF/ON----------------
         self.dynSoftRegMsg = {
-            "opcode": self.iCD.READ_SOFT_REG,   # WRITE_SOFT_REG = 142 , READ_SOFT_REG = 143
+            "opcode": self.iCD.READ_SOFT_REG,  # WRITE_SOFT_REG = 142 , READ_SOFT_REG = 143
             "addr": 0x1d,
             "data": 0x1  # 0x0 is ON, 0x1 is OFF
+        }
+
+        ##--------------------Get Version CMD----------------
+        self.bundelVersion = {
+            "opcode": self.iCD.READ_BUNDEL_VERSION,  #
+            "cmd": self.iCD.SPI_READ,
+            "addr": 0x3D,
+            "data": 0  # 0 to read the ARM/bundel version
         }
         # -----------------------------------------------------------------------
 

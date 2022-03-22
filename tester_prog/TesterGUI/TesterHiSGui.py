@@ -6,21 +6,22 @@ import tkinter as tk
 from tkinter import ttk
 from tkinter import scrolledtext
 import tkinter.messagebox
+
+from SW.burn_version_to_terminal import MongoConn
 from TesterGUI.init_gui import *
 import TesterGUI.tooltipModule as tt
 from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
-from Tests.all_init import *
+# from Tests.all_init import *
 import TesterGUI.ConsoleUi as cu
 import TesterGUI.init_gui as im
 # import pkg_resources.py2_warn
 # import queue
 import json
-from Tests.commFunctions import GetParamsFromTerminal
-from revisionning.create_production_versions_excel import CreateJabilEcos
 
 
-class HiSkyTGui(gui_vars):
+
+class HiSkyTGui:
     def __init__(self):
         self.win = tk.Tk()
         # self.win.geometry('500x500')
@@ -29,16 +30,14 @@ class HiSkyTGui(gui_vars):
                        "misty rose", "salmom", "wheet1", "gray77", "pale green"]
         self.win.configure(background=self.colors[10])
         self.entryLen = 25
-        super().__init__()
-
-        self.parameters = get_params_file()
-
+        self.myPrintText = tk.StringVar()
         self.create_widgets()
 
     def create_widgets(self):
         # Change the main window icon
-        # p = f"{str(BASE_DIR)}\\tester_prog\\TesterGUI\\images\\hisky2.ico"
-        self.win.iconbitmap(pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'hisky2.ico'))  # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
+        self.win.iconbitmap(pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','hisky2.ico').as_posix())
+        # './images/hisky2.ico'
+        # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
 
         style = ttk.Style()
         style.configure("BW.TFrame", background=self.colors[9])
@@ -69,70 +68,37 @@ class HiSkyTGui(gui_vars):
         style.configure("BW.TLabel", background=self.colors[3])
 
         # Creaet a container to hold labels
-        type_frame = ttk.LabelFrame(self.win, text='Test Configuration: ')
-        type_frame.grid(column=0, row=0, sticky=tk.W)
-        # type_frame.configure(style="BW.TLabel")
+        self.type_frame = ttk.LabelFrame(self.win, text='Test Configuration: ')
+        self.type_frame.grid(column=0, row=0, sticky=tk.W)
+        # self.type_frame.configure(style="BW.TLabel")
 
         # ---------Test type entry
-        self.type_lbl = ttk.Label(type_frame, text="Test Type: ", font=("Tahoma", 12))
+        self.type_lbl = ttk.Label(self.type_frame, text="Test Type: ", font=("Tahoma", 12))
         self.type_lbl.grid(column=0, row=1, sticky=tk.W)
         self.testType = tk.StringVar()
-        self.testTypeEntry = ttk.Entry(type_frame, width=self.entryLen,
+        self.testTypeEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                        textvariable=self.testType)
         self.testTypeEntry.grid(column=1, row=1, sticky=tk.W)
         tt.create_ToolTip(self.testTypeEntry, 'What is the test type: system, tx, rx, etc.')
 
         # ---------Tester name entry
-        self.tester_lbl = ttk.Label(type_frame, text="Tester Name: ", font=("Tahoma", 12))
+        self.tester_lbl = ttk.Label(self.type_frame, text="Tester Name: ", font=("Tahoma", 12))
         self.tester_lbl.grid(column=0, row=2, sticky=tk.W)
         self.testerName = tk.StringVar()
-        self.testerNameEntry = ttk.Entry(type_frame, width=self.entryLen,
+        self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                          textvariable=self.testerName)
         self.testerNameEntry.grid(column=1, row=2, sticky=tk.W)
         tt.create_ToolTip(self.testerNameEntry, 'What is the tester box number.')
 
         # ---------unit serial number entry
-        self.sn_lbl = ttk.Label(type_frame, text="Unit Serial Number: ", font=("Tahoma", 12))
+        self.sn_lbl = ttk.Label(self.type_frame, text="Unit Serial Number: ", font=("Tahoma", 12))
         self.sn_lbl.grid(column=0, row=3, sticky=tk.W)
         self.unitSnumber = tk.StringVar()
-        self.serialNumEntry = ttk.Entry(type_frame, width=self.entryLen,
+        self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
-        # ------------ product choose combobox
-        # self.type_lbl = ttk.Label(type_frame, text="Tester type : ", font=("Tahoma", 12))
-        # self.type_lbl.grid(column=0, row=4, sticky=tk.W)
-        # self.stOrDy = tk.StringVar()
-        # self.type_cmbx = ttk.Combobox(type_frame, width=14, textvariable=self.stOrDy
-        #                               , state='readonly')
-        # self.type_cmbx['values'] = ("dynamic", "static")
-        # self.type_cmbx.grid(column=1, row=4, sticky=tk.W)
-        # self.type_cmbx.current(0)
-        # tt.create_ToolTip(self.type_cmbx, 'What is the Terminal type.')
-
-        # ------------ product choose combobox
-        # self.product_type_lbl = ttk.Label(type_frame, text="Tester product : ", font=("Tahoma", 12))
-        # self.product_type_lbl.grid(column=0, row=5, sticky=tk.W)
-        # self.product_type = tk.StringVar()
-        # self.product_type_cmbx = ttk.Combobox(type_frame, width=14, textvariable=self.product_type
-        #                                       , state='readonly')
-        # self.product_type_cmbx['values'] = ("Ku", "Ka")
-        # self.product_type_cmbx.grid(column=1, row=5, sticky=tk.W)
-        # self.product_type_cmbx.current(0)
-        # # self.product_type_cmbx.bind("<<ComboboxSelected>>", self.pCombxChng)
-        # tt.create_ToolTip(self.product_type_cmbx, 'What is the Terminal type.')
-
-        # ------------ HW version choose combobox
-        # self.hw_version_lbl = ttk.Label(type_frame, text="HW version : ", font=("Tahoma", 12))
-        # self.hw_version_lbl.grid(column=0, row=6, sticky=tk.W)
-        # self.hw_version = tk.StringVar()
-        # self.hw_version_cmbx = ttk.Combobox(type_frame, width=14, textvariable=self.hw_version
-        #                                     , state='readonly')
-        # self.hw_version_cmbx['values'] = ("V1", "V2")
-        # self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
-        # self.hw_version_cmbx.current(0)
-        # tt.create_ToolTip(self.hw_version_cmbx, 'What is the HW version.')
 
     def create_test_chbxs(self):
         # ---------------Create Tests frame -----------------------
@@ -147,6 +113,13 @@ class HiSkyTGui(gui_vars):
                                          , variable=self.Choose_all, command=self.select_all_tests)
         Choose_allcheck.deselect()
         Choose_allcheck.grid(column=1, row=0, sticky=tk.W)
+
+        self.isjabil = tk.IntVar()
+        isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
+                                    , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
+        isjabilcheck.deselect()
+        isjabilcheck.select()
+        isjabilcheck.grid(column=2, row=0, sticky=tk.W)
 
         ttk.Label(self.testsFrame, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
                                                                                      sticky=tk.W)
@@ -312,6 +285,49 @@ class HiSkyTGui(gui_vars):
         # Autoscroll to the bottom
         self.text_area.yview(tk.END)
 
+    def toggle_input_fields_chbxs(self):
+        if not self.isjabil.get():
+            # ------------ product choose combobox
+            self.type_lbl = ttk.Label(self.type_frame, text="Tester type : ", font=("Tahoma", 12))
+            self.type_lbl.grid(column=0, row=4, sticky=tk.W)
+            self.stOrDy = tk.StringVar()
+            self.type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.stOrDy
+                                          , state='readonly')
+            self.type_cmbx['values'] = ("dynamic", "static")
+            self.type_cmbx.grid(column=1, row=4, sticky=tk.W)
+            self.type_cmbx.current(0)
+            tt.create_ToolTip(self.type_cmbx, 'What is the Terminal type.')
+
+            # ------------ product choose combobox
+            self.product_type_lbl = ttk.Label(self.type_frame, text="Tester product : ", font=("Tahoma", 12))
+            self.product_type_lbl.grid(column=0, row=5, sticky=tk.W)
+            self.product_type = tk.StringVar()
+            self.product_type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.product_type
+                                                  , state='readonly')
+            self.product_type_cmbx['values'] = ("Ku", "Ka")
+            self.product_type_cmbx.grid(column=1, row=5, sticky=tk.W)
+            self.product_type_cmbx.current(0)
+            # self.product_type_cmbx.bind("<<ComboboxSelected>>", self.pCombxChng)
+            tt.create_ToolTip(self.product_type_cmbx, 'What is the Terminal type.')
+
+            # ------------ HW version choose combobox
+            self.hw_version_lbl = ttk.Label(self.type_frame, text="HW version : ", font=("Tahoma", 12))
+            self.hw_version_lbl.grid(column=0, row=6, sticky=tk.W)
+            self.hw_version = tk.StringVar()
+            self.hw_version_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.hw_version
+                                                , state='readonly')
+            self.hw_version_cmbx['values'] = ("V2", "V1")
+            self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
+            self.hw_version_cmbx.current(0)
+            tt.create_ToolTip(self.hw_version_cmbx, 'What is the HW version.')
+        else:
+            self.type_lbl.grid_remove()
+            self.type_cmbx.grid_remove()
+            self.product_type_lbl.grid_remove()
+            self.product_type_cmbx.grid_remove()
+            self.hw_version_lbl.grid_remove()
+            self.hw_version_cmbx.grid_remove()
+
     def select_all_tests(self):
         if self.Choose_all.get():
             self.firstprep.set(1)
@@ -342,7 +358,7 @@ class HiSkyTGui(gui_vars):
         s = ttk.Style()
         s.configure('my.TButton', font=('tahoma', 14))
         # ---------------------- start the test btn ---------------------
-        playImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'play2image.png'))
+        playImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','play2image.png').as_posix())
         tImg1 = playImg.subsample(2, 2)
         self.prodtabRowI += 1
         self.start_test = ttk.Button(self.testsFrame, text="Start the test !",
@@ -354,7 +370,7 @@ class HiSkyTGui(gui_vars):
         self.start_test.image = tImg1
 
         # ---------------------- stop the test btn ---------------------
-        stopImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'stop1image.png'))
+        stopImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','stop1image.png').as_posix())
         tImg2 = stopImg.subsample(2, 2)
         self.stop_test = ttk.Button(self.testsFrame, text="Stop the test !",
                                     image=tImg2,
@@ -366,17 +382,35 @@ class HiSkyTGui(gui_vars):
 
     def start_test_click(self):  # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
+        from Tests.commFunctions import set_serial_number,set_product_type,set_hw_version,set_static_or_dynamic,\
+            set_params_file,set_params_path,get_product_type,get_hw_version,get_static_or_dynamic
         set_serial_number(self.unitSnumber.get())
-        # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-        GetParamsFromTerminal(self.testerName.get())
-        # check jabil eco against hisky eco
-        d = CreateJabilEcos()
-        d.create_jabil_eco_and_compare_with_hisky()
+
+        if self.isjabil.get():
+            from Tests.commFunctions import GetParamsFromTerminal
+            from ecos.create_and_compare_ecos import CreateJabilEcos
+            # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
+            GetParamsFromTerminal(self.testerName.get())
+            # check jabil eco against hisky eco
+            d = CreateJabilEcos()
+            d.create_jabil_eco_and_compare_with_hisky()
+        else:
+            set_product_type(self.product_type.get())
+            set_hw_version(self.hw_version.get())
+            set_static_or_dynamic(self.stOrDy.get())
+            # get the params file from db
+            set_params_file()
+            set_params_path(self.testerName.get())
 
         product_type = get_product_type()
         hw_version = get_hw_version()
         st_or_dy = get_static_or_dynamic()
 
+
+        # burnning NMS sw version to terminal
+        swu_init = MongoConn(BASE_DIR)
+        swu_init.upload_terminal_version_file_to_mongo()
+        swu_init.download_terminal_version_file_to_mongo()
 
 
         #
@@ -398,6 +432,7 @@ class HiSkyTGui(gui_vars):
                      self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
                      self.voltage_sweep.get(), hw_version  # 42-43
                      ]
+
 
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
@@ -439,8 +474,8 @@ class HiSkyTGui(gui_vars):
 # create gui base dir
 import pathlib
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
-print(f"this is BASE DIR:{pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images')}")
-print(f"hisky2.ico:{pathlib.Path(BASE_DIR/'tester_prog'/'TesterGUI'/'images'/'hisky2.ico')}")
+print(f"this is BASE DIR:{BASE_DIR}")
+print(f"this is BASE DIR2:{pathlib.Path(BASE_DIR)}")
 # create an instance of the class
 Tgui = HiSkyTGui()
 

@@ -1,5 +1,4 @@
 import logging
-import pathlib
 import time
 from datetime import datetime
 from tkinter import messagebox
@@ -12,9 +11,7 @@ from Drivers.DigAtt64bit import *
 from Drivers.Spectrum_bb60c import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
-from datetime import datetime
 import json
-from ..TesterGUI.TesterHiSGui import BASE_DIR
 
 
 class tcxo_cal(allInitDefinitions):
@@ -30,10 +27,16 @@ class tcxo_cal(allInitDefinitions):
         self.sa_test_index = 0
         self.status = []
 
-        self.prodType = get_product_type()
-        self.parameters = get_params_file()
+        self.prodType = product_type
+        if product_type == "Ka":
+            self.params_file_path = '../TesterGUI/parameters.json'
+        elif product_type == "Ku":
+            self.params_file_path = '../TesterGUI/parameters-ku.json'
 
-        self.unit_Freq = self.parameters["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
+        with open(self.params_file_path) as pf:
+            self.parameters = json.load(pf)
+
+        self.unit_Freq = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
 
         self.mybb60csa = bb60c_scpi()
         super().__init__()
@@ -147,18 +150,17 @@ class tcxo_cal(allInitDefinitions):
             self.mytestercard.turn_on_amp_to_sa()
             for i in range(2):
                 if self.prodType == "Ka":
-                    self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000*1e6)
+                    self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
                 elif self.prodType == "Ku":
-                    self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000*1e6)
+                    self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
                 else:
                     print("stop the test, couldn't identify the product type.")
                 time.sleep(5)
 
-            dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-            filename = pathlib.Path(BASE_DIR / get_params_path()['TCXO_Cal'])
-            filename.parent.mkdir(exist_ok=True)
-            filename = str(filename).replace('{dt}', dt)
-            logging.basicConfig(filename=filename, level=logging.DEBUG)
+            my_date = datetime.now().date()
+            t = time.localtime()
+            current_time = time.strftime("%H_%M_%S", t)
+            logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
             for n in range(2):
                 self.config_uut()
@@ -170,20 +172,16 @@ class tcxo_cal(allInitDefinitions):
             time.sleep(5)
 
             ref_lvl = -40.0
-            #config sa:
-            span = 1.0 * 1e6
+            # config sa:
+            span = 0.5 * 1e6
             expected_freq_in_sa = 3.0
             self.mybb60csa.freq(expected_freq_in_sa * 1e9)
-            time.sleep(1)
-            self.mybb60csa.span(span*100)
-            time.sleep(1)
-            self.mybb60csa.span(span*10)
             time.sleep(1)
             self.mybb60csa.span(span)
             time.sleep(0.3)
             self.mybb60csa.ref_lvl(ref_lvl)
             time.sleep(0.3)
-            self.mybb60csa.rbw(1*1e3)
+            self.mybb60csa.rbw(0.1 * 1e3)
             # time.sleep(0.1)
             # self.mybb60csa.vbw_auto()
 
@@ -224,13 +222,16 @@ class tcxo_cal(allInitDefinitions):
                 unit_react = 0
                 #  to cancel the next line after SW fix.
                 if self.prodType != "Ku":
-                    while self.rcvD.all_strck.batParamRep["digTemp"] == 0 or self.rcvD.all_strck.PICReadWriteMsg["data"] == 255:
+                    while self.rcvD.all_strck.batParamRep["digTemp"] == 0 or self.rcvD.all_strck.PICReadWriteMsg[
+                        "data"] == 255:
                         time.sleep(0.01)
                         unit_react += 1
                         if unit_react > 2000:
                             print("unit didn't react...")
-                            im.logger.log(logging.ERROR, f"unit didn't react for {2000 * 0.01} sec... stopping the test.")
-                            tkinter.messagebox.showerror(logging.ERROR, f"unit didn't react for {2000 * 0.01} sec... stop the test !")
+                            im.logger.log(logging.ERROR,
+                                          f"unit didn't react for {2000 * 0.01} sec... stopping the test.")
+                            tkinter.messagebox.showerror(logging.ERROR,
+                                                         f"unit didn't react for {2000 * 0.01} sec... stop the test !")
                             return
                             # break
                 print(f"time waiting : {datetime.now() - ctime1}")
@@ -257,7 +258,7 @@ class tcxo_cal(allInitDefinitions):
                     print(f"value to clkDacMsg = {val2Dac}")
                     im.logger.log(logging.INFO, f"value to clkDacMsg = {val2Dac}")
                     self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
-                    self.mybb60csa.freq(expected_freq_in_sa*1e9)
+                    self.mybb60csa.freq(expected_freq_in_sa * 1e9)
                     sa_results = self.get_sa_result()
                     tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
                     print(f"freq is {sa_results[0]} expected is {expected_freq_in_sa * 1e9}")
@@ -276,7 +277,6 @@ class tcxo_cal(allInitDefinitions):
                 # peak search in narrow span
                 print("configure bb60c sa...")
                 im.logger.log(logging.INFO, "configure bb60c sa...")
-
                 sa_results = self.get_sa_result()
                 if sa_results[1] < -80:
                     self.config_uut()
@@ -285,22 +285,25 @@ class tcxo_cal(allInitDefinitions):
                 ref_lvl = sa_results[1] + 25
                 self.mybb60csa.ref_lvl(ref_lvl)
                 logging.info(sa_results)
-
+                print('this is for benny')
+                #time.sleep(180)
+                print(f"sa_results: {sa_results}")
+                print(f"sa_results[0]: {sa_results[0]}")
+                print(f"expected_freq_in_sa: {expected_freq_in_sa}")
                 tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
-
+                print(f"tcxo_res: {tcxo_res}")
                 default_tx = 14137.757e6
                 default_rx = 11086.273e6
                 # crystal_freq = 40e6
-
-                # (((crystal_freq * tcxo_res) / default_tx) * default_rx) / crystal_freq
-                rx_freq_offset = float((tcxo_res * default_rx) / default_tx)
+                rx_freq_offset = round(float((sa_results[0] - expected_freq_in_sa * 1e9)),2)
+                print(f"rx_freq_offset: {rx_freq_offset}")
                 val2Dac = 0
 
             check_if_exist(self.unitSnum)
             with open(f'{get_unit_path(self.unitSnum)}/tpc.json') as f:
                 self.tpc_data = json.load(f)
             self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
-            self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset
+            self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset/1000
             self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
             print(
                 f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
@@ -338,12 +341,11 @@ class tcxo_cal(allInitDefinitions):
             else:
                 self.ws3.append(["", "Pass"])
 
-            set_product_type(self.prodType)
+            self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             # db
             tcxo_cal_dict = {
-                "date": datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "x": float(self.ang_x),
@@ -357,7 +359,7 @@ class tcxo_cal(allInitDefinitions):
                 "dig_temp": self.temp[1],
                 "rf_temp": self.temp[2],
                 "status": self.TcxoCalStatus.get(),  # pass / fail
-                "details": self.status,              # reasons of fail
+                "details": self.status,  # reasons of fail
                 "end_time": datetime.now()
             }
             im.logger.log(logging.INFO, "saving to DB...")
@@ -371,4 +373,3 @@ class tcxo_cal(allInitDefinitions):
                 json.dump(self.parameters, json_file, indent=4)
 
             im.logger.log(logging.INFO, "Done Tcxo Cal...")
-

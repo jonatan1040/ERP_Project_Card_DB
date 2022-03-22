@@ -8,10 +8,9 @@ import xmltodict
 import numpy as np
 import pandas as pd
 import pymongo
-from Tests import commFunctions
 import TesterGUI.init_gui as im
 from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_number
-from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -119,10 +118,8 @@ class MongoEcos:
     def __init__(self):
         self.col_name = None
         self.collection = None
+        self.tester_params = get_params_file()
 
-        # with open('../TesterGUI/ku_configs.json') as pf:
-        #     self.parameters = json.load(pf)
-        # print(type(self.parameters))
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
@@ -135,9 +132,8 @@ class MongoEcos:
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
         self.collection = self.mydb[self.col_name]
-        params_file = get_params_file()
         return self.collection.find_one(
-            {"Version": params_file["cells"][0]["general_parameters"]["hisky_eco_version"]},
+            {"Version": self.tester_params["cells"][0]["general_parameters"]["hisky_eco_version"]},
         )
 
     def get_jabil_eco_from_db(self, sn):
@@ -173,8 +169,8 @@ class CreateJabilEcos:
         self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
-        print("jabil xml and hisky eco retrieved successfully")
-        im.logger.log(logging.INFO, "jabil xml and hisky eco retrieved successfully")
+        print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
+        im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
 
     def create_jabil_eco_and_compare_with_hisky(self):
         print("check jabil and hisky ecos match")

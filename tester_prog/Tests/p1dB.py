@@ -381,7 +381,7 @@ class p1db(allInitDefinitions):
                     pwrList.append(self.real_line[-1-pwrI][0])
                 self.pltC.plotChartWithP(xAxis, pwrList, p1db[1])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
-                self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz", self.params_file_path)
+                self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz", self.tester_params_path)
                 self.pltC.refreshPlot()
 
                 # calculating data for tpc json:
@@ -435,6 +435,7 @@ class p1db(allInitDefinitions):
             self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
 
             self.setTpcToMB()
+            set_p1db_tpc_result(self.all_tpc)
 
             #db
             p1db_dict = {
@@ -477,7 +478,7 @@ class p1db(allInitDefinitions):
             with open(f'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TestersDocs/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
                 json.dump(self.tpc_data, json_file, indent=4)
 
-            with open(self.params_file_path, 'w') as json_file:
+            with open(self.tester_params_path, 'w') as json_file:
                 json.dump(self.parameters, json_file, indent=4)
 
             set_product_type(self.prodType)

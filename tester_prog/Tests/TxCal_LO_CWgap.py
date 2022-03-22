@@ -18,8 +18,15 @@ class TxCalib(allInitDefinitions):
         self.status = []
         self.TxCalStatus = TxCalStatus
         self.txCalibLbl = txCalLbl
-        self.prodType = get_product_type()
-        self.parameters = get_params_file()
+        self.prodType = product_type
+
+        # if product_type == "Ka":
+        #     self.params_file_path = '../TesterGUI/parameters.json'
+        # elif product_type == "Ku":
+        #     self.params_file_path = '../TesterGUI/parameters-ku.json'
+        #
+        # with open(self.params_file_path) as pf:
+        #     self.parameters = json.load(pf)
 
         super().__init__()
 
@@ -49,13 +56,12 @@ class TxCalib(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
-        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR / get_params_path()['TxCal_LO_CWgap'])
-        filename.parent.mkdir(exist_ok=True)
-        filename = str(filename).replace('{dt}', dt)
-        logging.basicConfig(filename=filename, level=logging.DEBUG)
+        my_date = datetime.now().date()
+        t = time.localtime()
+        current_time = time.strftime("%H_%M_%S", t)
+        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
-        freq_s = self.parameters["cells"][2]["tests"][5]["tx_cal"]["freq_tested"]
+        freq_s = get_params_file()["cells"][2]["tests"][5]["tx_cal"]["freq_tested"]
 
         angle_x = 0
         angle_y = 0
@@ -198,18 +204,18 @@ class TxCalib(allInitDefinitions):
                 # db
                 tcxo_cal_dict["X"].append(angle_x)
                 tcxo_cal_dict["Y"].append(angle_x)
-                tcxo_cal_dict["uut_Freq(GHz)"].append(angle_x)
-                tcxo_cal_dict["tpc"].append(angle_x)
-                tcxo_cal_dict["freq_cw"].append(angle_x)
-                tcxo_cal_dict["Pout_cw"].append(angle_x)
-                tcxo_cal_dict["freq_lo"].append(angle_x)
-                tcxo_cal_dict["Pout_lo"].append(angle_x)
-                tcxo_cal_dict["freq_iq"].append(angle_x)
-                tcxo_cal_dict["Pout_iq"].append(angle_x)
-                tcxo_cal_dict["daltaF_cw-lo"].append(angle_x)
-                tcxo_cal_dict["deltaF_cw-iq"].append(angle_x)
-                tcxo_cal_dict["daltaP_cw-lo"].append(angle_x)
-                tcxo_cal_dict["deltaP_cw-iq"].append(angle_x)
+                tcxo_cal_dict["uut_Freq(GHz)"].append(round(float(freq_i * 1e6),2))
+                tcxo_cal_dict["tpc"].append(round(int(tpc_num),2))
+                tcxo_cal_dict["freq_cw"].append(round(float(res_cw[0]),2))
+                tcxo_cal_dict["Pout_cw"].append(round(float(res_cw[1]),2))
+                tcxo_cal_dict["freq_lo"].append(round(float(res_lo[0]),2))
+                tcxo_cal_dict["Pout_lo"].append(round(float(res_lo[1]),2))
+                tcxo_cal_dict["freq_iq"].append(round(float(res_iq_emb[0]),2))
+                tcxo_cal_dict["Pout_iq"].append(round(float(res_iq_emb[1]),2))
+                tcxo_cal_dict["daltaF_cw-lo"].append(round(float(res_cw[0] - res_lo[0]),2))
+                tcxo_cal_dict["deltaF_cw-iq"].append(round(float(res_cw[0] - res_iq_emb[0]),2))
+                tcxo_cal_dict["daltaP_cw-lo"].append(round(float(res_cw[1] - res_lo[1]),2))
+                tcxo_cal_dict["deltaP_cw-iq"].append(round(float(res_cw[1] - res_iq_emb[1]),2))
 
                 if abs(res_cw[1] - res_lo[1]) < 18:
                     self.ws6.append(["", "","","",""," unit out of range", float(res_cw[1] - res_lo[1]), " was < 18 "])
@@ -260,6 +266,6 @@ class TxCalib(allInitDefinitions):
             turn_tx_off()
             self.mybb60csa.close_spike()
             im.logger.log(logging.INFO, "saving excel...")
-            set_product_type(self.prodType)
+            self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 

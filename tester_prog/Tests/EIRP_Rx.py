@@ -9,7 +9,7 @@ from Tests.commFunctions import *
 from Drivers.Terminal.ReadEthData import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
-from datetime import datetime
+from datetime import *
 import math
 import time
 import json
@@ -21,7 +21,8 @@ class eirp_rx(allInitDefinitions):
         self.parameters = get_params_file()
 
         self.freq_s = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["freq_tested"]
-        self.ang_range = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["ang_range"]
+        self.ang_range_x = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["ang_range_x"]
+        self.ang_range_y = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["ang_range_y"]
         self.stop_thread = False
         self.angle_x = 0
         self.angle_y = 0
@@ -35,7 +36,7 @@ class eirp_rx(allInitDefinitions):
         self.id_general = idGeneral
         super().__init__()
         checkWifi()
-        connectToHubWifi()
+        # connectToHubWifi()
 
     # read i, q
     def rcv_the_packets(self):
@@ -50,9 +51,11 @@ class eirp_rx(allInitDefinitions):
     def update_i_q(self):
         if self.rcvD.all_strck.modemRegCommandMsg["addr"] == 14:
             self.i = self.rcvD.all_strck.modemRegCommandMsg["data"]
+            # self.stop_thread = True
             #print(f"i is: {self.i}")
         elif self.rcvD.all_strck.modemRegCommandMsg["addr"] == 15:
             self.q = self.rcvD.all_strck.modemRegCommandMsg["data"]
+            # self.stop_thread = True
             #print(f"q is: {self.q}")
 
     def send_packets(self):
@@ -98,7 +101,7 @@ class eirp_rx(allInitDefinitions):
         # db
 
         eirp_rx_results_dict = {
-            "date": datetime.now(),
+            'date': datetime.now(),
             "test_id": self.id_general,
             "x": [],
             "y": [],
@@ -121,7 +124,8 @@ class eirp_rx(allInitDefinitions):
         iq_config_stablity()
         avg_range = 3
         pwrList = []
-        xyAxis = range(self.ang_range[0], self.ang_range[1], self.ang_range[2])
+        yAxis = range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])
+        xAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
         self.config_hub()
         hubTxFreq = 1370
@@ -201,7 +205,7 @@ class eirp_rx(allInitDefinitions):
 
                 # change unit angle between -30 to +30:
                 # x axis
-                for ang in xyAxis:
+                for ang in xAxis:
                     self.my_eng.rotate_absolute(str(ang))
                     time.sleep(3)  # waiting for i and q to be updated from unit
 
@@ -225,6 +229,7 @@ class eirp_rx(allInitDefinitions):
                     self.ws7.append([int(ang), int(self.angle_y), float(freq_i * 1e6), float(ampHub),
                                      float(avg_i), float(avg_q), float(math.sqrt(avg_i))])
 
+                    eirp_rx_results_dict["date"].append(datetime.now())
                     eirp_rx_results_dict["x"].append(int(ang))
                     eirp_rx_results_dict["y"].append(int(self.angle_y))
                     eirp_rx_results_dict["Irms"].append(float(avg_i))
@@ -244,10 +249,10 @@ class eirp_rx(allInitDefinitions):
                 eirp_rx_results_dict["Qrms"].clear()
                 eirp_rx_results_dict["Rssi(I,Q)"].clear()
 
-                borst_x = xyAxis[pwrList.index(max(pwrList))]
+                borst_x = xAxis[pwrList.index(max(pwrList))]
                 if max(pwrList) < 5000 or min(pwrList) < 700:
                     self.status.append(f"wrong values in rx freq {freq_i} pwr is between: {min(pwrList)} and {max(pwrList)}")
-                self.pltC.plotChart(xyAxis, pwrList)
+                self.pltC.plotChart(xAxis, pwrList)
                 im.logger.log(logging.INFO, f"saving plot: Eirp_Rx_Xaxis_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"Eirp_Rx_Xaxis_freq_{freq_i}MHz", self.params_file_path)
                 self.pltC.refreshPlot()
@@ -256,7 +261,7 @@ class eirp_rx(allInitDefinitions):
                 self.my_eng.change_engine_type()
                 self.angle_x = 0
                 # y axis
-                for ang in xyAxis:
+                for ang in yAxis:
                     self.my_eng.rotate_absolute(str(ang))
                     time.sleep(3)  # waiting for i and q to be updated from unit
 
@@ -280,6 +285,7 @@ class eirp_rx(allInitDefinitions):
                                      float(avg_i), float(avg_q), float(math.sqrt(avg_i))])
 
                     # db
+                    eirp_rx_results_dict["date"].append(datetime.now())
                     eirp_rx_results_dict["x"].append(int(self.angle_x))
                     eirp_rx_results_dict["y"].append(int(ang))
                     eirp_rx_results_dict["Irms"].append(float(avg_i))
@@ -290,10 +296,10 @@ class eirp_rx(allInitDefinitions):
                 self.my_eng.get_to_home()
                 self.my_eng.change_engine_type()
 
-                borst_y = xyAxis[pwrList.index(max(pwrList))]
+                borst_y = yAxis[pwrList.index(max(pwrList))]
                 if max(pwrList) < 5000 or min(pwrList) < 700:
                     self.status.append(f"wrong values in rx freq {freq_i} pwr is between: {min(pwrList)} and {max(pwrList)}")
-                self.pltC.plotChart(xyAxis, pwrList)
+                self.pltC.plotChart(yAxis, pwrList)
                 im.logger.log(logging.INFO, f"saving plot: Eirp_Rx_Yaxis_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"Eirp_Rx_Yaxis_freq_{freq_i}MHz", self.params_file_path)
                 self.pltC.refreshPlot()
@@ -314,6 +320,7 @@ class eirp_rx(allInitDefinitions):
                 col_name = self.collection_names[26]
                 mycol = self.mydb[col_name]
                 mycol.insert_one(eirp_rx_results_dict.copy())
+                eirp_rx_results_dict["date"].append(datetime.now())
                 eirp_rx_results_dict["x"].clear()
                 eirp_rx_results_dict["y"].clear()
                 eirp_rx_results_dict["Irms"].clear()
@@ -338,7 +345,6 @@ class eirp_rx(allInitDefinitions):
 
             # db
             eirp_rx_general_dict = {
-                "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": nnow,
                 "uut_freq_MHz": self.freq_s,
@@ -354,7 +360,7 @@ class eirp_rx(allInitDefinitions):
         finally:
             turn_tx_off()
             self.my_eng.close_engine()
-            set_product_type(self.prodType)
+            self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             self.stop_thread = True
