@@ -21,7 +21,7 @@ class sendCmd:
             print("ip exist")
         else:
             print("ip dosen't exist")
-            make_a_sound()
+            ()
             hostip = input(print('what is the vim ip address ?'))
             self.all_ips.append(hostip)
         while self.ip_prefix in proc:

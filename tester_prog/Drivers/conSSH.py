@@ -23,7 +23,7 @@ class SSH_Terminal:
               self.proxy = proxy
 
               #check ip to unit:
-              unit_ip = "192.168.1.5"
+              unit_ip = get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
               unit_ping = CheckPingAllAngles(unit_ip, 3)
               print("unit ping ", unit_ping)
               if unit_ping == -1:
