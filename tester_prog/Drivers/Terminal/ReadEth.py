@@ -5,7 +5,6 @@ import threading
 from datetime import datetime
 from Drivers.Terminal.terminalStrucks import *
 from Drivers.Terminal.SendDataMsg import *
-from Tests.commFunctions import *
 
 
 class ReceiveHubData:
@@ -24,7 +23,8 @@ class ReceiveHubData:
         self.Buf = self.myDatB.build_data_buffer()
 
     def send_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_host = "192.168.1.5"  # Host IP
+        from Tests.commFunctions import get_params_file,checkWifi
+        self.udp_host = get_params_file()["cells"][0]["general_parameters"]["hub_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -37,7 +37,8 @@ class ReceiveHubData:
             self.send_receive_order()
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_hub_host = "192.168.1.35"  # Host IP
+        from Tests.commFunctions import get_params_file,BufBuilder,checkWifi
+        self.udp_hub_host = get_params_file()["cells"][0]["general_parameters"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum

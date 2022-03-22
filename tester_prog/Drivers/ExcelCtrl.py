@@ -7,7 +7,7 @@ import time
 import json
 from datetime import datetime
 
-from Tests.commFunctions import *
+
 
 
 class MyExcel():
@@ -17,13 +17,14 @@ class MyExcel():
     current_time = time.strftime("%H_%M_%S", t)
     
     def __init__(self, serN="1"):
+        from Tests.commFunctions import get_product_type
         self.wb = Workbook()
         self.ws = self.wb.active
         self.sheetNames = self.wb.sheetnames
         self.my_sheet = self.wb[self.sheetNames[0]]
         self.serNo = serN
         self.product_type = get_product_type()
-        self.parameters = get_params_file()
+        # self.parameters = get_params_file()
         super().__init__()
 
     def get_sheet_names(self):
@@ -49,8 +50,8 @@ class MyExcel():
 
     def saveTheWorkBookWithtimestamp(self):
         print("Saving to xlsx file")
-
-        self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
+        from Tests.commFunctions import get_serial_number
+        self.setSerialno(get_serial_number())
 
         sndatePath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
         self.mkDir(sndatePath)

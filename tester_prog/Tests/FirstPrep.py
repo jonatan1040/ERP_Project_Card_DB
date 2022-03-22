@@ -3,11 +3,9 @@ import pathlib
 from Drivers.ExcelCtrl import *
 from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.ReadEthData import *
-from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 from Drivers.conSSH import *
 from Tests.all_init import *
-# from TesterGUI.TesterHiSGui import BASE_DIR
 import TesterGUI.init_gui as im
 import TesterGUI.ExAbilities.guiPopupEx as appu
 from Drivers.mac_add_assign import mac_management
@@ -17,8 +15,8 @@ import tkinter.messagebox
 import json
 from datetime import datetime
 import pdb
-from revisionning.GetAllLinkDataAndPropertyFromSerialNumber import *
-from revisionning.create_production_versions_excel import *
+from ecos.GetAllLinkDataAndPropertyFromSerialNumber import *
+from ecos.create_and_compare_ecos import *
 
 
 class firstPrep(allInitDefinitions):
@@ -55,13 +53,13 @@ class firstPrep(allInitDefinitions):
         self.cur_negative_test = "fail"
         self.temp_rais_test = "fail"
 
-        # self.params_file_path = ''
+        # self.tester_params_path = ''
         # if product_type == "Ka":
-        #     self.params_file_path = '../TesterGUI/parameters.json'
+        #     self.tester_params_path = '../TesterGUI/parameters.json'
         # elif product_type == "Ku":
-        #     self.params_file_path = '../TesterGUI/ku_configs.json'
+        #     self.tester_params_path = '../TesterGUI/ku_configs.json'
         #
-        # with open(self.params_file_path) as pf:
+        # with open(self.tester_params_path) as pf:
         #     self.parameters = json.load(pf)
         self.parameters = get_params_file()
         self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
@@ -117,7 +115,7 @@ class firstPrep(allInitDefinitions):
                     raise LowpwrCurr("Current in unit with battery is too low.")
                 if batCurrent < -0.5:
                     self.pwrCntr += 1
-                    make_a_sound()
+                    ()
                     tkinter.messagebox.showwarning(title="Automation",
                                                    message="Please check unit is properly connected to power connector.")
                 if self.hw_version != "V2":
@@ -241,16 +239,16 @@ class firstPrep(allInitDefinitions):
         time.sleep(10)
 
     def currentConsumptionTest(self):
-        # turn_tx_off()
+        turn_tx_off()
         self.curTest = True
         # check bat status every 10 sec and upload to excel
         print("checking battery status ...")
         im.logger.log(logging.INFO, "checking battery status ...")
-        # if self.stOrDy != 1:
-        #     self.ws1.append(["bat Status: "])
-        #     self.ws1.append(
-        #         ["voltage", "current", "RunTime2Empty", "AvgTime2Full", "Bat Precent", "Bat Temp", "Digital Temp",
-        #          "Rf Temp"])
+        if self.stOrDy != 1:
+            self.ws1.append(["bat Status: "])
+            self.ws1.append(
+                ["voltage", "current", "RunTime2Empty", "AvgTime2Full", "Bat Precent", "Bat Temp", "Digital Temp",
+                 "Rf Temp"])
 
         self.stop_thread = False
         t1 = threading.Thread(target=self.rcv_the_packets)
@@ -274,16 +272,16 @@ class firstPrep(allInitDefinitions):
         self.curTest = False
         # unplug unit from external voltage
         # wait for 10 min - check voltage/ current graph
-        # if len(self.status) == 0:
-        #     return "Pass"
-        # else:
-        #     return "fail"
+        if len(self.status) == 0:
+            return "Pass"
+        else:
+            return "fail"
 
     def temptest(self):
         # asking user to unplug voltage wire from unit:
 
         if self.stOrDy != 1:
-            # make_a_sound()
+            # ()
             im.logger.log(logging.INFO, f"disconnecting dynamic unit from AC...")
             ctrl_dynamic_relay(chNum=1, openOclose=2)
             time.sleep(5)
@@ -324,7 +322,7 @@ class firstPrep(allInitDefinitions):
         turn_tx_off()
         self.TempTest = False
         if self.stOrDy != 1:
-            # make_a_sound()
+            # ()
             im.logger.log(logging.INFO, f"connecting dynamic unit back to AC...")
             ctrl_dynamic_relay()
             time.sleep(10)
@@ -432,12 +430,6 @@ class firstPrep(allInitDefinitions):
         id_general = fpArgs[6]
         self.hw_version = fpArgs[8]
 
-        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR / get_params_path()['TCXO_Cal'])
-        filename.parent.mkdir(exist_ok=True)
-        filename = str(filename).replace('{dt}', dt)
-        logging.basicConfig(filename=filename, level=logging.DEBUG)
-
 
         # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
@@ -518,7 +510,7 @@ class firstPrep(allInitDefinitions):
 
         # im.logger.log(logging.INFO, "reset the unit and look at the colors of the LED: (press ENTER)")
         # # input("reset the unit and look at the colors of the LED: (press ENTER)")
-        # make_a_sound()
+        # ()
         # im.logger.log(logging.INFO, "Do you see red color when restarted (if yes - press OK)?")
         # # redStatus = input("Do you see red color when restarted (if yes - press OK)?")
         # w = appu.popupWindow(self.master, 'Do you see red color when restarted?')
@@ -533,7 +525,7 @@ class firstPrep(allInitDefinitions):
         # im.logger.log(logging.INFO,
         #               "Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
         # print("Check color: blue (green will be checked later, with Link) !\n Enter OK if blue apeared !")
-        # make_a_sound()
+        # ()
         # w = appu.popupWindow(self.master, 'Do you see blue color when restarted?')
         # self.master.wait_window(w.top)
         # blueStatus = w.value  # 'OK'
@@ -864,7 +856,7 @@ class firstPrep(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
         #
-        # with open(self.params_file_path, 'w') as json_file:
+        # with open(self.tester_params_path, 'w') as json_file:
         #     json.dump(self.parameters, json_file, indent=4)
         #
         set_product_type(product_type)

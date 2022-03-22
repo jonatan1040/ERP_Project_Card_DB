@@ -5,7 +5,6 @@ import logging
 import matplotlib.pyplot as plt
 import TesterGUI.init_gui as im
 import tkinter.messagebox
-import Tests.commFunctions as cm
 #import seaborn as sns;
 #sns.set() # styling
 
@@ -219,7 +218,6 @@ class bb60c_scpi:
         except TypeError:
             time.sleep(1)
             self.close_spike()
-            cm.make_a_sound()
             im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
             tkinter.messagebox.showwarning(title="Automation warning",
                                            message="reconnect the bb60c Spectrum A. USB and press a key...")
@@ -228,7 +226,6 @@ class bb60c_scpi:
             self.peak_search()
         except:
             self.close_spike()
-            cm.make_a_sound()
             im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
             tkinter.messagebox.showwarning(title="Automation warning",
                                            message="reconnect the bb60c Spectrum A. USB and press a key...")

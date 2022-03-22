@@ -8,17 +8,17 @@ from pywifi import const
 
 class Wifi_Connection:
     def __init__(self):
-        from Tests.commFunctions import get_params_file
+        from Tests.commFunctions import get_params_path
         self.wifi = PyWiFi()
         self.unit_net_name = ''
         self.unit_net_exist = False
         self.hub_net_name = ''
         self.hub_net_exist = False
         self.iface = ''
-        self.parameters = get_params_file()
+        self.parameters = get_params_path()
 
-        self.pc_wifi = self.parameters["cells"][0]["general_parameters"]["wifi_computer"]
-        self.usb_device_wifi = self.parameters["cells"][0]["general_parameters"]["wifi_cell_device"]
+        self.pc_wifi = self.parameters["wifi_devices"]["hub_device_name"]
+        self.usb_device_wifi = self.parameters["wifi_devices"]["terminal_device_name"]
 
     def find_ifaces(self):
         #print(f"there are {len(self.wifi.interfaces())} wifi interfaces")
@@ -71,7 +71,7 @@ class Wifi_Connection:
             profile.auth = const.AUTH_ALG_OPEN
             profile.akm.append(const.AKM_TYPE_WPA2PSK)
             profile.cipher = const.CIPHER_TYPE_CCMP
-            profile.key = 'admin123'  # 'H15ky@T0!'
+            profile.key = ''  # 'admin123'
 
             self.iface.remove_all_network_profiles()
             tmp_profile = self.iface.add_network_profile(profile)

@@ -1,4 +1,3 @@
-
 from Drivers.Spectrum_bb60c import *
 from Drivers.StepEngineCtrl import *
 from Drivers.Terminal.iCDs import *
@@ -9,23 +8,30 @@ from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 import json
-from datetime import datetime
+
 
 class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
-        self.prodType = get_product_type()
-        self.parameters = get_params_file()
-        print(f'EIRP self.parameters:{self.parameters}')
-        print(f'EIRP product_type:{self.prodType}')
+        self.prodType = product_type
 
-        self.freq_s = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
-        self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
+        if product_type == "Ka":
+            self.params_file_path = '../TesterGUI/parameters.json'
+        elif product_type == "Ku":
+            self.params_file_path = '../TesterGUI/parameters-ku.json'
+
+        with open(self.params_file_path) as pf:
+            self.parameters = json.load(pf)
+
+        self.freq_s = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
+        # self.ang_range = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
+        self.ang_range_x = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
+        self.ang_range_y = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
         self.mybb60csa = bb60c_scpi()
 
-        self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        self.tpc_num = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -81,7 +87,7 @@ class eirp_tx(allInitDefinitions):
 
         self.ws4.append(["antenna Pointing Test:"])
         self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horezital_shift", "Pwr[dBm]"])
-        pointsToTest = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
+        pointsToTest = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
         if self.prodType == "Ka":
             pntFreq = 29000
         elif self.prodType == "Ku":
@@ -126,7 +132,7 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.get_to_home()
         self.my_eng.change_engine_type()
         self.my_eng.get_to_home()
-    
+
     def eirp_tx(self, pltType="main", pntAng=None):
         pntAng = [0, 0] if pntAng is None else pntAng
         borst_x = borst_y = 0
@@ -145,7 +151,7 @@ class eirp_tx(allInitDefinitions):
 
         pwrList = []
         pwrList.clear()
-        xyAxis = range(self.ang_range[0], self.ang_range[1], self.ang_range[2])
+        xyAxis = range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])
 
         # TPC at saturation:
         print("TPC at saturation...")
@@ -216,6 +222,8 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.rotate_absolute(str(self.angle_y))
             self.my_eng.change_engine_type()
             # change unit angle between -30 to +30:
+
+            # this for loop is for the x axis
             for ang in xyAxis:
                 time.sleep(3)
                 print("changing angle...")
@@ -270,8 +278,9 @@ class eirp_tx(allInitDefinitions):
 
             # only for V2 units, that are too big, make the yAxis from 0.
             if self.hw_version == "V2":
-                xyAxis = range(0, self.ang_range[1], self.ang_range[2])
+                xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
+            # this for loop is for the y axis
             for ang in xyAxis:
                 time.sleep(3)
                 print("changing angle...")
@@ -301,6 +310,7 @@ class eirp_tx(allInitDefinitions):
                     eirp_tx_dict_main["x"].append(int(self.angle_x))
                     eirp_tx_dict_main["y"].append(int(ang))
                     eirp_tx_dict_main["pout"].append(int(float(result[1])))
+
                 else:  # pointing dynamic
                     self.eirp_dict_dynamic_shift["x"].append(int(self.angle_x))
                     self.eirp_dict_dynamic_shift["y"].append(int(ang))
@@ -319,7 +329,7 @@ class eirp_tx(allInitDefinitions):
 
             # only for V2 units, that are too big, make the xyAxis from 0. than return to ang_range.
             if self.hw_version == "V2":
-                xyAxis = range(self.ang_range[0], self.ang_range[1], self.ang_range[2])
+                xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
             if freq_i == borst_freq and self.isEirp:
                 self.parameters["cells"][3]["general_results"]["boresight_tx"]["y_elevation"] = str(borst_y)
@@ -365,7 +375,7 @@ class eirp_tx(allInitDefinitions):
             self.eirp_tx()
             # ----------------------------------------------------------------------------------
             # ----------------------------------------------------------------------------------
-            
+
             if stOrDy != 1:
                 self.check_pointing()
 
@@ -385,7 +395,6 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
-                "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": start_time,
                 "uut_freq_MHz": self.freq_s,
@@ -409,7 +418,7 @@ class eirp_tx(allInitDefinitions):
 
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "saving excel and params json.")
-            set_product_type(self.prodType)
+            self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
             with open(self.params_file_path, 'w') as json_file:
