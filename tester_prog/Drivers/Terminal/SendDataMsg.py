@@ -7,9 +7,10 @@ from Drivers.Terminal.buildDataBuf import *
 
 
 class Send_The_Data:
-    def __init__(self, host_ip="192.168.1.5"):
+    def __init__(self, host_ip=None):
+        from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = host_ip
+        self.udp_host = host_ip or get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
         self.udp_port = 8889  # specified port to connect
         all_strck = icd_strucks()
         all_strck.setLmxTxFreqMsg["txFreq"] = 28000

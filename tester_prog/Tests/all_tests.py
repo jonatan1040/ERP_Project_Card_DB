@@ -1,6 +1,9 @@
+import logging
+from datetime import datetime, timezone
+
 import pymongo
 
-from Tests.commFunctions import *
+
 import TesterGUI.init_gui as im
 import tkinter.messagebox
 import json
@@ -8,6 +11,7 @@ import json
 
 class all_tests():
     def __init__(self, win):
+        from Tests.commFunctions import unitSerialnum,  get_st_or_dy_int, tk
         self.master = win
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
@@ -20,7 +24,7 @@ class all_tests():
         mydb = myclient.testDB
         col_name = "general_tester_data"
         self.mycol = mydb[col_name]
-        self.params_file_path = ''
+        self.tester_params_path = ''
 
     # ==============================
     #       General
@@ -67,6 +71,7 @@ class all_tests():
         self.p1.activate(self.last_id_in_col.get())
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
+        from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
         import Tests.TxCal_LO_CWgap as txc
         self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type)
@@ -74,6 +79,7 @@ class all_tests():
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
+        from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
         if EirpTx:
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
@@ -116,6 +122,7 @@ class all_tests():
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
+        from Tests.commFunctions import ipus_all
         ipus_all()
         if EirpRx or RxGainNF:
             self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
@@ -135,6 +142,7 @@ class all_tests():
 
     def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
         import Tests.full_link as fL
+        from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
 
         self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col.get(),
@@ -243,15 +251,16 @@ class all_tests():
                                          message="Couldn't connect to data base, check the internet connection.")
             exit(-1)
         # if product_type == "Ka":
-        #     self.params_file_path = '../TesterGUI/parameters.json'
+        #     self.tester_params_path = '../TesterGUI/parameters.json'
         # elif product_type == "Ku":
-        #     self.params_file_path = '../TesterGUI/ku_configs.json'
-        # with open(self.params_file_path) as pf:
+        #     self.tester_params_path = '../TesterGUI/ku_configs.json'
+        # with open(self.tester_params_path) as pf:
         #     parameters = json.load(pf)
         # parameters["cells"][0]["general_parameters"]["unit_serial_number"] = self.unitSnum.get()
-        # with open(self.params_file_path, 'w') as json_file:
+        # with open(self.tester_params_path, 'w') as json_file:
         #     json.dump(parameters, json_file, indent=4)
 
+        from Tests.commFunctions import ipus_all
         ipus_all() # restart all equipment for tester
 
         print("Starting the test...")
@@ -264,6 +273,7 @@ class all_tests():
                                     f"product type {product_typeVar} product {self.stOrDy}, "
                                     f"HW version {hw_version}")
 
+        from Tests.commFunctions import PicVresionError, LowpwrCurr
         try:
             if firstprep:
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
@@ -286,13 +296,13 @@ class all_tests():
                 print("No test was chosen. Choose a test and try again.")
                 im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
         except PicVresionError as err:
-            make_a_sound()
+            ()
             tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue. the reason is:{err}")
         except LowpwrCurr:
-            make_a_sound()
+            ()
             tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
         except IndexError as Ierr:
-            make_a_sound()
+            ()
             tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
         general_result = "Pass"
@@ -338,7 +348,7 @@ class all_tests():
 
         print("Test is Done.")
         im.logger.log(logging.INFO, "Test is Done.")
-        make_a_sound()
+        ()
 
 
 if __name__ == "__main__":

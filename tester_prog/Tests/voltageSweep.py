@@ -1,6 +1,5 @@
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
-from datetime import datetime
 
 
 class VoltageSweepTest(allInitDefinitions):
@@ -16,7 +15,7 @@ class VoltageSweepTest(allInitDefinitions):
     def close_connection(self):
         self.my_ps.close()
 
-    def test_in_range(self, product_type="Ku", min_voltage=10, max_voltage=32):
+    def test_in_range(self, product_type="Ku", min_voltage=12, max_voltage=24):
         im.logger.log(logging.INFO, "starting voltage sweep test...")
         self.my_ps.send_cmd(f"VSET1:25")
         self.my_ps.send_cmd("OUT1")
@@ -54,7 +53,7 @@ class VoltageSweepTest(allInitDefinitions):
         for i in range(len(self.voltages)):
             self.ws1.append([self.voltages[i], self.currents[i], self.powers[i]])
 
-        set_product_type(product_type)
+        self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
 
         # db

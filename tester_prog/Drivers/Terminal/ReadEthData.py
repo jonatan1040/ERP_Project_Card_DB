@@ -1,3 +1,4 @@
+import json
 import logging
 import socket
 import time
@@ -7,7 +8,6 @@ import tkinter.messagebox
 from datetime import datetime
 from Drivers.Terminal.terminalStrucks import *
 from Drivers.Terminal.SendDataMsg import *
-from Tests.commFunctions import *
 
 
 class ReceiveData:
@@ -24,7 +24,9 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        self.udp_host = "192.168.43.1"  # Host IP
+        with open('../TesterGUI/parameters-ku.json') as pf:
+            self.parameters = json.load(pf)
+        self.udp_host = self.parameters["cells"][0]["general_parameters"]["unit_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
 
     def bind_all(self):
@@ -35,6 +37,7 @@ class ReceiveData:
             self.bind_all()
 
     def send_receive_order(self, demandOpcodeNum=0xff):
+        from Tests.commFunctions import checkWifi
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
         self.Buf = self.myDatB.build_data_buffer()
@@ -46,7 +49,8 @@ class ReceiveData:
             self.send_receive_order()
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
-        self.udp_hub_host = "192.168.43.3"  # Host IP
+        from Tests.commFunctions import BufBuilder,checkWifi
+        self.udp_hub_host = self.parameters["cells"][0]["general_parameters"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -66,13 +70,14 @@ class ReceiveData:
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def start_receiving(self):
+        from Tests.commFunctions import checkWifi
         logging.info("Listening on udp %s:%s" % (self.host, self.port))
-        print("Listening on udp %s:%s" % (self.host, self.port))
+        # print("Listening on udp %s:%s" % (self.host, self.port))
         try:
             while True:
                 (self.data, addr) = self.sock.recvfrom(self.packet_size)
-                print(f"(self.data, addr) is {self.data} , {addr}")
-                # time.sleep(0.005)
+                # print(f"(self.data, addr) is {self.data} , {addr}")
+                time.sleep(0.005)
                 yield [self.data, addr]
         except socket.timeout:
             print(f"timed out, trying again ...")
@@ -442,6 +447,19 @@ class ReceiveData:
         elif self.data[0] == 230:
             logging.info(f"modemToHubReportMsg length is {len(self.data)}")
 
+        # elif self.data[0] == 61:
+        #     print(f"bundelVersion length is {len(self.data)}")
+        #     params_var = unpack(self.strFormats["bundelVersion"], self.data)
+        #     print(params_var)
+
+        elif self.data[0] == 61:
+            logging.info(f"bundelVersion length is {len(self.data)}")
+            params_var = unpack(self.strFormats["bundelVersion"], self.data)
+            self.all_strck.bundelVersion = {
+                "data": params_var
+            }
+            logging.info(self.all_strck.bundelVersion)
+
         # except struct.error:
         #     print(self.data)
         #     tkinter.messagebox.showerror(title="Automation",
@@ -522,7 +540,7 @@ if __name__ == "__main__":
     t1.start()
     t2 = threading.Thread(target=fm.send_packets, daemon=True)
     t2.start()
-
+    from Tests.commFunctions import checkWifi
     if send_pwr_temp == 0:
         rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
         sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)
@@ -543,3 +561,4 @@ if __name__ == "__main__":
         checkWifi()
 
     time.sleep(50)
+

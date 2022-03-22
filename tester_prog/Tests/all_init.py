@@ -11,6 +11,7 @@ from pymongo.errors import ConnectionFailure
 import Drivers.testerCardDriver as tstC
 import tkinter as tk
 
+
 MONGO_DB_PASSWORD = "MG841752!"
 
 
@@ -22,8 +23,8 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    with open('../TesterGUI/ku_configs.json') as pf:
-        parameters = json.load(pf)
+    from Tests.commFunctions import get_params_file
+    parameters = get_params_file()
 
     sdm = Send_The_Data(parameters["cells"][0]["general_parameters"]["unit_ip"])
     sdm_hub = Send_The_Data(parameters["cells"][0]["general_parameters"]["hub_ip"])

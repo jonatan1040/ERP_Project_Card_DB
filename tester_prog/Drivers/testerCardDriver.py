@@ -5,6 +5,7 @@ from Drivers.testerCard.admv1014_ka_rx_mix import *
 from tkinter import messagebox
 
 
+
 class chip:
     LMX2592downConv_en = 'ff250001'  # Dwn_PLL_CE - DIG37
     LMX2592downConv_dis = 'ff250000'
@@ -88,8 +89,9 @@ def substring_after(s, delim):
 
 class TestCard:
     def __init__(self):
+        from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial('COM5', 9600, timeout=1)
+            self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:

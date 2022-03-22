@@ -23,12 +23,10 @@ class gpsfix(allInitDefinitions):
         self.isGpsFixed = False
         self.ctime = time.time()
         self.fixedTime = 0
+        self.prodtype = product_type
 
-        self.prodtype = get_product_type()
-        self.parameters = get_params_file()
-
-        self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
-        self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
+        self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
+        self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
 
         super().__init__()
 
@@ -148,7 +146,6 @@ class gpsfix(allInitDefinitions):
             t1.join()
 
             print(f"self.fixedTime - {self.fixedTime}")
-            print(f"self.rcvD.all_strck.gpsGgaMsg['status']: {self.rcvD.all_strck.gpsGgaMsg['status']}")
             # db
             gps_status_dict = {
                 "_id": id_general,
@@ -168,8 +165,6 @@ class gpsfix(allInitDefinitions):
                 self.ws2.append(self.status)
                 gps_status_dict["final_result"] = "fail"
             else:
-                self.GpsfixStatus.set("Pass")
-                self.gpsFixLabl.config(bg="pale green")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
                 gps_status_dict["final_result"] = "pass"
@@ -188,7 +183,7 @@ class gpsfix(allInitDefinitions):
             print('Done gps fix test !')
 
         finally:
-            set_product_type(self.prodtype)
+            self.me.set_product_type(self.prodtype)
             self.me.saveTheWorkBookWithtimestamp()
 
             print(datetime.now())
