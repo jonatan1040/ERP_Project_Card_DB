@@ -220,7 +220,7 @@
                     ]
                 },
                 "tcxo_cal": {
-                    "val2dac": 4010
+                    "val2dac": 0
                 },
                 "boresight_tx": {
                     "x_azimuth": "-3",

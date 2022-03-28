@@ -69,7 +69,7 @@ class Wifi_Connection:
             profile = Profile()
             profile.ssid = self.unit_net_name  # 'Hisky_Static_Terminal_2'
             profile.auth = const.AUTH_ALG_OPEN
-            profile.akm.append(const.AKM_TYPE_WPA2PSK)
+            # profile.akm.append(const.AKM_TYPE_WPA2PSK)
             profile.cipher = const.CIPHER_TYPE_CCMP
             profile.key = ''  # 'admin123'
 

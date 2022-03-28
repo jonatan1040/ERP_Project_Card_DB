@@ -5,11 +5,10 @@ import gridfs
 import TesterGUI.init_gui as im
 
 
-
 class MongoConn:
-    def __init__(self, base_dir):
-        from Tests.commFunctions import get_params_path
-        self.base_dir = base_dir
+    def __init__(self):
+        from Tests.commFunctions import get_params_path, get_base_dir
+        self.base_dir = get_base_dir()
         self.tester_params = get_params_path()
         self.file_name = self.tester_params["paths"]["swu_download"].split('\\')[-1]
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_upload"])
@@ -42,12 +41,13 @@ class MongoConn:
                 print(
                     f"make sure you put the software version uploaded file in dir path {self.upload_file_path_object.parent.as_posix()}")
                 im.logger.log(logging.INFO,
-                    f"make sure you put the software version uploaded file in dir path {self.upload_file_path_object.parent.as_posix()}")
+                              f"make sure you put the software version uploaded file in dir path {self.upload_file_path_object.parent.as_posix()}")
 
     def download_terminal_version_file_to_mongo(self):
         if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
             print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
-            im.logger.log(logging.INFO,f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+            im.logger.log(logging.INFO,
+                          f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
         else:
             self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
             fs = gridfs.GridFS(self.mydb)
@@ -60,7 +60,8 @@ class MongoConn:
             output.close()
             print(
                 f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
-            im.logger.log(logging.INFO,f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+            im.logger.log(logging.INFO,
+                          f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
 
 
 if __name__ == "__main__":

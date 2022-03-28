@@ -7,7 +7,6 @@ from Drivers.ExcelCtrl import *
 from Drivers.DigAtt64bit import *
 from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.ReadEthData import *
-from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
@@ -209,10 +208,11 @@ class p1db(allInitDefinitions):
 
     def activate(self, id_general):
 
-        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR / get_params_path()['p1db'])
-        filename.parent.mkdir(exist_ok=True)
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])
         filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename)
+        filename.parent.mkdir(exist_ok=True,parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
@@ -369,6 +369,11 @@ class p1db(allInitDefinitions):
                     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
                     self.p1dbStat.set("Fail")
                     self.p1dbLabel.config(bg="tomato")
+                else:
+                    self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
+                    self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
+                    self.p1dbStat.set("Pass")
+                    self.p1dbLabel.config(bg="pale green")
                 # self.parameters["cells"][2]["tests"][4]["p1db"]["statusF"] +=
                 # f" p1dB {p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
                 self.ws5.append(["p1db pout", p1db[0], "p1db tpc", p1db[1]])
@@ -381,7 +386,7 @@ class p1db(allInitDefinitions):
                     pwrList.append(self.real_line[-1-pwrI][0])
                 self.pltC.plotChartWithP(xAxis, pwrList, p1db[1])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
-                self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz", self.tester_params_path)
+                self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.refreshPlot()
 
                 # calculating data for tpc json:
@@ -408,6 +413,7 @@ class p1db(allInitDefinitions):
 
                 # the id will be Mongo-DB object, find is with query
                 p1db_pwr_results_dict = {
+                    "end_time": datetime.now(),
                     "test_id": id_general,
                     "frequency": freq_i,
                     "tpc_values": tpc_val,
@@ -445,7 +451,7 @@ class p1db(allInitDefinitions):
                 "p1db": self.all_tpc,
                 "p1db_pout": self.p1db_pout,
                 "p1db_Rftemp": self.temp_p1dB,
-                "status": "pass",
+                "status": self.p1dbStat.get(),
                 "end_time": datetime.now()
             }
             im.logger.log(logging.INFO, "saving to DB...")
@@ -475,11 +481,11 @@ class p1db(allInitDefinitions):
             # save 2 tpc files, one with date:
             save_json(self.unitSnum, self.tpc_data)
 
-            with open(f'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TestersDocs/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
+            with open(f'{get_unit_path(self.unitSnum)}/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
                 json.dump(self.tpc_data, json_file, indent=4)
 
-            with open(self.tester_params_path, 'w') as json_file:
-                json.dump(self.parameters, json_file, indent=4)
+            with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
+                json.dump(self.tpc_data, json_file, indent=4)
 
             set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()

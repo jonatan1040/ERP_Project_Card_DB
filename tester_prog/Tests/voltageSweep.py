@@ -3,13 +3,14 @@ from Tests.all_init import *
 
 
 class VoltageSweepTest(allInitDefinitions):
-    def __init__(self, voltageSweepStatus, idGeneral):
+    def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl):
         self.my_ps = PowerSuplyGPD()
         self.voltages = []
         self.currents = []
         self.powers = []
         self.id_general = idGeneral
         self.voltageStatus = voltageSweepStatus
+        self.voltageSweepLbl = voltageSweepLbl
         super().__init__()
 
     def close_connection(self):
@@ -56,9 +57,17 @@ class VoltageSweepTest(allInitDefinitions):
         self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
 
+        if self.currents and self.voltages and self.powers:
+            self.voltageStatus.set("Pass")
+            self.voltageSweepLbl.config(bg="pale green")
+        else:
+            self.voltageStatus.set("Fail")
+            self.voltageSweepLbl.config(bg="tomato")
+
         # db
         voltage_sweep_dict = {
             "date": datetime.now(),
+            "status": self.voltageStatus.get(),
             "test_id": self.id_general,
             "volages": self.voltages,
             "currents": self.currents,
@@ -71,6 +80,7 @@ class VoltageSweepTest(allInitDefinitions):
         mycol.insert_one(voltage_sweep_dict)
 
         im.logger.log(logging.INFO, "finished voltage sweep test...")
+
 
 
 if __name__ == "__main__":

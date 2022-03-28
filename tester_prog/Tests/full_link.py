@@ -14,7 +14,7 @@ class LinkError(Exception):
 class full_link(allInitDefinitions):
     def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version):
         print(f"start full_link")
-
+        self.prodType = product_type
         self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
         self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
         self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"]
@@ -400,7 +400,6 @@ class full_link(allInitDefinitions):
             self.create_link()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
         if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
-            ()
             raise LinkError('failed to establish downlink, check the unit.')
         self.stop_terminal_thread = True
         t1.join()
@@ -451,7 +450,6 @@ class full_link(allInitDefinitions):
             self.create_uplink()
         time.sleep(20) # updating modemParamMsg["modemSync"]
         if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
-            ()
             raise LinkError('failed to establish uplink, check the unit.')
         self.stop_hub_thread = True
         t2.join()
@@ -531,7 +529,6 @@ class full_link(allInitDefinitions):
         #     self.create_downlink_ku()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
         if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
-            ()
             raise LinkError('failed to establish downlink, check the unit.')
         self.stop_terminal_thread = True
         t1.join()
@@ -578,7 +575,6 @@ class full_link(allInitDefinitions):
             self.create_uplink()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
         if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
-            ()
             raise LinkError('failed to establish uplink, check the unit.')
         self.stop_hub_thread = True
         t2.join()
@@ -1052,7 +1048,6 @@ class full_link(allInitDefinitions):
         # connectToHubWifi()
 
 
-        ()
         self.cur_att = self.cur_att + att_change
         self.config_card_att(self.cur_att)
         # ConfigHubTxAtt(self.cur_att)
@@ -1130,7 +1125,6 @@ class full_link(allInitDefinitions):
         print(f"reboot_units")
 
         send_reboot()
-        # ()
         # tkinter.messagebox.showinfo(title="Automation", message="PLease reboot hub.")
         im.logger.log(logging.INFO, f"rebooting hub...")
         ctrl_relay(chNum=1, openOclose=2)
@@ -1180,10 +1174,12 @@ class full_link(allInitDefinitions):
         print(f"stOrDy is {self.stOrDy}")
         self.dlindx = 0
 
-        my_date = datetime.now().date()
-        t = time.localtime()
-        current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['full_link'])
+        filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename)
+        filename.parent.mkdir(exist_ok=True, parents=True)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
 
         # self.reboot_units() #turn search mode off  - 1d1
 
@@ -1463,8 +1459,6 @@ class full_link(allInitDefinitions):
 
     def check_green_color(self):
         print(f"check_green_color")
-
-        ()
         im.logger.log(logging.INFO, "Do you see green color (if yes - press OK)?")
 
         greenStatus = tkinter.messagebox.askquestion(title="Automation",

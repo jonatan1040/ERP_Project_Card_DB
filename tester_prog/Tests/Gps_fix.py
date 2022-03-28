@@ -101,13 +101,13 @@ class gpsfix(allInitDefinitions):
     def activate(self, id_general):
         try:
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
-            print("rebooting unit...")
-            send_reboot()
-            print("wait for unit to wake up...")
-            im.logger.log(logging.INFO, "wait for unit to wake up... ")
-            time.sleep(55)  # unit is waking up...
-            checkWifi()
-            time.sleep(15)  # for the reading from UUT to refresh
+            # print("rebooting unit...")
+            # send_reboot()
+            # print("wait for unit to wake up...")
+            # im.logger.log(logging.INFO, "wait for unit to wake up... ")
+            # time.sleep(55)  # unit is waking up...
+            # checkWifi()
+            # time.sleep(15)  # for the reading from UUT to refresh
 
             self.mytestercard.turn_gps()
             start_time = datetime.now()
@@ -165,9 +165,11 @@ class gpsfix(allInitDefinitions):
                 self.ws2.append(self.status)
                 gps_status_dict["final_result"] = "fail"
             else:
+                self.GpsfixStatus.set("Pass")
+                self.gpsFixLabl.config(bg="pale green")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
-                gps_status_dict["final_result"] = "pass"
+                gps_status_dict["final_result"] = "Pass"
 
             self.ws2.append(["", "started fix test", "fixed Time"])
             self.ws2.append(["time to fix", start_fix_test, self.fixedTime])

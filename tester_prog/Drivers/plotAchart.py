@@ -12,9 +12,9 @@ from datetime import datetime
 
 class pltAchart():
     # formats of diffrent date and time to determine the Excel file name:
-    # my_date = datetime.now().date()
-    # t = time.localtime()
-    # current_time = time.strftime("%H_%M_%S", t)
+    my_date = datetime.now().date()
+    t = time.localtime()
+    current_time = time.strftime("%H_%M_%S", t)
 
     def plotChart(self, xVals, yVals):
         self.x_vals = xVals
@@ -29,27 +29,24 @@ class pltAchart():
     def setSerialno(self, serN):
         self.serNo = serN
 
-    def saveTheChart(self, pltName, parameters_file_path):
-        from TesterGUI.TesterHiSGui import BASE_DIR
-        from Tests.commFunctions import get_params_path
-        from Tests.commFunctions import get_params_file
-
-        self.parameters = get_params_file()
-        self.setSerialno(self.parameters["cells"][0]["general_parameters"]["unit_serial_number"])
+    def saveTheChart(self, pltName):
+        from Tests.commFunctions import get_params_path, get_base_dir,get_serial_number
+        self.setSerialno(get_serial_number())
 
         # if main unit directory doesn't exist
-        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR / get_params_path()['plotAchart'])
-        filename.parent.mkdir(exist_ok=True)
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
         filename = str(filename).replace('{sn}', self.serNo)
         filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename)
+        filename.mkdir(exist_ok=True,parents=True)
 
-        unitPath = filename
-        self.mkDir(unitPath)
-        snPlotPath = pathlib.Path(filename/'plots')
-        self.mkDir(snPlotPath)
+        # unitPath = filename
+        # self.mkDir(unitPath)
+        # snPlotPath = pathlib.Path(filename,'plots')
+        # self.mkDir(snPlotPath)
 
-        self._NewFileName = f'{snPlotPath}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}_{self.current_time}.jpeg'
+        self._NewFileName = f'{filename}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}_{self.current_time}.jpeg'
         savefig(self._NewFileName)
 
     def refreshPlot(self):

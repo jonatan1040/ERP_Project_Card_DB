@@ -9,7 +9,7 @@ t = time.localtime()
 current_time = time.strftime("%H_%M_%S", t)
 logger = logging.getLogger('start_gui')
 logger.setLevel(logging.INFO)
-logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
+# logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 #
 #
 # dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')

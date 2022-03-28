@@ -13,25 +13,17 @@ import json
 class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
         self.prodType = product_type
-
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
-
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
-
-        self.freq_s = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
-        # self.ang_range = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
-        self.ang_range_x = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
-        self.ang_range_y = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
+        self.parameters = get_params_file()
+        self.freq_s = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
+        # self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
+        self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
+        self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
         self.mybb60csa = bb60c_scpi()
 
-        self.tpc_num = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -87,7 +79,7 @@ class eirp_tx(allInitDefinitions):
 
         self.ws4.append(["antenna Pointing Test:"])
         self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horezital_shift", "Pwr[dBm]"])
-        pointsToTest = get_params_file()["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
+        pointsToTest = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
         if self.prodType == "Ka":
             pntFreq = 29000
         elif self.prodType == "Ku":
@@ -264,7 +256,7 @@ class eirp_tx(allInitDefinitions):
 
             self.pltC.plotChart(xyAxis, pwrList)
             im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
-            self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz", self.params_file_path)
+            self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
             self.pltC.refreshPlot()
 
             if freq_i == borst_freq and self.isEirp:
@@ -324,7 +316,7 @@ class eirp_tx(allInitDefinitions):
 
             self.pltC.plotChart(xyAxis, pwrList)
             im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Yaxis_{pltType}_freq_{freq_i}MHz")
-            self.pltC.saveTheChart(f"Eirp_Tx_Yaxis_{pltType}_freq_{freq_i}MHz", self.params_file_path)
+            self.pltC.saveTheChart(f"Eirp_Tx_Yaxis_{pltType}_freq_{freq_i}MHz")
             self.pltC.refreshPlot()
 
             # only for V2 units, that are too big, make the xyAxis from 0. than return to ang_range.
@@ -387,6 +379,10 @@ class eirp_tx(allInitDefinitions):
                 self.ws4.append(["", "The status is:"])
                 self.ws4.append(self.status)
             else:
+                self.eirptxStatus.set("Pass")
+                self.eirptxLbl.config(bg="pale green")
+                self.ws4.append(["", "Pass"])
+                self.ws4.append(["", "The status is:"])
                 self.ws4.append(["", "Pass"])
 
             stop_time = datetime.now()
@@ -401,8 +397,14 @@ class eirp_tx(allInitDefinitions):
                 "tpc_val": self.tpc_num,
                 "end_time": stop_time,
                 "status": self.eirptxStatus.get(),
-                "details": self.status
+                "details": "",
             }
+
+            if self.eirptxStatus.get() == 'Pass':
+                eirp_tx_general_dict["details"] = 'Pass'
+            else:
+                eirp_tx_general_dict["details"] = f'Fail, {self.status}'
+
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[22]
             mycol = self.mydb[col_name]
@@ -420,8 +422,9 @@ class eirp_tx(allInitDefinitions):
             im.logger.log(logging.INFO, "saving excel and params json.")
             self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
-
-            with open(self.params_file_path, 'w') as json_file:
-                json.dump(self.parameters, json_file, indent=4)
+            # from Tests.commFunctions import get_serial_number
+            # sn = get_serial_number()
+            # with open(f'{get_unit_path(sn).as_posix()}', 'w') as json_file:
+            #     json.dump(self.parameters, json_file, indent=4)
 
 

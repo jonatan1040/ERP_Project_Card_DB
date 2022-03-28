@@ -12,6 +12,7 @@ from Drivers.Terminal.SendDataMsg import *
 
 class ReceiveData:
     def __init__(self):
+        from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
@@ -24,8 +25,7 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        with open('../TesterGUI/parameters-ku.json') as pf:
-            self.parameters = json.load(pf)
+        self.parameters = get_params_file()
         self.udp_host = self.parameters["cells"][0]["general_parameters"]["unit_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
 
@@ -475,12 +475,18 @@ class for_main:
     #-----From Here will be in main :
     # all wanted structs will be available by demand.
     #------------------------------------------------
-
+    import pathlib
+    from Tests.commFunctions import get_base_dir, get_params_path
     my_date = datetime.now().date()
     t = time.localtime()
     current_time = time.strftime("%H_%M_%S", t)
     log = logging.getLogger('start_receiving')
-    logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+    dt = datetime.now().strftime('%d-%m-%Y')
+    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['init_main'])
+    filename = str(filename).replace('{dt}', dt)
+    filename = pathlib.Path(filename)
+    filename.parent.mkdir(exist_ok=True, parents=True)
+    logging.basicConfig(filename=filename, level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'

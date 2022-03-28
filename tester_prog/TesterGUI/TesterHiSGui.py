@@ -117,7 +117,7 @@ class HiSkyTGui:
         self.isjabil = tk.IntVar()
         isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
                                     , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
-        isjabilcheck.deselect()
+        # isjabilcheck.deselect()
         isjabilcheck.select()
         isjabilcheck.grid(column=2, row=0, sticky=tk.W)
 
@@ -128,9 +128,9 @@ class HiSkyTGui:
         # ------------Test 1 ---------
         self.prodtabRowI += 1
         self.firstprep = tk.IntVar()
-        Test1check = tk.Checkbutton(self.testsFrame, text="Read SN, consumption, temp test"
+        Test1check = tk.Checkbutton(self.testsFrame, text="Check Ethernet/Wifi connection and PICregs"
                                     , variable=self.firstprep)
-        Test1check.deselect()
+        Test1check.select()
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
@@ -143,7 +143,7 @@ class HiSkyTGui:
         self.imuGps = tk.IntVar()
         Test2check = tk.Checkbutton(self.testsFrame, text="IMU test"
                                     , variable=self.imuGps)
-        Test2check.deselect()
+        Test2check.select()
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.imuGpsStatus = tk.StringVar()
@@ -155,7 +155,7 @@ class HiSkyTGui:
         self.TcxoCal = tk.IntVar()
         Test3check = tk.Checkbutton(self.testsFrame, text="TCXO calibration test"
                                     , variable=self.TcxoCal)
-        Test3check.deselect()
+        Test3check.select()
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TcxoCalStatus = tk.StringVar()
@@ -167,7 +167,7 @@ class HiSkyTGui:
         self.EirpTx = tk.IntVar()
         Test4check = tk.Checkbutton(self.testsFrame, text="EIRP Tx test"
                                     , variable=self.EirpTx)
-        Test4check.deselect()
+        Test4check.select()
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpTxtatus = tk.StringVar()
@@ -179,7 +179,7 @@ class HiSkyTGui:
         self.p1dB = tk.IntVar()
         Test5check = tk.Checkbutton(self.testsFrame, text="p1dB test"
                                     , variable=self.p1dB)
-        Test5check.deselect()
+        Test5check.select()
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
@@ -191,7 +191,7 @@ class HiSkyTGui:
         self.TxCal = tk.IntVar()
         Test6check = tk.Checkbutton(self.testsFrame, text="Tx Calibration test"
                                     , variable=self.TxCal)
-        Test6check.deselect()
+        Test6check.select()
         Test6check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TxCalStatus = tk.StringVar()
@@ -227,7 +227,7 @@ class HiSkyTGui:
         self.gps_fix = tk.IntVar()
         TestGpscheck = tk.Checkbutton(self.testsFrame, text="Gps fix"
                                       , variable=self.gps_fix)
-        TestGpscheck.deselect()
+        TestGpscheck.select()
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
@@ -240,7 +240,7 @@ class HiSkyTGui:
         self.voltage_sweep = tk.IntVar()
         TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
                                           , variable=self.voltage_sweep)
-        TestVoltagecheck.deselect()
+        TestVoltagecheck.select()
         TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.voltageSweepStatus = tk.StringVar()
@@ -395,20 +395,25 @@ class HiSkyTGui:
             d = CreateJabilEcos()
             d.create_jabil_eco_and_compare_with_hisky()
         else:
+            from Tests.commFunctions import get_params_path
             set_product_type(self.product_type.get())
-            set_hw_version(self.hw_version.get())
+            set_hw_version(self.hw_version.get(), self.isjabil.get())
             set_static_or_dynamic(self.stOrDy.get())
             # get the params file from db
             set_params_file()
             set_params_path(self.testerName.get())
 
+
         product_type = get_product_type()
         hw_version = get_hw_version()
         st_or_dy = get_static_or_dynamic()
+        from Tests.commFunctions import set_base_dir,get_params_file
+        print(f"get_params_file(): {get_params_file()}")
+        set_base_dir(BASE_DIR)
 
 
         # burnning NMS sw version to terminal
-        swu_init = MongoConn(BASE_DIR)
+        swu_init = MongoConn()
         swu_init.upload_terminal_version_file_to_mongo()
         swu_init.download_terminal_version_file_to_mongo()
 
@@ -474,8 +479,8 @@ class HiSkyTGui:
 # create gui base dir
 import pathlib
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
-print(f"this is BASE DIR:{BASE_DIR}")
-print(f"this is BASE DIR2:{pathlib.Path(BASE_DIR)}")
+# print(f"this is BASE DIR:{BASE_DIR}")
+# print(f"this is BASE DIR2:{pathlib.Path(BASE_DIR)}")
 # create an instance of the class
 Tgui = HiSkyTGui()
 
