@@ -4,7 +4,6 @@ from Drivers.Terminal.iCDs import *
 from Drivers.ExcelCtrl import *
 from Drivers.DigAtt64bit import *
 from Drivers.Terminal.SendDataMsg import *
-from TesterGUI.TesterHiSGui import BASE_DIR
 from Tests.commFunctions import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
@@ -56,10 +55,12 @@ class TxCalib(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
-        my_date = datetime.now().date()
-        t = time.localtime()
-        current_time = time.strftime("%H_%M_%S", t)
-        logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TxCal_LO_CWgap'])
+        filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename)
+        filename.parent.mkdir(exist_ok=True, parents=True)
+        logging.basicConfig(filename=filename, level=logging.DEBUG)
 
         freq_s = get_params_file()["cells"][2]["tests"][5]["tx_cal"]["freq_tested"]
 
@@ -235,7 +236,10 @@ class TxCalib(allInitDefinitions):
             self.ws6.append(["status"])
 
             if len(self.status) == 0:
-                self.ws6.append(["Pass"])
+                self.TxCalStatus.set("Pass")
+                self.txCalibLbl.config(bg="pale green")
+                self.ws6.append(["", "Pass"])
+                self.ws6.append(["", "The status is:"])
                 # db
                 tcxo_cal_dict["status"] = "Pass"
             else:
@@ -245,6 +249,7 @@ class TxCalib(allInitDefinitions):
                 # db
                 tcxo_cal_dict["status"] = "Fail"
                 tcxo_cal_dict["details"] = self.status
+
 
             self.ws6.append(["end time", datetime.now()])
             # db

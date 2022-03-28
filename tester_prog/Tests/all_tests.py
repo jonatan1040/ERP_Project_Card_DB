@@ -45,10 +45,10 @@ class all_tests():
         self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
         self.ig.activate(self.last_id_in_col.get())
 
-    def voltage_sweep(self, voltageSweepStatus, product_type, hw_version):
+    def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
         if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get())
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get(),voltageSweepLbl)
             self.vt.test_in_range(product_type)
 
     # ==============================
@@ -123,7 +123,7 @@ class all_tests():
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
         from Tests.commFunctions import ipus_all
-        ipus_all()
+        # ipus_all()
         if EirpRx or RxGainNF:
             self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
         if EirpRx:
@@ -288,25 +288,22 @@ class all_tests():
             if gps_fix_test:
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
             if voltage_sweep:
-                self.voltage_sweep(voltageSweepStatus, product_type, hw_version)
+                self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
             if full_link:
                 self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
-                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not full_link:
+                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not full_link:
                 print("No test was chosen. Choose a test and try again.")
                 im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
         except PicVresionError as err:
-            ()
             tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue. the reason is:{err}")
         except LowpwrCurr:
-            ()
             tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
         except IndexError as Ierr:
-            ()
             tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
         general_result = "Pass"
-        passFailGen.set("pass")
+        passFailGen.set("Pass")
         generalResLbl.config(bg="pale green")
         tests_failed = []
         if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
@@ -315,8 +312,8 @@ class all_tests():
                 or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail" \
                 or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail" \
                 or voltageSweepStatus.get().lower() == "fail":
-            general_result = "fail"
-            passFailGen.set("fail")
+            general_result = "Fail"
+            passFailGen.set("Fail")
             generalResLbl.config(bg="tomato")
             if firstprepStatus.get().lower() == "fail":
                 tests_failed.append("firstprep")

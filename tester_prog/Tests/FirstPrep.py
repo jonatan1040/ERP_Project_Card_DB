@@ -37,7 +37,7 @@ class firstPrep(allInitDefinitions):
         self.ambTemp = 0
         self.pwrCntr = 0
         self.IsUnitStaticXL = False
-        self.my_mac = mac_management()
+        # self.my_mac = mac_management()
 
         # db arrays:
         self.volt_arr = []
@@ -74,9 +74,9 @@ class firstPrep(allInitDefinitions):
                 # logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 self.updatePicRegs()
-                if time.time() - ctime > 10:
-                    self.update_batstat_excel()
-                    ctime = time.time()
+                # if time.time() - ctime > 10:
+                #     self.update_batstat_excel()
+                #     ctime = time.time()
                 if self.stop_thread:
                     break
         except struct.error:
@@ -283,9 +283,9 @@ class firstPrep(allInitDefinitions):
         if self.stOrDy != 1:
             # ()
             im.logger.log(logging.INFO, f"disconnecting dynamic unit from AC...")
-            ctrl_dynamic_relay(chNum=1, openOclose=2)
+            ctrl_relay(chNum=1, openOclose=2)
             time.sleep(5)
-            # ctrl_dynamic_relay()
+            # ctrl_relay()
             # im.logger.log(logging.INFO, "Please unplug unit(if battery exist) and press a key")
             # tkinter.messagebox.showinfo("Alert message",
             #                             "Please unplug unit from AC Adapter (if battery exist) and press a key")
@@ -324,7 +324,7 @@ class firstPrep(allInitDefinitions):
         if self.stOrDy != 1:
             # ()
             im.logger.log(logging.INFO, f"connecting dynamic unit back to AC...")
-            ctrl_dynamic_relay()
+            ctrl_relay()
             time.sleep(10)
             checkWifi()
             # im.logger.log(logging.INFO, "Please plug unit to AC adapter and press a key")
@@ -366,21 +366,21 @@ class firstPrep(allInitDefinitions):
         t2.join()
         print('thread temptest killed')
 
-    def updateTpcjson(self, unitSNumber):
-
-        check_if_exist(unitSNumber)
-        with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
-            tpc_data = json.load(f)
-
-        # if self.stOrDy == 1:
-        tpc_data["cells"][0]["system info"]["mac_address"] = self.my_mac.get_mac()
-        # else:
-        #     tpc_data["cells"][0]["system info"]["mac_address"] = ""
-        tpc_data["cells"][1]["temperature"]["ambient"] = round(float(self.ambTemp), 0)
-        tpc_data["cells"][1]["temperature"]["RFtemp"] = self.temp_change[-1]
-        tpc_data["cells"][1]["temperature"]["digital"] = self.temp_change[-2]
-
-        save_json(unitSNumber, tpc_data)
+    # def updateTpcjson(self, unitSNumber):
+    #
+    #     check_if_exist(unitSNumber)
+    #     with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
+    #         tpc_data = json.load(f)
+    #
+    #     # if self.stOrDy == 1:
+    #     tpc_data["cells"][0]["system info"]["mac_address"] = self.my_mac.get_mac()
+    #     # else:
+    #     #     tpc_data["cells"][0]["system info"]["mac_address"] = ""
+    #     tpc_data["cells"][1]["temperature"]["ambient"] = round(float(self.ambTemp), 0)
+    #     tpc_data["cells"][1]["temperature"]["RFtemp"] = self.temp_change[-1]
+    #     tpc_data["cells"][1]["temperature"]["digital"] = self.temp_change[-2]
+    #
+    #     save_json(unitSNumber, tpc_data)
 
     def get_RH_props(self, unitSnumber):
         try:
@@ -420,7 +420,6 @@ class firstPrep(allInitDefinitions):
 
     def activate(self, fpArgs):
         # print(datetime.now())
-        from TesterGUI.TesterHiSGui import BASE_DIR
         print(f"fpArgs in firstprep is {fpArgs}")
 
         testType = fpArgs[1].get()
@@ -438,64 +437,64 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
 
 
-        props = self.get_RH_props(unitSnumber) #[all_headlines, data_from_RHexcel]
-        # New condition for adding MAC Address:
-        print("this is the props:" + str(props))
-        if 'digital board name' in props[0]:
-            # print(all_manu_data[0].index('digital board name'))
-            digPNindex = props[0].index('digital board name')
-            print(props[1][digPNindex])
-            if '108' not in props[1][digPNindex]:
-                print("applying MAC address...")
-                im.logger.log(logging.INFO, "applying MAC address...")
-                if self.my_mac.checkIfSNExist(unitSnumber) is None: # check if in db has this mac already, if exist return None
-                    self.my_mac.add_mac(unitSnumber) #check in db for mac address not taken and change it to taken and save it in MAC_ADDRESSess excel
-                    self.my_mac.save_spread_sheet()
+        # props = self.get_RH_props(unitSnumber) #[all_headlines, data_from_RHexcel]
+        # # New condition for adding MAC Address:
+        # print("this is the props:" + str(props))
+        # if 'digital board name' in props[0]:
+        #     # print(all_manu_data[0].index('digital board name'))
+        #     digPNindex = props[0].index('digital board name')
+        #     print(props[1][digPNindex])
+        #     if '108' not in props[1][digPNindex]:
+        #         print("applying MAC address...")
+        #         im.logger.log(logging.INFO, "applying MAC address...")
+        #         if self.my_mac.checkIfSNExist(unitSnumber) is None: # check if in db has this mac already, if exist return None
+        #             self.my_mac.add_mac(unitSnumber) #check in db for mac address not taken and change it to taken and save it in MAC_ADDRESSess excel
+        #             self.my_mac.save_spread_sheet()
+        #
+        # print(f"props are: {props}")
+        # im.logger.log(logging.INFO, f"props saved in excel...")
 
-        print(f"props are: {props}")
-        im.logger.log(logging.INFO, f"props saved in excel...")
-
-        for item in range(len(props[0])):
-            print(f"props are: {item}")
-            print(f"props are: {props[0][item]}")
-            if props[0][item] == "system name":
-                if props[1][item].lower() == "static":
-                    self.IsUnitStaticXL = True
-                else:
-                    self.IsUnitStaticXL = False
-
-        # update mac address to static units:
-        if self.stOrDy == 1:
-            im.logger.log(logging.INFO, "applying MAC address...")
-            if self.my_mac.checkIfSNExist(unitSnumber) is None:
-                self.my_mac.add_mac(unitSnumber)
-                self.my_mac.save_spread_sheet()
-
-        self.parameters["cells"][0]["general_parameters"]["unit_serial_number"] = unitSnumber
-        self.ws1.append(props[0])  # headline
-        self.ws1.append(props[1])  # data from ws
-        self.ws1.append([""])
-        # add RH raw data to mongodb:
-        excel_RH_Data_dict = {"_id": id_general}
-        for i in range(len(props[0])):
-            excel_RH_Data_dict[props[0][i]] = props[1][i]
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[2]
-        mycol = self.mydb[col_name]
-        print(f'excel_RH_Data_dict is {excel_RH_Data_dict} and col_name is {col_name} and id is {id_general}')
-        mycol.insert_one(excel_RH_Data_dict)
-
-        # if self.stOrDy == 1:  # 1 means static
-        self.ws1.append(["SN", "MAC address", "test type", "tester name", "product_type"])
-        self.ws1.append([unitSnumber, self.my_mac.get_mac(), testType, testerName, product_type])
-        self.txt_files_burn(unitSnumber, self.my_mac.get_mac())
-        # db
-        gui_textbx_dict = {"date": datetime.now(),"_id": id_general, "SN": str(unitSnumber), "MAC address": self.my_mac.get_mac(),
-                           "test_type": testType, "tester_name": testerName, "product_type": product_type}
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[3]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(gui_textbx_dict)
+        # for item in range(len(props[0])):
+        #     print(f"props are: {item}")
+        #     print(f"props are: {props[0][item]}")
+        #     if props[0][item] == "system name":
+        #         if props[1][item].lower() == "static":
+        #             self.IsUnitStaticXL = True
+        #         else:
+        #             self.IsUnitStaticXL = False
+        #
+        # # update mac address to static units:
+        # if self.stOrDy == 1:
+        #     im.logger.log(logging.INFO, "applying MAC address...")
+        #     if self.my_mac.checkIfSNExist(unitSnumber) is None:
+        #         self.my_mac.add_mac(unitSnumber)
+        #         self.my_mac.save_spread_sheet()
+        #
+        # self.parameters["cells"][0]["general_parameters"]["unit_serial_number"] = unitSnumber
+        # self.ws1.append(props[0])  # headline
+        # self.ws1.append(props[1])  # data from ws
+        # self.ws1.append([""])
+        # # add RH raw data to mongodb:
+        # excel_RH_Data_dict = {"_id": id_general}
+        # for i in range(len(props[0])):
+        #     excel_RH_Data_dict[props[0][i]] = props[1][i]
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[2]
+        # mycol = self.mydb[col_name]
+        # print(f'excel_RH_Data_dict is {excel_RH_Data_dict} and col_name is {col_name} and id is {id_general}')
+        # mycol.insert_one(excel_RH_Data_dict)
+        #
+        # # if self.stOrDy == 1:  # 1 means static
+        # self.ws1.append(["SN", "MAC address", "test type", "tester name", "product_type"])
+        # self.ws1.append([unitSnumber, self.my_mac.get_mac(), testType, testerName, product_type])
+        # self.txt_files_burn(unitSnumber, self.my_mac.get_mac())
+        # # db
+        # gui_textbx_dict = {"date": datetime.now(),"_id": id_general, "SN": str(unitSnumber), "MAC address": self.my_mac.get_mac(),
+        #                    "test_type": testType, "tester_name": testerName, "product_type": product_type}
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[3]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(gui_textbx_dict)
         # else:
         #     self.ws1.append(["SN", "test type", "tester name", "product_type"])
         #     self.ws1.append([unitSnumber, testType, testerName, product_type])
@@ -507,7 +506,7 @@ class firstPrep(allInitDefinitions):
         #     col_name = self.collection_names[3]
         #     mycol = self.mydb[col_name]
         #     mycol.insert_one(gui_textbx_dict)
-        self.ws1.append([])
+        # self.ws1.append([])
 
         # im.logger.log(logging.INFO, "reset the unit and look at the colors of the LED: (press ENTER)")
         # # input("reset the unit and look at the colors of the LED: (press ENTER)")
@@ -545,23 +544,23 @@ class firstPrep(allInitDefinitions):
         # self.master.wait_window(w.top)
 
         # self.ambTemp = w.value
-        pcs = PcSensor()
-        pcs.check_pc_sensor()
-        time.sleep(1)
-        pcs.close_temp()
-        self.ambTemp = pcs.read_temp()
-        pcs.delete_file()
-        print(f"ambTemp is {self.ambTemp}")
-
-        self.ws1.append(["ambient temp", "result"])
-        self.ws1.append(["", self.ambTemp])
-
-        # db
-        ambient_temp_dict = {"date": datetime.now(),"_id": id_general, "ambient_temp": self.ambTemp}
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[0]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(ambient_temp_dict)
+        # pcs = PcSensor()
+        # pcs.check_pc_sensor()
+        # time.sleep(1)
+        # pcs.close_temp()
+        # self.ambTemp = pcs.read_temp()
+        # pcs.delete_file()
+        # print(f"ambTemp is {self.ambTemp}")
+        #
+        # self.ws1.append(["ambient temp", "result"])
+        # self.ws1.append(["", self.ambTemp])
+        #
+        # # db
+        # ambient_temp_dict = {"date": datetime.now(),"_id": id_general, "ambient_temp": self.ambTemp}
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[0]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(ambient_temp_dict)
 
         #  reboot was canceled in order to reduce time. not needed.
         # self.ws1.append(["time start rebooting...", datetime.now()])
@@ -574,12 +573,15 @@ class firstPrep(allInitDefinitions):
         # time.sleep(80)
         # self.rcvD.send_receive_order()
         # connect to unit wifi:
+        print("Try to connect to terminal wifi")
+        im.logger.log(logging.INFO, "Try to connect to terminal wifi")
         checkWifi()
+        print("Terminal wifi network connected")
+        im.logger.log(logging.INFO, "Terminal wifi network connected")
         # self.ws1.append(["time reboot finished", datetime.now()])
-        time.sleep(3)
         round_ping = -1
         round_ping_eth = -1
-        ping = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifip"], 5)  # returns -1 if no ping
+        ping = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifi_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
         if ping != -1:
             round_ping = round(ping * 1000, 5)
@@ -601,137 +603,171 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(ping_stat_dict)
 
-        print("current Consumption Test...")
-        im.logger.log(logging.INFO, "current Consumption Test...")
-        test_started_time = datetime.now()
-        self.ws1.append(["time", test_started_time])
-        self.ws1.append(["", "current_Consumption_Test"])
+        # print("current Consumption Test...")
+        # im.logger.log(logging.INFO, "current Consumption Test...")
+        # test_started_time = datetime.now()
+        # self.ws1.append(["time", test_started_time])
+        # self.ws1.append(["", "current_Consumption_Test"])
         # cct =
-        self.currentConsumptionTest() # pass/fail for current consumption test
+        # self.currentConsumptionTest() # pass/fail for current consumption test
         # self.ws1.append(["current Consumption Test result:", cct])
 
         # db
-        cur_dict = {
-            "date": datetime.now(),
-            "_id": id_general,
-            "start_time": test_started_time,
-            "current_consumption_test":
-                {
-                    "bat_status":
-                        {
-                            "valtage": self.volt_arr,
-                            "current": self.curr_arr,
-                            "runtime2empty": self.runtime2empty,
-                            "avgtime2full": self.avgtime2full,
-                            "batprecent": self.bat_precent,
-                            "battemp": self.bat_temp,
-                            "digitaltemp": self.digital_temp,
-                            "rftemp": self.rf_temp
-                        },
-                    # "Temp Test result": cct
-                },
-            "end_time": datetime.now()
-        }
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[1]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(cur_dict)
+        # cur_dict = {
+        #     "date": datetime.now(),
+        #     "_id": id_general,
+        #     "start_time": test_started_time,
+        #     "current_consumption_test":
+        #         {
+        #             "bat_status":
+        #                 {
+        #                     "valtage": self.volt_arr,
+        #                     "current": self.curr_arr,
+        #                     "runtime2empty": self.runtime2empty,
+        #                     "avgtime2full": self.avgtime2full,
+        #                     "batprecent": self.bat_precent,
+        #                     "battemp": self.bat_temp,
+        #                     "digitaltemp": self.digital_temp,
+        #                     "rftemp": self.rf_temp
+        #                 },
+        #             # "Temp Test result": cct
+        #         },
+        #     "end_time": datetime.now()
+        # }
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[1]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(cur_dict)
 
         # if self.stOrDy != 1 and self.hw_version == "V1":   # and product_type == "Ka"
-        print("temp test...")
-        im.logger.log(logging.INFO, "temp test...")
-        test_started_time = datetime.now()
-        self.ws1.append(["time", test_started_time])
-        self.ws1.append(["", "temp_test"])
+        # print("temp test...")
+        # im.logger.log(logging.INFO, "temp test...")
+        # test_started_time = datetime.now()
+        # self.ws1.append(["time", test_started_time])
+        # self.ws1.append(["", "temp_test"])
+        #
+        # self.volt_arr.clear()
+        # self.curr_arr.clear()
+        # self.runtime2empty.clear()
+        # self.avgtime2full.clear()
+        # self.bat_precent.clear()
+        # self.bat_temp.clear()
+        # self.digital_temp.clear()
+        # self.rf_temp.clear()
+        #
+        # tempt = self.temptest()
+        # self.ws1.append(["temp test result: ", tempt])
+        # # db
+        # temp_dict = {
+        #     "date": datetime.now(),
+        #     "_id": id_general,
+        #     "start_time": test_started_time,
+        #     "temp_test":
+        #         {
+        #             "bat_status":
+        #                 {
+        #                     "valtage": self.volt_arr,
+        #                     "current": self.curr_arr,
+        #                     "runtime2empty": self.runtime2empty,
+        #                     "avgtime2full": self.avgtime2full,
+        #                     "batprecent": self.bat_precent,
+        #                     "battemp": self.bat_temp,
+        #                     "digitaltemp": self.digital_temp,
+        #                     "rftemp": self.rf_temp
+        #                 },
+        #             "Temp Test result": tempt
+        #         },
+        #     "end_time": datetime.now()
+        # }
+        # im.logger.log(logging.INFO, "saving to DB...")
+        # col_name = self.collection_names[9]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(temp_dict)
+        #
+        # self.ws1.append(["time", datetime.now()])
+        # print(datetime.now())
+        # im.logger.log(logging.INFO, datetime.now())
+        #
+        # self.ws1.append(["", "temperature changes:"])
+        # print(f"temp change is: {self.temp_change}")
+        # im.logger.log(logging.INFO, f"temp change is: {self.temp_change}")
+        # # db
+        # temp_changes_dict = {
+        #     "date": datetime.now(),
+        #     "_id": id_general,
+        #     "after current consumption test": {
+        #         "bat temp": 0,
+        #         "dig temp": 0,
+        #         "Rf temp": 0
+        #     },
+        #     "after temperature test": {
+        #         "bat temp": 0,
+        #         "dig temp": 0,
+        #         "Rf temp": 0
+        #     }
+        # }
+        #
+        # # if self.stOrDy != 1 and product_type == "Ka" and len(self.temp_change) > 3:
+        # self.ws1.append(["after current consumption test:", "", "", "after temperature test:", "", ""])
+        # self.ws1.append(["bat temp", "dig temp", "Rf temp", "bat temp", "dig temp", "Rf temp"])
+        # # db
+        # temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
+        # temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
+        # temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
+        # temp_changes_dict['after temperature test']['bat temp'] = self.temp_change[3]
+        # temp_changes_dict['after temperature test']['dig temp'] = self.temp_change[4]
+        # temp_changes_dict['after temperature test']['Rf temp'] = self.temp_change[5]
+        # # else:
+        # #     self.ws1.append(["after current consumption test:", ])
+        # #     self.ws1.append(["bat temp", "dig temp", "Rf temp"])
+        # #     # db
+        # #     temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
+        # #     temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
+        # #     temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
+        # self.ws1.append(self.temp_change)
+        #
+        # im.logger.log(logging.INFO, "saving temp changes to DB...")
+        # col_name = self.collection_names[10]
+        # mycol = self.mydb[col_name]
+        # mycol.insert_one(temp_changes_dict)
 
-        self.volt_arr.clear()
-        self.curr_arr.clear()
-        self.runtime2empty.clear()
-        self.avgtime2full.clear()
-        self.bat_precent.clear()
-        self.bat_temp.clear()
-        self.digital_temp.clear()
-        self.rf_temp.clear()
 
-        tempt = self.temptest()
-        self.ws1.append(["temp test result: ", tempt])
-        # db
-        temp_dict = {
-            "date": datetime.now(),
-            "_id": id_general,
-            "start_time": test_started_time,
-            "temp_test":
-                {
-                    "bat_status":
-                        {
-                            "valtage": self.volt_arr,
-                            "current": self.curr_arr,
-                            "runtime2empty": self.runtime2empty,
-                            "avgtime2full": self.avgtime2full,
-                            "batprecent": self.bat_precent,
-                            "battemp": self.bat_temp,
-                            "digitaltemp": self.digital_temp,
-                            "rftemp": self.rf_temp
-                        },
-                    "Temp Test result": tempt
-                },
-            "end_time": datetime.now()
-        }
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[9]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(temp_dict)
+        self.stop_thread = False
+        t1 = threading.Thread(target=self.rcv_the_packets)
+        t1.start()
+        t2 = threading.Thread(target=self.send_packets)
+        t2.start()
+        print("waiting for getting PICregs")
+        im.logger.log(logging.INFO, "waiting for getting PICregs")
+        time.sleep(self.time_to_test)  # here should wait 1 minutes
+        print("finished waiting.")
+        im.logger.log(logging.INFO, "finished waiting.")
+        self.stop_thread = True
 
-        self.ws1.append(["time", datetime.now()])
-        print(datetime.now())
-        im.logger.log(logging.INFO, datetime.now())
+        pic_regs_from_params = get_params_file()["cells"][0]["general_parameters"]["pic_regs_info"]
+        # check sw version match
+        if pic_regs_from_params['sw_ver'] == self.unitVer_Adr0:
+            self.status.append(self.unitVer_Adr0)
+            print("SW ver match")
+            im.logger.log(logging.INFO, "SW ver match")
+        else:
+            print(f"SW ver not match, terminal sw ver is {self.unitVer_Adr0}, sw ver from params is {pic_regs_from_params['sw_ver']}")
+            im.logger.log(logging.INFO, f"SW ver not match, terminal sw ver is {self.unitVer_Adr0}, sw ver from params is {pic_regs_from_params['sw_ver']}")
 
-        self.ws1.append(["", "temperature changes:"])
-        print(f"temp change is: {self.temp_change}")
-        im.logger.log(logging.INFO, f"temp change is: {self.temp_change}")
-        # db
-        temp_changes_dict = {
-            "date": datetime.now(),
-            "_id": id_general,
-            "after current consumption test": {
-                "bat temp": 0,
-                "dig temp": 0,
-                "Rf temp": 0
-            },
-            "after temperature test": {
-                "bat temp": 0,
-                "dig temp": 0,
-                "Rf temp": 0
-            }
-        }
+        # check hw version match
+        if pic_regs_from_params['hw_ver'] == self.stOdy_Adr1:
+            self.status.append(self.stOdy_Adr1)
+            print("HW ver match")
+            im.logger.log(logging.INFO, "HW ver match")
+        else:
+            print(
+                f"HW ver not match, terminal hw ver is {self.stOdy_Adr1}, hw ver from params is {pic_regs_from_params['hw_ver']}")
+            im.logger.log(logging.INFO,
+                          f"HW ver not match, terminal hw ver is {self.stOdy_Adr1}, hw ver from params is {pic_regs_from_params['hw_ver']}")
 
-        # if self.stOrDy != 1 and product_type == "Ka" and len(self.temp_change) > 3:
-        self.ws1.append(["after current consumption test:", "", "", "after temperature test:", "", ""])
-        self.ws1.append(["bat temp", "dig temp", "Rf temp", "bat temp", "dig temp", "Rf temp"])
-        # db
-        temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
-        temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
-        temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
-        temp_changes_dict['after temperature test']['bat temp'] = self.temp_change[3]
-        temp_changes_dict['after temperature test']['dig temp'] = self.temp_change[4]
-        temp_changes_dict['after temperature test']['Rf temp'] = self.temp_change[5]
-        # else:
-        #     self.ws1.append(["after current consumption test:", ])
-        #     self.ws1.append(["bat temp", "dig temp", "Rf temp"])
-        #     # db
-        #     temp_changes_dict['after current consumption test']['bat temp'] = self.temp_change[0]
-        #     temp_changes_dict['after current consumption test']['dig temp'] = self.temp_change[1]
-        #     temp_changes_dict['after current consumption test']['Rf temp'] = self.temp_change[2]
-        self.ws1.append(self.temp_change)
 
-        im.logger.log(logging.INFO, "saving temp changes to DB...")
-        col_name = self.collection_names[10]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(temp_changes_dict)
 
-        print(f'self.stOdy_Adr1:{self.stOdy_Adr1}, self.unitVer_Adr0: {self.unitVer_Adr0}')
-
-        stOrD = ""
+        # stOrD = ""
         # print(f"this is the self.stOdy_Adr1: {self.stOdy_Adr1}")
         # if self.stOdy_Adr1 == 0:
         #     stOrD = "Static"
@@ -782,65 +818,49 @@ class firstPrep(allInitDefinitions):
         #             im.logger.log(logging.INFO, "PIC version error (Ku ver2, not 3) !")
         #             raise PicVresionError(f"PIC version error Ku ver2 {self.unitVer_Adr0} {self.stOdy_Adr1}")
 
-        if self.stOdy_Adr1 == 0:
-            turn_tx_on()
-            print(f"time before self.paInVolt_Adr2, self.paOutVolt_Adr3 {datetime.now()}")
-            self.read_pa_voltages()
-            print(f"time after self.paInVolt_Adr2, self.paOutVolt_Adr3 {datetime.now()}")
-            self.ws1.append([self.unitVer_Adr0, stOrD, self.paInVolt_Adr2, self.paOutVolt_Adr3])
-            turn_tx_off()
+        # if self.stOdy_Adr1 == 0:
+        #     turn_tx_on()
+        #     print(f"time before self.paInVolt_Adr2, self.paOutVolt_Adr3 {datetime.now()}")
+        #     self.read_pa_voltages()
+        #     print(f"time after self.paInVolt_Adr2, self.paOutVolt_Adr3 {datetime.now()}")
+        #     self.ws1.append([self.unitVer_Adr0, stOrD, self.paInVolt_Adr2, self.paOutVolt_Adr3])
+        #     turn_tx_off()
             # db
-            pic_read_dict = {
-                "date": datetime.now(),
-                "_id": id_general,
-                "version": self.unitVer_Adr0,
-                "static or dynamic": stOrD,
-                "pa_in_volt": self.paInVolt_Adr2,
-                "pa out volt": self.paOutVolt_Adr3
-            }
-        elif self.stOdy_Adr1 == 1:
-            self.ws1.append([self.unitVer_Adr0, stOrD])
-            # db
-            pic_read_dict = {
-                "date": datetime.now(),
-                "_id": id_general,
-                "version": self.unitVer_Adr0,
-                "static or dynamic": stOrD
-            }
-        else:  # version V2
-            self.ws1.append(["version_sw", "version_hw"])
-            self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
-            # db
-            pic_read_dict = {
-                "date": datetime.now(),
-                "_id": id_general,
-                "version_sw": self.unitVer_Adr0,
-                "version_hw": self.stOdy_Adr1
-            }
+        #     pic_read_dict = {
+        #         "date": datetime.now(),
+        #         "_id": id_general,
+        #         "version": self.unitVer_Adr0,
+        #         "static or dynamic": stOrD,
+        #         "pa_in_volt": self.paInVolt_Adr2,
+        #         "pa out volt": self.paOutVolt_Adr3
+        #     }
+        # elif self.stOdy_Adr1 == 1:
+        #     self.ws1.append([self.unitVer_Adr0, stOrD])
+        #     # db
+        #     pic_read_dict = {
+        #         "date": datetime.now(),
+        #         "_id": id_general,
+        #         "version": self.unitVer_Adr0,
+        #         "static or dynamic": stOrD
+        #     }
+        # else:  # version V2
+        self.ws1.append(["version_sw", "version_hw"])
+        self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
+        # db
+        pic_read_dict = {
+            "date": datetime.now(),
+            "_id": id_general,
+            "version_sw": self.unitVer_Adr0,
+            "version_hw": self.stOdy_Adr1
+        }
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[5]
         mycol = self.mydb[col_name]
         mycol.insert_one(pic_read_dict)
         # # -------------------------------------
-        if len(self.status) > 0:
-            self.firstPrepStatus.set("Fail")
-            self.firstPrepLabl.config(bg="tomato")
-            self.ws1.append(["", "test status is"])
-            self.ws1.append(self.status)
-            # db
-            status_dict = {
-                "date": datetime.now(),
-                "_id": id_general,
-                "status": "fail",
-                "details": self.status
-            }
-            im.logger.log(logging.INFO, "saving to DB...")
-            col_name = self.collection_names[8]
-            mycol = self.mydb[col_name]
-            mycol.insert_one(status_dict)
-
-        else:
+        print(f"len(self.status) {len(self.status)}")
+        if len(self.status) == 2:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
             self.ws1.append(["", "test status is"])
@@ -849,7 +869,23 @@ class firstPrep(allInitDefinitions):
             status_dict = {
                 "date": datetime.now(),
                 "_id": id_general,
-                "status": "pass",
+                "status": "Pass",
+                "details": self.status
+            }
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[8]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(status_dict)
+        else:
+            self.firstPrepStatus.set("Fail")
+            self.firstPrepLabl.config(bg="tomato")
+            self.ws1.append(["", "test status is"])
+            self.ws1.append(self.status)
+            # db
+            status_dict = {
+                "date": datetime.now(),
+                "_id": id_general,
+                "status": "Fail",
                 "details": self.status
             }
             im.logger.log(logging.INFO, "saving to DB...")
@@ -862,7 +898,7 @@ class firstPrep(allInitDefinitions):
         #
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
-        self.updateTpcjson(unitSnumber)
+        # self.updateTpcjson(unitSnumber)
 
         print('Done first prep !')
         im.logger.log(logging.INFO, 'Done first prep !')

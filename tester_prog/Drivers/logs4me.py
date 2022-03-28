@@ -4,20 +4,20 @@ from datetime import datetime
 import logging
 import os
 
-from TesterGUI.TesterHiSGui import BASE_DIR
-from Tests.commFunctions import get_params_path
 
 
 class MyLog:
     def __init__(self):
-        dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR / get_params_path()['logs4me'])
+        from Tests.commFunctions import get_params_path, get_base_dir
+        import pathlib
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['logs4me'])
         try:
-            if not pathlib.Path.is_dir(filename.parent):
-                filename.parent.mkdir(exist_ok=True)
+            filename = str(filename).replace('{dt}', dt)
+            filename = pathlib.Path(filename)
+            filename.mkdir(exist_ok=True,parents=True)
         except OSError:
             print("Creation of the directory %s failed" % os.path)
-        filename = str(filename).replace('{dt}', dt)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
 

@@ -157,10 +157,12 @@ class tcxo_cal(allInitDefinitions):
                     print("stop the test, couldn't identify the product type.")
                 time.sleep(5)
 
-            my_date = datetime.now().date()
-            t = time.localtime()
-            current_time = time.strftime("%H_%M_%S", t)
-            logging.basicConfig(filename=f"D:/TesterLogs/TesterLog_{my_date}_{current_time}.txt", level=logging.DEBUG)
+            dt = datetime.now().strftime('%d-%m-%Y')
+            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TCXO_Cal'])
+            filename = str(filename).replace('{dt}', dt)
+            filename = pathlib.Path(filename)
+            filename.parent.mkdir(exist_ok=True, parents=True)
+            logging.basicConfig(filename=filename, level=logging.DEBUG)
 
             for n in range(2):
                 self.config_uut()
@@ -285,7 +287,6 @@ class tcxo_cal(allInitDefinitions):
                 ref_lvl = sa_results[1] + 25
                 self.mybb60csa.ref_lvl(ref_lvl)
                 logging.info(sa_results)
-                print('this is for benny')
                 #time.sleep(180)
                 print(f"sa_results: {sa_results}")
                 print(f"sa_results[0]: {sa_results[0]}")
@@ -339,6 +340,10 @@ class tcxo_cal(allInitDefinitions):
                 self.ws3.append(["", "The status is:"])
                 self.ws3.append(self.status)
             else:
+                self.TcxoCalStatus.set("Pass")
+                self.tcxocalLbl.config(bg="pale green")
+                self.ws3.append(["", "Pass"])
+                self.ws3.append(["", "The status is:"])
                 self.ws3.append(["", "Pass"])
 
             self.me.set_product_type(self.prodType)
@@ -358,10 +363,17 @@ class tcxo_cal(allInitDefinitions):
                 "Tpc-PIC reg 4": self.iCD.TPC_VEC[self.tpc_val][1],
                 "dig_temp": self.temp[1],
                 "rf_temp": self.temp[2],
-                "status": self.TcxoCalStatus.get(),  # pass / fail
+                "status": '',  # pass / fail
                 "details": self.status,  # reasons of fail
                 "end_time": datetime.now()
             }
+
+
+            if self.TcxoCalStatus.get() == 'Pass':
+                tcxo_cal_dict["status"] = 'Pass'
+            else:
+                tcxo_cal_dict["status"] = 'Fail'
+
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]
             mycol = self.mydb[col_name]

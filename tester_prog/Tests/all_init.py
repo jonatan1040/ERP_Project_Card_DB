@@ -1,3 +1,4 @@
+from Drivers.DigAtt64bit import DigAtt64
 
 from Drivers.ExcelCtrl import *
 from Drivers.Terminal.SendDataMsg import *

@@ -50,14 +50,22 @@ class MyExcel():
 
     def saveTheWorkBookWithtimestamp(self):
         print("Saving to xlsx file")
-        from Tests.commFunctions import get_serial_number
+        from Tests.commFunctions import get_serial_number,get_params_path,get_base_dir
+        import pathlib
         self.setSerialno(get_serial_number())
-
-        sndatePath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
-        self.mkDir(sndatePath)
-        snPath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}/Excel"
-        self.mkDir(snPath)
-        self._NewFileName = f'{snPath}/SN_{self.serNo}_test_{self.my_date}_{self.current_time}.xlsx'
+        dt = datetime.now().strftime('%d-%m-%Y')
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['saveTheWorkBookWithtimestamp'])
+        filename = str(filename).replace('{sn}', get_serial_number())
+        filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename, "Excel")
+        filename.mkdir(exist_ok=True,parents=True)
+        # sndatePath = filename
+        # self.mkDir(sndatePath)
+        # sndatePath = f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/SN_{self.serNo}_date_{self.my_date}"
+        # self.mkDir(sndatePath)
+        # snPath = pathlib.Path(get_base_dir(), "Excel")
+        # self.mkDir(snPath)
+        self._NewFileName = f'{filename}/SN_{self.serNo}_test_{self.my_date}_{self.current_time}.xlsx'
         self.wb.save(self._NewFileName)
 
     def enterToCell(self, ws, cell, data):

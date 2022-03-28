@@ -1,4 +1,6 @@
 # import openpyxl
+import pathlib
+
 from openpyxl import load_workbook
 from Drivers.DigAtt64bit import *
 from Drivers.StepEngineCtrl import *
@@ -50,6 +52,7 @@ def set_sm():
     global sm
     sm = Send_Data()
 
+
 # sdm = Send_The_Data()  # get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
 # sdmhub = Send_The_Data(get_params_file()["cells"][0]["general_parameters"]["hub_ip"])
 # sm = Send_Data()
@@ -61,6 +64,7 @@ def set_p1db_tpc_result(p1db_tpc_result):
     global p1db_tpc_result_for_tx_cal
     p1db_tpc_result_for_tx_cal = p1db_tpc_result
 
+
 unitSerialnum = ""
 productType = ""
 hwVersion = ""
@@ -68,6 +72,7 @@ params_file = dict()
 stOrDyInt = 0
 stOrDy = ''
 params_file_paths = dict()
+base_dir = ''
 
 
 def set_serial_number(unitSN=""):
@@ -112,9 +117,12 @@ def get_product_type():
     return productType
 
 
-def set_hw_version(hw_version):
+def set_hw_version(hw_version, isjabil=1):
     global hwVersion
-    hwVersion = hw_version.partition('ID')[-1]
+    if isjabil:
+        hwVersion = hw_version.partition('ID')[-1]
+    else:
+        hwVersion = hw_version
     return hwVersion
 
 
@@ -144,9 +152,7 @@ def set_params_file():
 
 
 def get_params_file():
-    # if params_file:
     return params_file
-    # return set_params_file()
 
 
 def set_params_path(tester_name):
@@ -182,6 +188,15 @@ class GetParamsFromTerminal:
         # get the params file from db according to global params
         set_params_file()
         set_params_path(self.tester_name)
+
+
+def set_base_dir(BASE_DIR):
+    global base_dir
+    base_dir = BASE_DIR
+
+
+def get_base_dir():
+    return base_dir
 
 
 def print_sn():
@@ -238,6 +253,7 @@ def reset_tester_card():
     time.sleep(2)
     print(f'reset_tester_card')
 
+
 # def get_params_path():
 #     global params_file
 #     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
@@ -258,13 +274,21 @@ def reset_tester_card():
 
 times_trying = 0
 
+
 def checkWifi():
     global unitSerialnum
     global times_trying
-
-    uut_ip = get_params_file()["cells"][0]["general_parameters"]["unit_wif_ip"]
+    # import pdb
+    # pdb.set_trace()
+    uut_ip = params_file["cells"][0]["general_parameters"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
+        if a == -1:
+            print("Could not ping to terminal wifi")
+            im.logger.log(logging.INFO, "Could not ping to terminal wifi")
+        else:
+            print("Ping to terminal wifi is ok")
+            im.logger.log(logging.INFO, "Ping to terminal wifi is ok")
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
         time.sleep(2)
@@ -279,7 +303,7 @@ def checkWifi():
             times_trying += 1
             net = myWifi.wifi_connect_to_terminal(unitSerialnum)
             if times_trying > 5:
-                ctrl_dynamic_relay()
+                ctrl_relay()
                 time.sleep(1)
                 tkinter.messagebox.showwarning(title="Automation wifi",
                                                message="couldn't connect to unit wifi, check the unit.")
@@ -314,7 +338,8 @@ def connectToHubWifi():
         times_trying += 1
         net = myWifi.wifi_connect_to_hub()
         if times_trying > 5:
-            tkinter.messagebox.showwarning(title="Automation wifi", message="couldn't connect to HUB wifi, check the unit.")
+            tkinter.messagebox.showwarning(title="Automation wifi",
+                                           message="couldn't connect to HUB wifi, check the unit.")
             times_trying = 0
             connectToHubWifi()
         elif net == None:
@@ -393,14 +418,17 @@ def Hub_Gold_Unit_off():
 
 
 def get_unit_path(unitSN):
-    dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-    filename = pathlib.Path(BASE_DIR / get_params_path()['comm_functions'])
-    filename.parent.mkdir(exist_ok=True)
+    from Tests.commFunctions import get_base_dir
+    dt = datetime.now().strftime('%d-%m-%Y')
+    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['comm_functions'])
+    # filename.parent.mkdir(exist_ok=True)
     filename = str(filename).replace('{sn}', get_serial_number())
     filename = str(filename).replace('{dt}', dt)
-    snPath = filename
-    mkDir(snPath)
-    return snPath
+    filename = pathlib.Path(filename)
+    # snPath = filename
+    # mkDir(snPath)
+    filename.mkdir(exist_ok=True, parents=True)
+    return filename
 
 
 def mkDir(dirpath):
@@ -480,7 +508,12 @@ def getRHprops(unitSNumber):
 def check_if_exist(unitSNumber):
     import pathlib
     import random
-    file = pathlib.Path(f'{get_unit_path(unitSNumber)}/tpc.json')
+    unit_path = get_unit_path(unitSNumber)
+
+    with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
+        json.dump(get_params_file()['cells'][4], json_file, separators=(',', ':'))
+
+    file = pathlib.Path(unit_path, 'tpc.json')
     if file.exists():
         with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
             tpc_data = json.load(f)
@@ -554,8 +587,6 @@ def CheckPingAllAngles(host, n=0):
         RTT = -1
 
     return RTT
-
-
 
 
 def turn_tx_off():
@@ -1002,8 +1033,8 @@ def turn_search_mode(stat=1):
 
 
 def find_tpc(freq=29000):
-    with open(f'..{params_file_paths}') as pf:
-        parameters = json.load(pf)
+    # with open(f'{params_file_paths}') as pf:
+    parameters = params_file
 
     # dictionary of freq and calib:
     if p1db_tpc_result_for_tx_cal != []:
@@ -1107,7 +1138,7 @@ def ctrl_relay(chNum=1, openOclose=1):
         pingToRelay = CheckPingAllAngles(host_ip, 5)
         print(pingToRelay)
         index_connection += 1
-        ctrl_dynamic_relay(chNum, openOclose)
+        ctrl_relay(chNum, openOclose)
 
     pingToRelay = 0
 
@@ -1206,11 +1237,11 @@ if __name__ == "__main__":
 
     print("Done")
 
-
 if __name__ == '__main__':
-    ctrl_relay(chNum=1, openOclose=2)
-    ctrl_relay(chNum=2, openOclose=2)
-    ctrl_relay(chNum=1, openOclose=1)
-    ctrl_relay(chNum=2, openOclose=1)
+    checkWifi()
+    # ctrl_relay(chNum=1, openOclose=2)
+    # ctrl_relay(chNum=2, openOclose=2)
+    # ctrl_relay(chNum=1, openOclose=1)
+    # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
     print('done')

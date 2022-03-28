@@ -299,10 +299,10 @@ class for_main:
     # -----From Here will be in main :
     # all wanted structs will be available by demand.
     # ------------------------------------------------
-
+    from Tests.commFunctions import get_base_dir
     dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-    filename = pathlib.Path(BASE_DIR / get_params_path()['software_burn'])
-    filename.parent.mkdir(exist_ok=True)
+    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['software_burn'])
+    filename.parent.mkdir(exist_ok=True,parents=True)
     filename = str(filename).replace('{dt}', dt)
     logging.basicConfig(filename=filename, level=logging.DEBUG)
 
