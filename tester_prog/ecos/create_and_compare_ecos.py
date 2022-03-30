@@ -136,12 +136,13 @@ class MongoEcos:
             {"Version": self.tester_params["cells"][0]["general_parameters"]["hisky_eco_version"]},
         )
 
-    def get_jabil_eco_from_db(self, sn):
+    def get_jabil_eco_from_db(self):
+        from Tests.commFunctions import get_serial_number
         self.col_name = "jabil_ecos"
         self.collection = self.mydb[self.col_name]
-        return self.collection.find_one(
-            {"Name": 'jabil_eco', 'Serial_Number': unitSerialnum},
-        )
+        return self.collection.find(
+            {"Name": 'jabil_eco', 'Serial_Number': get_serial_number()},
+        ).sort({'_id': -1}).limit(1)
 
     def save_ecos_to_db(self, final_dict):
         if final_dict['Name'] == "hisky_eco":
@@ -171,6 +172,9 @@ class CreateJabilEcos:
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
         print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
+
+    def get_hisky_eco_from_db_2(self):
+        return self.db.get_hisky_eco_from_db()
 
     def create_jabil_eco_and_compare_with_hisky(self):
         print("check jabil and hisky ecos match")
