@@ -18,6 +18,8 @@ class eirp_tx(allInitDefinitions):
         # self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
         self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
+        print(f"self.ang_range_x:{self.ang_range_x}")
+        print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")

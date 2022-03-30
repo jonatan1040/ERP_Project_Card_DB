@@ -20,7 +20,6 @@ import TesterGUI.init_gui as im
 import json
 
 
-
 class HiSkyTGui:
     def __init__(self):
         self.win = tk.Tk()
@@ -35,7 +34,7 @@ class HiSkyTGui:
 
     def create_widgets(self):
         # Change the main window icon
-        self.win.iconbitmap(pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','hisky2.ico').as_posix())
+        self.win.iconbitmap(pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'hisky2.ico').as_posix())
         # './images/hisky2.ico'
         # C:/Users/Erezp/PycharmProjects/ERP_Project/tester_prog/TesterGUI
 
@@ -99,7 +98,6 @@ class HiSkyTGui:
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
-
     def create_test_chbxs(self):
         # ---------------Create Tests frame -----------------------
         self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
@@ -116,7 +114,7 @@ class HiSkyTGui:
 
         self.isjabil = tk.IntVar()
         isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
-                                    , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
+                                      , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
         # isjabilcheck.deselect()
         isjabilcheck.select()
         isjabilcheck.grid(column=2, row=0, sticky=tk.W)
@@ -358,7 +356,8 @@ class HiSkyTGui:
         s = ttk.Style()
         s.configure('my.TButton', font=('tahoma', 14))
         # ---------------------- start the test btn ---------------------
-        playImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','play2image.png').as_posix())
+        playImg = tk.PhotoImage(
+            file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'play2image.png').as_posix())
         tImg1 = playImg.subsample(2, 2)
         self.prodtabRowI += 1
         self.start_test = ttk.Button(self.testsFrame, text="Start the test !",
@@ -370,7 +369,8 @@ class HiSkyTGui:
         self.start_test.image = tImg1
 
         # ---------------------- stop the test btn ---------------------
-        stopImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR,'tester_prog','TesterGUI','images','stop1image.png').as_posix())
+        stopImg = tk.PhotoImage(
+            file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'stop1image.png').as_posix())
         tImg2 = stopImg.subsample(2, 2)
         self.stop_test = ttk.Button(self.testsFrame, text="Stop the test !",
                                     image=tImg2,
@@ -382,18 +382,19 @@ class HiSkyTGui:
 
     def start_test_click(self):  # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
-        from Tests.commFunctions import set_serial_number,set_product_type,set_hw_version,set_static_or_dynamic,\
-            set_params_file,set_params_path,get_product_type,get_hw_version,get_static_or_dynamic
+        from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
+            set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic
         set_serial_number(self.unitSnumber.get())
 
+        JabilEcos = ''
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
             from ecos.create_and_compare_ecos import CreateJabilEcos
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
             GetParamsFromTerminal(self.testerName.get())
             # check jabil eco against hisky eco
-            d = CreateJabilEcos()
-            d.create_jabil_eco_and_compare_with_hisky()
+            JabilEcos = CreateJabilEcos()
+            JabilEcos.create_jabil_eco_and_compare_with_hisky()
         else:
             from Tests.commFunctions import get_params_path
             set_product_type(self.product_type.get())
@@ -403,20 +404,17 @@ class HiSkyTGui:
             set_params_file()
             set_params_path(self.testerName.get())
 
-
         product_type = get_product_type()
         hw_version = get_hw_version()
         st_or_dy = get_static_or_dynamic()
-        from Tests.commFunctions import set_base_dir,get_params_file
+        from Tests.commFunctions import set_base_dir, get_params_file
         print(f"get_params_file(): {get_params_file()}")
         set_base_dir(BASE_DIR)
-
 
         # burnning NMS sw version to terminal
         swu_init = MongoConn()
         swu_init.upload_terminal_version_file_to_mongo()
         swu_init.download_terminal_version_file_to_mongo()
-
 
         #
         # if self.passFailGen.get() == 'N/A':
@@ -435,9 +433,8 @@ class HiSkyTGui:
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version  # 42-43
+                     self.voltage_sweep.get(), hw_version, JabilEcos  # 42-44
                      ]
-
 
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
@@ -478,6 +475,7 @@ class HiSkyTGui:
 
 # create gui base dir
 import pathlib
+
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
 # print(f"this is BASE DIR:{BASE_DIR}")
 # print(f"this is BASE DIR2:{pathlib.Path(BASE_DIR)}")

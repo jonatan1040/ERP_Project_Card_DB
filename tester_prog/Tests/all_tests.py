@@ -3,7 +3,6 @@ from datetime import datetime, timezone
 
 import pymongo
 
-
 import TesterGUI.init_gui as im
 import tkinter.messagebox
 import json
@@ -25,6 +24,9 @@ class all_tests():
         col_name = "general_tester_data"
         self.mycol = mydb[col_name]
         self.tester_params_path = ''
+
+        col_name1 = "jabil_system_tester_review"
+        self.mycol1 = mydb[col_name1]
 
     # ==============================
     #       General
@@ -165,7 +167,8 @@ class all_tests():
         general_data_diction = {
             "_id": self.last_id_in_col.get(),
             "Tester_name": testerName,
-            "Test_Date": datetime.now(),
+            "Test_Date_start": datetime.now(),
+            "Test_Date_end": "",
             "unit_SN": str(self.unitSnum.get()),
             "antenna_type": unitAntType,
             "product_type": product_type,  # "Ka" / "Ku"
@@ -240,10 +243,29 @@ class all_tests():
         voltageSweepStatus = guiInputs[41]
         voltage_sweep = guiInputs[42]
         hw_version = guiInputs[43]
+        jabil_eco_status = guiInputs[44]
 
         try:
             self.write_general_data_db(testerNameVar.get(), product_type)
             # self.write_general_data_db()
+
+            jabil_system_tester_review = {
+                "_id": self.last_id_in_col.get(),
+                "serial number": f'S{str(self.unitSnum.get())}',
+                "C": "CHISKY",
+                "I": "IHISKY",
+                "N": f"NHISKY_{testerName.upper()}",
+                "P": "PFinal FVT",
+                "T": "",
+                "Test_Date_start": datetime.now().strftime('%Y-%m-%d %H-%M-%S'),
+                "Test_Date_end": "",
+                "MSW": "",
+                "MHW": "",
+                "tests_status": {},
+            }
+
+            self.mycol1.insert_one(jabil_system_tester_review)
+
         except pymongo.errors.ServerSelectionTimeoutError:
             print("SSL handshake failed, check internet connection !")
             im.logger.log(logging.ERROR, "SSL handshake failed, check internet connection !")
@@ -336,16 +358,44 @@ class all_tests():
             if gpsfixStatus.get().lower() == "fail":
                 tests_failed.append("gpsfix")
 
+        #updating general_data_diction in general_tester_data col in db
         myquery = {"_id": self.last_id_in_col.get()}
         newvalues = {"$set": {"final_test_result": general_result}}
-
         self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"tests_failed": tests_failed}}
         self.mycol.update_one(myquery, newvalues)
+        newvalues = {"$set": {"Test_Date_end": datetime.now()}}
+        self.mycol.update_one(myquery, newvalues)
+
+        if self.isjabil.get():
+            # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
+            newvalues = {"$set": {"Test_Date_end": datetime.now().strftime('%Y-%m-%d %H-%M-%S')}}
+            self.mycol1.update_one(myquery, newvalues)
+            newvalues = {"$set": {"MSW": f"d0.9.7"}}
+            self.mycol1.update_one(myquery, newvalues)
+            jabil_eco_status_doc = jabil_eco_status.get_hisky_eco_from_db_2()
+            # jabil_eco_status_doc['Status']
+            # jabil_eco_status = jabil_eco_status_doc['Status']=='Pass'?'P':'F'
+            # newvalues = {"$set": {"MHW": f"d{guiInputs[44].get_hisky_eco_from_db_2()['Status']?'Pass':}"}}
+            # self.mycol1.update_one(myquery, newvalues)
+            # newvalues = {"$set": {"tests_status": {
+            #     "Mfirst_prep": ,
+            #     "Mimu": ,
+            #     "Mtcxo_calibration": ,
+            #     "Meirp_tx":,
+            #     "Mp1db":,
+            #     "Mtx_calibration":,
+            #     "Meirp_rx":,
+            #     "Mrx_gain_and_nf":,
+            #     "Mgps": gpsfixStatus.get().lower() == "fail"?,
+            #     "Mvoltage_sweep":,
+            #     "Mfull_link": ,
+            # }}}
+            # self.mycol.update_one(myquery, newvalues)
+
 
         print("Test is Done.")
         im.logger.log(logging.INFO, "Test is Done.")
-        ()
 
 
 if __name__ == "__main__":
