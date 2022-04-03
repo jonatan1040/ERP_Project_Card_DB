@@ -10,7 +10,7 @@ import json
 
 class all_tests():
     def __init__(self, win):
-        from Tests.commFunctions import unitSerialnum,  get_st_or_dy_int, tk
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk
         self.master = win
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
@@ -20,13 +20,13 @@ class all_tests():
 
         con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
         myclient = pymongo.MongoClient(con_str)
-        mydb = myclient.testDB
+        self.mydb = myclient.testDB
         col_name = "general_tester_data"
-        self.mycol = mydb[col_name]
+        self.mycol = self.mydb[col_name]
         self.tester_params_path = ''
 
         col_name1 = "jabil_system_tester_review"
-        self.mycol1 = mydb[col_name1]
+        self.mycol1 = self.mydb[col_name1]
 
 
     # ==============================
@@ -51,7 +51,7 @@ class all_tests():
     def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
         if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get(),voltageSweepLbl)
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get(), voltageSweepLbl)
             self.vt.test_in_range(product_type)
 
     # ==============================
@@ -258,7 +258,7 @@ class all_tests():
                 "N": f"NHISKY_{testerName.upper()}",
                 "P": "PFinal FVT",
                 "T": "",
-                "Test_Date_start": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
+                "Test_Date_start": f"[{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}",
                 "Test_Date_end": "",
                 "MSW": "",
                 "MHW": "",
@@ -284,7 +284,7 @@ class all_tests():
         #     json.dump(parameters, json_file, indent=4)
 
         from Tests.commFunctions import ipus_all
-        ipus_all() # restart all equipment for tester
+        ipus_all()  # restart all equipment for tester
 
         print("Starting the test...")
         im.logger.log(logging.INFO, "Starting the test...")
@@ -325,75 +325,217 @@ class all_tests():
         except IndexError as Ierr:
             tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
-        general_result = "Pass"
-        passFailGen.set("Pass")
-        generalResLbl.config(bg="pale green")
+        # general_result = "Pass"
+        # passFailGen.set("Pass")
+        # generalResLbl.config(bg="pale green")
+        # tests_failed = []
+        # tests_passed = ["firstprep","imu","TcxoCal","EirpTx","p1dB","TxCal","EirpRx","RxGainNF","gpsfix","voltage_sweep","full_link"]
+        # if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
+        #         or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail" \
+        #         or p1dBStatus.get().lower() == "fail" or TxCalStatus.get().lower() == "fail" \
+        #         or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail" \
+        #         or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail" \
+        #         or voltageSweepStatus.get().lower() == "fail":
+        #     general_result = "Fail"
+        #     passFailGen.set("Fail")
+        #     generalResLbl.config(bg="tomato")
+        #     if firstprepStatus.get().lower() == "fail":
+        #         tests_failed.append("firstprep")
+        #     if imuGpsStatus.get().lower() == "fail":
+        #         tests_failed.append("imu")
+        #     if TcxoCalStatus.get().lower() == "fail":
+        #         tests_failed.append("TcxoCal")
+        #     if EirpTxtatus.get().lower() == "fail":
+        #         tests_failed.append("EirpTx")
+        #     if p1dBStatus.get().lower() == "fail":
+        #         tests_failed.append("p1dB")
+        #     if TxCalStatus.get().lower() == "fail":
+        #         tests_failed.append("TxCal")
+        #     if EirpRxStatus.get().lower() == "fail":
+        #         tests_failed.append("EirpRx")
+        #     if RxGainNFStatus.get().lower() == "fail":
+        #         tests_failed.append("RxGainNF")
+        #     if full_linkStatus.get().lower() == "fail":
+        #         tests_failed.append("full_link")
+        #     if gpsfixStatus.get().lower() == "fail":
+        #         tests_failed.append("gpsfix")
+        #     if voltageSweepStatus.get().lower() == "fail":
+        #         tests_failed.append("voltage_sweep")
+
         tests_failed = []
-        if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
-                or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail" \
-                or p1dBStatus.get().lower() == "fail" or TxCalStatus.get().lower() == "fail" \
-                or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail" \
-                or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail" \
-                or voltageSweepStatus.get().lower() == "fail":
+        tests_passed = []
+        myquery = {"_id": self.last_id_in_col.get()}
+
+        if firstprepStatus.get().lower() == "fail":
+            tests_failed.append("firstprep")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mfirst_prep": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif firstprepStatus.get().lower() == "pass":
+            tests_passed.append("firstprep")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mfirst_prep": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if imuGpsStatus.get().lower() == "fail":
+            tests_failed.append("imu")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mimu": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif imuGpsStatus.get().lower() == "pass":
+            tests_passed.append("imu")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mimu": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if TcxoCalStatus.get().lower() == "fail":
+            tests_failed.append("TcxoCal")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mtcxo_calibration": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif TcxoCalStatus.get().lower() == "pass":
+            tests_passed.append("TcxoCal")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mtcxo_calibration": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if EirpTxtatus.get().lower() == "fail":
+            tests_failed.append("EirpTx")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Meirp_tx": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif EirpTxtatus.get().lower() == "pass":
+            tests_passed.append("EirpTx")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Meirp_tx": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if p1dBStatus.get().lower() == "fail":
+            tests_failed.append("p1dB")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mp1db": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif p1dBStatus.get().lower() == "pass":
+            tests_passed.append("p1dB")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mp1db": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if TxCalStatus.get().lower() == "fail":
+            tests_failed.append("TxCal")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mtx_calibration": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif TxCalStatus.get().lower() == "pass":
+            tests_passed.append("TxCal")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mtx_calibration": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if EirpRxStatus.get().lower() == "fail":
+            tests_failed.append("EirpRx")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Meirp_rx": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif EirpRxStatus.get().lower() == "pass":
+            tests_passed.append("EirpRx")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Meirp_rx": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if RxGainNFStatus.get().lower() == "fail":
+            tests_failed.append("RxGainNF")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mrx_gain_and_nf": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif RxGainNFStatus.get().lower() == "pass":
+            tests_passed.append("RxGainNF")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mrx_gain_and_nf": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if voltageSweepStatus.get().lower() == "fail":
+            tests_failed.append("voltage_sweep")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mgps": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif voltageSweepStatus.get().lower() == "pass":
+            tests_passed.append("voltage_sweep")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mgps": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if gpsfixStatus.get().lower() == "fail":
+            tests_failed.append("gpsfix")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mvoltage_sweep": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif gpsfixStatus.get().lower() == "pass":
+            tests_passed.append("gpsfix")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mvoltage_sweep": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        if full_linkStatus.get().lower() == "fail":
+            tests_failed.append("full_link")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mfull_link": "qF"}}}
+                self.mycol1.update_one(myquery, newvalues)
+        elif full_linkStatus.get().lower() == "pass":
+            tests_passed.append("full_link")
+            if jabil_eco_status != '':
+                newvalues = {"$set": {"tests_status": {"Mfull_link": "qP"}}}
+                self.mycol1.update_one(myquery, newvalues)
+
+        if len(tests_failed) > 0:
             general_result = "Fail"
             passFailGen.set("Fail")
             generalResLbl.config(bg="tomato")
-            if firstprepStatus.get().lower() == "fail":
-                tests_failed.append("firstprep")
-            if imuGpsStatus.get().lower() == "fail":
-                tests_failed.append("imuGps")
-            if TcxoCalStatus.get().lower() == "fail":
-                tests_failed.append("TcxoCal")
-            if EirpTxtatus.get().lower() == "fail":
-                tests_failed.append("EirpTx")
-            if p1dBStatus.get().lower() == "fail":
-                tests_failed.append("p1dB")
-            if TxCalStatus.get().lower() == "fail":
-                tests_failed.append("TxCal")
-            if EirpRxStatus.get().lower() == "fail":
-                tests_failed.append("EirpRx")
-            if RxGainNFStatus.get().lower() == "fail":
-                tests_failed.append("RxGainNF")
-            if full_linkStatus.get().lower() == "fail":
-                tests_failed.append("full_link")
-            if gpsfixStatus.get().lower() == "fail":
-                tests_failed.append("gpsfix")
+        else:
+            general_result = "Pass"
+            passFailGen.set("Pass")
+            generalResLbl.config(bg="pale green")
 
-        #updating general_data_diction in general_tester_data col in db
-        myquery = {"_id": self.last_id_in_col.get()}
+        # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"final_test_result": general_result}}
         self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"tests_failed": tests_failed}}
         self.mycol.update_one(myquery, newvalues)
-        newvalues = {"$set": {"Test_Date_end": datetime.now()}}
+        newvalues = {"$set": {"Test_Date_end": f"]{datetime.now()}"}}
         self.mycol.update_one(myquery, newvalues)
 
-        if self.isjabil.get():
+        if jabil_eco_status != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
-            newvalues = {"$set": {"Test_Date_end": datetime.now().strftime('%Y-%m-%d %H:%M:%S')}}
+            newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
             self.mycol1.update_one(myquery, newvalues)
             newvalues = {"$set": {"MSW": f"d0.9.7"}}
             self.mycol1.update_one(myquery, newvalues)
             jabil_eco_status_doc = jabil_eco_status.get_hisky_eco_from_db_2()
-            # jabil_eco_status_doc['Status']
-            # jabil_eco_status = jabil_eco_status_doc['Status']=='Pass'?'P':'F'
-            # newvalues = {"$set": {"MHW": f"d{guiInputs[44].get_hisky_eco_from_db_2()['Status']?'Pass':}"}}
-            # self.mycol1.update_one(myquery, newvalues)
-            # newvalues = {"$set": {"tests_status": {
-            #     "Mfirst_prep": ,
-            #     "Mimu": ,
-            #     "Mtcxo_calibration": ,
-            #     "Meirp_tx":,
-            #     "Mp1db":,
-            #     "Mtx_calibration":,
-            #     "Meirp_rx":,
-            #     "Mrx_gain_and_nf":,
-            #     "Mgps": gpsfixStatus.get().lower() == "fail"?,
-            #     "Mvoltage_sweep":,
-            #     "Mfull_link": ,
-            # }}}
-            # self.mycol.update_one(myquery, newvalues)
+            for doc in jabil_eco_status_doc:
+                jabil_eco_status_doc = doc
+            print(f"jabil_eco_status_doc:{jabil_eco_status_doc}")
+            newvalues = {"$set": {"MHW": f"q{'P' if jabil_eco_status_doc['Status'].lower() == 'pass' else 'F'}"}}
+            self.mycol1.update_one(myquery, newvalues)
+            newvalues = {"$set": {"T": f"T{'P' if passFailGen.get().lower() == 'pass' else 'F'}"}}
+            self.mycol1.update_one(myquery, newvalues)
 
+            # create and save jabil log file
+            from Tests.commFunctions import get_serial_number,get_base_dir
+            import pathlib
+            self.mycol2 = "jabil_system_tester_review"
+            self.collection2 = self.mydb[self.mycol2]
+            last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort("_id",pymongo.DESCENDING).limit(1)
+            d = list(last_system_tester_review_doc)[0]
+            final_path = pathlib.Path('//Itmacm2rep02/parser$/Final fvt/HISKY')
+            filename = pathlib.Path(get_base_dir(),'jabil_tester_reviews')
+            filename.mkdir(exist_ok=True, parents=True)
+            filepath = pathlib.Path(filename,f"{get_serial_number()}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{general_result.upper()}_SYSTEM_TESTER_REVIEW.txt")
+            with open(filepath.as_posix(), 'w') as f:
+                f.write(d['serial number'] + '\n')
+                f.write(d['C'] + '\n')
+                f.write(d['I'] + '\n')
+                f.write(d['N'] + '\n')
+                f.write(d['P'] + '\n')
+                f.write(d['T'] + '\n')
+                f.write(d['Test_Date_start'] + '\n')
+                f.write(d['Test_Date_end'] + '\n')
+                f.write('MSW\n@\n' + d['MSW'] + '\n@\n')
+                f.write('MHW\n@\n' + d['MHW'] + '\n@\n')
+                for k,v in d['tests_status'].items():
+                    f.write(k + '\n@\n' + v + '\n@\n')
+            import shutil
+            shutil.copy(filepath,final_path)
+            # filepath.unlink()
 
         print("Test is Done.")
         im.logger.log(logging.INFO, "Test is Done.")

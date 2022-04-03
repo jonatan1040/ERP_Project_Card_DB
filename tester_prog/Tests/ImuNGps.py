@@ -69,12 +69,12 @@ class imuNgps(allInitDefinitions):
         except ValueError:
             print("trying to connect to uut again...", ValueError)
             im.logger.log(logging.WARNING, "trying to connect to uut again...", ValueError)
-            checkWifi()
+            # checkWifi()
             time.sleep(0.1)
             self.rcv_the_packets()
         except:
             im.logger.log(logging.WARNING, "trying to connect to uut again...")
-            checkWifi()
+            # checkWifi()
             time.sleep(0.1)
             self.rcv_the_packets()
 
