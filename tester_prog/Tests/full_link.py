@@ -156,10 +156,10 @@ class full_link(allInitDefinitions):
         # connectToHubWifi()
         time.sleep(3)
 
-        pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
         while pingToUUT == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
             time.sleep(0.5)
 
         print(f"pingToUUT - {pingToUUT}")
@@ -370,10 +370,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
             self.config_uut_ka()
 
         print(f"pingToUUT - {pingToUUT}")
@@ -497,10 +497,10 @@ class full_link(allInitDefinitions):
 
         time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
         while pingToUUT == -1:
             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
 
         print(f"pingToUUT - {pingToUUT}")
         im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")

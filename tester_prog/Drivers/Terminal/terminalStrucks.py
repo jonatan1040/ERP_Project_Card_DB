@@ -521,10 +521,10 @@ class icd_strucks:
             "mta_hor": 0,
             "mta_ver": 0,
             "memsCalib": 0,
-            "heading": 0,
-            "mag_X": 0,
-            "mag_Y": 0,
-            "mag_Z": 0,
+            # "heading": 0,
+            # "mag_X": 0,
+            # "mag_Y": 0,
+            # "mag_Z": 0,
             # "EbNo": 0,
             # "FreqEst": 0
         }

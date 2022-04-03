@@ -5,13 +5,13 @@ from Drivers.Terminal.terminalStrucks import *
 # importing functools for reduce()
 import functools
 
-from Tests.commFunctions import get_params_file
+from Tests.commFunctions import get_params_path
 
 
 class TxFreqMsg:
     def __init__(self, strFormat='=BBxd', Freq=29000):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = get_params_file()["cells"][0]["general_parameters"]["unit_ip"]  # Host IP
+        self.udp_host = get_params_path()["ips"]["unit_ip"]  # Host IP
         self.udp_port = 8888            # specified port to connect
         self.strformat = strFormat      # for setTxFreqMsg struct
         self.freq = Freq # Freq=29000 -- > 2900000000

@@ -12,7 +12,7 @@ from Drivers.Terminal.SendDataMsg import *
 
 class ReceiveData:
     def __init__(self):
-        from Tests.commFunctions import get_params_file
+        from Tests.commFunctions import get_params_path
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
@@ -25,8 +25,8 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        self.parameters = get_params_file()
-        self.udp_host = self.parameters["cells"][0]["general_parameters"]["unit_ip"]  # Host IP
+        self.parameters = get_params_path()
+        self.udp_host = self.parameters["ips"]["unit_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
 
     def bind_all(self):
