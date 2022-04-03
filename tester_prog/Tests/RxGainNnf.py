@@ -36,7 +36,7 @@ class rx_gain_nf(allInitDefinitions):
         self.status = []
         self.id_general = id_general
         super().__init__()
-        checkWifi()
+        # checkWifi()
         # connectToHubWifi()
         self.rcvD.send_receive_order()
         self.rcvDH.send_receive_order()

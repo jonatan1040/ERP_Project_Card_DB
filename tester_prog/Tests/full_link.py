@@ -152,7 +152,7 @@ class full_link(allInitDefinitions):
         self.deb_i = 0
         self.ws9.append(["", "full link test"])
         # connect to both wifi-s: terminal and hub
-        checkWifi()
+        # checkWifi()
         # connectToHubWifi()
         time.sleep(3)
 
@@ -1134,7 +1134,7 @@ class full_link(allInitDefinitions):
         time.sleep(90)
         if self.prodType == "Ku":
             time.sleep(30)
-        checkWifi()
+        # checkWifi()
         # connectToHubWifi()
         self.rcvD.send_receive_order()
         time.sleep(15)
