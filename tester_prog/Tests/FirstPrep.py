@@ -326,7 +326,7 @@ class firstPrep(allInitDefinitions):
             im.logger.log(logging.INFO, f"connecting dynamic unit back to AC...")
             ctrl_relay()
             time.sleep(10)
-            checkWifi()
+            # checkWifi()
             # im.logger.log(logging.INFO, "Please plug unit to AC adapter and press a key")
             # tkinter.messagebox.showinfo("Alert message",
             #                             "Please plug unit (if battery exist) to AC adapter and press a key")
@@ -575,7 +575,7 @@ class firstPrep(allInitDefinitions):
         # connect to unit wifi:
         print("Try to connect to terminal wifi")
         im.logger.log(logging.INFO, "Try to connect to terminal wifi")
-        checkWifi()
+        # checkWifi()
         print("Terminal wifi network connected")
         im.logger.log(logging.INFO, "Terminal wifi network connected")
         # self.ws1.append(["time reboot finished", datetime.now()])
