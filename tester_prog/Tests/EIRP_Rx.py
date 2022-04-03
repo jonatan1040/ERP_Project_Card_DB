@@ -35,7 +35,7 @@ class eirp_rx(allInitDefinitions):
         self.status = []
         self.id_general = idGeneral
         super().__init__()
-        checkWifi()
+        # checkWifi()
         # connectToHubWifi()
 
     # read i, q

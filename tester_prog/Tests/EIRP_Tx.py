@@ -71,7 +71,7 @@ class eirp_tx(allInitDefinitions):
             self.get_sa_result()
 
     def check_pointing(self):
-        checkWifi()
+        # checkWifi()
         self.isEirp = False
         freqList = self.freq_s
         if self.prodType == "Ka":
@@ -356,7 +356,7 @@ class eirp_tx(allInitDefinitions):
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
 
-        checkWifi()
+        # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
 

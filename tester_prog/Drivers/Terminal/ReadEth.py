@@ -33,7 +33,7 @@ class ReceiveHubData:
         try:
             self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
         except:
-            checkWifi()
+            # checkWifi()
             self.send_receive_order()
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
@@ -47,7 +47,7 @@ class ReceiveHubData:
         try:
             self.sock.sendto(bytearray(self.Buf), (self.udp_hub_host, self.udp_hub_port))
         except:
-            checkWifi()
+            # checkWifi()
             self.send_receive_order()
 
     def send_the_message(self, msgName, msgStruct):

@@ -49,7 +49,7 @@ class p1db(allInitDefinitions):
         self.all_tpc = []
         self.status = []
         self.p1db_pout = []
-        checkWifi()
+        # checkWifi()
 
         self.mybb60csa = bb60c_scpi()
         super().__init__()
@@ -326,7 +326,7 @@ class p1db(allInitDefinitions):
                                 im.logger.log(logging.INFO,
                                               "dynamic - coudn't read rf anoki detector, check Terminal version...")
                                 print("dynamic - coudn't read rf anoki detector, check Terminal version...")
-                                checkWifi()
+                                # checkWifi()
                                 break
                     else: # for static only !!
                         while self.rf_det == 0.222:
@@ -335,7 +335,7 @@ class p1db(allInitDefinitions):
                             if rfDet_index > 2:
                                 im.logger.log(logging.INFO, "static - coudn't read rf detector, check Terminal version...")
                                 print("static - coudn't read rf detector, check Terminal version...")
-                                checkWifi()
+                                # checkWifi()
                                 break
 
                     # measure Pout:
