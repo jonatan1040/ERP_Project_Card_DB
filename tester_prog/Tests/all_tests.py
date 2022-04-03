@@ -28,6 +28,7 @@ class all_tests():
         col_name1 = "jabil_system_tester_review"
         self.mycol1 = mydb[col_name1]
 
+
     # ==============================
     #       General
     # ==============================
@@ -257,7 +258,7 @@ class all_tests():
                 "N": f"NHISKY_{testerName.upper()}",
                 "P": "PFinal FVT",
                 "T": "",
-                "Test_Date_start": datetime.now().strftime('%Y-%m-%d %H-%M-%S'),
+                "Test_Date_start": datetime.now().strftime('%Y-%m-%d %H:%M:%S'),
                 "Test_Date_end": "",
                 "MSW": "",
                 "MHW": "",
@@ -369,7 +370,7 @@ class all_tests():
 
         if self.isjabil.get():
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
-            newvalues = {"$set": {"Test_Date_end": datetime.now().strftime('%Y-%m-%d %H-%M-%S')}}
+            newvalues = {"$set": {"Test_Date_end": datetime.now().strftime('%Y-%m-%d %H:%M:%S')}}
             self.mycol1.update_one(myquery, newvalues)
             newvalues = {"$set": {"MSW": f"d0.9.7"}}
             self.mycol1.update_one(myquery, newvalues)
