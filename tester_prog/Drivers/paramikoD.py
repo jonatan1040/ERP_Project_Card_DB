@@ -2,9 +2,9 @@
 import paramiko
 import time
 
-from Tests.commFunctions import get_params_file
+from Tests.commFunctions import get_params_path
 
-host = get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
+host = get_params_path()["ips"]["unit_ip"]
 port = 22
 username = "root"
 password = "root"

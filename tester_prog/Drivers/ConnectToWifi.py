@@ -122,9 +122,9 @@ class Wifi_Connection:
             profile = Profile()
             profile.ssid = self.hub_net_name  # 'debugRF'
             profile.auth = const.AUTH_ALG_OPEN
-            # profile.akm.append(const.AKM_TYPE_WPA2PSK)
+            profile.akm.append(const.AKM_TYPE_WPA2PSK)
             profile.cipher = const.CIPHER_TYPE_CCMP
-            profile.key = ''  # open
+            profile.key = 'admin123'  # open
 
             self.iface.remove_all_network_profiles()
             tmp_profile = self.iface.add_network_profile(profile)

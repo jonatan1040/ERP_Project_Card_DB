@@ -5,7 +5,7 @@ import telnetlib
 import string
 import threading
 
-from Tests.commFunctions import get_params_file
+from Tests.commFunctions import get_params_path
 
 
 class SSH_Terminal:
@@ -567,5 +567,5 @@ if __name__ == "__main__":
     A = VM(proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
     A.Reset_VM()
 
-    STA = SSH_Terminal(hostname = get_params_file()["cells"][0]["general_parameters"]["unit_ip"], username = 'root', password = 'root', proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
+    STA = SSH_Terminal(hostname = get_params_path()["ips"]["unit_ip"], username = 'root', password = 'root', proxy = '192.168.192.130', usernameProxy = 'tester', passwordProxy = 'root')
 

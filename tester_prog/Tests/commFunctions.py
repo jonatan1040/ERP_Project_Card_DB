@@ -53,8 +53,8 @@ def set_sm():
     sm = Send_Data()
 
 
-# sdm = Send_The_Data()  # get_params_file()["cells"][0]["general_parameters"]["unit_ip"]
-# sdmhub = Send_The_Data(get_params_file()["cells"][0]["general_parameters"]["hub_ip"])
+# sdm = Send_The_Data()  # get_params_path()["ips"]["unit_ip"]
+# sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
 # sm = Send_Data()
 
 p1db_tpc_result_for_tx_cal = []
@@ -280,7 +280,7 @@ def checkWifi():
     global times_trying
     # import pdb
     # pdb.set_trace()
-    uut_ip = params_file["cells"][0]["general_parameters"]["unit_wifi_ip"]
+    uut_ip = get_params_path()["ips"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
         if a == -1:
@@ -1213,7 +1213,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 if __name__ == "__main__":
     # connectToHubWifi()
     # ping = -100
-    # ping = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["unit_ip"], 5)
+    # ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
     # print(ping)
     # turn_tx_on()
     # send_reboot()
@@ -1238,7 +1238,8 @@ if __name__ == "__main__":
     print("Done")
 
 if __name__ == '__main__':
-    checkWifi()
+    # checkWifi()
+    turn_tx_on()
     # ctrl_relay(chNum=1, openOclose=2)
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)

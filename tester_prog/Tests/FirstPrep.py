@@ -224,7 +224,7 @@ class firstPrep(allInitDefinitions):
 
     def sendReboot(self):
 
-        unit_ip = self.parameters["cells"][0]["general_parameters"]["unit_ip"]
+        unit_ip = get_params_path()["ips"]["unit_ip"]
 
         A = ViMach(usernameProxy='tester', passwordProxy='root')
         A.Reset_VM()
@@ -581,12 +581,12 @@ class firstPrep(allInitDefinitions):
         # self.ws1.append(["time reboot finished", datetime.now()])
         round_ping = -1
         round_ping_eth = -1
-        ping = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+        ping = CheckPingAllAngles(get_params_path()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
         if ping != -1:
             round_ping = round(ping * 1000, 5)
         self.ws1.append(["", round_ping, "msec"])
-        ping_eth = CheckPingAllAngles(self.parameters["cells"][0]["general_parameters"]["unit_ip"], 5)  # returns -1 if no ping
+        ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingEthStatus"])
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
@@ -744,7 +744,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "finished waiting.")
         self.stop_thread = True
 
-        pic_regs_from_params = get_params_file()["cells"][0]["general_parameters"]["pic_regs_info"]
+        pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
         if pic_regs_from_params['sw_ver'] == self.unitVer_Adr0:
             self.status.append(self.unitVer_Adr0)
