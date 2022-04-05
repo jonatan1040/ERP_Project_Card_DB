@@ -41,7 +41,7 @@ SET_FN_PLL_CALIB = 182;
 SET_LO_CALIB = 183;
 GET_ANOKI_PWR = 184;
 GET_ANOKI_TEMP = 185;
-READ_BUNDEL_VERSION = 61
+GET_VER_STATUS = 61
 #------------END OF OPCODE------------------
 
 #---------MODEM TYPES-----------------------

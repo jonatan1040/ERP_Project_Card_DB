@@ -17,8 +17,8 @@ class Wifi_Connection:
         self.iface = ''
         self.parameters = get_params_path()
 
-        self.pc_wifi = self.parameters["wifi_devices"]["hub_device_name"]
-        self.usb_device_wifi = self.parameters["wifi_devices"]["terminal_device_name"]
+        self.pc_wifi = self.parameters["wifi_devices"]["hub_device_name"] # 'TP-Link Wireless'
+        self.usb_device_wifi = self.parameters["wifi_devices"]["terminal_device_name"] # 'Realtek'
 
     def find_ifaces(self):
         #print(f"there are {len(self.wifi.interfaces())} wifi interfaces")
@@ -69,9 +69,9 @@ class Wifi_Connection:
             profile = Profile()
             profile.ssid = self.unit_net_name  # 'Hisky_Static_Terminal_2'
             profile.auth = const.AUTH_ALG_OPEN
-            # profile.akm.append(const.AKM_TYPE_WPA2PSK)
+            profile.akm.append(const.AKM_TYPE_WPA2PSK)
             profile.cipher = const.CIPHER_TYPE_CCMP
-            profile.key = ''  # 'admin123'
+            profile.key = 'admin123'  # 'admin123'
 
             self.iface.remove_all_network_profiles()
             tmp_profile = self.iface.add_network_profile(profile)
@@ -145,7 +145,7 @@ if __name__=="__main__":
     myWifi = Wifi_Connection()
 
     try:
-        net = myWifi.wifi_connect_to_terminal("29200100000081")
+        net = myWifi.wifi_connect_to_terminal("29300000000075")
     except AssertionError:
         print("AssertionError")
        # net = myWifi.wifi_connect_to_terminal()

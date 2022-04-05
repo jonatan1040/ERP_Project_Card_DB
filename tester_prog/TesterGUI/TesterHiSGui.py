@@ -141,7 +141,7 @@ class HiSkyTGui:
         self.imuGps = tk.IntVar()
         Test2check = tk.Checkbutton(self.testsFrame, text="IMU test"
                                     , variable=self.imuGps)
-        Test2check.select()
+        # Test2check.select()
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.imuGpsStatus = tk.StringVar()
@@ -153,7 +153,7 @@ class HiSkyTGui:
         self.TcxoCal = tk.IntVar()
         Test3check = tk.Checkbutton(self.testsFrame, text="TCXO calibration test"
                                     , variable=self.TcxoCal)
-        Test3check.select()
+        # Test3check.select()
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TcxoCalStatus = tk.StringVar()
@@ -165,7 +165,7 @@ class HiSkyTGui:
         self.EirpTx = tk.IntVar()
         Test4check = tk.Checkbutton(self.testsFrame, text="EIRP Tx test"
                                     , variable=self.EirpTx)
-        Test4check.select()
+        # Test4check.select()
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpTxtatus = tk.StringVar()
@@ -177,7 +177,7 @@ class HiSkyTGui:
         self.p1dB = tk.IntVar()
         Test5check = tk.Checkbutton(self.testsFrame, text="p1dB test"
                                     , variable=self.p1dB)
-        Test5check.select()
+        # Test5check.select()
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
@@ -189,7 +189,7 @@ class HiSkyTGui:
         self.TxCal = tk.IntVar()
         Test6check = tk.Checkbutton(self.testsFrame, text="Tx Calibration test"
                                     , variable=self.TxCal)
-        Test6check.select()
+        # Test6check.select()
         Test6check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.TxCalStatus = tk.StringVar()
@@ -225,7 +225,7 @@ class HiSkyTGui:
         self.gps_fix = tk.IntVar()
         TestGpscheck = tk.Checkbutton(self.testsFrame, text="Gps fix"
                                       , variable=self.gps_fix)
-        TestGpscheck.select()
+        # TestGpscheck.select()
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
@@ -238,7 +238,7 @@ class HiSkyTGui:
         self.voltage_sweep = tk.IntVar()
         TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
                                           , variable=self.voltage_sweep)
-        TestVoltagecheck.select()
+        # TestVoltagecheck.select()
         TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.voltageSweepStatus = tk.StringVar()
@@ -468,6 +468,26 @@ class HiSkyTGui:
         self.win.destroy()
         exit()
 
+
+def stop_failed_test(self):
+    print("stoping the test (if asked - press a key)")
+    im.logger.log(logging.INFO, "Stopping the test (if asked - press a key)")
+
+    # thread that checks if stoping the test was pressed
+    self.sTT.kill()
+    self.sTT.join()
+    if not self.sTT.is_alive():
+        print('thread killed')
+        im.logger.log(logging.INFO, "thread killed")
+        self.quit_test()
+    else:
+        print('Tread is alive')
+        im.logger.log(logging.INFO, "Tread is alive")
+
+
+def quit_test(self):
+    self.win.quit()
+    exit()
 
 # ======================
 # Start GUI

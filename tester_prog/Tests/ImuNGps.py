@@ -61,19 +61,19 @@ class imuNgps(allInitDefinitions):
         try:
             for [data, addr] in self.rcvD.start_receiving():
                 self.rcvD.updateFeildsFromInputMsg()
-                if time.time() - ctime > 0.1:
-                    self.update_batstat_excel()
-                    ctime = time.time()
+                # if time.time() - ctime > 0.1:
+                self.update_batstat_excel()
+                    # ctime = time.time()
                 if self.stop_thread:
                     break
         except ValueError:
             print("trying to connect to uut again...", ValueError)
-            im.logger.log(logging.WARNING, "trying to connect to uut again...", ValueError)
+            im.logger.log(logging.WARNING, "trying to connect to uut again1...", ValueError)
             # checkWifi()
             time.sleep(0.1)
             self.rcv_the_packets()
         except:
-            im.logger.log(logging.WARNING, "trying to connect to uut again...")
+            im.logger.log(logging.WARNING, "trying to connect to uut again2...")
             # checkWifi()
             time.sleep(0.1)
             self.rcv_the_packets()

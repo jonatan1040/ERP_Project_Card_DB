@@ -138,51 +138,46 @@ class IcdMtUda:
     def decode_target_date(data: bytes):
         header = IcdMtUda.decode_header(data[:3])
         logging.info(f"Received Header {header}")
-        match header[1]:
-            case IcdMtUda.TX_MSG_CONNECTION_STT:
-                logging.info("Received CONNECTION_STT")
-                return IcdMtUda.decode_con_status_message(data)
-            case IcdMtUda.TX_MSG_LOGIN_STATUS:
-                return None
-            case IcdMtUda.TX_MSG_SELF_ADVERTISE:
-                return None
-            case IcdMtUda.TX_MSG_CONNECTION_STT:
-                return None
-            case IcdMtUda.TX_MSG_TERM_CONF_REPORT:
-                return None
-            case IcdMtUda.TX_MSG_GPS_CONF_RESP:
-                return None
-            case IcdMtUda.TX_MSG_TERMINAL_LOG_RESP:
-                return None
-            case IcdMtUda.TX_MSG_TERM_STT_REPORT:
-                return None
-            case IcdMtUda.TX_MSG_UNUSED:
-                return None
-            case IcdMtUda.TX_MSG_LOG_FILE_STREAM_RESP:
-                return None
-            case IcdMtUda.TX_MSG_ACTIVATE_PLAN_ACK:
-                return None
-            case IcdMtUda.TX_MSG_PLAN_STATUS_REPORT:
-                return None
-            case IcdMtUda.TX_MSG_SWU_MODE_ACK:
-                return IcdMtUda.decode_swu_mode_ack_message(data)
-            case IcdMtUda.TX_MSG_SERVICE_ACTIVITY_REPORT:
-                return None
-            case IcdMtUda.TX_MSG_FILE_PKT:
-                return None
-            case IcdMtUda.TX_MSG_MANUAL_BEAM_CONFG_RESP:
-                return None
-            case IcdMtUda.TX_MSG_TERM_STAT_RES:
-                return None
-            case IcdMtUda.TX_MSG_UDP_SERVICE_STAT_RESP:
-                return None
-            case IcdMtUda.TX_MSG_TRUST_GPS_SPEED_RESP:
-                return None
+        if header[1] ==IcdMtUda.TX_MSG_CONNECTION_STT:
+            logging.info("Received CONNECTION_STT")
+            return IcdMtUda.decode_con_status_message(data)
+        elif header[1] ==IcdMtUda.TX_MSG_LOGIN_STATUS:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_SELF_ADVERTISE:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_CONNECTION_STT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_TERM_CONF_REPORT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_GPS_CONF_RESP:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_TERMINAL_LOG_RESP:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_TERM_STT_REPORT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_UNUSED:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_LOG_FILE_STREAM_RESP:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_ACTIVATE_PLAN_ACK:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_PLAN_STATUS_REPORT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_SWU_MODE_ACK:
+            return IcdMtUda.decode_swu_mode_ack_message(data)
+        elif header[1] ==IcdMtUda.TX_MSG_SERVICE_ACTIVITY_REPORT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_FILE_PKT:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_MANUAL_BEAM_CONFG_RESP:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_TERM_STAT_RES:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_UDP_SERVICE_STAT_RESP:
+            return None
+        elif header[1] ==IcdMtUda.TX_MSG_TRUST_GPS_SPEED_RESP:
+            return None
         raise Exception('Unsupported opcode')
-
-
-
-
 
 
 if __name__ == '__main__':

@@ -56,7 +56,7 @@ class gpsfix(allInitDefinitions):
             time.sleep(0.1)
             self.rcv_the_packets()
         except:
-            im.logger.log(logging.WARNING, "trying to connect to uut again...")
+            im.logger.log(logging.WARNING, "trying to connect to uut again2...")
             # checkWifi()
             time.sleep(0.1)
             self.rcv_the_packets()
@@ -163,7 +163,8 @@ class gpsfix(allInitDefinitions):
                 self.gpsFixLabl.config(bg="tomato")
                 self.ws2.append(["", "test status is Fail:"])
                 self.ws2.append(self.status)
-                gps_status_dict["final_result"] = "fail"
+                gps_status_dict["final_result"] = "Fail"
+
             else:
                 self.GpsfixStatus.set("Pass")
                 self.gpsFixLabl.config(bg="pale green")

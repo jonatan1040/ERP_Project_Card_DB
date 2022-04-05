@@ -46,7 +46,7 @@ class icd_strucks:
             "tpcToMB": '=Biiiiiiiiiiiiiiiiiiiiiffffffffff',
             "dynSoftRegMsg": "=BBH",
             "set_tpc_point": "=BBB",
-            "bundelVersion": "BBB"
+            "get_ver_status": "=BBI"
         }
 
         # old units structs-------------------------------------------------
@@ -521,10 +521,10 @@ class icd_strucks:
             "mta_hor": 0,
             "mta_ver": 0,
             "memsCalib": 0,
-            # "heading": 0,
-            # "mag_X": 0,
-            # "mag_Y": 0,
-            # "mag_Z": 0,
+            "heading": 0,
+            "mag_X": 0,
+            "mag_Y": 0,
+            "mag_Z": 0,
             # "EbNo": 0,
             # "FreqEst": 0
         }
@@ -624,12 +624,12 @@ class icd_strucks:
             "data": 0x1  # 0x0 is ON, 0x1 is OFF
         }
 
-        ##--------------------Get Version CMD----------------
-        self.bundelVersion = {
-            "opcode": self.iCD.READ_BUNDEL_VERSION,  #
-            "cmd": self.iCD.SPI_READ,
-            "addr": 0x3D,
-            "data": 0  # 0 to read the ARM/bundel version
-        }
         # -----------------------------------------------------------------------
 
+        self.get_ver_status = {
+            "opcode": self.iCD.GET_VER_STATUS,  # “Get version status – Opcode 61 (0x3D)
+            "data": 0
+
+            # -----------------------------------------------------------------------
+
+        }

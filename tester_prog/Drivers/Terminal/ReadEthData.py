@@ -13,6 +13,7 @@ from Drivers.Terminal.SendDataMsg import *
 class ReceiveData:
     def __init__(self):
         from Tests.commFunctions import get_params_path
+        self.rcvD = ReceiveData()
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
@@ -48,9 +49,29 @@ class ReceiveData:
             # checkWifi()
             self.send_receive_order()
 
+    def send_get_version(self, demandOpcodeNum=0x3d):
+        self.myDatB = DataBufBuilder("get_ver_status", self.all_strck.get_ver_status)
+        self.all_strck.get_ver_status["get_ver_status"] = demandOpcodeNum
+        self.Buf = self.myDatB.build_data_buffer()
+        logging.info(self.Buf)
+        try:
+            self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
+        except:
+            self.send_get_version()
+
+    def rcv_the_packets(self):
+        FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
+        # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
+        print("receiving ...")
+        for [data, addr] in rcvD.start_receiving():
+            logging.debug(f"data {data} addr {addr}")
+            print(f"data {data} addr {addr}")
+            logging.info(f"{data[0]}")
+            rcvD.updateFeildsFromInputMsg()
+
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import BufBuilder,checkWifi
-        self.udp_hub_host = self.parameters["cells"][0]["general_parameters"]["hub_ip"]  # Host IP
+        self.udp_hub_host = self.parameters["ips"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -140,6 +161,13 @@ class ReceiveData:
 
         elif self.data[0] == 43:
             logging.info(f"inputThroughputMsg length is {len(self.data)}")
+
+        elif self.data[0] == 61:
+            logging.info(f"software_version length is {len(self.data)}")
+            x = self.data.decode()
+            software_version = ''.join(c for c in x if c in '0123456789')
+            self.all_strck.get_ver_status["data"] = software_version
+            print(f"software_version:{software_version}")
 
         elif self.data[0] == 80:
             logging.info(f"ad9364OpRepMsg length is {len(self.data)}")
@@ -383,10 +411,11 @@ class ReceiveData:
                 "dummy9": params_var[29],
                 "dummy10": params_var[30],
                 "dummy11": params_var[31],
-                "dummy12": params_var[32]
+                "dummy12": params_var[32],
+                "dummy13": params_var[33]
             }
             logging.info(self.all_strck.dynPointParamMsg)
-            # print(self.all_strck.dynPointParamMsg)
+            print(self.all_strck.dynPointParamMsg)
 
         elif self.data[0] == 209:
             logging.info(f"iotRxAdmv4420RegRepMsg length is {len(self.data)}")
@@ -447,19 +476,6 @@ class ReceiveData:
         elif self.data[0] == 230:
             logging.info(f"modemToHubReportMsg length is {len(self.data)}")
 
-        # elif self.data[0] == 61:
-        #     print(f"bundelVersion length is {len(self.data)}")
-        #     params_var = unpack(self.strFormats["bundelVersion"], self.data)
-        #     print(params_var)
-
-        elif self.data[0] == 61:
-            logging.info(f"bundelVersion length is {len(self.data)}")
-            params_var = unpack(self.strFormats["bundelVersion"], self.data)
-            self.all_strck.bundelVersion = {
-                "data": params_var
-            }
-            logging.info(self.all_strck.bundelVersion)
-
         # except struct.error:
         #     print(self.data)
         #     tkinter.messagebox.showerror(title="Automation",
@@ -470,103 +486,109 @@ class ReceiveData:
         #     tkinter.messagebox.showwarning(title="Automation warning", message="change version !")
 
 
-# class for_main:
+class for_main:
 #     #------------------------------------------------
 #     #-----From Here will be in main :
 #     # all wanted structs will be available by demand.
 #     #------------------------------------------------
-#     import pathlib
-#     from Tests.commFunctions import get_base_dir, get_params_path
-#     my_date = datetime.now().date()
-#     t = time.localtime()
-#     current_time = time.strftime("%H_%M_%S", t)
-#     log = logging.getLogger('start_receiving')
-#     dt = datetime.now().strftime('%d-%m-%Y')
-#     filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['init_main'])
-#     filename = str(filename).replace('{dt}', dt)
-#     filename = pathlib.Path(filename)
-#     filename.parent.mkdir(exist_ok=True, parents=True)
-#     logging.basicConfig(filename=filename, level=logging.DEBUG)
-#
-#     def rcv_the_packets(self):
-#         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
-#         # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
-#         print("receiving ...")
-#         for [data, addr] in rcvD.start_receiving():
-#             logging.debug(f"data {data} addr {addr}")
-#             print(f"data {data} addr {addr}")
-#             logging.info(f"{data[0]}")
-#             rcvD.updateFeildsFromInputMsg()
-#
-#     def send_packets(self):
-#         time_to_wait = 4
-#         while True:
-#             print("sending ...")
-#             rcvD.send_receive_order()
-#             iCD = Drivers.Terminal.iCDs
-#             all_strck = icd_strucks()
-#             all_strck.PICReadWriteMsg["cmd"] = iCD.SPI_READ
-#             all_strck.PICReadWriteMsg["data"] = 0
-#             sdm = Send_The_Data()
-#             # sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
-#             time.sleep(2)
-#             all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
-#             all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
-#             all_strck.modemRegCommandMsg["addr"] = 15  # 14 (DEC) = 0xE (HEX)
-#             # sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
-#             time.sleep(2)
-#             all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
-#             sdm.send_the_message("dynamicAnokiPwr", all_strck.dynamicAnokiPwr)
-#             time.sleep(2)
-#             all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
-#             sdm.send_the_message("dynamicAnokiTemp", all_strck.dynamicAnokiTemp)
-#             time.sleep(2)
-#
-#
-#             all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.SPI_READ
-#             all_strck.PICReadWriteMsg["addr"] = 3
-#             sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
-#             time.sleep(time_to_wait)
+    import pathlib
+    from Tests.commFunctions import get_base_dir, get_params_path
+    my_date = datetime.now().date()
+    t = time.localtime()
+    current_time = time.strftime("%H_%M_%S", t)
+    log = logging.getLogger('start_receiving')
+    dt = datetime.now().strftime('%d-%m-%Y')
+    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['init_main'])
+    filename = str(filename).replace('{dt}', dt)
+    filename = pathlib.Path(filename)
+    filename.parent.mkdir(exist_ok=True, parents=True)
+    logging.basicConfig(filename=filename, level=logging.DEBUG)
+
+    def rcv_the_packets(self):
+        FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
+        # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
+        print("receiving ...")
+        for [data, addr] in rcvD.start_receiving():
+            logging.debug(f"data {data} addr {addr}")
+            print(f"data {data} addr {addr}")
+            logging.info(f"{data[0]}")
+            rcvD.updateFeildsFromInputMsg()
+
+    def send_packets(self):
+        time_to_wait = 4
+        while True:
+            print("sending ...")
+            rcvD.send_receive_order()
+            iCD = Drivers.Terminal.iCDs
+            all_strck = icd_strucks()
+            all_strck.PICReadWriteMsg["cmd"] = iCD.SPI_READ
+            all_strck.PICReadWriteMsg["data"] = 0
+            sdm = Send_The_Data()
+            # sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
+            time.sleep(2)
+            all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
+            all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
+            all_strck.modemRegCommandMsg["addr"] = 15  # 14 (DEC) = 0xE (HEX)
+            # sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
+            time.sleep(2)
+            all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
+            sdm.send_the_message("dynamicAnokiPwr", all_strck.dynamicAnokiPwr)
+            time.sleep(2)
+            all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+            sdm.send_the_message("dynamicAnokiTemp", all_strck.dynamicAnokiTemp)
+            time.sleep(2)
 
 
-# if __name__ == "__main__":
-#     fm = for_main()
-#     rcvD = ReceiveData()
-#     # rcvD.udp_host = "192.168.0.1"
-#     rcvD.send_receive_order()
-#     time.sleep(2)
-#
-#     send_pwr_temp = 2
-#     # 0 - send only dynamicAnokiPwr
-#     # 1 - send only dynamicAnokiTemp
-#     # 2 - send both
-#     # 3 - testing wifi
-#     # other - send while background is reading
-#
-#     # set_TPC(50)
-#     t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
-#     t1.start()
-#     t2 = threading.Thread(target=fm.send_packets, daemon=True)
-#     t2.start()
-#     from Tests.commFunctions import checkWifi
-#     if send_pwr_temp == 0:
-#         rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
-#         sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)
-#         time.sleep(1)
-#     elif send_pwr_temp == 1:
-#         rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
-#         sdm.send_the_message("dynamicAnokiTemp", rcvD.all_strck.dynamicAnokiTemp)
-#         time.sleep(1)
-#     elif send_pwr_temp == 2:
-#         print("sending")
-#         rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
-#         sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)
-#         time.sleep(3)
-#         rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
-#         sdm.send_the_message("dynamicAnokiTemp", rcvD.all_strck.dynamicAnokiTemp)
-#         time.sleep(3)
-#     elif send_pwr_temp == 3:
-#         # checkWifi()
-#
-#     time.sleep(50)
-#
+            all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.SPI_READ
+            all_strck.PICReadWriteMsg["addr"] = 3
+            sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
+            time.sleep(time_to_wait)
+
+
+if __name__ == "__main__":
+    fm = for_main()
+    rcvD = ReceiveData()
+    rcvD.udp_host = "192.168.1.5"
+    rcvD.send_receive_order(demandOpcodeNum=0x3d)
+    fm.rcv_the_packets(wait_for_optcode=61)
+
+    fm = for_main()
+    rcvD = ReceiveData()
+    # rcvD.udp_host = "192.168.0.1"
+    rcvD.send_receive_order()
+    time.sleep(2)
+
+    send_pwr_temp = 2
+    # 0 - send only dynamicAnokiPwr
+    # 1 - send only dynamicAnokiTemp
+    # 2 - send both
+    # 3 - testing wifi
+    # other - send while background is reading
+
+    # set_TPC(50)
+    t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
+    t1.start()
+    t2 = threading.Thread(target=fm.send_packets, daemon=True)
+    t2.start()
+    from Tests.commFunctions import checkWifi
+    if send_pwr_temp == 0:
+        rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
+        sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)
+        time.sleep(1)
+    elif send_pwr_temp == 1:
+        rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+        sdm.send_the_message("dynamicAnokiTemp", rcvD.all_strck.dynamicAnokiTemp)
+        time.sleep(1)
+    elif send_pwr_temp == 2:
+        print("sending")
+        rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
+        sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)
+        time.sleep(3)
+        rcvD.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+        sdm.send_the_message("dynamicAnokiTemp", rcvD.all_strck.dynamicAnokiTemp)
+        time.sleep(3)
+    elif send_pwr_temp == 3:
+        checkWifi()
+
+    time.sleep(50)
+
