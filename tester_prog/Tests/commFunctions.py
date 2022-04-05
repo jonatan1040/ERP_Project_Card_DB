@@ -45,7 +45,7 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data(get_params_file()["cells"][0]["general_parameters"]["hub_ip"])
+    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
 
 
 def set_sm():
@@ -225,6 +225,8 @@ def ipus_all():
 
 def turn_ps_on(onoff=1):
     my_ps = PowerSuplyGPD()
+    my_ps.send_cmd(f"VSET3:0")
+    my_ps.send_cmd(f"VSET4:0")
     my_ps.send_cmd(f"VSET1:15")
     my_ps.send_cmd(f"VSET2:15")
     my_ps.send_cmd(f"ISET1:3.2")
@@ -328,7 +330,7 @@ def connectToHubWifi():
     global times_trying
     '''check wifi to the hub'''
 
-    uut_ip = get_params_file()["cells"][0]["general_parameters"]["hub_wifi_ip"]
+    uut_ip = get_params_path()["ips"]["hub_wifi_ip"]
     a = CheckPingAllAngles(uut_ip, 3)
     if a == -1:
         myWifi = Wifi_Connection()

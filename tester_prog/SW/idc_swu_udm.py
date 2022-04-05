@@ -153,30 +153,29 @@ class SwuUdmProto:
     def decode_target_date(data: bytes):
         header = SwuUdmProto.decode_header(data[:4])
         logging.info(f"Received Header {header}")
-        match header[1]:
-            case SwuUdmProto.SWU_SELF_ADVERTISE_OPCD:
-                logging.info("Received SWU_SELF_ADVERTISE_OPCD")
-                return None
-            case SwuUdmProto.CONNECTION_RSPNS:
-                logging.info("Received CONNECTION_RSPNS")
-                return SwuUdmProto.decode_con_response_message(data)
-            case SwuUdmProto.STATUS_RSPNS:
-                logging.info("Received STATUS_RSPNS")
-                return SwuUdmProto.decode_status_response_message(data)
-            case SwuUdmProto.FILE_STREAM_RSPNS:
-                logging.info("Received FILE_STREAM_RSPNS")
-                return SwuUdmProto.decode_file_transfer_response_message(data)
-            case SwuUdmProto.PCKT_TRNSFR_ACK:
-                logging.info("Received PCKT_TRNSFR_ACK")
-                return SwuUdmProto.decode_file_transfer_ack_message(data)
-            case SwuUdmProto.FILE_STREAM_END_RSPNS:
-                logging.info("Received FILE_STREAM_END_RSPNS")
-                return header
-            case SwuUdmProto.RESTARTING_UPDATE_PROC:
-                return None
-            case SwuUdmProto.TERMINAL_REBOOT_RSPNS:
-                logging.info("Received TERMINAL_REBOOT_RSPNS")
-                return header
-            case SwuUdmProto.LOG_STREAM_RESPONSE:
-                return None
+        if header[1] ==SwuUdmProto.SWU_SELF_ADVERTISE_OPCD:
+            logging.info("Received SWU_SELF_ADVERTISE_OPCD")
+            return None
+        elif header[1] ==SwuUdmProto.CONNECTION_RSPNS:
+            logging.info("Received CONNECTION_RSPNS")
+            return SwuUdmProto.decode_con_response_message(data)
+        elif header[1] ==SwuUdmProto.STATUS_RSPNS:
+            logging.info("Received STATUS_RSPNS")
+            return SwuUdmProto.decode_status_response_message(data)
+        elif header[1] ==SwuUdmProto.FILE_STREAM_RSPNS:
+            logging.info("Received FILE_STREAM_RSPNS")
+            return SwuUdmProto.decode_file_transfer_response_message(data)
+        elif header[1] ==SwuUdmProto.PCKT_TRNSFR_ACK:
+            logging.info("Received PCKT_TRNSFR_ACK")
+            return SwuUdmProto.decode_file_transfer_ack_message(data)
+        elif header[1] ==SwuUdmProto.FILE_STREAM_END_RSPNS:
+            logging.info("Received FILE_STREAM_END_RSPNS")
+            return header
+        elif header[1] ==SwuUdmProto.RESTARTING_UPDATE_PROC:
+            return None
+        elif header[1] ==SwuUdmProto.TERMINAL_REBOOT_RSPNS:
+            logging.info("Received TERMINAL_REBOOT_RSPNS")
+            return header
+        elif header[1] ==SwuUdmProto.LOG_STREAM_RESPONSE:
+            return None
         raise Exception('Unsupported opcode')

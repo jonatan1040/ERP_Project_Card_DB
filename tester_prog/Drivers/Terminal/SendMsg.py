@@ -1,14 +1,16 @@
 import socket
 import time
+
+
 from Drivers.Terminal.terminalStrucks import *
 from Drivers.Terminal.buildBuf import *
 
 
 class Send_Data:
     def __init__(self, host_ip=None):
-        from Tests.commFunctions import get_params_file
+        from Tests.commFunctions import get_params_path
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = host_ip or get_params_file()["cells"][0]["general_parameters"]["hub_ip"]
+        self.udp_host = host_ip or get_params_path()["ips"]["hub_ip"]
         self.udp_port = 8888  # specified port to connect
         all_strck = icd_strucks()
         all_strck.setRxFreqMsg["rxFreq"] = 1400 * 1000000

@@ -1,6 +1,6 @@
 # import logging
 from configparser import ConfigParser
-from Tests.commFunctions import get_params_file, get_params_path
+from Tests.commFunctions import  get_params_path
 
 
 class Configuration:
@@ -9,7 +9,7 @@ class Configuration:
         self.config = ConfigParser()
         # self.config.read(config_file)
         try:
-            self.target_ip_addr = get_params_file()['cells'][0]['general_parameters']['unit_ip']
+            self.target_ip_addr = get_params_path()["ips"]["unit_ip"]
             # self.target_ip_addr = self.config.get('general_params','target_ip_addr')
         except Exception as e:
             raise Exception(f'Cant find target_ip_addr in DB')

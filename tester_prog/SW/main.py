@@ -5,11 +5,16 @@ import threading
 import math
 import json
 
-from icd_mt_uda import IcdMtUda
-from idc_swu_udm import SwuUdmProto
-from target_state import Target, Target_state
-from fileop import DownloadFileOp
-from configuration import Configuration
+# from icd_mt_uda import IcdMtUda
+# from idc_swu_udm import SwuUdmProto
+# from target_state import Target, Target_state
+# from fileop import DownloadFileOp
+# from configuration import Configuration
+from SW.configuration import Configuration
+from SW.fileop import DownloadFileOp
+from SW.icd_mt_uda import IcdMtUda
+from SW.idc_swu_udm import SwuUdmProto
+from SW.target_state import Target, Target_state
 
 comm_end = False
 ka_printout = False
@@ -41,6 +46,7 @@ def thread_status_function(name):
 
 
 if __name__ == '__main__':
+# def burn_sw_version():
     try:
         conf = Configuration()
     except Exception as e:

@@ -18,8 +18,12 @@ class VoltageSweepTest(allInitDefinitions):
 
     def test_in_range(self, product_type="Ku", min_voltage=12, max_voltage=24):
         im.logger.log(logging.INFO, "starting voltage sweep test...")
-        self.my_ps.send_cmd(f"VSET1:25")
+        # self.my_ps.send_cmd(f"VSET3:0")
+        # self.my_ps.send_cmd(f"VSET4:0")
+        self.my_ps.send_cmd(f"VSET1:15")
+        # self.my_ps.send_cmd(f"VSET2:15")
         self.my_ps.send_cmd("OUT1")
+        # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
         for v in range(min_voltage, max_voltage + 1):
             self.my_ps.send_cmd(f"VSET1:{v}")

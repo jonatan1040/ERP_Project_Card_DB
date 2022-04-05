@@ -11,7 +11,7 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial(get_params_path()['com_ports']['step_engine'], baudrate=115200, timeout=None)
+            self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
@@ -253,10 +253,10 @@ class MyStepEngine():
 
 
 def main():
-    my_eng = MyStepEngine("azimuth")  # azimuth elevation need to have 5 degrees up
+    my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
     my_eng.check_communication()
     # my_eng.set_speed("0")
-    my_eng.rotate_absolute("0")
+    my_eng.rotate_absolute("-30")
     time.sleep(1)
     # my_eng.rotate_absolute("50")
     # my_eng.change_engine_type()

@@ -166,10 +166,10 @@ class full_link(allInitDefinitions):
         im.logger.log(logging.DEBUG, f"pingToUUT - {pingToUUT}")
         logging.info(f"pingToUUT - {pingToUUT}")
 
-        pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+        pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check HUB wifi and press ENTER...")
-            pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+            pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
             time.sleep(0.5)
 
         print(f"pingToHUB - {pingToHUB}")
@@ -421,10 +421,10 @@ class full_link(allInitDefinitions):
         # connectToHubWifi()
         time.sleep(1)
         dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
-        pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+        pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
             # connectToHubWifi()
-            pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+            pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
             self.config_hub()
 
         print(f"pingToHUB - {pingToHUB}")
@@ -546,10 +546,10 @@ class full_link(allInitDefinitions):
         time.sleep(1)
         dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
         turn_tx_on()
-        pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+        pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
             # connectToHubWifi()
-            pingToHUB = CheckPingAllAngles(get_params_file()["cells"][0]["general_parameters"]["hub_ip"], 5)
+            pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
 
         print(f"pingToHUB - {pingToHUB}")
         im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
@@ -1602,7 +1602,7 @@ class full_link(allInitDefinitions):
         print("terminal part: ")
         #checkWifi()
         self.stop_terminal_thread = False
-        print(f"ping - {CheckPingAllAngles(get_params_file()['cells'][0]['general_parameters']['unit_ip'], 5)}")
+        print(f"ping - {CheckPingAllAngles(get_params_path()['ips']['unit_ip'], 5)}")
         time.sleep(1)
         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         t1.start()
@@ -1618,7 +1618,7 @@ class full_link(allInitDefinitions):
         print("hub part: ")
         #connectToHubWifi()
         self.stop_hub_thread = False
-        print(f"ping - {CheckPingAllAngles(get_params_file()['cells'][0]['general_parameters']['hub_ip'], 5)}")
+        print(f"ping - {CheckPingAllAngles(get_params_path()['ips']['hub_ip'], 5)}")
         time.sleep(1)
         t3 = threading.Thread(target=self.rcv_the_packets_hub)
         t3.start()
