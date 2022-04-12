@@ -24,7 +24,7 @@ class ReceiveHubData:
 
     def send_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import get_params_path,checkWifi
-        self.udp_host = get_params_path()["ips"]["hub_ip"]  # Host IP
+        self.udp_host = get_params_path()['ips']['hub_ip']  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -39,7 +39,7 @@ class ReceiveHubData:
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import get_params_path,BufBuilder,checkWifi
-        self.udp_hub_host = get_params_path()["ips"]["hub_ip"]  # Host IP
+        self.udp_hub_host = get_params_path()['ips']['hub_ip']  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -54,8 +54,11 @@ class ReceiveHubData:
     def send_the_message(self, msgName, msgStruct):
         self.myDatB.msgStruct = msgStruct
         self.myDatB.struct_name = msgName
+        print(f"readeth self.myDatB.msgStruct: {self.myDatB.msgStruct}")
+        print(f"readeth self.myDatB.struct_name: {self.myDatB.struct_name}")
         self.Buf = self.myDatB.build_data_buffer()
         logging.info(self.Buf)
+        print(f"readeth self.Buf: {self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def start_receiving(self):
@@ -509,14 +512,14 @@ class for_main:
             time.sleep(time_to_wait)
 
 
-if __name__ == "__main__":
-    fm = for_main()
-    rcvD = ReceiveHubData()
-    rcvD.send_hub_receive_order()
-    rcvD.send_receive_order()
-
-    t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
-    t1.start()
-    t2 = threading.Thread(target=fm.send_packets, daemon=True)
-    t2.start()
-    time.sleep(3)
+# if __name__ == "__main__":
+#     fm = for_main()
+#     rcvD = ReceiveHubData()
+#     rcvD.send_hub_receive_order()
+#     rcvD.send_receive_order()
+#
+#     t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
+#     t1.start()
+#     t2 = threading.Thread(target=fm.send_packets, daemon=True)
+#     t2.start()
+#     time.sleep(3)

@@ -32,7 +32,7 @@ class icd_strucks:
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
             "gpsGgaMsg": '=BBBdcdcd',
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
-            "dynPointParamMsg": '=BffffffBdcdcdffffBfffBiiiiiiiiiiiifffffff',
+            "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',
             "PointAntStruct_mvp": '=BffffffbffBfiii',
             "ad9364OpRepMsg": '=cBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBffffffffffffiiBBBdddBBBBBBBBBBBBBBBBBBBBBffdddBBBBBBBBBBfffIBB',
@@ -46,7 +46,9 @@ class icd_strucks:
             "tpcToMB": '=Biiiiiiiiiiiiiiiiiiiiiffffffffff',
             "dynSoftRegMsg": "=BBH",
             "set_tpc_point": "=BBB",
-            "get_ver_status": "=BBI"
+            "get_ver_status": "=BB",
+            "polygon_update_search": '=Bi',
+            "write_enable_status": '=Bi'
         }
 
         # old units structs-------------------------------------------------
@@ -439,29 +441,26 @@ class icd_strucks:
             "angVer": 0,
             "angEl": 0,
             "angAz": 0,
-            # ===================================================
+            # # ===================================================
             "trackStat": 0,
             "rssiAzOff": 0,
             "rssiElOff": 0,
             "northYawOff": 0,
             "record_cmd": 0,  # 0=nop 1=start recording 2=stop recording
-            "dummy1": 0,
-            "dummy2": 0,
-            "dummy3": 0,
-            "dummy4": 0,
-            "dummy5": 0,
-            "dummy6": 0,
-            "dummy7": 0,
-            "dummy8": 0,
-            "dummy9": 0,
-            "dummy10": 0,
-            "dummy11": 0,
-            "dummy12": 0,
-            "imuSens": 0,
-            "imu_heading": 0,
-            "mag_value_x": 0,
-            "mag_value_y": 0,
-            "mag_value_z": 0
+            "MOTION_SENSOR_acc_0": 0,
+            "MOTION_SENSOR_gyr_0": 0,
+            "MOTION_SENSOR_acc_1": 0,
+            "MOTION_SENSOR_gyr_1": 0,
+            "intRoll_1": 0,
+            "intPitch_1": 0,
+            "intYaw_1": 0,
+            "Imu_heading": 0,
+            "Mag_value_x": 0,
+            "Mag_value_y": 0,
+            "Mag_value_z": 0,
+            "GPS_speed": 0,
+            "Tracking_heading": 0
+
         }
 
         self.sdynPointParamMsg = {
@@ -506,8 +505,8 @@ class icd_strucks:
             "mag_X": 0,
             "mag_Y": 0,
             "mag_Z": 0,
-            "EbNo": 0,
-            "FreqEst": 0
+            # "EbNo": 0,
+            # "FreqEst": 0
         }
         self.PointAntStruct_mvp = {
             "opcode": 0,  # OPCODE 0xC9
@@ -629,6 +628,21 @@ class icd_strucks:
         self.get_ver_status = {
             "opcode": self.iCD.GET_VER_STATUS,  # “Get version status – Opcode 61 (0x3D)
             "data": 0
+
+            # -----------------------------------------------------------------------
+
+        }
+        self.polygon_update_search = {
+            "opcode": self.iCD.POLYGON_SEARCH_UPDATE,  # Polygon search update status – Opcode 55 (0x37)
+            "data": 1   # 0 is on, 1 is off.
+
+            # -----------------------------------------------------------------------
+
+        }
+
+        self.write_enable_status = {
+            "opcode": self.iCD.WRITE_ENABLE_STATUS,  # Write Enable Status – Opcode 91 (0x5B)
+            "data": 0  # 0 is enabled, 1 is disabled.
 
             # -----------------------------------------------------------------------
 

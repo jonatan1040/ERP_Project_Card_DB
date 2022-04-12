@@ -2,6 +2,7 @@ from Drivers.conSSH import *
 from Tests.all_init import *
 import tkinter.messagebox
 from ecos.create_and_compare_ecos import *
+from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
 
 class firstPrep(allInitDefinitions):
@@ -16,6 +17,9 @@ class firstPrep(allInitDefinitions):
         self.TempTest = False
         self.unitVer_Adr0 = 1
         self.stOdy_Adr1 = 1
+        self.sw_version = 0
+        self.get_pic_regs = False
+        self.get_sw_version = False
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
         self.RfTemp_Adr8 = 0
@@ -50,7 +54,10 @@ class firstPrep(allInitDefinitions):
             for [data, addr] in self.rcvD.start_receiving():
                 # logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
-                self.updatePicRegs()
+                if self.get_pic_regs:
+                    self.updatePicRegs()
+                elif self.get_sw_version:
+                    self.update_sw_version()
                 # if time.time() - ctime > 10:
                 #     self.update_batstat_excel()
                 #     ctime = time.time()
@@ -61,7 +68,6 @@ class firstPrep(allInitDefinitions):
                                          message="wrong version in SD card ! stop and start again.")
 
     def updatePicRegs(self):
-        print(f"self.rcvD.all_strck.PICReadWriteMsg['data']: {self.rcvD.all_strck.PICReadWriteMsg['data']}")
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:  # sw
             self.unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # hw
@@ -72,6 +78,15 @@ class firstPrep(allInitDefinitions):
             self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
             self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+
+    def update_sw_version(self):
+        print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
+        if self.rcvD.all_strck.get_ver_status["data"] != 0:
+            self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
+            print(f"self.sw_version5:{self.rcvD.all_strck.get_ver_status['data']}")
+            print(f"self.sw_version4:{self.sw_version}")
+            self.stop_thread = True
+            print(f"end time of thread is:{datetime.now().strftime('%H%M%S')}")
 
     def update_batstat_excel(self):
         batTemp = []
@@ -87,7 +102,6 @@ class firstPrep(allInitDefinitions):
                     raise LowpwrCurr("Current in unit with battery is too low.")
                 if batCurrent < -0.5:
                     self.pwrCntr += 1
-                    ()
                     tkinter.messagebox.showwarning(title="Automation",
                                                    message="Please check unit is properly connected to power connector.")
                 if self.hw_version != "V2":
@@ -166,37 +180,44 @@ class firstPrep(allInitDefinitions):
         while True:
             self.rcvD.send_receive_order()
             # read rf temp
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 8
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            # read SW VER
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 0
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 1
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            # read A2D pa sense in
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 2
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            # read A2D pa sense out
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 3
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
-            antPwrCtrl()
-            time.sleep(time_to_wait)
-            if self.stop_thread:
-                break
-
-
+            if self.get_pic_regs:
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 8
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                # read SW VER
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 0
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 1
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                # read A2D pa sense in
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 2
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                # read A2D pa sense out
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 3
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
+                antPwrCtrl()
+                time.sleep(time_to_wait)
+                if self.stop_thread:
+                    break
+            # read get version from terminal
+            elif self.get_sw_version:
+                self.rcvD.all_strck.get_ver_status['data'] = 0
+                self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
+                time.sleep(time_to_wait)
+                print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
+                if self.stop_thread:
+                    break
 
     # def sendReboot(self):
     #
@@ -385,7 +406,6 @@ class firstPrep(allInitDefinitions):
 
     def activate(self, fpArgs):
         print(f"fpArgs in firstprep is {fpArgs}")
-
         testType = fpArgs[1].get()
         testerName = fpArgs[2].get()
         unitSnumber = fpArgs[3].get()
@@ -398,22 +418,23 @@ class firstPrep(allInitDefinitions):
         self.me.setSerialno(unitSnumber)
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
-
+        poly_and_enable_status(self.rcvD)
         # get terminal SW version
-        self.stop_thread = False
-        t1 = threading.Thread(target=self.rcvD.rcv_the_packets)
-        t1.start()
-        t2 = threading.Thread(target=self.rcvD.send_get_version)
-        t2.start()
-        print("waiting for getting SW VERSION")
-        im.logger.log(logging.INFO, "waiting for getting SW VERSION")
-        time.sleep(self.time_to_test)  # here should wait 1 minutes
-        print("finished waiting.")
-        im.logger.log(logging.INFO, "finished waiting.")
-        self.stop_thread = True
-        self.stop_thread = False
+        # self.stop_thread = False
+        # t1 = threading.Thread(target=self.rcvD.rcv_the_packets)
+        # t1.start()
+        # t2 = threading.Thread(target=self.rcvD.send_get_version)
+        # t2.start()
+        # print("waiting for getting SW VERSION")
+        # im.logger.log(logging.INFO, "waiting for getting SW VERSION")
+        # time.sleep(self.time_to_test)  # here should wait 1 minutes
+        # print("finished waiting.")
+        # im.logger.log(logging.INFO, "finished waiting.")
+        # time.sleep(30)
+        # self.stop_thread = True
+        # self.stop_thread = False
 
-        print(f"self.all_strck.get_ver_status['data'] :{self.all_strck.get_ver_status['data']}")
+        # print(f"self.all_strck.get_ver_status['data'] :{self.all_strck.get_ver_status['data']}")
         # self.send_get_version()
         # self.rcvD.send_get_version()
         # self.rcvD.rcv_the_packets()
@@ -432,9 +453,48 @@ class firstPrep(allInitDefinitions):
         #         # if wait_for_optcode and data[0] == wait_for_optcode:
         #         #     return self.rcvD
 
+        # ping to terminal eth
+        ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
+        self.ws1.append(["", "pingEthStatus"])
+        if ping_eth != -1:
+            round_ping_eth = round(ping_eth * 1000, 5)
+        self.ws1.append(["", round_ping_eth, "msec"])
 
+        # creating mtd0 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        mtd_to_burn = "0"
+        extention_type = ".txt"
+        db = MongoConn_mtd(mtd_to_burn, extention_type)
+        db.upload_mtd_file_to_mongo()
+        db.download_mtd_file_to_mongo()
+        db.change_mtd0_file('hiskyid')
 
+        # burn mtd0 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print('mtd0 was changed and burn to terminal')
+        send_reboot()
 
+        # creating mtd1 file
+        mtd_to_burn = "1"
+        db1 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db1.upload_mtd_file_to_mongo()
+        db1.download_mtd_file_to_mongo()
+        db1.change_mtd1_file('p', 's')
+
+        # burn mtd1 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print('mtd1 was changed and burn to terminal')
+        send_reboot()
+
+        # connect wifi and ping to wifi
         print("Try to connect to terminal wifi")
         im.logger.log(logging.INFO, "Try to connect to terminal wifi")
         checkWifi()
@@ -447,12 +507,8 @@ class firstPrep(allInitDefinitions):
         if ping != -1:
             round_ping = round(ping * 1000, 5)
         self.ws1.append(["", round_ping, "msec"])
-        ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
-        self.ws1.append(["", "pingEthStatus"])
-        if ping_eth != -1:
-            round_ping_eth = round(ping_eth * 1000, 5)
-        self.ws1.append(["", round_ping_eth, "msec"])
-        # db
+
+        # save ping to db
         ping_stat_dict = {
             "date": datetime.now(),
             "_id": id_general,
@@ -464,17 +520,59 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(ping_stat_dict)
 
+        # checking NMS sw version from terminal
         self.stop_thread = False
+        print("checking SW version")
+        im.logger.log(logging.INFO, "checking SW version")
+        self.get_sw_version = True
         t1 = threading.Thread(target=self.rcv_the_packets)
         t1.start()
         t2 = threading.Thread(target=self.send_packets)
         t2.start()
+        time.sleep(10)  # here should wait 1 minutes
+        self.get_sw_version = False
+        # t1.join()
+        # t2.join()
+
+        # burnning NMS sw version to terminal
+        while get_params_path()['paths']['sw_version'] != self.sw_version:
+            from SW.burn_version_to_terminal import MongoConn
+            from SW.main import burn_sw_version
+            print('start burnning version')
+            swu_init = MongoConn()
+            swu_init.upload_terminal_version_file_to_mongo()
+            swu_init.download_terminal_version_file_to_mongo()
+            burn_sw_version()
+            # checking NMS sw version from terminal
+            self.stop_thread = False
+            print("checking SW version")
+            im.logger.log(logging.INFO, "checking SW version")
+            self.get_sw_version = True
+            t3 = threading.Thread(target=self.rcv_the_packets)
+            t3.start()
+            t4 = threading.Thread(target=self.send_packets)
+            t4.start()
+            time.sleep(10)  # here should wait 1 minutes
+            self.get_sw_version = False
+            print(f"last version install: {self.sw_version}")
+            print('finish burnning version')
+
+
+        # getting pic regs 0,1
+        self.stop_thread = False
         print("waiting for getting PICregs")
         im.logger.log(logging.INFO, "waiting for getting PICregs")
-        time.sleep(self.time_to_test)  # here should wait 1 minutes
-        print("finished waiting.")
-        im.logger.log(logging.INFO, "finished waiting.")
+        self.get_pic_regs = True
+        t5 = threading.Thread(target=self.rcv_the_packets)
+        t5.start()
+        t6 = threading.Thread(target=self.send_packets)
+        t6.start()
+        time.sleep(10)  # here should wait 1 minutes
+        self.get_pic_regs = False
+        # t1.join()
+        # t2.join()
         self.stop_thread = True
+
 
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
@@ -501,7 +599,7 @@ class firstPrep(allInitDefinitions):
 
         self.ws1.append(["version_sw", "version_hw"])
         self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
-        # db
+        # saving pic regs to db
         pic_read_dict = {
             "date": datetime.now(),
             "_id": id_general,
@@ -514,7 +612,10 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(pic_read_dict)
         # # -------------------------------------
+        print(f"self.unitVer_Adr0, {self.unitVer_Adr0}")
+        print(f"self.stOdy_Adr1, {self.stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
+
         if len(self.status) == 2:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
@@ -554,7 +655,18 @@ class firstPrep(allInitDefinitions):
         print('Done first prep !')
         im.logger.log(logging.INFO, 'Done first prep !')
 
-
-if __name__ == "__main__":
-    d = firstPrep()
-    d.currentConsumptionTest()
+# if __name__ == "__main__":
+#
+#     from bs4 import BeautifulSoup
+#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd0") as f:
+#         soup = BeautifulSoup(f.read(),"lxml")
+#
+#     old_tag = soup.hiskyid
+#     new_tag = soup.new_tag("hiskyid")
+#     new_tag.string = "jonatan"
+#     old_tag.replace_with(new_tag)
+#     print(soup)
+#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd0",'w') as f:
+#         f.write(str(soup))
+# d = firstPrep()
+# d.currentConsumptionTest()

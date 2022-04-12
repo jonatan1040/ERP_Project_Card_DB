@@ -57,6 +57,11 @@ def set_sm():
 # sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
 # sm = Send_Data()
 
+def poly_and_enable_status(rcvd):
+    rcvd.send_the_message("polygon_update_search", rcvd.all_strck.polygon_update_search)
+    time.sleep(2)
+    rcvd.send_the_message("write_enable_status", rcvd.all_strck.write_enable_status)
+
 p1db_tpc_result_for_tx_cal = []
 
 
@@ -766,12 +771,13 @@ def set_cw(val=1):
 
 
 def send_reboot():
+    from Tests.all_init import allInitDefinitions
     if sdm is None:
         set_sdm()
     print("sending reboot to Terminal...")
     im.logger.log(logging.INFO, "Sending reboot to Terminal...")
-    sdm.send_the_message("sendReboot", all_strcks.sendReboot)
-    time.sleep(0.2)
+    allInitDefinitions.rcvD.send_the_message("sendReboot", all_strcks.sendReboot)
+    time.sleep(5)
 
 
 def modemSelCW(val=2):
