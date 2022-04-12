@@ -135,6 +135,7 @@ class tcxo_cal(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
+        poly_and_enable_status(self.rcvD)
         val2Dac = 0
         rx_freq_offset = 0
         tx_offset_invert = 0

@@ -386,6 +386,7 @@ class HiSkyTGui:
             set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic
         set_serial_number(self.unitSnumber.get())
 
+        # ecos check
         JabilEcos = ''
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
@@ -410,17 +411,6 @@ class HiSkyTGui:
         from Tests.commFunctions import set_base_dir, get_params_file
         print(f"get_params_file(): {get_params_file()}")
         set_base_dir(BASE_DIR)
-
-        # burnning NMS sw version to terminal
-        swu_init = MongoConn()
-        swu_init.upload_terminal_version_file_to_mongo()
-        swu_init.download_terminal_version_file_to_mongo()
-
-        #
-        # if self.passFailGen.get() == 'N/A':
-        #     my_ps = PowerSuplyGPD()
-        #     my_ps.send_cmd(f"OUT1")
-        #     my_ps.close()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6

@@ -1124,7 +1124,7 @@ class full_link(allInitDefinitions):
     def reboot_units(self):
         print(f"reboot_units")
 
-        send_reboot()
+        # send_reboot()
         # tkinter.messagebox.showinfo(title="Automation", message="PLease reboot hub.")
         im.logger.log(logging.INFO, f"rebooting hub...")
         ctrl_relay(chNum=1, openOclose=2)

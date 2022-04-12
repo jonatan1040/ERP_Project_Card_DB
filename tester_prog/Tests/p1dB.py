@@ -207,7 +207,7 @@ class p1db(allInitDefinitions):
             time.sleep(5)
 
     def activate(self, id_general):
-
+        poly_and_enable_status(self.rcvD)
         dt = datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])
         filename = str(filename).replace('{dt}', dt)

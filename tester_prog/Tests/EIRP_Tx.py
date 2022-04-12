@@ -355,7 +355,7 @@ class eirp_tx(allInitDefinitions):
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
-
+        poly_and_enable_status(self.rcvD)
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])

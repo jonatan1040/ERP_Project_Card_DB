@@ -27,13 +27,16 @@ class allInitDefinitions():
     from Tests.commFunctions import get_params_path
     parameters = get_params_path()
 
-    sdm = Send_The_Data(parameters["ips"]["unit_ip"])
-    sdm_hub = Send_The_Data(parameters["ips"]["hub_ip"])
-    sm_hub = Send_Data(parameters["ips"]["hub_ip"])
+    sdm = Send_The_Data(get_params_path()['ips']['unit_ip'])
+    sdm_hub = Send_The_Data(get_params_path()['ips']['hub_ip'])
+    sm_hub = Send_Data(get_params_path()['ips']['hub_ip'])
 
     # ---------------------------
     rcvD = ReceiveData()
     rcvD.send_receive_order()
+
+    def get_rcvD(self, rcvD=None):
+        return rcvD
     # ---------------------------
     rcvDH = ReceiveHubData()
     rcvDH.send_hub_receive_order()

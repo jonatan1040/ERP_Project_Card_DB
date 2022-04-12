@@ -31,8 +31,8 @@ TestersDocs/
 mac_address/
 ExcelFiles/
 burn_versions/
-<<<<<<< HEAD
 Excel/
+mtd_burn/
 =======
 jabil_tester_reviews/
 # PyInstaller
@@ -118,6 +118,7 @@ celerybeat.pid
 .venv
 env/
 venv/
+virtual_env/
 ENV/
 env.bak/
 venv.bak/
