@@ -23,9 +23,11 @@ class p1db(allInitDefinitions):
         self.p1dbLabel = p1dbLbl
         self.hwVersion = hw_version
 
-        check_if_exist(self.unitSnum)
-
-        with open(f'{get_unit_path(self.unitSnum)}/tpc.json') as f:
+        # check_if_exist(self.unitSnum)
+        self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        self.file_name = str(self.file_name).replace('{num}', '2')
+        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent, self.file_name)
+        with open(self.file) as f:
             self.tpc_data = json.load(f)
         self.prodType = get_product_type()
         self.parameters = get_params_file()
@@ -92,22 +94,22 @@ class p1db(allInitDefinitions):
             # read rf temp
             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 8
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+            self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(0.1)
             # read rf detector (for static only)
             if self.stOrDy == 1:
                 self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 7
-                self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(0.1)
 
             # read rf detector (for dynamic only)
             else:
                 self.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
-                self.sdm.send_the_message("dynamicAnokiPwr", self.all_strck.dynamicAnokiPwr)
+                self.rcvD.send_the_message("dynamicAnokiPwr", self.all_strck.dynamicAnokiPwr)
                 time.sleep(0.1)
                 self.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
-                self.sdm.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
+                self.rcvD.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
             time.sleep(time_to_wait)
             if self.stop_thread:
                 break
@@ -255,7 +257,7 @@ class p1db(allInitDefinitions):
         try:
             for freq_i in self.freq_s:
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
-                self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+                self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
 
                 # calib to default -> off
                 turn_tpc_calib(0)
@@ -283,7 +285,7 @@ class p1db(allInitDefinitions):
                     count += 1
                     time.sleep(1)
                     if count % 20 == 0:
-                        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+                        self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
                         self.result1 = self.get_result_from_sa()
                         self.result = self.result1.copy()
                     if count > 30 and self.result[1] > -70:
@@ -478,14 +480,16 @@ class p1db(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving tpc json, params json and excel.")
 
-            # save 2 tpc files, one with date:
-            save_json(self.unitSnum, self.tpc_data)
+            # save tpc file to mtd_burn\download:
+            save_json(self.file, self.tpc_data)
 
-            with open(f'{get_unit_path(self.unitSnum)}/tpc_date{my_date}_time{current_time}_SN_{self.unitSnum}.json', 'w') as json_file:
-                json.dump(self.tpc_data, json_file, indent=4)
+            # save tpc file to TesterResults folder for log observation
+            save_json(f'{get_unit_path(self.unitSnum)}/tpc.json', self.tpc_data)
+            # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
+            #     json.dump(self.tpc_data, json_file, indent=2)
 
-            with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
-                json.dump(self.tpc_data, json_file, indent=4)
+            # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
+            #     json.dump(self.tpc_data, json_file, indent=4)
 
             set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()

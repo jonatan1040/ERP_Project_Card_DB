@@ -45,7 +45,7 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
+    sdmhub = Send_The_Data()
 
 
 def set_sm():
@@ -512,28 +512,28 @@ def getRHprops(unitSNumber):
     return [all_headlines, data_from_RHexcel]
 
 
-def check_if_exist(unitSNumber):
-    import pathlib
-    import random
-    unit_path = get_unit_path(unitSNumber)
+# def check_if_exist(unitSNumber):
+#     import pathlib
+#     import random
+#     unit_path = get_unit_path(unitSNumber)
+#
+#     with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
+#         json.dump(get_params_file()['cells'][4], json_file, separators=(',', ':'))
+#
+#     file = pathlib.Path(unit_path, 'tpc.json')
+#     if file.exists():
+#         with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
+#             tpc_data = json.load(f)
+#     else:
+#         with open(
+#                 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
+#             tpc_data = json.load(f)
+#
+#     save_json(unitSNumber, tpc_data)
 
-    with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
-        json.dump(get_params_file()['cells'][4], json_file, separators=(',', ':'))
 
-    file = pathlib.Path(unit_path, 'tpc.json')
-    if file.exists():
-        with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
-            tpc_data = json.load(f)
-    else:
-        with open(
-                'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
-            tpc_data = json.load(f)
-
-    save_json(unitSNumber, tpc_data)
-
-
-def save_json(unitSNumber, tpc_data):
-    with open(f'{get_unit_path(unitSNumber)}/tpc.json', 'w') as json_file:
+def save_json(path, tpc_data):
+    with open(path, 'w') as json_file:
         json.dump(tpc_data, json_file, separators=(',', ':'))
 
 

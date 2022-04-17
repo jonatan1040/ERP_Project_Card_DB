@@ -463,7 +463,7 @@ class firstPrep(allInitDefinitions):
         # creating mtd0 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
         mtd_to_burn = "0"
-        extention_type = ".txt"
+        extention_type = get_params_path()["paths"]["mtd0_extention"]
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
@@ -473,13 +473,14 @@ class firstPrep(allInitDefinitions):
         file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name).as_posix()
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         print('mtd0 was changed and burn to terminal')
         send_reboot()
 
         # creating mtd1 file
         mtd_to_burn = "1"
+        extention_type = get_params_path()["paths"]["mtd1_extention"]
         db1 = MongoConn_mtd(mtd_to_burn, extention_type)
         db1.upload_mtd_file_to_mongo()
         db1.download_mtd_file_to_mongo()
@@ -489,7 +490,7 @@ class firstPrep(allInitDefinitions):
         file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name).as_posix()
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         print('mtd1 was changed and burn to terminal')
         send_reboot()
@@ -535,6 +536,8 @@ class firstPrep(allInitDefinitions):
         # t2.join()
 
         # burnning NMS sw version to terminal
+        print(f"before burnning sw_version: {self.sw_version}")
+        print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
         while get_params_path()['paths']['sw_version'] != self.sw_version:
             from SW.burn_version_to_terminal import MongoConn
             from SW.main import burn_sw_version
