@@ -305,7 +305,7 @@ class tcxo_cal(allInitDefinitions):
             self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
             self.file_name = str(self.file_name).replace('{num}', '2')
             self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
-                                     self.file_name)
+                                     self.file_name + get_params_path()['paths']['mtd2_extention'])
             with open(self.file) as f:
                 self.tpc_data = json.load(f)
             self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
@@ -313,8 +313,12 @@ class tcxo_cal(allInitDefinitions):
             self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
             print(
                 f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
-            # save tpc file, one with date:
-            save_json(self.unitSnum, self.tpc_data)
+
+            # save tpc file to mtd_burn\download:
+            save_json(self.tpc_data, self.file)
+
+            # save tpc file to TesterResults folder for log observation
+            save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
 
             print("Done tcxo cal process !")
             im.logger.log(logging.INFO, "Done tcxo cal process !")
