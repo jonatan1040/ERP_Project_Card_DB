@@ -532,8 +532,8 @@ def getRHprops(unitSNumber):
 #     save_json(unitSNumber, tpc_data)
 
 
-def save_json(path, tpc_data):
-    with open(path, 'w') as json_file:
+def save_json(tpc_data,file_path):
+    with open(file_path, 'w') as json_file:
         json.dump(tpc_data, json_file, separators=(',', ':'))
 
 
@@ -544,7 +544,7 @@ def save_json_indent(unitSNumber, tpc_data):
 
 
 def update_tpc_system_info(all_headlines, all_sn_data, unitSNumber):
-    check_if_exist(unitSNumber)
+    # check_if_exist(unitSNumber)
     with open(f'{get_unit_path(unitSNumber)}/tpc.json') as f:
         tpc_data = json.load(f)
 
@@ -562,7 +562,7 @@ def update_tpc_system_info(all_headlines, all_sn_data, unitSNumber):
         if all_headlines[i].lower() == "rf_tx_revision":
             tpc_data["cells"][0]["system info"]["rf_tx_hw_rev"] = all_sn_data[i].value
 
-    save_json(unitSNumber, tpc_data)
+    save_json(tpc_data,unitSNumber)
 
 
 def CheckPingAllAngles(host, n=0):

@@ -26,7 +26,7 @@ class p1db(allInitDefinitions):
         # check_if_exist(self.unitSnum)
         self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
-        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent, self.file_name)
+        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent, self.file_name + get_params_path()['paths']['mtd2_extention'])
         with open(self.file) as f:
             self.tpc_data = json.load(f)
         self.prodType = get_product_type()
@@ -481,10 +481,10 @@ class p1db(allInitDefinitions):
             im.logger.log(logging.INFO, "saving tpc json, params json and excel.")
 
             # save tpc file to mtd_burn\download:
-            save_json(self.file, self.tpc_data)
+            save_json(self.tpc_data, self.file)
 
             # save tpc file to TesterResults folder for log observation
-            save_json(f'{get_unit_path(self.unitSnum)}/tpc.json', self.tpc_data)
+            save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
             # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
             #     json.dump(self.tpc_data, json_file, indent=2)
 
