@@ -1,11 +1,10 @@
 import logging
 from datetime import datetime, timezone
-
 import pymongo
-
 import TesterGUI.init_gui as im
 import tkinter.messagebox
 import json
+import pathlib
 
 
 class all_tests():
@@ -296,6 +295,26 @@ class all_tests():
                                     f"product type {product_typeVar} product {self.stOrDy}, "
                                     f"HW version {hw_version}")
 
+        # creating mtd2 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_serial_number, get_params_path, base_dir, send_reboot
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        db3.change_mtd2_file(get_serial_number())
+
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print('mtd2 was changed and burn to terminal')
+        send_reboot()
+
         from Tests.commFunctions import PicVresionError, LowpwrCurr
         try:
             if firstprep:
@@ -511,7 +530,6 @@ class all_tests():
 
             # create and save jabil log file
             from Tests.commFunctions import get_serial_number,get_base_dir
-            import pathlib
             self.mycol2 = "jabil_system_tester_review"
             self.collection2 = self.mydb[self.mycol2]
             last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort("_id",pymongo.DESCENDING).limit(1)

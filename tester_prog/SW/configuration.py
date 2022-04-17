@@ -22,7 +22,7 @@ class Configuration:
             # raise Exception(f'Cant find logging_level in {config_file}')
 
         try:
-            self.download_sw_file = pathlib.Path(get_base_dir(),get_params_path()['paths']['swu_download']).as_posix()
+            self.download_sw_file = pathlib.Path(get_base_dir(),get_params_path()['paths']['swu_download']+'.zip').as_posix()
             print(f"this is self.download_sw_file:{self.download_sw_file}")
             # self.download_sw_file = self.config.get('release_params','sw_app_file')
         except Exception as e:

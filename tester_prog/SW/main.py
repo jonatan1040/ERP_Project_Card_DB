@@ -53,9 +53,9 @@ def burn_sw_version():
         print(e)
         exit(-1)
 
-    print(conf.target_ip_addr)
-    print(conf.download_sw_file)
-    filename = conf.download_sw_file.split('\\')[-1] + '.zip'
+    print(f"conf.target_ip_addr: {conf.target_ip_addr}")
+    print(f"conf.download_sw_file: {conf.download_sw_file}")
+    filename = conf.download_sw_file.split('/')[-1]
     print(f"this is the filename: {filename}")
 
     myformat = "%(asctime)s:%(filename)s:%(lineno)s:%(message)s"
@@ -77,6 +77,7 @@ def burn_sw_version():
 
     while Target_state.NORMAL_CONNECT != target.target_state:
         try:
+            print('1')
             packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
@@ -95,8 +96,9 @@ def burn_sw_version():
 
     while Target_state.REBOOT_TO_SWU != target.target_state:
         try:
+            print('2')
             packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
+            logging.info(f'Uses1           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)
             recive_ok, recieved_data = target.recive_udp()
@@ -120,10 +122,11 @@ def burn_sw_version():
 
     while Target_state.SWU_INIT != target.target_state:
         try:
+            print('3')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
                                                              'tester')
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
+            logging.info(f'Uses2           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)
             recive_ok, recieved_data = target.recive_udp_rx()
@@ -143,7 +146,7 @@ def burn_sw_version():
 
     downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
     downloadFile.get_file_size()
-    print(f'File {downloadFile.filename} size is {downloadFile.file_size}')
+    print(f'File {downloadFile.filename},filetype is:{type({downloadFile.filename})}, size is {downloadFile.file_size}')
     num_of_pkt = downloadFile.file_size / downloadFile.read_count
     frac, whole = math.modf(num_of_pkt)
     if frac > 0:
@@ -158,21 +161,35 @@ def burn_sw_version():
 
     while Target_state.SOFTWARE_DOWNLOADING != target.target_state:
         try:
+            print('4')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,filename) # downloadFile.filename)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
+            logging.info(f'Uses3           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+            print(f'packed_data {packed_data}')
+            print(f"target.send_udp(packed_data){target.send_udp(packed_data)}")
             target.send_udp(packed_data)
+            print('6')
+
             recive_ok, recieved_data = target.recive_udp_stream()
+            print(f'recive_ok{recive_ok}')
+            print(f'recieved_data{recieved_data}')
+
             if recive_ok:
+                print('8')
+
                 logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
                 decoded_data = SwuUdmProto.decode_target_date(recieved_data)
                 logging.info(f'decoded data: {decoded_data}')
                 if decoded_data[1] == SwuUdmProto.FILE_STREAM_RSPNS:
+                    print('9')
+
                     target.target_state = Target_state.SOFTWARE_DOWNLOADING
         except Exception as e:
             logging.info(f"error udp send target {target.ip_addr}: status {e}")
+
+    print('10')
 
     downloadFile.open_file()
 
@@ -196,14 +213,17 @@ def burn_sw_version():
                 # logging.info(f'decoded data: {decoded_data}')
         except Exception as e:
             logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    print('11')
 
     downloadFile.close_file()
+    print('12')
 
     while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state:
         try:
+            print('5')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
+            logging.info(f'Uses4           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)
             recive_ok, recieved_data = target.recive_udp_stream()
@@ -216,31 +236,41 @@ def burn_sw_version():
         except Exception as e:
             logging.info(f"error udp send target {target.ip_addr}: status {e}")
 
+    print('after')
     ka_printout = True
+    print('after1')
 
     time.sleep(10)
+    print('after2')
 
-    while Target_state.REBOOT_TO_SWU != target.target_state:
-        try:
-            time.sleep(2)
-            packed_data = SwuUdmProto.encode_terminal_reboot_request_message(target.message_counter)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
-            logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
-            target.send_udp(packed_data)
-            recive_ok, recieved_data = target.recive_udp_stream()
-            if recive_ok:
-                logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
-                decoded_data = SwuUdmProto.decode_target_date(recieved_data)
-                logging.info(f'decoded data: {decoded_data}')
-                if decoded_data[1] == SwuUdmProto.TERMINAL_REBOOT_RSPNS:
-                    target.target_state = Target_state.REBOOT_TO_SWU
-        except Exception as e:
-            logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    # while Target_state.REBOOT_TO_SWU != target.target_state:
+    #     try:
+    #         time.sleep(2)
+    #         packed_data = SwuUdmProto.encode_terminal_reboot_request_message(target.message_counter)
+    #         logging.info(f'Uses           :{packed_data.__len__()} bytes')
+    #         logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+    #         target.send_udp(packed_data)
+    #         recive_ok, recieved_data = target.recive_udp_stream()
+    #         if recive_ok:
+    #             logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
+    #             decoded_data = SwuUdmProto.decode_target_date(recieved_data)
+    #             logging.info(f'decoded data: {decoded_data}')
+    #             if decoded_data[1] == SwuUdmProto.TERMINAL_REBOOT_RSPNS:
+    #                 target.target_state = Target_state.REBOOT_TO_SWU
+    #     except Exception as e:
+    #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    print('after3')
 
     time.sleep(90)
+    print('after4')
 
     comm_end = True
+    print('after5')
+
     x.join()
+    print('after6')
+    print('End')
+
     logging.info('End')
 
     # while True:

@@ -62,7 +62,7 @@ class tcxo_cal(allInitDefinitions):
             # read rf temp
             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 8
-            self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+            self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(time_to_wait)
             if self.stop_thread:
                 break
@@ -78,14 +78,14 @@ class tcxo_cal(allInitDefinitions):
             self.unit_Freq = 14000
         dynamic_antenna(rxtx=1, leftright=0, freq=self.unit_Freq)
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
-        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
         time.sleep(1)
         # transmit LO (MB register)
         print("turn LO on...")
         im.logger.log(logging.INFO, "turn LO on")
         self.all_strck.MxFEAxiRegMsg["addr"] = 0x71
         self.all_strck.MxFEAxiRegMsg["data"] = 0x0
-        self.sdm.send_the_message("MxFEAxiRegMsg", self.all_strck.MxFEAxiRegMsg)
+        self.rcvD.send_the_message("MxFEAxiRegMsg", self.all_strck.MxFEAxiRegMsg)
         time.sleep(1)
         # turn off modem (PIC register)
         print("turn off modem...")
@@ -93,7 +93,7 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.PICReadWriteMsg["opcode"] = self.iCD.PIC_REG_SET_GET
         self.all_strck.PICReadWriteMsg["addr"] = 4
         self.all_strck.PICReadWriteMsg["data"] = 0x708
-        self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
         time.sleep(1)
 
     def get_sa_result(self):
@@ -199,7 +199,7 @@ class tcxo_cal(allInitDefinitions):
                 self.all_strck.clkDacMsg["val"] = val2Dac
                 print(f"value to clkDacMsg = {val2Dac}")
                 im.logger.log(logging.INFO, f"value to clkDacMsg = {val2Dac}")
-                self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+                self.rcvD.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
                 time.sleep(1)
                 # check freq precision
 
@@ -260,7 +260,7 @@ class tcxo_cal(allInitDefinitions):
                     self.all_strck.clkDacMsg["val"] = val2Dac
                     print(f"value to clkDacMsg = {val2Dac}")
                     im.logger.log(logging.INFO, f"value to clkDacMsg = {val2Dac}")
-                    self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+                    self.rcvD.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
                     self.mybb60csa.freq(expected_freq_in_sa * 1e9)
                     sa_results = self.get_sa_result()
                     tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
@@ -301,8 +301,12 @@ class tcxo_cal(allInitDefinitions):
                 print(f"rx_freq_offset: {rx_freq_offset}")
                 val2Dac = 0
 
-            check_if_exist(self.unitSnum)
-            with open(f'{get_unit_path(self.unitSnum)}/tpc.json') as f:
+            # check_if_exist(self.unitSnum)
+            self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            self.file_name = str(self.file_name).replace('{num}', '2')
+            self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
+                                     self.file_name)
+            with open(self.file) as f:
                 self.tpc_data = json.load(f)
             self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
             self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset/1000
@@ -335,6 +339,7 @@ class tcxo_cal(allInitDefinitions):
                              self.temp[1], self.temp[2]])
             self.ws3.append(["", "status"])
             if len(self.status) > 0:
+                self.TcxoCalStatus.set("Fail")
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
                 self.ws3.append(["", "Fail"])
