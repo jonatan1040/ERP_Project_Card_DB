@@ -9,7 +9,9 @@ from Tests.all_init import *
 import TesterGUI.init_gui as im
 import json
 import pdb
-
+from scipy.signal import find_peaks
+import numpy as np
+import matplotlib.pyplot as plt
 
 
 class eirp_tx(allInitDefinitions):
@@ -20,6 +22,8 @@ class eirp_tx(allInitDefinitions):
         # self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
         self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
+        self.peak_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["peak_delta"]
+        self.lobe_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["lobe_delta"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -105,7 +109,7 @@ class eirp_tx(allInitDefinitions):
         # db
         self.eirp_dict_dynamic_shift["result_zero"] = [0, 0, 0, 0, float(resultZero[1])]
         print(f"resultZero: {resultZero}")
-        pdb.set_trace()
+        # pdb.set_trace()
         for pnt in pointsToTest:
             print(f"pnt[0]: {pnt[0]}")
             print(f"pnt[1]: {pnt[1]}")
@@ -155,7 +159,6 @@ class eirp_tx(allInitDefinitions):
         print(f"borst_x: {borst_x}")
         print(f"borst_y: {borst_y}")
         # open_Tx_pic()
-
 
         pwrList = []
         pwrList.clear()
@@ -272,10 +275,11 @@ class eirp_tx(allInitDefinitions):
             print(f"pwrList: {pwrList}")
             # find the angle where maximum power value, xyAxis and pwrList are the same size
             borst_x = xyAxis[pwrList.index(max(pwrList))]
+            self.pw_x = pwrList.index(max(pwrList))
             print(f"borst_x: {borst_x}")
             print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
             im.logger.log(logging.DEBUG, f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
-            pdb.set_trace()
+            # pdb.set_trace()
 
             self.pltC.plotChart(xyAxis, pwrList)
             im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
@@ -360,7 +364,8 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
             self.angle_y = borst_y
-            pdb.set_trace()
+            self.pw_y = pwrList.index(max(pwrList))
+            # pdb.set_trace()
 
             # dynamic_antenna()
             # if borst_x > pntAng[0] + 5 or borst_x < pntAng[0] - 5:
@@ -384,9 +389,30 @@ class eirp_tx(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
-    # def calibration:
+    def closest(self, nearest, k):
+        return nearest[min(range(len(nearest)), key=lambda i: abs(nearest[i] - k))]
 
-
+    def lobe_width(self):
+        peak = self.angle_x_arr[self.pw_x] - 3
+        print(f"peak:{peak}")
+        peak_index = self.pw_x
+        print(f"peak_index:{peak_index}")
+        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        print(f"lobe xyAxis: {xyAxis}")
+        pwrList1 = self.angle_x_arr[:peak_index]
+        print(f"pwrList1:{pwrList1}")
+        pwrList2 = self.angle_x_arr[peak_index:]
+        print(f"pwrList2:{pwrList2}")
+        lobe_point1 = self.closest(pwrList1, peak)
+        print(f"lobe_point1:{lobe_point1}")
+        lobe_point2 = self.closest(pwrList2, peak)
+        print(f"lobe_point2:{lobe_point2}")
+        lobe_point1_index = self.angle_x_arr.index(lobe_point1)
+        print(f"lobe_point1_index:{lobe_point1_index}")
+        lobe_point2_index = self.angle_x_arr.index(lobe_point2)
+        print(f"lobe_point2_index:{lobe_point2_index}")
+        self.bw_angle = abs(xyAxis[lobe_point1_index] - xyAxis[lobe_point2_index])
+        print(f"self.bw_angle:{self.bw_angle}")
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
@@ -407,11 +433,25 @@ class eirp_tx(allInitDefinitions):
             # -----------------------------------EIRP TEST--------------------------------------
             # ----------------------------------------------------------------------------------
             self.eirp_tx()
+            dynamic_antenna(rxtx=4, leftright=0, freq=14000)
+            self.my_eng.rotate_absolute(str(self.angle_x))
+            self.my_eng.change_engine_type()
+            self.my_eng.rotate_absolute(str(self.angle_y))
+            result = self.get_sa_result()
+            print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
+            if abs(result[1]) - abs(self.angle_x_arr[self.pw_x]) > self.peak_delta:
+                self.status.append('left and right peaks delta bigger then peak_delta configured in DB')
+            print(f"self.angle_x_arr: {self.angle_x_arr}")
+            pdb.set_trace()
+            self.lobe_width()
+            angle, power = find_peaks(self.angle_x_arr, height=-60)
+            print(f'peaks: {angle}')
+            print(f'peaks1: {power}')
             # ----------------------------------------------------------------------------------
             # ----------------------------------------------------------------------------------
 
-            if stOrDy != 1:
-                self.check_pointing()
+            # if stOrDy != 1:
+            #     self.check_pointing()
 
             self.ws4.append(["", "The test result is:"])
             if len(self.status) > 0:
@@ -468,5 +508,3 @@ class eirp_tx(allInitDefinitions):
             # sn = get_serial_number()
             # with open(f'{get_unit_path(sn).as_posix()}', 'w') as json_file:
             #     json.dump(self.parameters, json_file, indent=4)
-
-

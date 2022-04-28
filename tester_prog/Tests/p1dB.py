@@ -218,11 +218,11 @@ class p1db(allInitDefinitions):
 
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
         # turn on tx
-        logging.info("turning Tx on...")
         poly_and_enable_status(self.rcvD)
         turn_search_mode()
         config_modem_tx()
-        turn_tx_on()
+        logging.info("turning Tx on...")
+        # turn_tx_on()
         set_TPC(0)
 
         # logging.info("turning CW on...")
@@ -256,16 +256,19 @@ class p1db(allInitDefinitions):
         pwrDaDeltalist = []
         freq_pw_sa = {}
         freq_pw_ad = {}
+
+        turn_tpc_calib(0)
+        turn_lo_calib(0)
+        dynamic_antenna()
+        turn_tx_on()
+
         try:
             for freq_i in self.freq_s:
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
 
                 # calib to default -> off
-                turn_tpc_calib(0)
-                turn_lo_calib(0)
-                dynamic_antenna()
-                turn_tx_on()
+
                 cal = find_calib(freq_i)
 
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
@@ -274,29 +277,29 @@ class p1db(allInitDefinitions):
                 print("waiting for freq changed ... ")
                 im.logger.log(logging.INFO, "waiting for freq changed ... ")
 
-                self.result1 = self.get_result_from_sa()
-
-                time.sleep(3) # for the privious freq to disapear
-
-                self.result = self.result1.copy()
-
-                count = 0
+                # self.result1 = self.get_result_from_sa()
+                #
+                # time.sleep(3) # for the privious freq to disapear
+                #
+                # self.result = self.result1.copy()
+                #
+                # count = 0
                 # checks if freq order finished (unit takes about 5 seconds to switch freq)
-                print(f"self.result: {self.result}")
-                while self.result[1] - self.result1[1] < 5.0:
-                    self.result = self.get_result_from_sa()
-                    count += 1
-                    time.sleep(1)
-                    if count % 20 == 0:
-                        self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
-                        self.result1 = self.get_result_from_sa()
-                        self.result = self.result1.copy()
-                    if count > 30 and self.result[1] > -70:
-                        break
-                    if count > 300:
-                        print(f"Couldn't find freq change in freq {freq_i}")
-                        im.logger.log(logging.WARNING, f"Couldn't find freq change in freq {freq_i}")
-                        break
+                # print(f"self.result: {self.result}")
+                # while self.result[1] - self.result1[1] < 5.0:
+                #     self.result = self.get_result_from_sa()
+                #     count += 1
+                #     time.sleep(1)
+                #     if count % 20 == 0:
+                #         self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+                #         self.result1 = self.get_result_from_sa()
+                #         self.result = self.result1.copy()
+                #     if count > 30 and self.result[1] > -70:
+                #         break
+                #     if count > 300:
+                #         print(f"Couldn't find freq change in freq {freq_i}")
+                #         im.logger.log(logging.WARNING, f"Couldn't find freq change in freq {freq_i}")
+                #         break
 
                 all_tpc_temp.clear()
                 self.real_line.clear()
@@ -323,25 +326,25 @@ class p1db(allInitDefinitions):
                     rfDet_index = 0
                     
                     # for dynamic only !!
-                    if self.stOrDy != 1:
-                        while self.rfDet == [0, 0]:
-                            time.sleep(0.0001)
-                            rfDet_index += 0.0001
-                            if rfDet_index > 1:
-                                im.logger.log(logging.INFO,
-                                              "dynamic - coudn't read rf anoki detector, check Terminal version...")
-                                print("dynamic - coudn't read rf anoki detector, check Terminal version...")
-                                # checkWifi()
-                                break
-                    else: # for static only !!
-                        while self.rf_det == 0.222:
-                            time.sleep(0.0001)
-                            rfDet_index += 0.0001
-                            if rfDet_index > 2:
-                                im.logger.log(logging.INFO, "static - coudn't read rf detector, check Terminal version...")
-                                print("static - coudn't read rf detector, check Terminal version...")
-                                # checkWifi()
-                                break
+                    # if self.stOrDy != 1:
+                    while self.rfDet == [0, 0]:
+                        time.sleep(0.0001)
+                        rfDet_index += 0.0001
+                        if rfDet_index > 1:
+                            im.logger.log(logging.INFO,
+                                          "dynamic - coudn't read rf anoki detector, check Terminal version...")
+                            print("dynamic - coudn't read rf anoki detector, check Terminal version...")
+                            # checkWifi()
+                            break
+                    # else: # for static only !!
+                    #     while self.rf_det == 0.222:
+                    #         time.sleep(0.0001)
+                    #         rfDet_index += 0.0001
+                    #         if rfDet_index > 2:
+                    #             im.logger.log(logging.INFO, "static - coudn't read rf detector, check Terminal version...")
+                    #             print("static - coudn't read rf detector, check Terminal version...")
+                    #             # checkWifi()
+                    #             break
 
                     # measure Pout:
                     logging.info("Read from sa...")
@@ -350,14 +353,14 @@ class p1db(allInitDefinitions):
                     self.mybb60csa.ref_lvl(round(ref_lvl))
                     self.result = self.get_result_from_sa()
                     all_tpc_temp.append(self.temp[2])
-                    if self.stOrDy == 1:
-                        pwrDalist.append(self.rf_det)
-                    else:
-                        pwrDalist.append(self.rfDet[0])
+                    # if self.stOrDy == 1:
+                    #     pwrDalist.append(self.rf_det)
+                    # else:
+                    pwrDalist.append(self.rfDet[0])
 
-                    while self.result is None:
-                        self.result = self.get_result_from_sa()
-                        time.sleep(3)
+                    # while self.result is None:
+                    #     self.result = self.get_result_from_sa()
+                        # time.sleep(3)
                     # time.sleep(2) # wait for no change in rf detector
                     self.ws5.append([self.angle_x, self.angle_y, float(freq_i * 1e6), float(self.result[0]),
                                      float(tpc_num), float(self.result[1] + cal), float(self.temp[0]),
@@ -497,7 +500,7 @@ class p1db(allInitDefinitions):
             set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
-            print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
+            # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
 # if __name__ == "__main__":
 #     r = p1db()
