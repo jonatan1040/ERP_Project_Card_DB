@@ -8,6 +8,8 @@ from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 import json
+import pdb
+
 
 
 class eirp_tx(allInitDefinitions):
@@ -20,6 +22,8 @@ class eirp_tx(allInitDefinitions):
         self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
+        self.angle_x_arr = []
+        self.angle_y_arr = []
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
@@ -78,16 +82,18 @@ class eirp_tx(allInitDefinitions):
             self.freq_s = [29000]
         elif self.prodType == "Ku":
             self.freq_s = [14000]
-
+        print(f"freqList: {freqList}")
+        print(f"self.freq_s: {self.freq_s}")
         self.ws4.append(["antenna Pointing Test:"])
         self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horezital_shift", "Pwr[dBm]"])
         pointsToTest = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
+        print(f"pointsToTest :{pointsToTest}")
         if self.prodType == "Ka":
             pntFreq = 29000
         elif self.prodType == "Ku":
             pntFreq = 14000
-
-        dynamic_antenna(rxtx=1, leftright=1, freq=pntFreq, verShift=0, horShift=0)
+        print(f"pntFreq: {pntFreq}")
+        dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=0, horShift=0)
         self.my_eng.get_to_home()
         self.my_eng.change_engine_type()
         self.my_eng.get_to_home()
@@ -98,9 +104,12 @@ class eirp_tx(allInitDefinitions):
         self.ws4.append(["resultZero", 0, 0, 0, 0, float(resultZero[1])])
         # db
         self.eirp_dict_dynamic_shift["result_zero"] = [0, 0, 0, 0, float(resultZero[1])]
-
+        print(f"resultZero: {resultZero}")
+        pdb.set_trace()
         for pnt in pointsToTest:
-            dynamic_antenna(rxtx=1, leftright=1, freq=pntFreq, verShift=pnt[0], horShift=-1 * pnt[1])
+            print(f"pnt[0]: {pnt[0]}")
+            print(f"pnt[1]: {pnt[1]}")
+            dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=pnt[0], horShift=-1 * pnt[1])
             self.angle_y = pnt[1]
             time.sleep(0.5)
             self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horizontal_shift"])
@@ -121,9 +130,9 @@ class eirp_tx(allInitDefinitions):
 
         self.freq_s = freqList
         self.mybb60csa.ref_lvl(0)
-        dynamic_antenna()
+        # dynamic_antenna()
         # send engine home:
-        self.my_eng.get_to_home()
+        # self.my_eng.get_to_home()
         self.my_eng.change_engine_type()
         self.my_eng.get_to_home()
 
@@ -140,8 +149,13 @@ class eirp_tx(allInitDefinitions):
                 borst_freq = 14000
             else:
                 borst_freq = self.freq_s[round(len(self.freq_s) / 2)]
-        open_Tx_pic()
-        turn_tx_on()
+
+        print(f"pntAng1 {pntAng}")
+        print(f"borst_freq: {borst_freq}")
+        print(f"borst_x: {borst_x}")
+        print(f"borst_y: {borst_y}")
+        # open_Tx_pic()
+
 
         pwrList = []
         pwrList.clear()
@@ -158,10 +172,10 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.get_to_home()
         self.my_eng.engineType = "azimuth"  # x Axis
 
-        self.mybb60csa.rbw(3 * 1e6)
-        self.mybb60csa.vbw(3 * 1e4)
+        self.mybb60csa.rbw(8 * 1e6)
+        self.mybb60csa.vbw(8 * 1e6)
         self.mybb60csa.span(50.0 * 1e6)
-        self.mybb60csa.ref_lvl(-40.0)
+        self.mybb60csa.ref_lvl(-10.0)
 
         # db
         if pltType == "main":
@@ -235,9 +249,12 @@ class eirp_tx(allInitDefinitions):
                 self.mybb60csa.ref_lvl(result[1] + 18)
 
                 pwrList.append(result[1])
+                self.angle_x_arr.append(result[1])
+
                 self.ws4.append(
                     [int(ang), int(self.angle_y), float(freq_i * 1e6), float(result[0]),
                      float(result[1]), float(self.tpc_num)])
+                print(f"result1: {result}")
 
                 # db
                 if pltType == "main":
@@ -251,16 +268,23 @@ class eirp_tx(allInitDefinitions):
 
             self.mybb60csa.ref_lvl(0)
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
+            print(f"xyAxis: {xyAxis}")
+            print(f"pwrList: {pwrList}")
             # find the angle where maximum power value, xyAxis and pwrList are the same size
             borst_x = xyAxis[pwrList.index(max(pwrList))]
+            print(f"borst_x: {borst_x}")
             print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
             im.logger.log(logging.DEBUG, f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
+            pdb.set_trace()
 
             self.pltC.plotChart(xyAxis, pwrList)
             im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
             self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
             self.pltC.refreshPlot()
 
+            print(f"{type(borst_freq)}")
+            print(f"{type(freq_i)}")
+            print(f"{type(self.isEirp)}")
             if freq_i == borst_freq and self.isEirp:
                 self.parameters["cells"][3]["general_results"]["boresight_tx"]["x_azimuth"] = str(borst_x)
 
@@ -295,6 +319,8 @@ class eirp_tx(allInitDefinitions):
                     if result[1] > borst_y:
                         borst_y = result[1]
                 pwrList.append(result[1])
+                self.angle_y_arr.append(result[1])
+                print(f"result3: {result}")
                 self.ws4.append(
                     [int(self.angle_x), int(ang), float(freq_i * 1e6), float(result[0]),
                      float(result[1]), float(self.tpc_num)])
@@ -311,8 +337,11 @@ class eirp_tx(allInitDefinitions):
                     self.eirp_dict_dynamic_shift["pout"].append(int(float(result[1])))
 
             self.mybb60csa.ref_lvl(0)
-            logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
+            logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {borst_y}")
             borst_y = xyAxis[pwrList.index(max(pwrList))]
+            print(f"xyAxis: {xyAxis}")
+            print(f"pwrList: {pwrList}")
+            print(f"borst_y: {borst_y}")
             print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
             im.logger.log(logging.DEBUG, f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
 
@@ -330,12 +359,14 @@ class eirp_tx(allInitDefinitions):
 
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
-            self.angle_y = 0
+            self.angle_y = borst_y
+            pdb.set_trace()
 
-            if borst_x > pntAng[0] + 5 or borst_x < pntAng[0] - 5:
-                self.status.append(f"borst_x {borst_x} is out of range when pointing is {pntAng}.")
-            if borst_y > pntAng[1] + 5 or borst_y < pntAng[1] - 5:
-                self.status.append(f"borst_y {borst_y} is out of range when pointing is {pntAng}.")
+            # dynamic_antenna()
+            # if borst_x > pntAng[0] + 5 or borst_x < pntAng[0] - 5:
+            #     self.status.append(f"borst_x {borst_x} is out of range when pointing is {pntAng}.")
+            # if borst_y > pntAng[1] + 5 or borst_y < pntAng[1] - 5:
+            #     self.status.append(f"borst_y {borst_y} is out of range when pointing is {pntAng}.")
 
             self.ws4.append(["freq", borst_freq, "bor_x", borst_x, "bor_y", borst_y])
 
@@ -353,16 +384,25 @@ class eirp_tx(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
+    # def calibration:
+
+
+
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
         poly_and_enable_status(self.rcvD)
+        turn_search_mode()
+        config_modem_tx()
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
 
         try:
             if stOrDy != 1:
-                dynamic_antenna()
+                dynamic_antenna(rxtx=4, leftright=1, freq=14000)
+            turn_tx_on()
+            turn_tpc_calib(0)
+            turn_lo_calib(0)
             # ----------------------------------------------------------------------------------
             # -----------------------------------EIRP TEST--------------------------------------
             # ----------------------------------------------------------------------------------

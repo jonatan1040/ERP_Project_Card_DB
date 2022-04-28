@@ -128,7 +128,7 @@ class HiSkyTGui:
         self.firstprep = tk.IntVar()
         Test1check = tk.Checkbutton(self.testsFrame, text="Check Ethernet/Wifi connection and PICregs"
                                     , variable=self.firstprep)
-        Test1check.select()
+        Test1check.deselect()
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
@@ -165,7 +165,7 @@ class HiSkyTGui:
         self.EirpTx = tk.IntVar()
         Test4check = tk.Checkbutton(self.testsFrame, text="EIRP Tx test"
                                     , variable=self.EirpTx)
-        # Test4check.select()
+        Test4check.select()
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpTxtatus = tk.StringVar()

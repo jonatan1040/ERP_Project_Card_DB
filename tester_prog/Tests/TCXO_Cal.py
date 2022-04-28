@@ -11,7 +11,9 @@ from Drivers.DigAtt64bit import *
 from Drivers.Spectrum_bb60c import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
+from Tests.commFunctions import get_params_path
 import json
+import pdb
 
 
 class tcxo_cal(allInitDefinitions):
@@ -28,13 +30,8 @@ class tcxo_cal(allInitDefinitions):
         self.status = []
 
         self.prodType = product_type
-        if product_type == "Ka":
-            self.params_file_path = '../TesterGUI/parameters.json'
-        elif product_type == "Ku":
-            self.params_file_path = '../TesterGUI/parameters-ku.json'
 
-        with open(self.params_file_path) as pf:
-            self.parameters = json.load(pf)
+        self.parameters = get_params_path()
 
         self.unit_Freq = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
 
@@ -69,14 +66,18 @@ class tcxo_cal(allInitDefinitions):
 
     def config_uut(self):
         # calib to default -> off
+        print('enter config uut')
         turn_tpc_calib(0)
         turn_lo_calib(0)
 
-        open_Tx_pic()
+        # open_Tx_pic()
         turn_tx_on()
         if self.prodType == "Ku":
             self.unit_Freq = 14000
-        dynamic_antenna(rxtx=1, leftright=0, freq=self.unit_Freq)
+        # pdb.set_trace()
+        dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
+        # pdb.set_trace()
+
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
         time.sleep(1)
@@ -99,6 +100,7 @@ class tcxo_cal(allInitDefinitions):
     def get_sa_result(self):
         print("Trying to get result from signal analyzer.")
         try:
+            time.sleep(0.3)
             result = self.mybb60csa.peak_search()
             while result is None:
                 time.sleep(5)
@@ -120,6 +122,7 @@ class tcxo_cal(allInitDefinitions):
                     self.sa_test_index = 0
                 result = self.get_sa_result()
                 time.sleep(1)
+                pdb.set_trace()
             return result
         except TypeError:
             print("caught TypeError")
@@ -135,7 +138,14 @@ class tcxo_cal(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
+        # import pdb
+        # pdb.set_trace()
         poly_and_enable_status(self.rcvD)
+        # pdb.set_trace()
+        turn_search_mode() # 1Xd1
+        config_modem_tx()
+
+        # pdb.set_trace()
         val2Dac = 0
         rx_freq_offset = 0
         tx_offset_invert = 0
@@ -165,21 +175,22 @@ class tcxo_cal(allInitDefinitions):
             filename.parent.mkdir(exist_ok=True, parents=True)
             logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-            for n in range(2):
-                self.config_uut()
-                time.sleep(0.5)
+            # for n in range(2):
+            self.config_uut()
+            time.sleep(0.5)
             if self.prodType == "Ka":
                 self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
             time.sleep(5)
+            # pdb.set_trace()
 
             ref_lvl = -40.0
             # config sa:
-            span = 0.5 * 1e6
+            span = 0.2 * 1e6
             expected_freq_in_sa = 3.0
             self.mybb60csa.freq(expected_freq_in_sa * 1e9)
-            time.sleep(1)
+            time.sleep(0.3)
             self.mybb60csa.span(span)
             time.sleep(0.3)
             self.mybb60csa.ref_lvl(ref_lvl)
@@ -193,6 +204,7 @@ class tcxo_cal(allInitDefinitions):
             t1.start()
             t2 = threading.Thread(target=self.send_packets)
             t2.start()
+            # pdb.set_trace()
 
             if self.hwVersion == "V1":
                 val2Dac = 1500
@@ -280,16 +292,28 @@ class tcxo_cal(allInitDefinitions):
                 # peak search in narrow span
                 print("configure bb60c sa...")
                 im.logger.log(logging.INFO, "configure bb60c sa...")
+                # self.stop_thread = True
+                # t1.join()
+                # t2.join()
+                # pdb.set_trace()
                 sa_results = self.get_sa_result()
+                # start = time.time()
+                # while sa_results[0]<3*1e9:
+                #     print(f"sa_results: {sa_results}")
+                # end = time.time()
+                # print(f"this is the timelapsed: {end - start}")
+                print(f"sa_results: {sa_results}")
+                # pdb.set_trace()
                 if sa_results[1] < -80:
                     self.config_uut()
                     time.sleep(0.5)
                     sa_results = self.get_sa_result()
+                # pdb.set_trace()
                 ref_lvl = sa_results[1] + 25
                 self.mybb60csa.ref_lvl(ref_lvl)
                 logging.info(sa_results)
                 #time.sleep(180)
-                print(f"sa_results: {sa_results}")
+                print(f"sa_results1: {sa_results}")
                 print(f"sa_results[0]: {sa_results[0]}")
                 print(f"expected_freq_in_sa: {expected_freq_in_sa}")
                 tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
@@ -297,7 +321,8 @@ class tcxo_cal(allInitDefinitions):
                 default_tx = 14137.757e6
                 default_rx = 11086.273e6
                 # crystal_freq = 40e6
-                rx_freq_offset = round(float((sa_results[0] - expected_freq_in_sa * 1e9)),2)
+                # pdb.set_trace()
+                rx_freq_offset = round(float((sa_results[0])-expected_freq_in_sa * 1e9),2)
                 print(f"rx_freq_offset: {rx_freq_offset}")
                 val2Dac = 0
 
@@ -389,9 +414,9 @@ class tcxo_cal(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(tcxo_cal_dict)
 
-            self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"] = val2Dac
+            # self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"] = val2Dac
             im.logger.log(logging.INFO, "saving to parameters json...")
-            with open(self.params_file_path, 'w') as json_file:
-                json.dump(self.parameters, json_file, indent=4)
-
+            # with open(self.params_file_path, 'w') as json_file:
+            #     json.dump(self.parameters, json_file, indent=4)
+            # save_json(self.parameters,)
             im.logger.log(logging.INFO, "Done Tcxo Cal...")

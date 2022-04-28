@@ -1,12 +1,14 @@
-#from bbdevice.bb_api import *
+# from bbdevice.bb_api import *
 import pyvisa
 import time
 import logging
 import matplotlib.pyplot as plt
 import TesterGUI.init_gui as im
 import tkinter.messagebox
-#import seaborn as sns;
-#sns.set() # styling
+
+
+# import seaborn as sns;
+# sns.set() # styling
 
 # this class isn't working with pyinstaller:
 # class My_bb60c_sa:
@@ -127,8 +129,10 @@ class bb60c_scpi:
         except:
             self.recover()
         self.BB60C.read_termination = '\n'
+        print('spike 1')
 
     def freq(self, freq=3000000000.0):
+        print('spike 4')
         try:
             self.params[0] = freq
             self.BB60C.write(f':FREQuency:CENTer {freq}')
@@ -136,6 +140,7 @@ class bb60c_scpi:
             self.recover()
 
     def span(self, span=50000000.0):
+        print('spike 5')
         try:
             self.params[1] = span
             self.BB60C.write(f':FREQuency:SPAN {span}')
@@ -143,6 +148,7 @@ class bb60c_scpi:
             self.recover()
 
     def ref_lvl(self, ref=-30.0):
+        print('spike 6')
         try:
             self.params[2] = ref
             self.BB60C.write(f':POWer:RF:RLEVel {ref}DBM')
@@ -156,6 +162,7 @@ class bb60c_scpi:
             self.recover()
 
     def rbw(self, rbw=1e6):
+        print('spike 7')
         try:
             self.params[3] = rbw
             self.BB60C.write(f':BANDwidth:RESolution {rbw}')
@@ -177,8 +184,10 @@ class bb60c_scpi:
 
     def cont1_sngle0(self, con):
         try:
-            if con==0 : self.BB60C.write(f':INITiate:CONTinuous OFF')
-            elif con==1: self.BB60C.write(f':INITiate:CONTinuous ON')
+            if con == 0:
+                self.BB60C.write(f':INITiate:CONTinuous OFF')
+            elif con == 1:
+                self.BB60C.write(f':INITiate:CONTinuous ON')
         except:
             self.recover()
 
@@ -198,6 +207,7 @@ class bb60c_scpi:
             self.sys_preset()
 
     def peak_search(self):
+        print('spike 2')
         result = []
         try:
             self.BB60C.write(':CALCulate:MARKer:MAXimum')
@@ -242,6 +252,7 @@ class bb60c_scpi:
             self.read_ref_lvl()
 
     def recover(self):
+        print('spike 3')
         self.check_spike()
         self.rm = pyvisa.ResourceManager()
         try:
@@ -249,7 +260,8 @@ class bb60c_scpi:
         except:
             self.close_spike()
             im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
-            tkinter.messagebox.showwarning(title="Automation warning", message="reconnect the bb60c Spectrum A. USB and press a key...")
+            tkinter.messagebox.showwarning(title="Automation warning",
+                                           message="reconnect the bb60c Spectrum A. USB and press a key...")
             time.sleep(3)
             self.recover()
         self.BB60C.read_termination = '\n'
@@ -293,7 +305,7 @@ class bb60c_scpi:
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        #self.BB60C.write(f':POWer:RLEVel:OFFSet {ref}')
+        # self.BB60C.write(f':POWer:RLEVel:OFFSet {ref}')
         self.BB60C.write(f':BANDwidth:RESolution {rbw}')
         self.BB60C.write(f':BANDwidth:VIDeo {vbw}')
         self.BB60C.write(f':INITiate:CONTinuous OFF')
@@ -368,12 +380,11 @@ class bb60c_scpi:
         self.BB60C.write(f':CHPower:STATe ON')
         self.BB60C.write(f':FREQuency:CENTer {freq}')
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        self.BB60C.write(f':CHANnel: WIDth 20MHz'   )
+        self.BB60C.write(f':CHANnel: WIDth 20MHz')
 
     def read_chpwr(self):
         chpwr_value = self.BB60C.query_ascii_values(f'CHP:CHP?')
         return chpwr_value[0]
-
 
     def get_evm(self, freq_ghz=3, RfLev_dbm=-20, sym_rate_mhz=2.24):
         '''
@@ -391,7 +402,7 @@ class bb60c_scpi:
         time.sleep(3)
         self.BB60C.write("INIT:CONT OFF")
         # BB60C.query_ascii_values(':FORMat:TRACe:DATA?', converter='s')
-        time.sleep(3) # reading data
+        time.sleep(3)  # reading data
         old_timeotut = BB60C.timeout
         # print(BB60C.query(":SYSTem:DEVice:ACTive?"))
         self.BB60C.timeout = 6000
@@ -430,7 +441,7 @@ class bb60c_scpi:
         import os
         import psutil
         import time
-
+        print('spike 7')
         if "vmware.exe" in (p.name() for p in psutil.process_iter()):
             os.system("taskkill /f /im vmware.exe")
             time.sleep(1)
@@ -441,7 +452,7 @@ class bb60c_scpi:
 
     def close_device(self):
         ''' Device no longer needed, close it'''
-        #bb_close_device(self.handle)
+        # bb_close_device(self.handle)
         self.BB60C.close()
         self.rm.close()
 
@@ -474,6 +485,7 @@ def testing_the_timeout():
     BB60C.write('*IDN?')
     print(BB60C.read_bytes(30))
 
+
 def test_peak_search():
     mybb60csa = bb60c_scpi()
     mybb60csa.freq()
@@ -484,18 +496,19 @@ def test_peak_search():
     print(mybb60csa.peak_search())
     mybb60csa.close_device()
 
+
 def check_spike():
     import os
     import psutil
     import time
-    #import pygetwindow as gw
+    # import pygetwindow as gw
 
     if not ("Spike.exe" in (p.name() for p in psutil.process_iter())):
         os.startfile("C:/Program Files/Signal Hound/Spike/Spike.exe")
         time.sleep(5)
-        #spike = gw.getWindowsWithTitle('Spike')
-        #print(skipe)
-        #for item in spike:
+        # spike = gw.getWindowsWithTitle('Spike')
+        # print(skipe)
+        # for item in spike:
         #    item.minimize()
 
 
@@ -512,6 +525,7 @@ def close_spike():
         os.system("taskkill /f /im Spike.exe")
         time.sleep(1)
 
+
 def bb60c_scpi_test():
     mybb60csa = bb60c_scpi()
     mybb60csa.chPwrSwp()
@@ -519,6 +533,7 @@ def bb60c_scpi_test():
     time.sleep(0.001)
     print(mybb60csa.read_chpwr())
     mybb60csa.close_device()
+
 
 def bb60c_api():
     mybb60c_api = My_bb60c_sa()
@@ -534,6 +549,12 @@ def bb60c_api():
     print(f"result is {res}")
     mybb60c_api.close_device()
 
+
 if __name__ == "__main__":
-    test_peak_search()
+    mybb60c_api = bb60c_scpi()
+    # time.sleep(2)
+    # mybb60c_api.peak_search()
+    # mybb60c_api.check_spike()
+    # mybb60c_api.close_spike()
+    # mybb60c_api.read_errors()
     print('\nDone')
