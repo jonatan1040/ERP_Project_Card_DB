@@ -1,6 +1,7 @@
 # import openpyxl
 import pathlib
 
+from Drivers.Terminal.ReadEthData import ReceiveData
 from openpyxl import load_workbook
 from Drivers.DigAtt64bit import *
 from Drivers.StepEngineCtrl import *
@@ -628,8 +629,11 @@ def turn_tx_on():
 def antPwrCtrl(antTyp=4, pwrMod=1):
     all_strcks.antPwrCtrlMsg["antType"] = antTyp
     all_strcks.antPwrCtrlMsg["pwrMode"] = pwrMod
+    print("631", sdm)
     if sdm is None:
         set_sdm()
+        print("634", sdm)
+    print("635", sdm)
     sdm.send_the_message("antPwrCtrlMsg", all_strcks.antPwrCtrlMsg)
     time.sleep(0.5)
 
@@ -1061,7 +1065,7 @@ def find_tpc(freq=29000):
         return tpc_results[-1]  # must return something
 
 
-def dynamic_antenna(rxtx=1, leftright=1, freq=29000, verShift=0, horShift=0):
+def dynamic_antenna(rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
     if sdm is None:
         set_sdm()
     all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
@@ -1218,7 +1222,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
     relaySock.close()
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
     # connectToHubWifi()
     # ping = -100
     # ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
@@ -1243,14 +1247,20 @@ if __name__ == "__main__":
 
     # modemSelCW()
 
-    print("Done")
+    # print("Done")
 
 if __name__ == '__main__':
     # checkWifi()
-    turn_tx_on()
+    # set_sdm()
+    # rcvD = ReceiveData()
+    # poly_and_enable_status(rcvD)
+    # turn_tx_on()
     # ctrl_relay(chNum=1, openOclose=2)
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
+    reset_tester_card()
+    # time.sleep(10)
+    # turn_tx_off()
     print('done')

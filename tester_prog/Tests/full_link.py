@@ -420,7 +420,7 @@ class full_link(allInitDefinitions):
         # read status of link in TX:
         # connectToHubWifi()
         time.sleep(1)
-        dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
         pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
             # connectToHubWifi()
@@ -544,7 +544,7 @@ class full_link(allInitDefinitions):
 
         self.config_tester_card_uplink()
         time.sleep(1)
-        dynamic_antenna(rxtx=1, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
         turn_tx_on()
         pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
@@ -1524,7 +1524,7 @@ class full_link(allInitDefinitions):
         time.sleep(0.5)
 
         # put LEFT polarization
-        dynamic_antenna(rxtx=1, freq=self.term_tx, verShift=0, horShift=0, leftright=1)
+        dynamic_antenna(rxtx=4, freq=self.term_tx, verShift=0, horShift=0, leftright=1)
         time.sleep(0.5)
 
         TxResult1 = self.get_result_from_sa()
@@ -1536,7 +1536,7 @@ class full_link(allInitDefinitions):
         time.sleep(3)
 
         # put RIGHT polarization
-        dynamic_antenna(rxtx=1, freq=self.term_tx, verShift=0, horShift=0, leftright=0)
+        dynamic_antenna(rxtx=4, freq=self.term_tx, verShift=0, horShift=0, leftright=0)
         time.sleep(0.5)
 
         TxResult2 = self.get_result_from_sa()

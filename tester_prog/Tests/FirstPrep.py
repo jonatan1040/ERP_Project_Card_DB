@@ -652,6 +652,9 @@ class firstPrep(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
 
+            turn_ps_on(0)
+            tkinter.messagebox.showwarning(title="Automation", message="first prep faild. system is not good send terminal to debug")
+
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
 

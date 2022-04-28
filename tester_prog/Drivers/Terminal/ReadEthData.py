@@ -574,7 +574,7 @@ class for_main:
     # t1.start()
     # t2 = threading.Thread(target=fm.send_packets, daemon=True)
     # t2.start()
-    from Tests.commFunctions import checkWifi
+    # from Tests.commFunctions import checkWifi
     # if send_pwr_temp == 0:
     #     rcvD.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
     #     sdm.send_the_message("dynamicAnokiPwr", rcvD.all_strck.dynamicAnokiPwr)

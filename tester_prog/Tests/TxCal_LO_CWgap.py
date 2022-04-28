@@ -132,7 +132,7 @@ class TxCalib(allInitDefinitions):
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
                 time.sleep(0.5)
-                dynamic_antenna(rxtx=1, leftright=1, freq=freq_i, verShift=0, horShift=0)
+                dynamic_antenna(rxtx=4, leftright=1, freq=freq_i, verShift=0, horShift=0)
 
                 logging.info("config tester card ...")
                 im.logger.log(logging.INFO, "config tester card ...")

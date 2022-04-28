@@ -209,7 +209,6 @@ class p1db(allInitDefinitions):
             time.sleep(5)
 
     def activate(self, id_general):
-        poly_and_enable_status(self.rcvD)
         dt = datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])
         filename = str(filename).replace('{dt}', dt)
@@ -220,6 +219,9 @@ class p1db(allInitDefinitions):
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
         # turn on tx
         logging.info("turning Tx on...")
+        poly_and_enable_status(self.rcvD)
+        turn_search_mode()
+        config_modem_tx()
         turn_tx_on()
         set_TPC(0)
 
@@ -280,6 +282,7 @@ class p1db(allInitDefinitions):
 
                 count = 0
                 # checks if freq order finished (unit takes about 5 seconds to switch freq)
+                print(f"self.result: {self.result}")
                 while self.result[1] - self.result1[1] < 5.0:
                     self.result = self.get_result_from_sa()
                     count += 1
@@ -494,6 +497,7 @@ class p1db(allInitDefinitions):
             set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
+            print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
 # if __name__ == "__main__":
 #     r = p1db()
