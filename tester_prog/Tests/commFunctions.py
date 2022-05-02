@@ -46,7 +46,7 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data()
+    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
 
 
 def set_sm():
@@ -62,6 +62,7 @@ def poly_and_enable_status(rcvd):
     rcvd.send_the_message("polygon_update_search", rcvd.all_strck.polygon_update_search)
     time.sleep(2)
     rcvd.send_the_message("write_enable_status", rcvd.all_strck.write_enable_status)
+
 
 p1db_tpc_result_for_tx_cal = []
 
@@ -79,6 +80,7 @@ stOrDyInt = 0
 stOrDy = ''
 params_file_paths = dict()
 base_dir = ''
+working_point = []
 
 
 def set_serial_number(unitSN=""):
@@ -172,6 +174,15 @@ def set_params_path(tester_name):
 
 def get_params_path():
     return params_file_paths
+
+
+def set_working_point(eirp_working_point):
+    global working_point
+    working_point = eirp_working_point
+
+
+def get_working_point():
+    return working_point
 
 
 class GetParamsFromTerminal:
@@ -448,28 +459,28 @@ def mkDir(dirpath):
         print("Successfully created the directory %s " % dirpath)
 
 
-def find_all_sn_data(unitSNumber):
-    global params_file
-    sn_found = False
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
-
-    RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
-
-    wb = load_workbook(RH_excel_file)
-    ws = wb.active
-
-    for val in range(2, ws.max_row + 1):
-        if str(ws['B' + str(val)].value) == str(unitSNumber).replace(" ", ""):
-            sn_found = True
-            all_sn_data = list(ws.rows)[val - 1]  # rows start from 1, but list is zero based
-
-    if not sn_found:
-        tk.messagebox.showwarning(title="Automation", message="No matching Serial Number found in Excel")
-        find_all_sn_data(unitSNumber)
-        exit(-1)
-    else:
-        return all_sn_data
+# def find_all_sn_data(unitSNumber):
+#     global params_file
+#     sn_found = False
+#     # with open(f'{params_file}') as pf:
+#     #     parameters = json.load(pf)
+#
+#     RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+#
+#     wb = load_workbook(RH_excel_file)
+#     ws = wb.active
+#
+#     for val in range(2, ws.max_row + 1):
+#         if str(ws['B' + str(val)].value) == str(unitSNumber).replace(" ", ""):
+#             sn_found = True
+#             all_sn_data = list(ws.rows)[val - 1]  # rows start from 1, but list is zero based
+#
+#     if not sn_found:
+#         tk.messagebox.showwarning(title="Automation", message="No matching Serial Number found in Excel")
+#         find_all_sn_data(unitSNumber)
+#         exit(-1)
+#     else:
+#         return all_sn_data
 
 
 def is_float(text):
@@ -483,34 +494,34 @@ def is_float(text):
         return False
 
 
-def getRHprops(unitSNumber):
-    global params_file
-    # params_file = '/TesterGUI/parameters-ku.json'
-    all_sn_data = []
-    all_headlines = []
-
-    all_sn_data = find_all_sn_data(unitSNumber)
-
-    # with open(f'{params_file}') as pf:
-    #     parameters = json.load(pf)
-
-    RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
-
-    wb = load_workbook(RH_excel_file)
-    ws = wb.active
-
-    max_col = ws.max_column
-    all_headlines.clear()
-    for i in range(1, max_col + 1):
-        cell_obj = ws.cell(row=1, column=i)
-        all_headlines.append(cell_obj.value)
-
-    update_tpc_system_info(all_headlines, all_sn_data, unitSNumber)
-
-    data_from_RHexcel = []
-    for d in range(len(all_sn_data)):
-        data_from_RHexcel.append(all_sn_data[d].value)
-    return [all_headlines, data_from_RHexcel]
+# def getRHprops(unitSNumber):
+#     global params_file
+#     # params_file = '/TesterGUI/parameters-ku.json'
+#     all_sn_data = []
+#     all_headlines = []
+#
+#     all_sn_data = find_all_sn_data(unitSNumber)
+#
+#     # with open(f'{params_file}') as pf:
+#     #     parameters = json.load(pf)
+#
+#     RH_excel_file = params_file["cells"][2]["tests"][0]["firstPrep"]["RH_Excel_file"]
+#
+#     wb = load_workbook(RH_excel_file)
+#     ws = wb.active
+#
+#     max_col = ws.max_column
+#     all_headlines.clear()
+#     for i in range(1, max_col + 1):
+#         cell_obj = ws.cell(row=1, column=i)
+#         all_headlines.append(cell_obj.value)
+#
+#     update_tpc_system_info(all_headlines, all_sn_data, unitSNumber)
+#
+#     data_from_RHexcel = []
+#     for d in range(len(all_sn_data)):
+#         data_from_RHexcel.append(all_sn_data[d].value)
+#     return [all_headlines, data_from_RHexcel]
 
 
 # def check_if_exist(unitSNumber):
@@ -533,7 +544,7 @@ def getRHprops(unitSNumber):
 #     save_json(unitSNumber, tpc_data)
 
 
-def save_json(tpc_data,file_path):
+def save_json(tpc_data, file_path):
     with open(file_path, 'w') as json_file:
         json.dump(tpc_data, json_file, separators=(',', ':'))
 
@@ -563,7 +574,7 @@ def update_tpc_system_info(all_headlines, all_sn_data, unitSNumber):
         if all_headlines[i].lower() == "rf_tx_revision":
             tpc_data["cells"][0]["system info"]["rf_tx_hw_rev"] = all_sn_data[i].value
 
-    save_json(tpc_data,unitSNumber)
+    save_json(tpc_data, unitSNumber)
 
 
 def CheckPingAllAngles(host, n=0):
@@ -826,6 +837,9 @@ def config_modem_tx():
     if hwVersion == "V2":
         all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
         all_strcks.modemConfigMsg_v2["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
+        all_strcks.modemConfigMsg_v2["symRate"] = 22
+        all_strcks.modemConfigMsg_v2["spreadFact"] = 32
+        all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
         sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
     elif hwVersion == "V1":
         all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
@@ -839,6 +853,9 @@ def config_modem_rx():
     if hwVersion == "V2":
         all_strcks.modemConfigMsg_v2["modType"] = all_strcks.iCD.MOD_BPSK
         all_strcks.modemConfigMsg_v2["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
+        all_strcks.modemConfigMsg_v2["symRate"] = 22
+        all_strcks.modemConfigMsg_v2["spreadFact"] = 32
+        all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
         sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
     elif hwVersion == "V1":
         all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
@@ -851,6 +868,9 @@ def config_Hub_modem_tx():
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+        all_strcks.modemConfigMsg["symRate"] = 22
+        all_strcks.modemConfigMsg["spreadFact"] = 32
+        all_strcks.modemConfigMsg["preIntrvl"] = 50
     all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
     sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
@@ -861,6 +881,9 @@ def config_Hub_modem_rx():
     global hwVersion
     if hwVersion == "V2":
         all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
+        all_strcks.modemConfigMsg["symRate"] = 22
+        all_strcks.modemConfigMsg["spreadFact"] = 32
+        all_strcks.modemConfigMsg["preIntrvl"] = 50
     all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
     sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
@@ -1223,31 +1246,31 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 
 
 # if __name__ == "__main__":
-    # connectToHubWifi()
-    # ping = -100
-    # ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
-    # print(ping)
-    # turn_tx_on()
-    # send_reboot()
-    # get_params_path()
-    # checkWifi()
-    # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
-    # turn_ps_on(1)   # 1 - on , 0 - off
-    # ctrl_relay(chNum=2, openOclose=1)
-    # time.sleep(1)
-    # ctrl_dynamic_relay(chNum=1, openOclose=1)
-    # turn_search_mode(1)
-    # all_manu_data = getRHprops(29200100000033)
-    # if 'digital board name' in all_manu_data[0]:
-    # print(all_manu_data[0].index('digital board name'))
-    #    digPNindex = all_manu_data[0].index('digital board name')
-    #    print(all_manu_data[1][digPNindex])
-    #    if '108' not in all_manu_data[1][digPNindex]:
-    #        print("Add MAC")
+# connectToHubWifi()
+# ping = -100
+# ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+# print(ping)
+# turn_tx_on()
+# send_reboot()
+# get_params_path()
+# checkWifi()
+# set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
+# turn_ps_on(1)   # 1 - on , 0 - off
+# ctrl_relay(chNum=2, openOclose=1)
+# time.sleep(1)
+# ctrl_dynamic_relay(chNum=1, openOclose=1)
+# turn_search_mode(1)
+# all_manu_data = getRHprops(29200100000033)
+# if 'digital board name' in all_manu_data[0]:
+# print(all_manu_data[0].index('digital board name'))
+#    digPNindex = all_manu_data[0].index('digital board name')
+#    print(all_manu_data[1][digPNindex])
+#    if '108' not in all_manu_data[1][digPNindex]:
+#        print("Add MAC")
 
-    # modemSelCW()
+# modemSelCW()
 
-    # print("Done")
+# print("Done")
 
 if __name__ == '__main__':
     # checkWifi()

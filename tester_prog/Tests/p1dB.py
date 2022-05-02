@@ -54,6 +54,9 @@ class p1db(allInitDefinitions):
         # checkWifi()
 
         self.mybb60csa = bb60c_scpi()
+        self.my_eng = MyStepEngine("azimuth")
+        self.working_point = get_working_point()
+
         super().__init__()
 
     def rcv_the_packets(self):
@@ -227,6 +230,14 @@ class p1db(allInitDefinitions):
 
         # logging.info("turning CW on...")
         # set_cw()
+
+        # move the engine to the working point x,y
+        print(f"self.working_point: {self.working_point}")
+        self.my_eng.rotate_absolute(str(self.working_point[0]))
+        self.my_eng.change_engine_type()
+        self.my_eng.rotate_absolute(str(self.working_point[1]))
+        self.my_eng.change_engine_type()
+
 
         logging.info("configuring the excel...")
         self.ws5.append(["X", "Y", "uut Freq(GHz)", "freq sa", "TPC value",

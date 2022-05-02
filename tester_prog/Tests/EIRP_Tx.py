@@ -23,7 +23,8 @@ class eirp_tx(allInitDefinitions):
         self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
         self.peak_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["peak_delta"]
-        self.lobe_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["lobe_delta"]
+        self.bw_angle_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_delta"]
+        self.side_lobes_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["side_lobes_delta"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -32,6 +33,7 @@ class eirp_tx(allInitDefinitions):
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
         self.mybb60csa = bb60c_scpi()
+        self.got_first_working_point = True
 
         self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
@@ -373,6 +375,9 @@ class eirp_tx(allInitDefinitions):
             # if borst_y > pntAng[1] + 5 or borst_y < pntAng[1] - 5:
             #     self.status.append(f"borst_y {borst_y} is out of range when pointing is {pntAng}.")
 
+            if self.got_first_working_point:
+                self.save_working_point(self.angle_x, self.angle_y)
+
             self.ws4.append(["freq", borst_freq, "bor_x", borst_x, "bor_y", borst_y])
 
             # db
@@ -388,6 +393,10 @@ class eirp_tx(allInitDefinitions):
                 col_name = self.collection_names[29]
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+
+    def save_working_point(self, working_angle_x, working_angle_y):
+        working_point = [working_angle_x, working_angle_y]
+        set_working_point(working_point)
 
     def closest(self, nearest, k):
         return nearest[min(range(len(nearest)), key=lambda i: abs(nearest[i] - k))]
@@ -413,6 +422,28 @@ class eirp_tx(allInitDefinitions):
         print(f"lobe_point2_index:{lobe_point2_index}")
         self.bw_angle = abs(xyAxis[lobe_point1_index] - xyAxis[lobe_point2_index])
         print(f"self.bw_angle:{self.bw_angle}")
+        print(f"self.bw_angle_delta: {self.bw_angle_delta}")
+        if self.bw_angle > self.bw_angle_delta:
+            self.status.append('bw angle is bigger then bw_angle_delta configured in DB')
+
+    def side_lobes(self):
+        def moving_average(x, w):
+            return np.convolve(x, np.ones(w), 'valid') / w
+        moving_average_arr = moving_average(self.angle_x_arr, 30)
+        print(f"moving_average_arr: {moving_average_arr}")
+
+        self.pltC.plotChart(range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2]), moving_average_arr)
+        # im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
+        self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_Test")
+        self.pltC.refreshPlot()
+
+        angle, power = find_peaks(moving_average_arr, height=-60)
+        print(f'peaks: {angle}')
+        print(f'peaks1: {power}')
+        print(f"between 2 peaks 1-2: {power['peak_heights'][1]-power['peak_heights'][2]}")
+        print(f"self.side_lobes_delta: {self.side_lobes_delta}")
+        if power['peak_heights'][1]-power['peak_heights'][2] > self.side_lobes_delta:
+            self.status.append('side lobes are bigger then side_lobes_delta configured in DB')
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
@@ -433,6 +464,7 @@ class eirp_tx(allInitDefinitions):
             # -----------------------------------EIRP TEST--------------------------------------
             # ----------------------------------------------------------------------------------
             self.eirp_tx()
+            self.got_first_working_point = False
             dynamic_antenna(rxtx=4, leftright=0, freq=14000)
             self.my_eng.rotate_absolute(str(self.angle_x))
             self.my_eng.change_engine_type()
@@ -440,13 +472,16 @@ class eirp_tx(allInitDefinitions):
             result = self.get_sa_result()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             if abs(result[1]) - abs(self.angle_x_arr[self.pw_x]) > self.peak_delta:
-                self.status.append('left and right peaks delta bigger then peak_delta configured in DB')
+                self.status.append('peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
             print(f"self.angle_x_arr: {self.angle_x_arr}")
-            pdb.set_trace()
+            # pdb.set_trace()
+
             self.lobe_width()
-            angle, power = find_peaks(self.angle_x_arr, height=-60)
-            print(f'peaks: {angle}')
-            print(f'peaks1: {power}')
+            self.side_lobes()
+
+            dynamic_antenna(rxtx=4, leftright=1, freq=14000, verShift=-10)
+
+
             # ----------------------------------------------------------------------------------
             # ----------------------------------------------------------------------------------
 
@@ -499,10 +534,11 @@ class eirp_tx(allInitDefinitions):
             turn_tx_off()
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
-
+            print(f"this is the working point: {get_working_point()}")
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "saving excel and params json.")
             self.me.set_product_type(self.prodType)
+            pdb.set_trace()
             self.me.saveTheWorkBookWithtimestamp()
             # from Tests.commFunctions import get_serial_number
             # sn = get_serial_number()

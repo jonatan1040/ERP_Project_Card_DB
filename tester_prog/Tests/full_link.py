@@ -5,6 +5,7 @@ from Drivers.Terminal.ReadEth import *
 from Drivers.Terminal.ReadEthData import *
 import tkinter.messagebox
 from Tests.all_init import *
+import pdb
 
 
 class LinkError(Exception):
@@ -17,8 +18,8 @@ class full_link(allInitDefinitions):
         self.prodType = product_type
         self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
         self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
-        self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"]
-        self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
+        self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
+        # self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
 
         self.full_linkStatus = full_linkStatus
         self.fullLinkLabl = fullLinkLbl
@@ -54,6 +55,7 @@ class full_link(allInitDefinitions):
 
         # -------------------------db dictionaries-------------------------------------
         self.full_link_DL_toTerminal_static = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -69,6 +71,7 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_UL_toHub_static = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -84,6 +87,7 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_DL_toTerminal_dynamic = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -241,19 +245,19 @@ class full_link(allInitDefinitions):
         print(f"config_hub")
 
         # connectToHubWifi()
-        time.sleep(5)
+        # time.sleep(5)
         print("configuring hub...")
         im.logger.log(logging.INFO, "configuring hub...")
         logging.info("configuring hub...")
-        for n in range(2):
-            ConfigHubRxFreq(self.hub_rx)
-            ConfigHubTxFreq(self.hub_tx)
-            ConfigHubTxAtt(80.0)
-            modemSelCW(1)
+        # for n in range(2):
+        ConfigHubRxFreq(self.hub_rx)
+        ConfigHubTxFreq(self.hub_tx)
+        ConfigHubTxAtt(80.0)
+        # modemSelCW(1)
 
-            config_Hub_modem_rx()
-            config_Hub_modem_tx()
-            time.sleep(2)
+        config_Hub_modem_rx()
+        config_Hub_modem_tx()
+        time.sleep(2)
 
         logging.info("finished configuring hub.")
         im.logger.log(logging.INFO, "finished configuring hub.")
@@ -266,10 +270,10 @@ class full_link(allInitDefinitions):
         # connectToHubWifi()
         start_point = 80
         self.cur_att = 0
-
-        config_Hub_modem_tx()  # sends reset to modem
-        time.sleep(0.5)
-        config_Hub_modem_rx()  # sends reset to modem
+        turn_tx_off()  # making sure that unit tx is off when RX is tested.
+        # config_Hub_modem_tx()  # sends reset to modem
+        # time.sleep(0.5)
+        # config_Hub_modem_rx()  # sends reset to modem
 
         for i in range(start_point, self.cur_att - 10, -10):
             print(f"Att i is:{i}")
@@ -287,15 +291,15 @@ class full_link(allInitDefinitions):
                 logging.info(f"---------------downlink was established------------------")
                 break
 
-        config_Hub_modem_tx()
-        time.sleep(0.5)
-        config_Hub_modem_rx()
-        time.sleep(0.5)
-        config_modem_rx()
-        time.sleep(0.5)
-        config_modem_tx()
-        if self.prodType == "Ku":
-            turn_tx_off()  # making sure that unit tx is off when RX is tested.
+        # config_Hub_modem_tx()
+        # time.sleep(0.5)
+        # config_Hub_modem_rx()
+        # time.sleep(0.5)
+        # config_modem_rx()
+        # time.sleep(0.5)
+        # config_modem_tx()
+        # if self.prodType == "Ku":
+        turn_tx_off()  # making sure that unit tx is off when RX is tested.
 
     def create_uplink(self):
         print(f"create_uplink")
@@ -469,10 +473,16 @@ class full_link(allInitDefinitions):
         # time.sleep(180)
         self.config_tester_card_downlink()
         dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=0, horShift=0)
         # Config the UUT Terminal :
         turn_fn_calib()
-        config_modem_rx()  # sends reset to modem
-        config_modem_tx()  # sends reset to modem
+
+        # print(f"before config_modem_rx")
+        # pdb.set_trace()
+        # config_modem_rx()  # sends reset to modem
+        # config_modem_tx()  # sends reset to modem
+        # print(f"after config_modem_rx")
+        # pdb.set_trace()
 
         freq_tx = self.term_tx
         freq_rx = self.term_rx
@@ -486,58 +496,61 @@ class full_link(allInitDefinitions):
         config_modem_tx()
         config_modem_rx()
 
-        print(f"configuring dacval: {self.dacval}")
-        im.logger.log(logging.INFO, f"configuring dacval: {self.dacval}")
-        for n in range(2):
-            self.all_strck.clkDacMsg["val"] = self.dacval
-            self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
-            time.sleep(0.1)
+        # print(f"configuring dacval: {self.dacval}")
+        # im.logger.log(logging.INFO, f"configuring dacval: {self.dacval}")
+        # for n in range(2):
+        #     self.all_strck.clkDacMsg["val"] = self.dacval
+        #     self.sdm.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
+        #     time.sleep(0.1)
 
-        turn_tx_on() #- will happen automatically if downlink will be established
+        # turn_tx_on() #- will happen automatically if downlink will be established
 
-        time.sleep(0.1)
+        # time.sleep(0.1)
         # read status of link in RX:
-        pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
-        while pingToUUT == -1:
-            tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+        # pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+        # while pingToUUT == -1:
+        #     tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
+        #     pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
 
-        print(f"pingToUUT - {pingToUUT}")
-        im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
-        logging.info(f"pingToUUT - {pingToUUT}")
+        # print(f"pingToUUT - {pingToUUT}")
+        # im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
+        # logging.info(f"pingToUUT - {pingToUUT}")
         self.stop_terminal_thread = False
-        print("before threads")
+        # print("before threads")
         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         t1.start()
-        print("t1.start()")
-        t2 = threading.Thread(target=self.send_packets_tereminal)
-        t2.start()
-        print("t2.start()")
-        self.config_tester_card_downlink()
+        # print("t1.start()")
+        # t2 = threading.Thread(target=self.send_packets_tereminal)
+        # t2.start()
+        # print("t2.start()")
+        # self.config_tester_card_downlink()
         print("trying to establish downlink...")
         im.logger.log(logging.INFO, f"trying to establish downlink...")
-        config_modem_tx()
-        config_modem_rx()
+        # config_modem_tx()
+        # config_modem_rx()
         self.create_downLink()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
         print(f"self.rcvD.all_strck.modemParamMsg['modemSync']1: {self.rcvD.all_strck.modemParamMsg['modemSync']}")
-        # if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1 and self.dlindx == 0:
-        #     print("failed to establish downlink, trying again...")
-        #     im.logger.log(logging.INFO, f"failed to establish downlink, trying again...")
-        #     self.dlindx += 1
-        #     # self.reboot_units()
-        #     self.create_downlink_ku()
+        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1 and self.dlindx == 0:
+            print("failed to establish downlink, trying again...")
+            im.logger.log(logging.INFO, f"failed to establish downlink, trying again...")
+            self.dlindx += 1
+        #   self.reboot_units()
+            self.create_downlink_ku()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
-        if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
-            raise LinkError('failed to establish downlink, check the unit.')
+
+        # if self.rcvD.all_strck.modemParamMsg["modemSync"] != 1:
+        #     raise LinkError('failed to establish downlink, check the unit.')
         self.stop_terminal_thread = True
         t1.join()
-        t2.join()
+        print(f"finished rcv_the_packets_terminal thread")
+        pdb.set_trace()
+        # t2.join()
 
-        config_modem_rx()
-        config_modem_tx()
-        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
-        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        # config_modem_rx()
+        # config_modem_tx()
+        # self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+        # self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
 
     def create_uplink_ku(self):
         print(f"create_uplink_ku")
@@ -651,10 +664,10 @@ class full_link(allInitDefinitions):
         try:
             self.deb_i = 0
             for [data, addr] in self.rcvD.start_receiving():
-                # print(f"data {data} addr {addr}")
+                print(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 self.update_EbNo_CRC_Link_terminal()
-                self.update_temp_terminal()
+                # self.update_temp_terminal()
                 self.update_freq_offset_terminal()
                 if self.stop_terminal_thread:
                     break
@@ -703,10 +716,17 @@ class full_link(allInitDefinitions):
         self.link_params = [self.rcvD.all_strck.modemParamMsg["modemSnr"], (self.rcvD.all_strck.modemParamMsg["modemEstFreq"] / math.pow(2, 16)) * 40000,
                             self.rcvD.all_strck.modemParamMsg["modemSync"], self.rcvD.all_strck.dataStatusRepMsg["rcvMsgCnt"],
                             self.rcvD.all_strck.dataStatusRepMsg["crcErrCnt"], self.rcvD.all_strck.dataStatusRepMsg["dropPackCnt"]]
+        print(f"self.link_params: {self.link_params}")
         self.update_link_params_T()
         if self.rcvD.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvD.all_strck.modemParamMsg["modemSync"] != 0:
             print(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt1: {self.link_params} \n")
             logging.info(f"EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt1: {self.link_params} \n")
+            # if self.rcvD.all_strck.modemParamMsg["modemSync"] == 1:
+            #     self.cur_att = i
+            #     print(f"------------------downlink was established------------")
+            #     im.logger.log(logging.INFO, f"----------------downlink was established-------------")
+            #     logging.info(f"---------------downlink was established------------------")
+            #     break
         elif self.rcvD.all_strck.modemParamMsg["modemSnr"] != 0 and self.rcvD.all_strck.modemParamMsg["modemSync"] == 0:
             print(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt1: {self.link_params} \n")
             logging.info(f"no link - EbNo, modemEstFreq , Sync, rcvMsgCnt, crcErrCnt, dropPackCnt1: {self.link_params} \n")
@@ -884,30 +904,33 @@ class full_link(allInitDefinitions):
 
         self.ebnoTarget = ebNo_trgt
         ebno = self.read_ebno_terminal()
-        timesTest = 0
-        while (ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find) \
-                and timesTest < 3:
+        print(f"self.ebnoTarget: {type(self.ebnoTarget)}")
+        print(f"ebno: {type(ebno)}")
+        print(f"self.ebno_tolimit_find: {type(self.ebno_tolimit_find)}")
+        # timesTest = 0
+        while ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find:
+                # and timesTest < 3:
             if ebno > self.ebnoTarget + 1:
                 self.dec_att(ebno)
             elif ebno < self.ebnoTarget - 1:
                 self.inc_att(ebno)
-            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno},  cur_att is {self.cur_att}")
             im.logger.log(logging.INFO,
-                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
-            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
-            timesTest += 1
+                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno},  cur_att is {self.cur_att}")
+            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, Test cur_att is {self.cur_att}")
+            # timesTest += 1
             ebno = self.read_ebno_terminal()
 
-        if timesTest >= 30:
-            print("you didn't have link from the first place !")
-            im.logger.log(logging.WARNING, "you don't have link from the first place !")
-            logging.error("you don't have link from the first place !")
-        else:
-            print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
-            im.logger.log(logging.INFO,
-                          f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
-            logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
-            return ebno
+        # if timesTest >= 30:
+        #     print("you didn't have link from the first place !")
+        #     im.logger.log(logging.WARNING, "you don't have link from the first place !")
+        #     logging.error("you don't have link from the first place !")
+        # else:
+        #     print(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+        #     im.logger.log(logging.INFO,
+        #                   f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+        #     logging.info(f"ebnoTarget is {self.ebnoTarget} , ebno is {ebno}, timesTest is {timesTest} cur_att is {self.cur_att}")
+        return ebno
 
     def read_ebno_terminal(self):
         print(f"read_ebno_terminal")
@@ -1049,8 +1072,8 @@ class full_link(allInitDefinitions):
 
 
         self.cur_att = self.cur_att + att_change
-        self.config_card_att(self.cur_att)
-        # ConfigHubTxAtt(self.cur_att)
+        # self.config_card_att(self.cur_att)
+        ConfigHubTxAtt(self.cur_att)
 
     def inc_att(self, cur_ebno):
         print(f"inc_att")
@@ -1066,8 +1089,8 @@ class full_link(allInitDefinitions):
         # change hardware att according to requirements
         # connectToHubWifi()
         self.cur_att = self.cur_att - att_change
-        self.config_card_att(self.cur_att)
-        # ConfigHubTxAtt(self.cur_att)
+        # self.config_card_att(self.cur_att)
+        ConfigHubTxAtt(self.cur_att)
 
     def dec_digatt(self, cur_ebno):
         print(f"dec_digatt")
@@ -1170,7 +1193,9 @@ class full_link(allInitDefinitions):
 
     def activate_full_link(self):
         print(f"activate_full_link")
-
+        poly_and_enable_status(self.rcvD)
+        # turn_search_mode()
+        # config_modem_tx()
         print(f"stOrDy is {self.stOrDy}")
         self.dlindx = 0
 
@@ -1199,98 +1224,98 @@ class full_link(allInitDefinitions):
                  "Rf anoki tx", "Rf anoki rx"])
 
         turn_search_mode()  # 1d - 1 #turn search mode off  - 1d1
-        reset_freq_offset()
+        # reset_freq_offset()
 
-        print(f"self.prodType:{self.prodType}")
-        if self.prodType == "Ka":
-            try:
-                self.create_link()
-            except LinkError:
-                tkinter.messagebox.showerror(logging.ERROR, f"unit couldn't establish link, stop the test.{LinkError}")
-                exit(-1)
-                return
-
-        elif self.prodType == "Ku":
-            self.create_downlink_ku()
-
+        # print(f"self.prodType:{self.prodType}")
+        # if self.prodType == "Ka":
+        #     try:
+        #         self.create_link()
+        #     except LinkError:
+        #         tkinter.messagebox.showerror(logging.ERROR, f"unit couldn't establish link, stop the test.{LinkError}")
+        #         exit(-1)
+        #         return
+        #
+        # elif self.prodType == "Ku":
+        self.create_downlink_ku()
+        # pdb.set_trace()
         try:
             self.ws9.append(["", "", "Terminal Data"])
-            print("starting downlink...")
-            print(f"self.EbNo2Test:{self.EbNo2Test}")
-            for n in self.EbNo2Test:
-                print(f"this is n:{n}")
-                ebno = self.terminal_ebno_goto(n)
-                link_per = self.get_link_Per_terminal()
-                if self.stOrDy == 1:
-                    self.ws9.append([n, float(ebno), self.freq_offset_terminal,
-                                     float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
-                                     float(link_per[0]),
-                                     float(link_per[1]),
-                                     float(link_per[2]),
-                                     self.cur_att, self.cur_digatt,
-                                     self.dig_temp, self.RfTemp_Adr8
-                                     ])
+            # print("starting downlink...")
+            # print(f"self.EbNo2Test:{self.EbNo2Test}")
+            # for n in self.EbNo2Test:
+            # print(f"this is n:{n}")
+            ebno = self.terminal_ebno_goto(self.EbNo2Test)
+            link_per = self.get_link_Per_terminal()
+            # if self.stOrDy == 1:
+            #     self.ws9.append([self.EbNo2Test, float(ebno), self.freq_offset_terminal,
+            #                      float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
+            #                      float(link_per[0]),
+            #                      float(link_per[1]),
+            #                      float(link_per[2]),
+            #                      self.cur_att, self.cur_digatt,
+            #                      self.dig_temp, self.RfTemp_Adr8
+            #                      ])
+            #
+            #     # -------------------------db-------------------------------------
+            #     self.full_link_DL_toTerminal_static["target_EbNo"].append(self.EbNo2Test)
+            #     self.full_link_DL_toTerminal_static["EbNo"].append(float(ebno))
+            #     self.full_link_DL_toTerminal_static["Freq_Offset"].\
+            #         append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+            #     self.full_link_DL_toTerminal_static["sync"].\
+            #         append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
+            #     self.full_link_DL_toTerminal_static["packets_total"].append(float(link_per[0]))
+            #     self.full_link_DL_toTerminal_static["crc"].append(float(link_per[1]))
+            #     self.full_link_DL_toTerminal_static["droped"].append(float(link_per[2]))
+            #     self.full_link_DL_toTerminal_static["HW_att"].append(self.cur_att)
+            #     self.full_link_DL_toTerminal_static["dig_Att"].append(self.cur_digatt)
+            #     self.full_link_DL_toTerminal_static["dig_Temp"].append(self.dig_temp)
+            #     self.full_link_DL_toTerminal_static["Rf_Temp"].append(self.RfTemp_Adr8)
+            #
+            #     im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_static to DB...")
+            #
+            #     col_name = self.collection_names[11]
+            #     mycol = self.mydb[col_name]
+            #     mycol.insert_one(self.full_link_DL_toTerminal_static.copy())
 
-                    # -------------------------db-------------------------------------
-                    self.full_link_DL_toTerminal_static["target_EbNo"].append(n)
-                    self.full_link_DL_toTerminal_static["EbNo"].append(float(ebno))
-                    self.full_link_DL_toTerminal_static["Freq_Offset"].\
-                        append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-                    self.full_link_DL_toTerminal_static["sync"].\
-                        append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
-                    self.full_link_DL_toTerminal_static["packets_total"].append(float(link_per[0]))
-                    self.full_link_DL_toTerminal_static["crc"].append(float(link_per[1]))
-                    self.full_link_DL_toTerminal_static["droped"].append(float(link_per[2]))
-                    self.full_link_DL_toTerminal_static["HW_att"].append(self.cur_att)
-                    self.full_link_DL_toTerminal_static["dig_Att"].append(self.cur_digatt)
-                    self.full_link_DL_toTerminal_static["dig_Temp"].append(self.dig_temp)
-                    self.full_link_DL_toTerminal_static["Rf_Temp"].append(self.RfTemp_Adr8)
+            # else:
+            self.ws9.append([self.EbNo2Test, float(ebno),
+                             float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                             float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
+                             float(link_per[0]),
+                             float(link_per[1]),
+                             float(link_per[2]),
+                             self.cur_att, round(self.cur_digatt, 1),
+                             self.dig_temp, self.RfTemp_Adr8,
+                             self.anoki_temp_tx, self.anoki_temp_rx
+                             ])
 
-                    im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_static to DB...")
+            # -------------------------db-------------------------------------
+            self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(self.EbNo2Test)
+            self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(ebno))
+            self.full_link_DL_toTerminal_dynamic["Freq_Offset"]. \
+                append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+            self.full_link_DL_toTerminal_dynamic["sync"]. \
+                append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
+            self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(link_per[0]))
+            self.full_link_DL_toTerminal_dynamic["crc"].append(float(link_per[1]))
+            self.full_link_DL_toTerminal_dynamic["droped"].append(float(link_per[2]))
+            self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.cur_att)
+            self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
+            self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
+            self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
+            self.full_link_DL_toTerminal_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
+            self.full_link_DL_toTerminal_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
-                    col_name = self.collection_names[11]
-                    mycol = self.mydb[col_name]
-                    mycol.insert_one(self.full_link_DL_toTerminal_static.copy())
+            im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
 
-                else:
-                    self.ws9.append([n, float(ebno),
-                                     float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
-                                     float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
-                                     float(link_per[0]),
-                                     float(link_per[1]),
-                                     float(link_per[2]),
-                                     self.cur_att, round(self.cur_digatt, 1),
-                                     self.dig_temp, self.RfTemp_Adr8,
-                                     self.anoki_temp_tx, self.anoki_temp_rx
-                                     ])
+            col_name = self.collection_names[11]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
 
-                    # -------------------------db-------------------------------------
-                    self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(n)
-                    self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(ebno))
-                    self.full_link_DL_toTerminal_dynamic["Freq_Offset"]. \
-                        append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-                    self.full_link_DL_toTerminal_dynamic["sync"]. \
-                        append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
-                    self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(link_per[0]))
-                    self.full_link_DL_toTerminal_dynamic["crc"].append(float(link_per[1]))
-                    self.full_link_DL_toTerminal_dynamic["droped"].append(float(link_per[2]))
-                    self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.cur_att)
-                    self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
-                    self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
-                    self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
-                    self.full_link_DL_toTerminal_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
-                    self.full_link_DL_toTerminal_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
-
-                    im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
-
-                    col_name = self.collection_names[11]
-                    mycol = self.mydb[col_name]
-                    mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
-
-            self.terminal_ebno_goto()
+            # self.terminal_ebno_goto()
             self.ws9.append(["", "", "HUB Data"])
             print("finished downlink...")
-
+            # pdb.set_trace()
             reset_freq_offset()
             if self.prodType == "Ku":
                 self.create_uplink_ku()

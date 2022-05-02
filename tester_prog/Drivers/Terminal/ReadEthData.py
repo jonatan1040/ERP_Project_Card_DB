@@ -130,8 +130,10 @@ class ReceiveData:
         if self.data[0] == 1:
             logging.info(f"registrationReqMsg length is {len(self.data)}")
         elif self.data[0] == 38:
+            print(f'38 modemParamMsg - {self.data}')
             logging.info(f"modemParamMsg length is {len(self.data)}")
             params_var = unpack(self.strFormats["modemParamMsg"], self.data)
+            print(f'38 modemParamMsg - {params_var}')
             self.all_strck.modemParamMsg["opcode"] = params_var[0]
             self.all_strck.modemParamMsg["modemSnr"] = params_var[1] / 16  # --- textBox_EbN0_Graph
             self.all_strck.modemParamMsg["modemEstFreq"] = params_var[2]
@@ -178,10 +180,11 @@ class ReceiveData:
             logging.info(f"ad9364OpRepMsg length is {len(self.data)}")
 
         elif self.data[0] == 90:
+            print(f'90 dataStatusRepMsg - {self.data}')
             logging.info(f"dataStatusRepMsg length is {len(self.data)}")
             if (len(self.data) == 28):
                 params_var = unpack(self.strFormats["dataStatusRepMsg"], self.data)
-
+                print(f'90 dataStatusRepMsg - {params_var}')
                 self.all_strck.dataStatusRepMsg = {
                     "opcode": params_var[0],
                     "sentMsgCnt": params_var[1],
