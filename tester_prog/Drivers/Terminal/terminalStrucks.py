@@ -571,7 +571,7 @@ class icd_strucks:
 
         ##--------------------TX STATIC----------------
         ###---------------------LMX2592----------------
-        self.Lmx2592FreqMsg = {
+        self.   Lmx2592FreqMsg = {
             "opcode": self.iCD.LMX2592_FREQ_SET,
             "cmnd": self.iCD.SPI_WRITE,
             "val": 29098
