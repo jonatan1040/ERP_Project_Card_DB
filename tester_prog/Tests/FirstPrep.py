@@ -476,7 +476,10 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         print('mtd0 was changed and burn to terminal')
-        send_reboot()
+        turn_ps_on(0)
+        turn_ps_on()
+        im.logger.log(logging.INFO, "rebooting terminal after mtd0 burn")
+        time.sleep(18)
 
         # creating mtd1 file
         mtd_to_burn = "1"
@@ -493,7 +496,10 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         print('mtd1 was changed and burn to terminal')
-        send_reboot()
+        turn_ps_on(0)
+        turn_ps_on()
+        im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
+        time.sleep(18)
 
         # connect wifi and ping to wifi
         print("Try to connect to terminal wifi")

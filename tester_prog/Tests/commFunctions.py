@@ -182,7 +182,8 @@ def set_working_point(eirp_working_point):
 
 
 def get_working_point():
-    return working_point
+    return [3,1]
+    # return working_point
 
 
 class GetParamsFromTerminal:
@@ -633,8 +634,21 @@ def turn_tx_on():
     # all_strcks.MxFEAxiRegMsg["data"] = 0x7
     # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
     # time.sleep(0.5)
+    # antPwrCtrl(antTyp=4, pwrMod=2)
     antPwrCtrl(antTyp=4, pwrMod=2)
-    antPwrCtrl(antTyp=4, pwrMod=2)
+
+
+def turn_rx_off():
+    # turn Tx off
+    print("turning rx off...")
+    im.logger.log(logging.INFO, "turning rx off...")
+    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
+    # all_strcks.MxFEAxiRegMsg["data"] = 0x7
+    # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+    # time.sleep(0.5)
+    # antPwrCtrl(antTyp=0, pwrMod=2)
+    antPwrCtrl(antTyp=0, pwrMod=0)
 
 
 def antPwrCtrl(antTyp=4, pwrMod=1):
