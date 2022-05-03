@@ -122,6 +122,7 @@ class full_link(allInitDefinitions):
         }
 
         self.cross_poll_test_dict = {
+            "test_id": self.id_general,
             "_id": self.id_general,
             "Start_date": "16/03/2022 22:00:00 PM",
             "freq_left_pol_GHz": [],
@@ -190,6 +191,7 @@ class full_link(allInitDefinitions):
         # calib to default -> off
         turn_tpc_calib(1)
         turn_lo_calib(1)
+        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 
     def read_dig_att(self):
         print(f"read_dig_att")
@@ -305,15 +307,15 @@ class full_link(allInitDefinitions):
         print(f"create_uplink")
 
         self.config_tester_card_uplink()
-        for i in range(52, 20, -1):
+        for i in range(60, -10, -10):
             self.myAtt.set_attenuation(float(i))
             self.cur_digatt = float(i)
             if i % 4 == 0:
                 print(f"RUDAT Dig atten is {float(i)}")
                 im.logger.log(logging.INFO, f"RUDAT Dig atten is {float(i)} and decreasing...")
                 logging.info(f"RUDAT Dig atten is {float(i)}")
-                config_Hub_modem_tx()
-                config_Hub_modem_tx()
+                # config_Hub_modem_tx()
+                # config_Hub_modem_tx()
                 time.sleep(2)
             time.sleep(1)
             if self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 0:
@@ -544,7 +546,7 @@ class full_link(allInitDefinitions):
         self.stop_terminal_thread = True
         t1.join()
         print(f"finished rcv_the_packets_terminal thread")
-        pdb.set_trace()
+        # pdb.set_trace()
         # t2.join()
 
         # config_modem_rx()
@@ -554,29 +556,46 @@ class full_link(allInitDefinitions):
 
     def create_uplink_ku(self):
         print(f"create_uplink_ku")
-
+        self.config_hub()
         self.config_tester_card_uplink()
         time.sleep(1)
-        dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
+        turn_rx_off()
         turn_tx_on()
-        pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
-        while pingToHUB == -1:
-            # connectToHubWifi()
-            pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+        dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
 
-        print(f"pingToHUB - {pingToHUB}")
-        im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
-        logging.info(f"ping - {pingToHUB}")
+        freq_tx = self.term_tx
+        freq_rx = self.term_rx
+        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
+        self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        time.sleep(0.1)
+
+        self.all_strck.Admv4420FreqMsg["rfFreq"] = freq_rx
+        self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
+        time.sleep(0.1)
+        config_modem_tx()
+        config_modem_rx()
+        config_Hub_modem_tx()
+        config_Hub_modem_rx()
+
+        # pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+        # while pingToHUB == -1:
+        #     # connectToHubWifi()
+        #     pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+        #
+        # print(f"pingToHUB - {pingToHUB}")
+        # im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
+        # logging.info(f"ping - {pingToHUB}")
+        # pdb.set_trace()
         self.stop_hub_thread = False
         t2 = threading.Thread(target=self.rcv_the_packets_hub)
         t2.start()
-        t3 = threading.Thread(target=self.send_packets_hub)
-        t3.start()
+        # t3 = threading.Thread(target=self.send_packets_hub)
+        # t3.start()
         time.sleep(20)
         print("trying to establish uplink...")
         im.logger.log(logging.INFO, f"trying to establish uplink...")
         config_Hub_modem_tx()
-        config_Hub_modem_tx()
+        config_Hub_modem_rx()
 
         self.create_uplink()
         time.sleep(20)  # updating modemParamMsg["modemSync"]
@@ -591,7 +610,7 @@ class full_link(allInitDefinitions):
             raise LinkError('failed to establish uplink, check the unit.')
         self.stop_hub_thread = True
         t2.join()
-        t3.join()
+        # t3.join()
 
     def config_tester_card_uplink(self):
         print(f"config_tester_card_uplink")
@@ -603,14 +622,14 @@ class full_link(allInitDefinitions):
         self.mytestercard.recover_connection()
         # self.mytestercard.turn_on_amp_to_sa()
 
-        if self.prodType == "Ka":
-            self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
-            time.sleep(5)
-            self.config_card_att(self.cur_att)
-            time.sleep(0.5)
-            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
-        elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        # if self.prodType == "Ka":
+        #     self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+        #     time.sleep(5)
+        #     self.config_card_att(self.cur_att)
+        #     time.sleep(0.5)
+        #     self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        # self.prodType == "Ku":
+        self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
 
         time.sleep(5)
 
@@ -980,8 +999,8 @@ class full_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"ebno read is {ebno}")
         logging.info(f"ebno read is {ebno}")
         timesTest = 0
-        while (ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find) \
-                and timesTest < 100:
+        while (ebno < self.ebnoTarget - self.ebno_tolimit_find or ebno > self.ebnoTarget + self.ebno_tolimit_find):
+                # and timesTest < 100:
             if ebno > self.ebnoTarget + 1:
                 self.dec_digatt(ebno)
             elif ebno < self.ebnoTarget - 1:
@@ -1013,7 +1032,7 @@ class full_link(allInitDefinitions):
         last_ebno = 0
         avg_range = 4
         #connectToHubWifi()
-        time.sleep(15)
+        # time.sleep(15)
         self.stop_hub_thread = False
         t1 = threading.Thread(target=self.rcv_the_packets_hub)
         t1.start()
@@ -1245,7 +1264,10 @@ class full_link(allInitDefinitions):
             # for n in self.EbNo2Test:
             # print(f"this is n:{n}")
             ebno = self.terminal_ebno_goto(self.EbNo2Test)
+            # pdb.set_trace()
             link_per = self.get_link_Per_terminal()
+            # pdb.set_trace()
+
             # if self.stOrDy == 1:
             #     self.ws9.append([self.EbNo2Test, float(ebno), self.freq_offset_terminal,
             #                      float(self.rcvD.all_strck.modemParamMsg["modemSync"]),
@@ -1310,6 +1332,7 @@ class full_link(allInitDefinitions):
 
             col_name = self.collection_names[11]
             mycol = self.mydb[col_name]
+            print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
             mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
 
             # self.terminal_ebno_goto()
@@ -1322,86 +1345,88 @@ class full_link(allInitDefinitions):
 
             time.sleep(5)
             print("starting uplink...")
-            for n in self.EbNo2Test:
-                ebno = self.hub_ebno_goto(n)
-                link_per = self.get_link_Per_hub()
+            # for n in self.EbNo2Test:
+            ebno = self.hub_ebno_goto(self.EbNo2Test)
+            # pdb.set_trace()
+            link_per = self.get_link_Per_hub()
+            # pdb.set_trace()
                 # read real value
-                if self.cur_digatt > 53:
-                    self.cur_digatt = self.read_dig_att()
-                if self.stOrDy == 1:
-                    self.ws9.append([n, float(ebno),
-                                     float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
-                                     float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
-                                     float(link_per[0]),
-                                     float(link_per[1]),
-                                     float(link_per[2]),
-                                     self.cur_att, self.cur_digatt,
-                                     self.dig_temp, self.RfTemp_Adr8
-                                     ])
+                # if self.cur_digatt > 53:
+                #     self.cur_digatt = self.read_dig_att()
+                # if self.stOrDy == 1:
+                #     self.ws9.append([n, float(ebno),
+                #                      float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                #                      float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
+                #                      float(link_per[0]),
+                #                      float(link_per[1]),
+                #                      float(link_per[2]),
+                #                      self.cur_att, self.cur_digatt,
+                #                      self.dig_temp, self.RfTemp_Adr8
+                #                      ])
+                #
+                #     # -------------------------db-------------------------------------
+                #     self.full_link_UL_toHub_static["target_EbNo"].append(n)
+                #     self.full_link_UL_toHub_static["EbNo"].append(float(ebno))
+                #     self.full_link_UL_toHub_static["Freq_Offset"]. \
+                #         append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+                #     self.full_link_UL_toHub_static["sync"]. \
+                #         append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
+                #     self.full_link_UL_toHub_static["packets_total"].append(float(link_per[0]))
+                #     self.full_link_UL_toHub_static["crc"].append(float(link_per[1]))
+                #     self.full_link_UL_toHub_static["droped"].append(float(link_per[2]))
+                #     self.full_link_UL_toHub_static["HW_att"].append(self.cur_att)
+                #     self.full_link_UL_toHub_static["dig_Att"].append(self.cur_digatt)
+                #     self.full_link_UL_toHub_static["dig_Temp"].append(self.dig_temp)
+                #     self.full_link_UL_toHub_static["Rf_Temp"].append(self.RfTemp_Adr8)
+                #
+                #     im.logger.log(logging.INFO, "saving full_link_UL_toHub_static to DB...")
+                #
+                #     col_name = self.collection_names[12]
+                #     mycol = self.mydb[col_name]
+                #     mycol.insert_one(self.full_link_UL_toHub_static.copy())
 
-                    # -------------------------db-------------------------------------
-                    self.full_link_UL_toHub_static["target_EbNo"].append(n)
-                    self.full_link_UL_toHub_static["EbNo"].append(float(ebno))
-                    self.full_link_UL_toHub_static["Freq_Offset"]. \
-                        append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-                    self.full_link_UL_toHub_static["sync"]. \
-                        append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
-                    self.full_link_UL_toHub_static["packets_total"].append(float(link_per[0]))
-                    self.full_link_UL_toHub_static["crc"].append(float(link_per[1]))
-                    self.full_link_UL_toHub_static["droped"].append(float(link_per[2]))
-                    self.full_link_UL_toHub_static["HW_att"].append(self.cur_att)
-                    self.full_link_UL_toHub_static["dig_Att"].append(self.cur_digatt)
-                    self.full_link_UL_toHub_static["dig_Temp"].append(self.dig_temp)
-                    self.full_link_UL_toHub_static["Rf_Temp"].append(self.RfTemp_Adr8)
+                # else:
+            self.ws9.append([self.EbNo2Test, float(ebno),
+                             float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
+                             float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
+                             float(link_per[0]),
+                             float(link_per[1]),
+                             float(link_per[2]),
+                             self.cur_att, self.cur_digatt,
+                             self.dig_temp, self.RfTemp_Adr8,
+                             self.anoki_temp_tx, self.anoki_temp_rx
+                             ])
 
-                    im.logger.log(logging.INFO, "saving full_link_UL_toHub_static to DB...")
+            # -------------------------db-------------------------------------
+            self.full_link_UL_toHub_dynamic["target_EbNo"].append(self.EbNo2Test)
+            self.full_link_UL_toHub_dynamic["EbNo"].append(float(ebno))
+            self.full_link_UL_toHub_dynamic["Freq_Offset"]. \
+                append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
+            self.full_link_UL_toHub_dynamic["sync"]. \
+                append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
+            self.full_link_UL_toHub_dynamic["packets_total"].append(float(link_per[0]))
+            self.full_link_UL_toHub_dynamic["crc"].append(float(link_per[1]))
+            self.full_link_UL_toHub_dynamic["droped"].append(float(link_per[2]))
+            self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
+            self.full_link_UL_toHub_dynamic["dig_Att"].append(self.cur_digatt)
+            self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
+            self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
+            self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
+            self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
-                    col_name = self.collection_names[12]
-                    mycol = self.mydb[col_name]
-                    mycol.insert_one(self.full_link_UL_toHub_static.copy())
+            im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
 
-                else:
-                    self.ws9.append([n, float(ebno),
-                                     float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000),
-                                     float(self.rcvDH.all_strck.modemParamMsg["modemSync"]),
-                                     float(link_per[0]),
-                                     float(link_per[1]),
-                                     float(link_per[2]),
-                                     self.cur_att, self.cur_digatt,
-                                     self.dig_temp, self.RfTemp_Adr8,
-                                     self.anoki_temp_tx, self.anoki_temp_rx
-                                     ])
-
-                    # -------------------------db-------------------------------------
-                    self.full_link_UL_toHub_dynamic["target_EbNo"].append(n)
-                    self.full_link_UL_toHub_dynamic["EbNo"].append(float(ebno))
-                    self.full_link_UL_toHub_dynamic["Freq_Offset"]. \
-                        append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-                    self.full_link_UL_toHub_dynamic["sync"]. \
-                        append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
-                    self.full_link_UL_toHub_dynamic["packets_total"].append(float(link_per[0]))
-                    self.full_link_UL_toHub_dynamic["crc"].append(float(link_per[1]))
-                    self.full_link_UL_toHub_dynamic["droped"].append(float(link_per[2]))
-                    self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
-                    self.full_link_UL_toHub_dynamic["dig_Att"].append(self.cur_digatt)
-                    self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
-                    self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
-                    self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
-                    self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
-
-                    im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
-
-                    col_name = self.collection_names[12]
-                    mycol = self.mydb[col_name]
-                    mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
+            col_name = self.collection_names[12]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
 
             self.hub_ebno_goto()
-            self.tolerance_limits()
+            # self.tolerance_limits()
 
-            if self.stOrDy != 1:
-                self.cross_poll_dynamic()
+            # if self.stOrDy != 1:
+            #     self.cross_poll_dynamic()
 
-            greenLedStat = self.check_green_color()
+            # greenLedStat = self.check_green_color()
 
             if len(self.status) > 0:
                 self.full_linkStatus.set("Fail")
@@ -1415,7 +1440,7 @@ class full_link(allInitDefinitions):
                 "_id": self.id_general,
                 "Start_date": init_time,
                 "End_date": end_time,
-                "green_led": greenLedStat,  # should be "yes"
+                # "green_led": greenLedStat,  # should be "yes"
                 "status": self.full_linkStatus.get(),
                 "details": self.status
             }
@@ -1462,6 +1487,7 @@ class full_link(allInitDefinitions):
         self.stop_terminal_thread = True
         t1.join()
         t2.join()
+        print(f"[self.totPacksT, self.crcT, self.dropedT] terminal: {[self.totPacksT, self.crcT, self.dropedT]}")
         return [self.totPacksT, self.crcT, self.dropedT]
 
     def get_link_Per_hub(self, during=30):
@@ -1480,6 +1506,7 @@ class full_link(allInitDefinitions):
         self.stop_hub_thread = True
         t1.join()
         t2.join()
+        print(f"[self.totPacksH, self.crcH, self.dropedH] hub: {[self.totPacksH, self.crcH, self.dropedH]}")
         return [self.totPacksH, self.crcH, self.dropedH]
 
     def check_green_color(self):
@@ -1660,6 +1687,8 @@ class full_link(allInitDefinitions):
         logging.info("finishing test...")
         self.me.set_product_type(self.prodType)
         self.me.saveTheWorkBookWithtimestamp()
+        print(f"end time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+
 
 
 if __name__ == "__main__":

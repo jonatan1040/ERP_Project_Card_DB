@@ -23,7 +23,8 @@ class eirp_tx(allInitDefinitions):
         self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
         self.peak_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["peak_delta"]
-        self.bw_angle_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_delta"]
+        self.bw_angle_max = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_max"]
+        self.bw_angle_min = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_min"]
         self.side_lobes_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["side_lobes_delta"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
@@ -52,7 +53,10 @@ class eirp_tx(allInitDefinitions):
             "x": [],
             "y": [],
             "pout": [],
-            "boresight_x_y": []
+            "boresight_x_y": [],
+            "band-width": [],
+            "main_to_left_lobe": [],
+            "main_to_right_lobe": []
         }
 
         super().__init__()
@@ -184,14 +188,17 @@ class eirp_tx(allInitDefinitions):
 
         # db
         if pltType == "main":
-            eirp_tx_dict_main = {
+            self.eirp_tx_dict_main = {
                 "date": datetime.now(),
                 "test_id": self.id_general,
                 "freq": 1,
                 "x": [],
                 "y": [],
                 "pout": [],
-                "boresight_x_y": []
+                "boresight_x_y": [],
+                "band-width": [],
+                "main_to_left_lobe": [],
+                "main_to_right_lobe": []
             }
         else:
             im.logger.log(logging.INFO, "This is dynamic pointing test.")
@@ -221,7 +228,7 @@ class eirp_tx(allInitDefinitions):
             self.ws4.append(["X", "Y", "uut Freq(GHz)", "freq sa", "Pout", "TPC-value"])
             # db
             if pltType == "main":
-                eirp_tx_dict_main["freq"] = freq_i
+                self.eirp_tx_dict_main["freq"] = freq_i
             else:
                 self.eirp_dict_dynamic_shift["freq"] = freq_i
 
@@ -263,9 +270,9 @@ class eirp_tx(allInitDefinitions):
 
                 # db
                 if pltType == "main":
-                    eirp_tx_dict_main["x"].append(int(ang))
-                    eirp_tx_dict_main["y"].append(int(self.angle_y))
-                    eirp_tx_dict_main["pout"].append(int(float(result[1])))
+                    self.eirp_tx_dict_main["x"].append(int(ang))
+                    self.eirp_tx_dict_main["y"].append(int(self.angle_y))
+                    self.eirp_tx_dict_main["pout"].append(int(float(result[1])))
                 else:  # dynamic pointing test
                     self.eirp_dict_dynamic_shift["x"].append(int(ang))
                     self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
@@ -333,9 +340,9 @@ class eirp_tx(allInitDefinitions):
 
                 # db
                 if pltType == "main":
-                    eirp_tx_dict_main["x"].append(int(self.angle_x))
-                    eirp_tx_dict_main["y"].append(int(ang))
-                    eirp_tx_dict_main["pout"].append(int(float(result[1])))
+                    self.eirp_tx_dict_main["x"].append(int(self.angle_x))
+                    self.eirp_tx_dict_main["y"].append(int(ang))
+                    self.eirp_tx_dict_main["pout"].append(int(float(result[1])))
 
                 else:  # pointing dynamic
                     self.eirp_dict_dynamic_shift["x"].append(int(self.angle_x))
@@ -380,19 +387,20 @@ class eirp_tx(allInitDefinitions):
 
             self.ws4.append(["freq", borst_freq, "bor_x", borst_x, "bor_y", borst_y])
 
+
             # db
             if pltType == "main":
-                eirp_tx_dict_main["boresight_x_y"] = [borst_x, borst_y]
-                im.logger.log(logging.INFO, "saving to DB...")
-                col_name = self.collection_names[28]
-                mycol = self.mydb[col_name]
-                mycol.insert_one(eirp_tx_dict_main)
+                self.eirp_tx_dict_main["boresight_x_y"] = [borst_x, borst_y]
+                # im.logger.log(logging.INFO, "saving to DB...")
+                # col_name = self.collection_names[28]
+                # mycol = self.mydb[col_name]
+                # mycol.insert_one(self.eirp_tx_dict_main)
             else:  # dynamin pointing
                 self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
-                im.logger.log(logging.INFO, "saving to DB...")
-                col_name = self.collection_names[29]
-                mycol = self.mydb[col_name]
-                mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+                # im.logger.log(logging.INFO, "saving to DB...")
+                # col_name = self.collection_names[29]
+                # mycol = self.mydb[col_name]
+                # mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
     def save_working_point(self, working_angle_x, working_angle_y):
         working_point = [working_angle_x, working_angle_y]
@@ -422,27 +430,52 @@ class eirp_tx(allInitDefinitions):
         print(f"lobe_point2_index:{lobe_point2_index}")
         self.bw_angle = abs(xyAxis[lobe_point1_index] - xyAxis[lobe_point2_index])
         print(f"self.bw_angle:{self.bw_angle}")
-        print(f"self.bw_angle_delta: {self.bw_angle_delta}")
-        if self.bw_angle > self.bw_angle_delta:
-            self.status.append('bw angle is bigger then bw_angle_delta configured in DB')
+        print(f"self.bw_angle_max: {self.bw_angle_max}")
+        print(f"self.bw_angle_min: {self.bw_angle_min}")
+        if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
+            self.status.append('bw angle is not in range configured in DB')
 
     def side_lobes(self):
-        def moving_average(x, w):
-            return np.convolve(x, np.ones(w), 'valid') / w
-        moving_average_arr = moving_average(self.angle_x_arr, 30)
-        print(f"moving_average_arr: {moving_average_arr}")
+        peak_index = self.pw_x
+        print(f"peak_index:{peak_index}")
+        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        print(f"lobe xyAxis: {xyAxis}")
 
-        self.pltC.plotChart(range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2]), moving_average_arr)
-        # im.logger.log(logging.INFO, f"saving plot: Eirp_Tx_Xaxis_{pltType}_freq_{freq_i}MHz")
-        self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_Test")
-        self.pltC.refreshPlot()
+        left_side = peak_index-20
+        if peak_index-20 < 0:
+            left_side = 0
+        print(f"left_side: {left_side}")
 
-        angle, power = find_peaks(moving_average_arr, height=-60)
-        print(f'peaks: {angle}')
-        print(f'peaks1: {power}')
-        print(f"between 2 peaks 1-2: {power['peak_heights'][1]-power['peak_heights'][2]}")
+        right_side = peak_index+20
+        if peak_index+20 > len(self.angle_x_arr):
+            right_side = len(self.angle_x_arr)
+        print(f"right_side: {right_side}")
+
+        pwrList1 = self.angle_x_arr[left_side:peak_index]
+        print(f"pwrList1:{pwrList1}")
+        pwrList2 = self.angle_x_arr[peak_index:right_side]
+        print(f"pwrList2:{pwrList2}")
+        left_side_min = min(pwrList1)
+        print(f"left_side_min:{left_side_min}")
+        right_side_min = min(pwrList2)
+        print(f"right_side_min:{right_side_min}")
+
+        left_lobe_max = max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)])
+        right_lobe_max = max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)])
+        main_lobe_max = self.angle_x_arr[self.pw_x]
+
+        print(f"left_lobe_max: {left_lobe_max}")
+        print(f"right_lobe_max: {right_lobe_max}")
+        print(f"main_lobe_max: {main_lobe_max}")
+
+        self.main_to_left_lobe = main_lobe_max-left_lobe_max
+        self.main_to_right_lobe = main_lobe_max-right_lobe_max
+
+        print(f"main_to_left_lobe: {self.main_to_left_lobe}")
+        print(f"main_to_right_lobe: {self.main_to_right_lobe}")
+
         print(f"self.side_lobes_delta: {self.side_lobes_delta}")
-        if power['peak_heights'][1]-power['peak_heights'][2] > self.side_lobes_delta:
+        if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
             self.status.append('side lobes are bigger then side_lobes_delta configured in DB')
 
     def activate(self, stOrDy):
@@ -481,6 +514,24 @@ class eirp_tx(allInitDefinitions):
 
             dynamic_antenna(rxtx=4, leftright=1, freq=14000, verShift=-10)
 
+            self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
+            self.eirp_dict_dynamic_shift["band-width"].append(self.bw_angle)
+
+            self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"].append(self.main_to_left_lobe)
+
+            self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"].append(self.main_to_right_lobe)
+
+
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[28]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.eirp_tx_dict_main)
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[29]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
             # ----------------------------------------------------------------------------------
             # ----------------------------------------------------------------------------------
@@ -508,6 +559,7 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
+                "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": start_time,
                 "uut_freq_MHz": self.freq_s,
@@ -538,7 +590,7 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "saving excel and params json.")
             self.me.set_product_type(self.prodType)
-            pdb.set_trace()
+            # pdb.set_trace()
             self.me.saveTheWorkBookWithtimestamp()
             # from Tests.commFunctions import get_serial_number
             # sn = get_serial_number()

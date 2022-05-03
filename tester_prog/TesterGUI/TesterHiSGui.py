@@ -128,7 +128,7 @@ class HiSkyTGui:
         self.firstprep = tk.IntVar()
         Test1check = tk.Checkbutton(self.testsFrame, text="Check Ethernet/Wifi connection and PICregs"
                                     , variable=self.firstprep)
-        Test1check.deselect()
+        Test1check.select()
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
@@ -143,7 +143,7 @@ class HiSkyTGui:
                                     , variable=self.imuGps)
         # Test2check.select()
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
-
+        Test2check.select()
         self.imuGpsStatus = tk.StringVar()
         self.imuGpsLbl = tk.Label(self.testsFrame, textvariable=self.imuGpsStatus)
         self.imuGpsLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -155,7 +155,7 @@ class HiSkyTGui:
                                     , variable=self.TcxoCal)
         # Test3check.select()
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
-
+        Test3check.select()
         self.TcxoCalStatus = tk.StringVar()
         self.tcxoCalLbl = tk.Label(self.testsFrame, textvariable=self.TcxoCalStatus)
         self.tcxoCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -167,7 +167,7 @@ class HiSkyTGui:
                                     , variable=self.EirpTx)
         # Test4check.select()
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
-
+        Test4check.select()
         self.EirpTxtatus = tk.StringVar()
         self.eirpTxLbl = tk.Label(self.testsFrame, textvariable=self.EirpTxtatus)
         self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -225,7 +225,7 @@ class HiSkyTGui:
         self.gps_fix = tk.IntVar()
         TestGpscheck = tk.Checkbutton(self.testsFrame, text="Gps fix"
                                       , variable=self.gps_fix)
-        # TestGpscheck.select()
+        TestGpscheck.select()
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
@@ -238,7 +238,7 @@ class HiSkyTGui:
         self.voltage_sweep = tk.IntVar()
         TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
                                           , variable=self.voltage_sweep)
-        # TestVoltagecheck.select()
+        TestVoltagecheck.select()
         TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.voltageSweepStatus = tk.StringVar()

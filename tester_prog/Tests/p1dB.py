@@ -13,7 +13,7 @@ import TesterGUI.init_gui as im
 import logging
 import json
 import threading
-
+import pdb
 
 class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version):
@@ -56,6 +56,8 @@ class p1db(allInitDefinitions):
         self.mybb60csa = bb60c_scpi()
         self.my_eng = MyStepEngine("azimuth")
         self.working_point = get_working_point()
+        print(f"self.working_point p1db: {self.working_point}")
+        print(f"self.working_point type p1db: {type(self.working_point)}")
 
         super().__init__()
 
@@ -335,7 +337,7 @@ class p1db(allInitDefinitions):
                     self.rfDet = [0, 0]
                     self.rf_det = 0.222
                     rfDet_index = 0
-                    
+
                     # for dynamic only !!
                     # if self.stOrDy != 1:
                     while self.rfDet == [0, 0]:
@@ -379,10 +381,16 @@ class p1db(allInitDefinitions):
                                      float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det ] )
                     self.real_line.append([float(self.result[1] + cal), tpc_num])
 
+                # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
+                # pdb.set_trace()
                 p1db = calculate_p1db(self.real_line)
+                # pdb.set_trace()
                 self.p1db_freq.append(p1db)
+                # pdb.set_trace()
                 self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
+                # pdb.set_trace()
+                print(f"p1db[0]: {p1db[0]}")
                 if p1db[0] < 43.0:
                     self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
                     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
@@ -500,6 +508,7 @@ class p1db(allInitDefinitions):
             # save tpc file to mtd_burn\download:
             save_json(self.tpc_data, self.file)
 
+
             # save tpc file to TesterResults folder for log observation
             save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
             # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
@@ -508,9 +517,25 @@ class p1db(allInitDefinitions):
             # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
             #     json.dump(self.tpc_data, json_file, indent=4)
 
-            set_product_type(self.prodType)
+            self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
 
+            # # burn mtd2 file to terminal
+            # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            # extention_type = get_params_path()["paths"]["mtd2_extention"]
+            # mtd_to_burn = "2"
+            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            # file_name = str(file_name).replace('{num}', mtd_to_burn)
+            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            # print('mtd2 was changed and burn to terminal')
+            # turn_ps_on(0)
+            # turn_ps_on()
+            # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            # time.sleep(18)
+
+            im.logger.log(logging.INFO, "p1db test finished")
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
 # if __name__ == "__main__":
