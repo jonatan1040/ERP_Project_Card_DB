@@ -358,6 +358,8 @@ class ReceiveData:
             logging.info(f"pointAntMsg length is {len(self.data)}")
             # print(f"pointAntMsg length is {len(self.data)}")
             params_var = unpack(self.strFormats["PointAntStruct_mvp"], self.data)
+            print(f"params_var 201: {params_var}")
+            print(f"self.data[0] 201: {self.data[0]}")
             self.all_strck.PointAntStruct = {
                 "opcode": params_var[0],  # OPCODE 0xC9
                 "imuRoll": params_var[1],

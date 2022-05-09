@@ -10,6 +10,7 @@ from tkinter import messagebox
 from datetime import datetime
 import time
 import json
+import pdb
 
 
 class imuNgps(allInitDefinitions):
@@ -61,9 +62,10 @@ class imuNgps(allInitDefinitions):
         try:
             for [data, addr] in self.rcvD.start_receiving():
                 self.rcvD.updateFeildsFromInputMsg()
+                print(f"self.rcvD.all_strck.PointAntStruct['imuYaw'] rcv_the_packets: {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
                 # if time.time() - ctime > 0.1:
                 self.update_batstat_excel()
-                    # ctime = time.time()
+                # ctime = time.time()
                 if self.stop_thread:
                     break
         except ValueError:
@@ -121,6 +123,7 @@ class imuNgps(allInitDefinitions):
             self.wait_no_con()
             print("waiting for ang to refresh...")
             im.logger.log(logging.INFO, "waiting for ang to refresh...")
+            time.sleep(5)
             self.wait_unit_place_report()
             # cur_ang = self.my_eng.location
             # while abs(float(self.my_eng.location) - ang) != 0.0:
@@ -158,7 +161,7 @@ class imuNgps(allInitDefinitions):
             print(f"PointAntStruct['imuYaw'] x is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
             print(f"delta_x: {delta_x}")
             while abs(delta_x) > 1:
-                time.sleep(7)
+                time.sleep(0.5)
                 delta_x = self.rcvD.all_strck.PointAntStruct["imuYaw"] - x
                 print(f"PointAntStruct['imuYaw'] x2 is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
                 print(f"delta x is {delta_x}")
@@ -190,16 +193,21 @@ class imuNgps(allInitDefinitions):
         print(f"self.imu_yaw_ang is {self.imu_yaw_ang}")
         print(f"self.imu_pitch_ang is {self.imu_pitch_ang}")
         print(f"self.imu_roll_ang is {self.imu_roll_ang}")
+        print(f"self.ang_range_x: {self.ang_range_x}")
         if len(self.imu_yaw_ang) >= 3:
             # imu_x_delta = self.imu_yaw_ang[1] - self.imu_yaw_ang[0]
             # if len(self.yaw_data) > 0:
             #     imu_x_delta = max(self.yaw_data) - min(self.yaw_data)
             self.imu_error = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error"]
-            if self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error <= self.imu_yaw_ang[0] <= self.imu_yaw_ang[1] + \
+            if self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error <= self.imu_yaw_ang[0] <= self.imu_yaw_ang[
+                1] + \
                     self.ang_range_x[0] + self.imu_error \
-                    and self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error <= self.imu_yaw_ang[2] <= self.imu_yaw_ang[1] + \
-                    self.ang_range_x[2] + self.imu_error and self.imu_pitch_ang[0]-self.imu_error<=self.imu_pitch_ang[1]<=self.imu_pitch_ang[2]+self.imu_error\
-                    and self.imu_roll_ang[0]-self.imu_error<=self.imu_roll_ang[1]<=self.imu_roll_ang[2]+self.imu_error:
+                    and self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error <= self.imu_yaw_ang[2] <= \
+                    self.imu_yaw_ang[1] + \
+                    self.ang_range_x[2] + self.imu_error and self.imu_pitch_ang[0] - self.imu_error <= \
+                    self.imu_pitch_ang[1] <= self.imu_pitch_ang[2] + self.imu_error \
+                    and self.imu_roll_ang[0] - self.imu_error <= self.imu_roll_ang[1] <= self.imu_roll_ang[
+                2] + self.imu_error:
                 print(f"imu yaw is working as excected")
                 self.status.append(f"imu yaw is working as expected")
                 self.imuGpsStatus.set("Pass")
@@ -236,6 +244,7 @@ class imuNgps(allInitDefinitions):
         #     print("no data from y axis to determine if imu pitch report from unit is correct.")
 
     def activate(self, id_general):
+        poly_and_enable_status(self.rcvD)
         try:
             start_time = datetime.now()
             print(start_time)
@@ -255,9 +264,10 @@ class imuNgps(allInitDefinitions):
             self.stop_thread = False
             t1 = threading.Thread(target=self.rcv_the_packets)
             t1.start()
+            # pdb.set_trace()
             # move the engine from -90 to +90 (azimuth - X axis)
             self.my_eng.change_engine_type()
-            self.my_eng.rotate_absolute("5")
+            self.my_eng.rotate_absolute("-6")
             self.my_eng.change_engine_type()
             self.moveEngine()
             self.is_azimuth = False  # stops the yaw_data
@@ -326,7 +336,7 @@ class imuNgps(allInitDefinitions):
 
             self.ws2.append(["time", datetime.now()])
             im.logger.log(logging.INFO, "Done imu and gps test ! ")
-            print('Done imu and gps test !')
+            print('Done imu test !')
 
         finally:
             self.ws2.append(["ends of ang:"])

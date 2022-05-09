@@ -159,14 +159,9 @@ class tcxo_cal(allInitDefinitions):
 
             self.mytestercard.recover_connection()
             self.mytestercard.turn_on_amp_to_sa()
-            for i in range(2):
-                if self.prodType == "Ka":
-                    self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-                elif self.prodType == "Ku":
-                    self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-                else:
-                    print("stop the test, couldn't identify the product type.")
-                time.sleep(5)
+
+            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            # time.sleep(5)
 
             dt = datetime.now().strftime('%d-%m-%Y')
             filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TCXO_Cal'])
@@ -178,11 +173,11 @@ class tcxo_cal(allInitDefinitions):
             # for n in range(2):
             self.config_uut()
             time.sleep(0.5)
-            if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-            elif self.prodType == "Ku":
-                self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-            time.sleep(5)
+            # if self.prodType == "Ka":
+            #     self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            # elif self.prodType == "Ku":
+            #     self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            # time.sleep(5)
             # pdb.set_trace()
 
             ref_lvl = -40.0
@@ -289,9 +284,10 @@ class tcxo_cal(allInitDefinitions):
                         break
 
             elif self.hwVersion == "V2":
+
                 # peak search in narrow span
-                print("configure bb60c sa...")
-                im.logger.log(logging.INFO, "configure bb60c sa...")
+                print("configure bb60c sa...V2")
+                im.logger.log(logging.INFO, "configure bb60c sa...V2")
                 # self.stop_thread = True
                 # t1.join()
                 # t2.join()
@@ -353,11 +349,13 @@ class tcxo_cal(allInitDefinitions):
             t1.join()
             t2.join()
             turn_tx_off()
+
             print(datetime.now())
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
             im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - start_time}")
             self.ws3.append(["end time", datetime.now()])
             self.mybb60csa.close_spike()
+            self.mybb60csa.close_device()
             # save results to excel
             print("saving to excel...")
             im.logger.log(logging.INFO, "saving to excel...")

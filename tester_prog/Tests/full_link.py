@@ -7,6 +7,8 @@ import tkinter.messagebox
 from Tests.all_init import *
 import pdb
 
+from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+
 
 class LinkError(Exception):
     pass
@@ -270,7 +272,7 @@ class full_link(allInitDefinitions):
         print(f"create_downLink")
 
         # connectToHubWifi()
-        start_point = 80
+        start_point = 50
         self.cur_att = 0
         turn_tx_off()  # making sure that unit tx is off when RX is tested.
         # config_Hub_modem_tx()  # sends reset to modem
@@ -310,15 +312,15 @@ class full_link(allInitDefinitions):
         for i in range(60, -10, -10):
             self.myAtt.set_attenuation(float(i))
             self.cur_digatt = float(i)
-            if i % 4 == 0:
-                print(f"RUDAT Dig atten is {float(i)}")
-                im.logger.log(logging.INFO, f"RUDAT Dig atten is {float(i)} and decreasing...")
-                logging.info(f"RUDAT Dig atten is {float(i)}")
-                # config_Hub_modem_tx()
-                # config_Hub_modem_tx()
-                time.sleep(2)
+            # if i % 4 == 0:
+            #     print(f"RUDAT Dig atten is {float(i)}")
+            #     im.logger.log(logging.INFO, f"RUDAT Dig atten is {float(i)} and decreasing...")
+            #     logging.info(f"RUDAT Dig atten is {float(i)}")
+            #     # config_Hub_modem_tx()
+            #     # config_Hub_modem_tx()
+            #     time.sleep(2)
             time.sleep(1)
-            if self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 0:
+            if self.rcvDH.all_strck.modemParamMsg["modemSync"] == 1:
                 print(f"--------------uplink was established----------------")
                 im.logger.log(logging.INFO, f"------------uplink was established----------------")
                 logging.info(f"----------------uplink was established--------------------")
@@ -1227,7 +1229,7 @@ class full_link(allInitDefinitions):
 
         # self.reboot_units() #turn search mode off  - 1d1
 
-        init_time = datetime.now().date()
+        init_time = datetime.now()
         print(init_time)
         im.logger.log(logging.INFO, f"activate_full_link starts at {init_time}")
         logging.info(init_time)
@@ -1458,6 +1460,45 @@ class full_link(allInitDefinitions):
         finally:
             self.finish_test()
 
+        # creating mtd0 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        mtd_to_burn = "0"
+        extention_type = get_params_path()["paths"]["mtd0_extention"]
+        db = MongoConn_mtd(mtd_to_burn, extention_type)
+        db.upload_mtd_file_to_mongo()
+        db.download_mtd_file_to_mongo()
+        db.change_mtd0_file('hiskyid')
+
+        # creating mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        db3.change_mtd2_file(get_serial_number())
+
+        # burn mtd0 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print('mtd0 was changed and burn to terminal')
+        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+
+        print(f"rebooting terminal after mtd0 and mtd1 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+
         end_time = datetime.now()
         print(end_time)
         im.logger.log(logging.INFO, f"ends at {end_time}")
@@ -1614,8 +1655,9 @@ class full_link(allInitDefinitions):
         self.ws9.append([delta_cros_pol_limit, cross_poll_test_result])
 
         self.finish_test()
-        self.mybb60csa.close_device()
+        # self.mybb60csa.close_device()
         self.mybb60csa.close_spike()
+        self.mybb60csa.close_device()
 
         end_time = datetime.now()
         print(end_time)

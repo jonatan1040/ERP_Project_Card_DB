@@ -245,8 +245,8 @@ class bb60c_scpi:
 
     def read_ref_lvl(self):
         try:
-            mybb60csa.BB60C.write(':POWer:RF:RLEVel?')
-            return mybb60csa.BB60C.read_bytes(3).decode()
+            self.BB60C.write(':POWer:RF:RLEVel?')
+            return self.BB60C.read_bytes(3).decode()
         except:
             self.recover()
             self.read_ref_lvl()

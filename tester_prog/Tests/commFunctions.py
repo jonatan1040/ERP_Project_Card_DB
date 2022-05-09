@@ -182,8 +182,7 @@ def set_working_point(eirp_working_point):
 
 
 def get_working_point():
-    return [3,1]
-    # return working_point
+    return working_point
 
 
 class GetParamsFromTerminal:
@@ -268,7 +267,7 @@ def reset_tester_card():
     im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
-    time.sleep(0.5)
+    time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
@@ -622,7 +621,7 @@ def turn_tx_off():
     if productType == "Ka":
         antPwrCtrl()
     elif productType == "Ku":
-        antPwrCtrl(antTyp=4, pwrMod=0)
+        antPwrCtrl(antTyp=4, pwrMod=1)
 
 
 def turn_tx_on():
@@ -900,6 +899,19 @@ def config_Hub_modem_rx():
         all_strcks.modemConfigMsg["preIntrvl"] = 50
     all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
     sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+
+
+# def config_tester_card(freqFrom, freqTo):
+#     logging.info("configuring the tester card...")
+#     print("configuring the tester card...")
+#     im.logger.log(logging.INFO, "configuring the tester card...")
+#     mytestercard.recover_connection()
+#     mytestercard.turn_on_amp_to_sa()
+#     if get_product_type() == "Ka":
+#         mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+#     elif get_product_type() == "Ku":
+#         mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+#     time.sleep(1)
 
 
 def reset_freq_offset():
@@ -1297,7 +1309,9 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
-    reset_tester_card()
+    # reset_tester_card()
     # time.sleep(10)
     # turn_tx_off()
+    # poly_and_enable_status(self.rcvD)
+    turn_tx_on()
     print('done')
