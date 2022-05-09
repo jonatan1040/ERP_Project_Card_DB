@@ -271,6 +271,7 @@ class TxCalib(allInitDefinitions):
             set_cw(0)
             turn_tx_off()
             self.mybb60csa.close_spike()
+            self.mybb60csa.close_device()
             im.logger.log(logging.INFO, "saving excel...")
             self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()

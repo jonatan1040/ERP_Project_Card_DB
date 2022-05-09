@@ -175,7 +175,8 @@ class eirp_tx(allInitDefinitions):
         im.logger.log(logging.INFO, "TPC at saturation...")
         self.tpc_num = 0
         set_TPC(self.tpc_num)
-
+        config_modem_tx()
+        config_modem_rx()
         self.my_eng.get_to_home()
         self.my_eng.change_engine_type()
         self.my_eng.get_to_home()
@@ -216,14 +217,14 @@ class eirp_tx(allInitDefinitions):
             print("config tester card ...")
             im.logger.log(logging.INFO, "config tester card ...")
             # tester card
+            # pdb.set_trace()
             self.mytestercard.recover_connection()
             self.mytestercard.turn_on_amp_to_sa()
-            if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
-            elif self.prodType == "Ku":
-                self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
-            time.sleep(5)
 
+            self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
+            turn_tx_on()
+            # time.sleep(5)
+            # pdb.set_trace()
             pwrList.clear()
             self.ws4.append(["X", "Y", "uut Freq(GHz)", "freq sa", "Pout", "TPC-value"])
             # db
@@ -480,9 +481,16 @@ class eirp_tx(allInitDefinitions):
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
+        # turn_ps_on(0)
+        # time.sleep(5)
+        # turn_ps_on()
+        # time.sleep(25)
         poly_and_enable_status(self.rcvD)
+        # pdb.set_trace()
         turn_search_mode()
-        config_modem_tx()
+        # pdb.set_trace()
+        # config_modem_tx()
+        # config_modem_rx()
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
@@ -490,9 +498,12 @@ class eirp_tx(allInitDefinitions):
         try:
             if stOrDy != 1:
                 dynamic_antenna(rxtx=4, leftright=1, freq=14000)
-            turn_tx_on()
+            # turn_tx_on()
             turn_tpc_calib(0)
             turn_lo_calib(0)
+
+            # reset_tester_card()
+            # pdb.set_trace()
             # ----------------------------------------------------------------------------------
             # -----------------------------------EIRP TEST--------------------------------------
             # ----------------------------------------------------------------------------------
@@ -502,6 +513,7 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.rotate_absolute(str(self.angle_x))
             self.my_eng.change_engine_type()
             self.my_eng.rotate_absolute(str(self.angle_y))
+            # pdb.set_trace()
             result = self.get_sa_result()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             if abs(result[1]) - abs(self.angle_x_arr[self.pw_x]) > self.peak_delta:
@@ -522,7 +534,6 @@ class eirp_tx(allInitDefinitions):
 
             self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
             self.eirp_dict_dynamic_shift["main_to_right_lobe"].append(self.main_to_right_lobe)
-
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[28]

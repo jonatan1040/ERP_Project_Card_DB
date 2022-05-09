@@ -228,6 +228,7 @@ class p1db(allInitDefinitions):
         config_modem_tx()
         logging.info("turning Tx on...")
         # turn_tx_on()
+
         set_TPC(0)
 
         # logging.info("turning CW on...")
@@ -283,7 +284,7 @@ class p1db(allInitDefinitions):
                 # calib to default -> off
 
                 cal = find_calib(freq_i)
-
+                reset_tester_card()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
 
                 self.result = self.result1 = [0, 0]

@@ -1,5 +1,8 @@
 import serial
 import time
+
+from Tests.commFunctions import reset_tester_card
+
 from Drivers.testerCard.lmx2592_PLL import *
 from Drivers.testerCard.admv1014_ka_rx_mix import *
 from tkinter import messagebox
@@ -91,7 +94,7 @@ class TestCard:
     def __init__(self):
         from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1)
+            self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1) # get_params_path()['com_ports']['hub_test_card']
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:
@@ -290,20 +293,22 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
+    reset_tester_card()
     testCard.recover_connection()
     testCard.turn_on_amp_to_sa()
     time.sleep(3)
     # testCard.config_upconverter(rfFreq=11000*1e6, ifFreq=1370*1e6)
     # time.sleep(3)
+    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3000 * 1e6)
     # testCard.config_ka_downconverter(rfFreq=29000*1e6, ifFreq=3100*1e6)
     # time.sleep(3)
-    upconvert(10, 0)
+    # upconvert(10, 0)
     # testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
     # downconvert()
     # testCard.set_upConverterATT1(30)
     # time.sleep(0.5)
     # testCard.set_upConverterATT2(5)
-    testCard.turn_gps()
+    # testCard.turn_gps()
 
     # print(testCard.read_tmp101())
     print("Done !")
