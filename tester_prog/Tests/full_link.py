@@ -1,5 +1,8 @@
 import json
 import logging
+
+from Drivers.mac_add_assign import mac_management
+
 from Tests.commFunctions import *
 from Drivers.Terminal.ReadEth import *
 from Drivers.Terminal.ReadEthData import *
@@ -1213,6 +1216,23 @@ class full_link(allInitDefinitions):
                 self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
 
     def activate_full_link(self):
+
+        # burn mtd2 file to terminal
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+
+        # reboot after mtd file burn
+        print(f"rebooting terminal after mtd2 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+
         print(f"activate_full_link")
         poly_and_enable_status(self.rcvD)
         # turn_search_mode()
@@ -1435,6 +1455,11 @@ class full_link(allInitDefinitions):
                 self.fullLinkLabl.config(bg="tomato")
                 self.ws9.append(["status:", "Fail"])
                 self.ws9.append(self.status)
+            else:
+                self.full_linkStatus.set("Pass")
+                self.fullLinkLabl.config(bg="pale green")
+                self.ws9.append(["test status is:", "Pass"])
+                self.ws9.append(["", "Pass"])
 
             end_time = datetime.now()
             # db
@@ -1452,52 +1477,58 @@ class full_link(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(full_link_general)
 
-            print(end_time)
-            im.logger.log(logging.INFO, f"activate_full_link ends at {end_time}")
-            logging.info(f"activate_full_link ends at {end_time}")
-            self.ws9.append(["end time", end_time])
-
         finally:
             self.finish_test()
 
-        # creating mtd0 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        mtd_to_burn = "0"
-        extention_type = get_params_path()["paths"]["mtd0_extention"]
-        db = MongoConn_mtd(mtd_to_burn, extention_type)
-        db.upload_mtd_file_to_mongo()
-        db.download_mtd_file_to_mongo()
-        db.change_mtd0_file('hiskyid')
+        if self.full_linkStatus.get() == 'Pass':
+            mac_obj = mac_management()
+            terminal_new_mac = mac_obj.add_mac()
 
-        # creating mtd2 file
-        mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        db3.change_mtd2_file(get_serial_number())
+            # change params in mtd0 file
+            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            mtd_to_burn = "0"
+            extention_type = get_params_path()["paths"]["mtd0_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            kwargs = {"macaddr": terminal_new_mac}
+            db3.change_mtd2_file(**kwargs)
 
-        # burn mtd0 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        print('mtd0 was changed and burn to terminal')
-        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+            # burn mtd0 file to terminal
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd0 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
 
-        # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            # change params in mtd1 file
+            # mtd_to_burn = "1"
+            # extention_type = get_params_path()["paths"]["mtd1_extention"]
+            # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            # kwargs = {"mac_address":}
+            # db3.change_mtd2_file(**kwargs)
 
-        print(f"rebooting terminal after mtd0 and mtd1 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-        turn_ps_on(0)
-        turn_ps_on()
-        time.sleep(18)
+            # change params in mtd2 file
+            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            mtd_to_burn = "2"
+            extention_type = get_params_path()["paths"]["mtd2_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            kwargs = {"mac_address": terminal_new_mac}
+            db3.change_mtd2_file(**kwargs)
+
+            # burn mtd2 file to terminal
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+
+            # reboot after mtd file burn
+            print(f"rebooting terminal after mtd0 and mtd1 burn")
+            im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+            turn_ps_on(0)
+            turn_ps_on()
+            time.sleep(18)
 
         end_time = datetime.now()
         print(end_time)

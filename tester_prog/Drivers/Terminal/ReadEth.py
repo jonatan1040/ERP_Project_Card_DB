@@ -475,13 +475,13 @@ class for_main:
     # all wanted structs will be available by demand.
     # ------------------------------------------------
 
-    my_date = datetime.now().date()
-    t = time.localtime()
-    current_time = time.strftime("%H_%M_%S", t)
-    log = logging.getLogger('start_receiving')
-    logging.basicConfig(
-        filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt",
-        level=logging.DEBUG)
+    # my_date = datetime.now().date()
+    # t = time.localtime()
+    # current_time = time.strftime("%H_%M_%S", t)
+    # log = logging.getLogger('start_receiving')
+    # logging.basicConfig(
+    #     filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterLogs/TesterLogs_{my_date}_{current_time}.txt",
+    #     level=logging.DEBUG)
 
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'

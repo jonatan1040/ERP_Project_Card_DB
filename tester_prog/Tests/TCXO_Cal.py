@@ -72,8 +72,8 @@ class tcxo_cal(allInitDefinitions):
 
         # open_Tx_pic()
         turn_tx_on()
-        if self.prodType == "Ku":
-            self.unit_Freq = 14000
+        # if self.prodType == "Ku":
+        #     self.unit_Freq = 14000
         # pdb.set_trace()
         dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
         # pdb.set_trace()
@@ -330,7 +330,7 @@ class tcxo_cal(allInitDefinitions):
             with open(self.file) as f:
                 self.tpc_data = json.load(f)
             self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
-            self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset/1000
+            self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset
             self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
             print(
                 f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
@@ -349,6 +349,14 @@ class tcxo_cal(allInitDefinitions):
             t1.join()
             t2.join()
             turn_tx_off()
+
+            # change params in mtd2 file
+            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            mtd_to_burn = "2"
+            extention_type = get_params_path()["paths"]["mtd2_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            kwargs = {"dac_val": val2Dac,"rx_freq_offset": "{:.2f}".format(rx_freq_offset),"tx_offset_invert": tx_offset_invert}
+            db3.change_mtd2_file(**kwargs)
 
             print(datetime.now())
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")

@@ -250,6 +250,21 @@ class CreateJabilEcos:
 
         check_match(self.jabil_ecos_from_hisky_copy)
 
+        # change params in mtd2 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_params_path
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        kwargs = {"digital_serial_number": self.jabil_ecos_from_hisky_copy['Rev']
+            , "rf_rx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][0]['Serial_Number']
+                  , "rf_rx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][0]['Rev']
+                  , "rf_tx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][1]['Serial_Number']
+                  , "rf_tx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][1]['Rev']}
+        db3.change_mtd2_file(**kwargs)
+
         if not pn_no_matches and not rev_no_match:
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
             self.db.save_ecos_to_db(self.jabil_ecos_from_hisky_copy)

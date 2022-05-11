@@ -5,12 +5,14 @@ from Tests.all_init import *
 import logging
 import os
 
+from Tests.commFunctions import get_serial_number
+
 
 class mac_management(allInitDefinitions):
     def __init__(self):
-        self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
-        self.wb = load_workbook(filename=self.filename)
-        self.ws = self.wb['hiSky_MacAdresses']
+        # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
+        # self.wb = load_workbook(filename=self.filename)
+        # self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''
         self.col_name_mac = self.mydb[self.collection_names[31]]
 
@@ -19,7 +21,14 @@ class mac_management(allInitDefinitions):
 
     def get_mac_from_db(self):
         first_false = self.col_name_mac.find_one({'isTaken': 'FALSE'})
-        return first_false['Mac_Address']
+        print(f"first_false: {first_false}")
+        print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+        print(f"first_false['_id']: {first_false['_id']}")
+        if len(first_false) != 0:
+            return first_false['Mac_Address']
+        else:
+            messagebox.showwarning(title="hiSky Automation",
+                                   message="It seems there is no mac address availibale in DB please check")
 
     def find_max_not_empty_row(self):
         max_nerow = self.ws.max_row
@@ -53,7 +62,7 @@ class mac_management(allInitDefinitions):
 
     def add_mac(self, unitSNum=1):
         last_mac = []
-        max_nerow = self.find_max_not_empty_row()
+        # max_nerow = self.find_max_not_empty_row()
         dbmac = self.get_mac_from_db()
         self.next_mac = dbmac
         # if len(last_dbmac) < 16:
@@ -67,12 +76,13 @@ class mac_management(allInitDefinitions):
         # the_mac = dbmac.split(':')
         # next_mac = self.calc_next_mac(the_mac)
         # update the db:
+
         print(dbmac)
         myquery = {'Mac_Address': dbmac}
         newvalues = {
             "$set":
                 {
-                    'SN': unitSNum,
+                    'SN': get_serial_number(),
                     'isTaken': 'TRUE'
                 }
         }
@@ -84,16 +94,17 @@ class mac_management(allInitDefinitions):
             newvalues
         )
         print(change_mac)
+        return dbmac
 
         # update the Excel:
-        row_to_update = str(max_nerow + 1)
-        a1 = self.ws['A' + row_to_update]
-        self.ws['A' + row_to_update] = str(dbmac)
-        self.ws['B' + row_to_update] = unitSNum
-        cell_font = Font(name='Times New Roman', size=12)
-        cell_align = Alignment(horizontal='center')
-        a1.font = cell_font
-        a1.alignment = cell_align
+        # row_to_update = str(max_nerow + 1)
+        # a1 = self.ws['A' + row_to_update]
+        # self.ws['A' + row_to_update] = str(dbmac)
+        # self.ws['B' + row_to_update] = unitSNum
+        # cell_font = Font(name='Times New Roman', size=12)
+        # cell_align = Alignment(horizontal='center')
+        # a1.font = cell_font
+        # a1.alignment = cell_align
 
     def calc_next_mac(self, mac):
         next_mac_msb = 0
@@ -152,8 +163,9 @@ if __name__ == "__main__":
     # print(a)
     # if a == None:
     #     print(f"a is {a}")
-    for n in range(2):
-        my_mac.add_mac()
+    # for n in range(2):
+    # my_mac.get_mac_from_db()
+    my_mac.add_mac()
     #     my_mac.save_spread_sheet()
-    print(my_mac.get_mac_from_db())
+    # print(my_mac.get_mac_from_db())
     print("Done.")
