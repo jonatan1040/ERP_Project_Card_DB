@@ -265,7 +265,7 @@ def main():
     #     time.sleep(0.5)
     # my_eng.get_to_home()
     # my_eng.set_zero()
-    time.sleep(1)
+    # time.sleep(1)
     # my_eng.engineType = "elevation"
     # my_eng.get_to_home()
     # my_eng.set_zero()

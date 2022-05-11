@@ -460,32 +460,35 @@ class firstPrep(allInitDefinitions):
             round_ping_eth = round(ping_eth * 1000, 5)
         self.ws1.append(["", round_ping_eth, "msec"])
 
-        # creating mtd0 file
+        # changing mtd0 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
         mtd_to_burn = "0"
         extention_type = get_params_path()["paths"]["mtd0_extention"]
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
-        db.change_mtd0_file('hiskyid')
+        kwargs = {"hiskyid": "hiskyid"}
+        db.change_mtd0_file(**kwargs)
 
-        # creating mtd1 file
+        # burn mtd0 file to terminal
+        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        # print('mtd0 was changed and burn to terminal')
+        # im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
+        # changing mtd1 file
         mtd_to_burn = "1"
         extention_type = get_params_path()["paths"]["mtd1_extention"]
         db1 = MongoConn_mtd(mtd_to_burn, extention_type)
         db1.upload_mtd_file_to_mongo()
         db1.download_mtd_file_to_mongo()
-        db1.change_mtd1_file('p', 's')
-
-
-        # burn mtd0 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        print('mtd0 was changed and burn to terminal')
-        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+        kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
+            , 'i': 'i', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
+            , 'fms_gps_speed': 'fms-gps_speed'}
+        db1.change_mtd1_file(**kwargs)
 
         # burn mtd1 file to terminal
         file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
@@ -496,8 +499,19 @@ class firstPrep(allInitDefinitions):
         print('mtd1 was changed and burn to terminal')
         im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
 
-        print(f"rebooting terminal after mtd0 and mtd1 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        kwargs = {"system_sn": get_serial_number(), "ambient": 25, "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
+                  "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
+        db3.change_mtd2_file(**kwargs)
+
+        # reboot after mtd file burn
+        print(f"rebooting terminal after mtd1 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
@@ -567,7 +581,6 @@ class firstPrep(allInitDefinitions):
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
 
-
         # getting pic regs 0,1
         self.stop_thread = False
         print("waiting for getting PICregs")
@@ -582,7 +595,6 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
         self.stop_thread = True
-
 
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
@@ -660,7 +672,8 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(status_dict)
 
             turn_ps_on(0)
-            tkinter.messagebox.showwarning(title="Automation", message="first prep faild. system is not good send terminal to debug")
+            tkinter.messagebox.showwarning(title="Automation",
+                                           message="first prep faild. system is not good send terminal to debug")
 
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()

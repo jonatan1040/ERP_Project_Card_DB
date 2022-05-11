@@ -22,18 +22,18 @@ class p1db(allInitDefinitions):
         self.p1dbStat = p1dbStat
         self.p1dbLabel = p1dbLbl
         self.hwVersion = hw_version
-
+        self.freqs_pw_sa = {}
         # check_if_exist(self.unitSnum)
         self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
         self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent, self.file_name + get_params_path()['paths']['mtd2_extention'])
-        with open(self.file) as f:
-            self.tpc_data = json.load(f)
+        # with open(self.file) as f:
+        #     self.tpc_data = json.load(f)
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
-        self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
+        # self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
 
         self.angle_x = 0
         self.angle_y = 0
@@ -87,6 +87,7 @@ class p1db(allInitDefinitions):
                     self.rcvD.all_strck.dynamicAnokiPwr["pwrAnokiAvg"],
                     self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
                 ]
+            print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
         # for static only:
         elif self.stOrDy == 1:
             if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
@@ -174,8 +175,8 @@ class p1db(allInitDefinitions):
         print(f"tpcParamsToMB from p1dB is {tpcParamsToMB}")
         set_tpc_to_MB(tpcParamsToMB)
 
-    def setDataToTpcjson(self):
-        print(self.tpc_data)
+    # def setDataToTpcjson(self):
+    #     print(self.tpc_data)
 
     def get_result_from_sa(self):
         try:
@@ -318,16 +319,16 @@ class p1db(allInitDefinitions):
                 all_tpc_temp.clear()
                 self.real_line.clear()
                 # The start TPC will be from minimum Pout
-                tpc_table_size = 50  # len(self.iCD.TPC_VEC)
+                self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
                 if self.prodType == "Ku":
-                    tpc_table_size = len(self.iCD.TPC_VEC_KU)
-                for tpc_num in range(tpc_table_size - 1, -1, -1):
+                    self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
+                for tpc_num in range(self.tpc_table_size - 1, -1, -1):
                     print(f"tpc is {tpc_num}")
                     im.logger.log(logging.INFO, f"tpc is {tpc_num}")
                     logging.info(f"tpc is {tpc_num}")
                     # turn_tx_on()
                     set_TPC(tpc_num)
-                    if tpc_num == tpc_table_size - 1:
+                    if tpc_num == self.tpc_table_size - 1:
                         im.logger.log(logging.INFO, "waiting for good reference level...")
                         self.mybb60csa.ref_lvl(-50.0)
                         time.sleep(0.5)
@@ -409,7 +410,7 @@ class p1db(allInitDefinitions):
                 self.ws5.append([])  # add a blank raw between freq
                 self.p1db_pout.append(p1db[0])
 
-                xAxis = range(0, tpc_table_size)
+                xAxis = range(0, self.tpc_table_size)
                 for pwrI in range(len(self.real_line)):
                     pwrList.append(self.real_line[-1-pwrI][0])
                 self.pltC.plotChartWithP(xAxis, pwrList, p1db[1])
@@ -452,6 +453,8 @@ class p1db(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(p1db_pwr_results_dict.copy())
 
+                self.freqs_pw_sa[str("{:.2f}".format(freq_i/1000))] = pout_sa[::-1]
+
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
             logging.info(f"freq list is {self.freq_s}")
@@ -460,11 +463,11 @@ class p1db(allInitDefinitions):
 
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
-            self.tpc_data["cells"][2]["pwr tx"]["static"]["total tpc"] = tpc_table_size
-            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["tpc num p1db"] = self.all_tpc
-            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["temp p1db"] = self.temp_p1dB
-            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw sa"] = freq_pw_sa
-            self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw ad"] = freq_pw_ad
+            # self.tpc_data["cells"][2]["pwr tx"]["static"]["total tpc"] = self.tpc_table_size
+            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["tpc num p1db"] = self.all_tpc
+            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["temp p1db"] = self.temp_p1dB
+            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw sa"] = freq_pw_sa
+            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw ad"] = freq_pw_ad
 
             self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
 
@@ -494,6 +497,24 @@ class p1db(allInitDefinitions):
             self.stop_thread = True
             t1.join()
             t2.join()
+
+            print(f"total tpc:{self.tpc_table_size}")
+            print(f"total freqs:{len(self.freq_s)}")
+            print(f"tpc num p1db:{self.all_tpc}")
+            print(f"temp p1db:{self.temp_p1dB}")
+            print(f"self.freqs_pw_sa:{self.freqs_pw_sa}")
+
+            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            mtd_to_burn = "2"
+            extention_type = get_params_path()["paths"]["mtd2_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            db3.upload_mtd_file_to_mongo()
+            db3.download_mtd_file_to_mongo()
+            kwargs = {"total_tpc": self.tpc_table_size,"total_temps": 1,"total_freqs": len(self.freq_s)
+                         ,"tpc_num_p1db": self.all_tpc,"temp_p1db": self.temp_p1dB
+                         ,"freqs_pw_sa": self.freqs_pw_sa} #"freqs_pw_ad":
+            db3.change_mtd2_file(**kwargs)
+
             print(datetime.now())
             logging.info(f"stoped at {datetime.now()}")
             im.logger.log(logging.INFO, f"stoped at {datetime.now()}")
@@ -507,11 +528,11 @@ class p1db(allInitDefinitions):
             im.logger.log(logging.INFO, "saving tpc json, params json and excel.")
 
             # save tpc file to mtd_burn\download:
-            save_json(self.tpc_data, self.file)
+            # save_json(self.tpc_data, self.file)
 
 
             # save tpc file to TesterResults folder for log observation
-            save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
+            # save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
             # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
             #     json.dump(self.tpc_data, json_file, indent=2)
 
