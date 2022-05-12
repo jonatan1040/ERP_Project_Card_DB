@@ -6,6 +6,7 @@ comtypes==1.1.11
 cycler==0.10.0
 dnspython==1.16.0
 et-xmlfile==1.1.0
+fonttools==4.33.3
 globals==0.3.22
 idna==3.3
 importlib-metadata==4.11.1
@@ -14,7 +15,7 @@ jdcal==1.4.1
 kiwisolver==1.3.1
 libusb==1.0.24b3
 lxml==4.7.1
-matplotlib==3.4.2
+matplotlib==3.5.2
 multiping==1.1.2
 numpy==1.21.0
 openpyxl==3.0.6

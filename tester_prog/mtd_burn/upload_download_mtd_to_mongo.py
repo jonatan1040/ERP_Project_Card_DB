@@ -103,7 +103,7 @@ class MongoConn_mtd:
             f.write(str(soup))
 
     def change_mtd1_file(self, password=None, ssid=None, b=None, version=None, udp_rx=None, udp_tx=None
-                         , i=None, gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gps_speed=None):
+                         , i=None, gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gpspeed=None):
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
@@ -215,15 +215,16 @@ class MongoConn_mtd:
             #     f.write(str(soup))
             print(f"ssid in mtd1 file was changed to: {fms}")
             im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {fms}")
-        if fms_gps_speed is not None:
-            old_tag = getattr(soup, fms_gps_speed)
-            new_tag = soup.new_tag(fms_gps_speed)
+        if fms_gpspeed is not None:
+            print(f"fms_gpsspeed:{fms_gpspeed}")
+            old_tag = getattr(soup, fms_gpspeed)
+            new_tag = soup.new_tag(fms_gpspeed)
             new_tag.string = '0'
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {fms_gps_speed}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {fms_gps_speed}")
+            print(f"ssid in mtd1 file was changed to: {fms_gpspeed}")
+            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {fms_gpspeed}")
         with open(file, 'w') as f:
             f.write(str(soup))
 
@@ -276,7 +277,7 @@ class MongoConn_mtd:
             im.logger.log(logging.INFO, f"dac_val in mtd2 file was changed to: {dac_val}")
             print(f"dac_val in mtd2 file was changed to: {dac_val}")
         if rx_freq_offset is not None:
-            mtd2['cells'][0]['system info']['rx_freq_offset'] = int(rx_freq_offset)
+            mtd2['cells'][0]['system info']['rx_freq_offset'] = float(rx_freq_offset)
             print(f"mtd2:{mtd2['cells'][0]['system info']['rx_freq_offset']}")
             im.logger.log(logging.INFO, f"rx_freq_offset in mtd2 file was changed to: {rx_freq_offset}")
             print(f"rx_freq_offset in mtd2 file was changed to: {rx_freq_offset}")
@@ -286,12 +287,12 @@ class MongoConn_mtd:
             im.logger.log(logging.INFO, f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
             print(f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
         if ambient is not None:
-            mtd2['cells'][1]['temperature']['ambient'] = int(ambient)
+            mtd2['cells'][1]['temperature']['ambient'] = float(ambient)
             print(f"mtd2:{mtd2['cells'][1]['temperature']['ambient']}")
             im.logger.log(logging.INFO, f"ambient in mtd2 file was changed to: {ambient}")
             print(f"ambient in mtd2 file was changed to: {ambient}")
         if slope is not None:
-            mtd2['cells'][1]['temperature']['slope'] = int(slope)
+            mtd2['cells'][1]['temperature']['slope'] = float(slope)
             print(f"mtd2:{mtd2['cells'][1]['temperature']['slope']}")
             im.logger.log(logging.INFO, f"slope in mtd2 file was changed to: {slope}")
             print(f"slope in mtd2 file was changed to: {slope}")
@@ -336,7 +337,7 @@ class MongoConn_mtd:
             mtd2['cells'][2]['pwr tx']['static']['temps'][0]['freqs pw sa'] = {}
             mtd2['cells'][2]['pwr tx']['static']['temps'][0]['freqs pw sa'] = freqs_pw_sa
             print(f"mtd2:{mtd2['cells'][2]['pwr tx']['static']['temps'][0]['freqs pw sa']}")
-            im.logger.log(logging.INFO, f"freqs pw sa in mtd2 file was changed to: {freqs_pw_sa}")
+            # im.logger.log(logging.INFO, f"freqs pw sa in mtd2 file was changed to: {freqs_pw_sa}")
             print(f"freqs pw sa in mtd2 file was changed to: {freqs_pw_sa}")
         if freqs_pw_ad is not None:
             mtd2['cells'][2]['pwr tx']['static']['temps'][0]['freqs pw ad'] = {}

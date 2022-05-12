@@ -453,7 +453,18 @@ class p1db(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(p1db_pwr_results_dict.copy())
 
-                self.freqs_pw_sa[str("{:.2f}".format(freq_i/1000))] = pout_sa[::-1]
+                pout_sa_reversed = pout_sa[::-1]
+                print(f"pout_sa_reversed: {pout_sa_reversed}")
+                pout_sa_deltas = []
+                for i, v in enumerate(pout_sa_reversed):
+                    v = float("{:.2f}".format(float(v)))
+                    res = v
+                    if i >= 1:
+                        print(i, v)
+                        res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
+                    pout_sa_deltas.append(res)
+                print(f"pout_sa_deltas: {pout_sa_deltas}")
+                self.freqs_pw_sa[str("{:.2f}".format(freq_i/1000))] = pout_sa_deltas
 
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
@@ -463,11 +474,6 @@ class p1db(allInitDefinitions):
 
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
-            # self.tpc_data["cells"][2]["pwr tx"]["static"]["total tpc"] = self.tpc_table_size
-            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["tpc num p1db"] = self.all_tpc
-            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["temp p1db"] = self.temp_p1dB
-            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw sa"] = freq_pw_sa
-            # self.tpc_data["cells"][2]["pwr tx"]["static"]["temps"][0]["freqs pw ad"] = freq_pw_ad
 
             self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
 

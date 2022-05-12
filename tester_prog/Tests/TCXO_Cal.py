@@ -323,23 +323,23 @@ class tcxo_cal(allInitDefinitions):
                 val2Dac = 0
 
             # check_if_exist(self.unitSnum)
-            self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            self.file_name = str(self.file_name).replace('{num}', '2')
-            self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
-                                     self.file_name + get_params_path()['paths']['mtd2_extention'])
-            with open(self.file) as f:
-                self.tpc_data = json.load(f)
-            self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
-            self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset
-            self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
-            print(
-                f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
-
-            # save tpc file to mtd_burn\download:
-            save_json(self.tpc_data, self.file)
-
-            # save tpc file to TesterResults folder for log observation
-            save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
+            # self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            # self.file_name = str(self.file_name).replace('{num}', '2')
+            # self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
+            #                          self.file_name + get_params_path()['paths']['mtd2_extention'])
+            # with open(self.file) as f:
+            #     self.tpc_data = json.load(f)
+            # self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
+            # self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset
+            # self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
+            # print(
+            #     f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
+            #
+            # # save tpc file to mtd_burn\download:
+            # save_json(self.tpc_data, self.file)
+            #
+            # # save tpc file to TesterResults folder for log observation
+            # save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
 
             print("Done tcxo cal process !")
             im.logger.log(logging.INFO, "Done tcxo cal process !")
@@ -355,7 +355,7 @@ class tcxo_cal(allInitDefinitions):
             mtd_to_burn = "2"
             extention_type = get_params_path()["paths"]["mtd2_extention"]
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"dac_val": val2Dac,"rx_freq_offset": "{:.2f}".format(rx_freq_offset),"tx_offset_invert": tx_offset_invert}
+            kwargs = {"dac_val": val2Dac,"rx_freq_offset": rx_freq_offset,"tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
             print(datetime.now())
