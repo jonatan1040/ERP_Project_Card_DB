@@ -1,0 +1,1 @@
+<hiSkyId>29200100000074</hiSkyId><macaddr>70:B3:D5:2E:11:88</macaddr>

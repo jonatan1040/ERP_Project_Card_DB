@@ -29,9 +29,9 @@ TesterResults/
 TestersDocs/
 mac_address/
 ExcelFiles/
-burn_versions/
+burn_versions/download/
 Excel/
-/mtd_burn/
+mtd_burn/download/
 =======
 jabil_tester_reviews/
 # PyInstaller
