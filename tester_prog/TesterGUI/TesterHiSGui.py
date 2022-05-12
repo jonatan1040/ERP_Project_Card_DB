@@ -177,7 +177,7 @@ class HiSkyTGui:
         self.p1dB = tk.IntVar()
         Test5check = tk.Checkbutton(self.testsFrame, text="p1dB test"
                                     , variable=self.p1dB)
-        # Test5check.select()
+        Test5check.select()
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
@@ -251,7 +251,7 @@ class HiSkyTGui:
         self.Full_link = tk.IntVar()
         Test9check = tk.Checkbutton(self.testsFrame, text="Full link"
                                     , variable=self.Full_link)
-        Test9check.select()
+        Test9check.deselect()
         Test9check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.full_linkStatus = tk.StringVar()

@@ -487,7 +487,7 @@ class firstPrep(allInitDefinitions):
         db1.download_mtd_file_to_mongo()
         kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
             , 'i': 'i', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
-            , 'fms_gps_speed': 'fms-gps_speed'}
+            , 'fms_gpspeed': 'fms-gpspeed'}
         db1.change_mtd1_file(**kwargs)
 
         # burn mtd1 file to terminal
@@ -498,16 +498,6 @@ class firstPrep(allInitDefinitions):
         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         print('mtd1 was changed and burn to terminal')
         im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
-
-        # change params in mtd2 file
-        mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        # db3.upload_mtd_file_to_mongo()
-        # db3.download_mtd_file_to_mongo()
-        kwargs = {"system_sn": get_serial_number(), "ambient": 25, "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
-                  "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
-        db3.change_mtd2_file(**kwargs)
 
         # reboot after mtd file burn
         print(f"rebooting terminal after mtd1 burn")
@@ -595,6 +585,18 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
         self.stop_thread = True
+
+        print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
+        print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        kwargs = {"system_sn": get_serial_number(), "ambient": 25, "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
+                  "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
+        db3.change_mtd2_file(**kwargs)
 
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
