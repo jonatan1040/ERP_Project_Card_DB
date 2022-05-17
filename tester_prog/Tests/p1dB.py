@@ -23,6 +23,7 @@ class p1db(allInitDefinitions):
         self.p1dbLabel = p1dbLbl
         self.hwVersion = hw_version
         self.freqs_pw_sa = {}
+        self.freqs_pw_ad = {}
         # check_if_exist(self.unitSnum)
         self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
@@ -31,6 +32,7 @@ class p1db(allInitDefinitions):
         #     self.tpc_data = json.load(f)
         self.prodType = get_product_type()
         self.parameters = get_params_file()
+        self.anokipwr=[]
 
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
         # self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
@@ -89,9 +91,9 @@ class p1db(allInitDefinitions):
                 ]
             print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
         # for static only:
-        elif self.stOrDy == 1:
-            if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
-                self.rf_det = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.stOrDy == 1:
+        #     if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
+        #         self.rf_det = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
     def send_packets(self):
         time_to_wait = 0.2
@@ -228,7 +230,7 @@ class p1db(allInitDefinitions):
         turn_search_mode()
         config_modem_tx()
         logging.info("turning Tx on...")
-        # turn_tx_on()
+        # change_tx_state(2)
 
         set_TPC(0)
 
@@ -275,7 +277,7 @@ class p1db(allInitDefinitions):
         turn_tpc_calib(0)
         turn_lo_calib(0)
         dynamic_antenna()
-        turn_tx_on()
+        change_tx_state(2)
 
         try:
             for freq_i in self.freq_s:
@@ -326,7 +328,7 @@ class p1db(allInitDefinitions):
                     print(f"tpc is {tpc_num}")
                     im.logger.log(logging.INFO, f"tpc is {tpc_num}")
                     logging.info(f"tpc is {tpc_num}")
-                    # turn_tx_on()
+                    # change_tx_state(2)
                     set_TPC(tpc_num)
                     if tpc_num == self.tpc_table_size - 1:
                         im.logger.log(logging.INFO, "waiting for good reference level...")
@@ -372,7 +374,7 @@ class p1db(allInitDefinitions):
                     #     pwrDalist.append(self.rf_det)
                     # else:
                     pwrDalist.append(self.rfDet[0])
-
+                    self.anokipwr.append(self.rfDet[0])
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
                         # time.sleep(3)
@@ -440,19 +442,6 @@ class p1db(allInitDefinitions):
                     tpc_val.append(a)
                     pout_sa.append(pout)
 
-                # the id will be Mongo-DB object, find is with query
-                p1db_pwr_results_dict = {
-                    "end_time": datetime.now(),
-                    "test_id": id_general,
-                    "frequency": freq_i,
-                    "tpc_values": tpc_val,
-                    "pout_sa": pout_sa
-                }
-                im.logger.log(logging.INFO, "saving to DB...")
-                col_name = self.collection_names[18]
-                mycol = self.mydb[col_name]
-                mycol.insert_one(p1db_pwr_results_dict.copy())
-
                 pout_sa_reversed = pout_sa[::-1]
                 print(f"pout_sa_reversed: {pout_sa_reversed}")
                 pout_sa_deltas = []
@@ -460,11 +449,44 @@ class p1db(allInitDefinitions):
                     v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
-                        print(i, v)
+                        # print(i, v)
                         res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
                     pout_sa_deltas.append(res)
                 print(f"pout_sa_deltas: {pout_sa_deltas}")
-                self.freqs_pw_sa[str("{:.2f}".format(freq_i/1000))] = pout_sa_deltas
+                self.freqs_pw_sa[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas
+
+                print(f"self.freqs_pw_sa: {self.freqs_pw_sa}")
+                print(f"self.anokipwr: {self.anokipwr}")
+
+                anokipwr = self.anokipwr[::-1]
+                anokipwr_avg = []
+                for i, v in enumerate(anokipwr):
+                    v = float("{:.2f}".format(float(v)))
+                    res = v
+                    if i >= 1:
+                        # print(i, v)
+                        res = float("{:.2f}".format(float(anokipwr[i - 1] - v)))
+                    anokipwr_avg.append(res)
+                print(f"anokipwr_avg: {anokipwr_avg}")
+                self.freqs_pw_ad[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg
+                print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
+
+                print(f"self.freqs_pw_sa2: {self.freqs_pw_sa}")
+                print(f"self.freqs_pw_ad2: {self.freqs_pw_ad}")
+
+                # the id will be Mongo-DB object, find is with query
+                p1db_pwr_results_dict = {
+                    "end_time": datetime.now(),
+                    "test_id": id_general,
+                    "frequency": freq_i,
+                    "tpc_values": tpc_val,
+                    "pout_sa": self.freqs_pw_sa,
+                    "pout_anoki": self.freqs_pw_ad
+                }
+                # im.logger.log(logging.INFO, "saving to DB...")
+                # col_name = self.collection_names[18]
+                # mycol = self.mydb[col_name]
+                # mycol.insert_one(p1db_pwr_results_dict)
 
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
@@ -527,7 +549,7 @@ class p1db(allInitDefinitions):
             im.logger.log(logging.INFO, f"during of the test: {datetime.now() - start_time}")
             self.ws5.append(["during of the test", datetime.now() - start_time])
             self.myAtt.set_attenuation(50.0)
-            turn_tx_off()
+            change_tx_state(1)
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
 

@@ -222,7 +222,7 @@ class eirp_tx(allInitDefinitions):
             self.mytestercard.turn_on_amp_to_sa()
 
             self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
-            turn_tx_on()
+            change_tx_state(2)
             # time.sleep(5)
             # pdb.set_trace()
             pwrList.clear()
@@ -498,7 +498,7 @@ class eirp_tx(allInitDefinitions):
         try:
             if stOrDy != 1:
                 dynamic_antenna(rxtx=4, leftright=1, freq=14000)
-            # turn_tx_on()
+            # change_tx_state(2)
             turn_tpc_calib(0)
             turn_lo_calib(0)
 
@@ -594,7 +594,7 @@ class eirp_tx(allInitDefinitions):
             print('Done eirp tx test !')
 
         finally:
-            turn_tx_off()
+            change_tx_state(1)
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
             print(f"this is the working point: {get_working_point()}")

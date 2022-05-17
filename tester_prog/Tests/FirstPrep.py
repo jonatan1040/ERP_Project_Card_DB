@@ -236,7 +236,7 @@ class firstPrep(allInitDefinitions):
     #     time.sleep(10)
 
     # def currentConsumptionTest(self):
-    #     turn_tx_off()
+    #     change_tx_state(1)
     #     self.curTest = True
     #     # check bat status every 10 sec and upload to excel
     #     print("checking battery status ...")
@@ -282,7 +282,7 @@ class firstPrep(allInitDefinitions):
     #         time.sleep(5)
     #
     #     # configuring terminal:
-    #     turn_tx_on()
+    #     change_tx_state(2)
     #     self.TempTest = True
     #     self.all_strck.Lmx2592FreqMsg["val"] = 29001
     #     self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
@@ -309,7 +309,7 @@ class firstPrep(allInitDefinitions):
     #     self.temp_change.append(round(self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15))
     #     self.temp_change.append(self.rcvD.all_strck.batParamRep["digTemp"])
     #     self.temp_change.append(self.RfTemp_Adr8)
-    #     turn_tx_off()
+    #     change_tx_state(1)
     #     self.TempTest = False
     #     if self.stOrDy != 1:
     #         im.logger.log(logging.INFO, f"connecting dynamic unit back to AC...")

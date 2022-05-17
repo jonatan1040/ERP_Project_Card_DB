@@ -75,7 +75,7 @@ class TxCalib(allInitDefinitions):
         # -------------------------------------------
         # turn on tx
         logging.info("turning Tx on...")
-        turn_tx_on()
+        change_tx_state(2)
         open_Tx_pic() # only for static uut
         turn_search_mode()  # 1d - 1
 
@@ -269,7 +269,7 @@ class TxCalib(allInitDefinitions):
             print(datetime.now())
             logging.info(f"stoped at {datetime.now()}")
             set_cw(0)
-            turn_tx_off()
+            change_tx_state(1)
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
             im.logger.log(logging.INFO, "saving excel...")
