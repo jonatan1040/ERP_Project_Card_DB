@@ -231,7 +231,7 @@ def ipus_all():
 
     DigAtt_putMax()
     # signal_off()
-    checkWifi()
+    # checkWifi()
     # connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
@@ -608,37 +608,39 @@ def CheckPingAllAngles(host, n=0):
     return RTT
 
 
-def turn_tx_off():
+def change_tx_state(stat=0):
     # turn Tx off
-    print("turning tx off...")
-    im.logger.log(logging.INFO, "turning tx off...")
-    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
-    # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
-    # all_strcks.MxFEAxiRegMsg["data"] = 0x3
-    # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
-    # time.sleep(0.5)
-    global productType
-    if productType == "Ka":
-        antPwrCtrl()
-    elif productType == "Ku":
+    if stat == 0:
+        print("turning tx off...")
+        im.logger.log(logging.INFO, "turning tx off...")
+        antPwrCtrl(antTyp=4, pwrMod=0)
+    # turn Tx save
+    elif stat == 1:
+        print("turning tx save...")
+        im.logger.log(logging.INFO, "turning tx save...")
         antPwrCtrl(antTyp=4, pwrMod=1)
+    # turn Tx on
+    elif stat == 2:
+        print("turning tx on...")
+        im.logger.log(logging.INFO, "turning tx on...")
+        antPwrCtrl(antTyp=4, pwrMod=2)
 
 
-def turn_tx_on():
-    # turn Tx off
-    print("turning tx on...")
-    im.logger.log(logging.INFO, "turning tx on...")
-    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
-    # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
-    # all_strcks.MxFEAxiRegMsg["data"] = 0x7
-    # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
-    # time.sleep(0.5)
-    # antPwrCtrl(antTyp=4, pwrMod=2)
-    antPwrCtrl(antTyp=4, pwrMod=2)
+# def change_tx_state(2):
+#     # turn Tx on
+#     print("turning tx on...")
+#     im.logger.log(logging.INFO, "turning tx on...")
+#     # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+#     # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
+#     # all_strcks.MxFEAxiRegMsg["data"] = 0x7
+#     # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+#     # time.sleep(0.5)
+#     # antPwrCtrl(antTyp=4, pwrMod=2)
+#     antPwrCtrl(antTyp=4, pwrMod=2)
 
 
 def turn_rx_off():
-    # turn Tx off
+    # turn Rx off
     print("turning rx off...")
     im.logger.log(logging.INFO, "turning rx off...")
     # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
@@ -1276,7 +1278,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # ping = -100
 # ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
 # print(ping)
-# turn_tx_on()
+# change_tx_state(2)
 # send_reboot()
 # get_params_path()
 # checkWifi()
@@ -1303,7 +1305,7 @@ if __name__ == '__main__':
     # set_sdm()
     # rcvD = ReceiveData()
     # poly_and_enable_status(rcvD)
-    # turn_tx_on()
+    # change_tx_state(2)
     # ctrl_relay(chNum=1, openOclose=2)
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
@@ -1311,7 +1313,7 @@ if __name__ == '__main__':
     # reset_hub_card()
     # reset_tester_card()
     # time.sleep(10)
-    # turn_tx_off()
+    # change_tx_state(1)
     # poly_and_enable_status(self.rcvD)
-    turn_tx_on()
+    change_tx_state(2)
     print('done')

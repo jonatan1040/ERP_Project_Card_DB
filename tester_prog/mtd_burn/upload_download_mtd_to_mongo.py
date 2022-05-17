@@ -132,8 +132,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {b}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {b}")
+            print(f"b in mtd1 file was changed to: {b}")
+            im.logger.log(logging.INFO, f"b in mtd1 file was changed to: {b}")
         if version is not None:
             old_tag = getattr(soup, version)
             new_tag = soup.new_tag(version)
@@ -141,17 +141,17 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {version}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {version}")
-        if version is not None:
-            old_tag = getattr(soup, version)
-            new_tag = soup.new_tag(version)
-            new_tag.string = '0'
-            old_tag.replace_with(new_tag)
-            # with open(file, 'w') as f:
-            #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {version}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {version}")
+            print(f"version in mtd1 file was changed to: {version}")
+            im.logger.log(logging.INFO, f"version in mtd1 file was changed to: {version}")
+        # if version is not None:
+        #     old_tag = getattr(soup, version)
+        #     new_tag = soup.new_tag(version)
+        #     new_tag.string = '0'
+        #     old_tag.replace_with(new_tag)
+        #     # with open(file, 'w') as f:
+        #     #     f.write(str(soup))
+        #     print(f"ssid in mtd1 file was changed to: {version}")
+        #     im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {version}")
         if udp_rx is not None:
             old_tag = getattr(soup, udp_rx)
             new_tag = soup.new_tag(udp_rx)
@@ -159,8 +159,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {udp_rx}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {udp_rx}")
+            print(f"udp_rx in mtd1 file was changed to: {udp_rx}")
+            im.logger.log(logging.INFO, f"udp_rx in mtd1 file was changed to: {udp_rx}")
         if udp_tx is not None:
             old_tag = getattr(soup, udp_tx)
             new_tag = soup.new_tag(udp_tx)
@@ -168,8 +168,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {udp_tx}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {udp_tx}")
+            print(f"udp_tx in mtd1 file was changed to: {udp_tx}")
+            im.logger.log(logging.INFO, f"udp_tx in mtd1 file was changed to: {udp_tx}")
         if i is not None:
             old_tag = getattr(soup, i)
             new_tag = soup.new_tag(i)
@@ -177,8 +177,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {i}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {i}")
+            print(f"i in mtd1 file was changed to: {i}")
+            im.logger.log(logging.INFO, f"i in mtd1 file was changed to: {i}")
         if gps_lat is not None:
             old_tag = getattr(soup, gps_lat)
             new_tag = soup.new_tag(gps_lat)
@@ -186,8 +186,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {gps_lat}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {gps_lat}")
+            print(f"gps_lat in mtd1 file was changed to: {gps_lat}")
+            im.logger.log(logging.INFO, f"gps_lat in mtd1 file was changed to: {gps_lat}")
         if gps_long is not None:
             old_tag = getattr(soup, gps_long)
             new_tag = soup.new_tag(gps_long)
@@ -195,8 +195,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {gps_long}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {gps_long}")
+            print(f"gps_long in mtd1 file was changed to: {gps_long}")
+            im.logger.log(logging.INFO, f"gps_long in mtd1 file was changed to: {gps_long}")
         if gps_alt is not None:
             old_tag = getattr(soup, gps_alt)
             new_tag = soup.new_tag(gps_alt)
@@ -204,8 +204,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {gps_alt}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {gps_alt}")
+            print(f"gps_alt in mtd1 file was changed to: {gps_alt}")
+            im.logger.log(logging.INFO, f"gps_alt in mtd1 file was changed to: {gps_alt}")
         if fms is not None:
             old_tag = getattr(soup, fms)
             new_tag = soup.new_tag(fms)
@@ -213,8 +213,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {fms}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {fms}")
+            print(f"fms in mtd1 file was changed to: {fms}")
+            im.logger.log(logging.INFO, f"fms in mtd1 file was changed to: {fms}")
         if fms_gpspeed is not None:
             print(f"fms_gpsspeed:{fms_gpspeed}")
             old_tag = getattr(soup, fms_gpspeed)
@@ -223,8 +223,8 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
-            print(f"ssid in mtd1 file was changed to: {fms_gpspeed}")
-            im.logger.log(logging.INFO, f"ssid in mtd1 file was changed to: {fms_gpspeed}")
+            print(f"fms_gpspeed in mtd1 file was changed to: {fms_gpspeed}")
+            im.logger.log(logging.INFO, f"fms_gpspeed in mtd1 file was changed to: {fms_gpspeed}")
         with open(file, 'w') as f:
             f.write(str(soup))
 

@@ -254,7 +254,7 @@ class rx_gain_nf(allInitDefinitions):
             im.logger.log(logging.INFO, f"RxGainNnf finding working point ends at {datetime.now()}")
 
         finally:
-            turn_tx_off()
+            change_tx_state(1)
             modemSelCW(val=1)  # return to modem
 
             self.ws8.append(["", "work points:"])
@@ -441,7 +441,7 @@ class rx_gain_nf(allInitDefinitions):
             im.logger.log(logging.INFO, f"RxGainNnf ends at {datetime.now()}")
 
         finally:
-            turn_tx_off()
+            change_tx_state(1)
             modemSelCW(val=1)  # return to modem
 
             set_product_type(self.prodType)

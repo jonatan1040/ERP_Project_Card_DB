@@ -317,9 +317,11 @@ class ReceiveData:
                 # print(self.all_strck.gpsGgaMsg)
 
         elif self.data[0] == 184:
+            print(f"184-self.data[0]: {self.data[0]}")
             logging.info(f"dynamicAnokiPwr length is {len(self.data)}")
             # print(f"dynamicAnokiPwr length is {len(self.data)}")
             params_var = unpack(self.strFormats["dynamicAnokiPwr"], self.data)
+            print(f"184-params_var: {params_var}")
             self.all_strck.dynamicAnokiPwr = {
                 "opcode": params_var[0],  # self.iCD.GET_ANOKI_PWR,
                 "dynamicAntType": params_var[1],  # Tx ant = 4, Rx ant = 0

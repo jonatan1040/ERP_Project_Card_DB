@@ -1,7 +1,7 @@
 from Tests.commFunctions import *
 
 
-turn_tx_on()
+change_tx_state(2)
 open_Tx_pic() # only for static uut
 gap_between_tx_cal()
 # calib to default -> off

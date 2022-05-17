@@ -358,7 +358,7 @@ class eirp_rx(allInitDefinitions):
             mycol.insert_one(eirp_rx_general_dict)
 
         finally:
-            turn_tx_off()
+            change_tx_state(1)
             self.my_eng.close_engine()
             self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()

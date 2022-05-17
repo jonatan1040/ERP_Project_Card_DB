@@ -34,6 +34,7 @@ class imuNgps(allInitDefinitions):
 
         self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
+        self.imu_Yaxs_calibration = get_params_path()["imu_Yaxs_calibration"]
         if hw_version == "V2":
             self.ang_range_y[0] = 0
         # db
@@ -267,7 +268,7 @@ class imuNgps(allInitDefinitions):
             # pdb.set_trace()
             # move the engine from -90 to +90 (azimuth - X axis)
             self.my_eng.change_engine_type()
-            self.my_eng.rotate_absolute("-6")
+            self.my_eng.rotate_absolute(self.imu_Yaxs_calibration)
             self.my_eng.change_engine_type()
             self.moveEngine()
             self.is_azimuth = False  # stops the yaw_data

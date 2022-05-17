@@ -71,7 +71,7 @@ class tcxo_cal(allInitDefinitions):
         turn_lo_calib(0)
 
         # open_Tx_pic()
-        turn_tx_on()
+        change_tx_state(2)
         # if self.prodType == "Ku":
         #     self.unit_Freq = 14000
         # pdb.set_trace()
@@ -348,7 +348,7 @@ class tcxo_cal(allInitDefinitions):
             self.stop_thread = True
             t1.join()
             t2.join()
-            turn_tx_off()
+            change_tx_state(1)
 
             # change params in mtd2 file
             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
