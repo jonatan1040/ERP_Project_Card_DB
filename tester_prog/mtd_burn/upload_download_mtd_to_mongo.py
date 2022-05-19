@@ -351,6 +351,6 @@ class MongoConn_mtd:
 
 if __name__ == "__main__":
     db = MongoConn_mtd("1", ".txt")
-    # db.upload_mtd_file_to_mongo()
-    # db.download_mtd_file_to_mongo()
+    db.upload_mtd_file_to_mongo()
+    db.download_mtd_file_to_mongo()
     db.change_mtd1_file('p')

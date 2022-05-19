@@ -20,6 +20,8 @@ import TesterGUI.init_gui as im
 import json
 
 
+
+
 class HiSkyTGui:
     def __init__(self):
         self.win = tk.Tk()
@@ -402,7 +404,7 @@ class HiSkyTGui:
             from Tests.commFunctions import GetParamsFromTerminal
             from ecos.create_and_compare_ecos import CreateJabilEcos
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-            GetParamsFromTerminal(self.testerName.get())
+            GetParamsFromTerminal(self.testerName.get().lower().lower())
             # check jabil eco against hisky eco
             JabilEcos = CreateJabilEcos()
             JabilEcos.create_jabil_eco_and_compare_with_hisky()
@@ -413,7 +415,7 @@ class HiSkyTGui:
             set_static_or_dynamic(self.stOrDy.get())
             # get the params file from db
             set_params_file()
-            set_params_path(self.testerName.get())
+            set_params_path(self.testerName.get().lower())
 
         product_type = get_product_type()
         hw_version = get_hw_version()
@@ -422,10 +424,37 @@ class HiSkyTGui:
         print(f"get_params_file(): {get_params_file()}")
         set_base_dir(BASE_DIR)
 
+        # change params in mtd2 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_params_path,get_serial_number,base_dir,turn_ps_on
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        kwargs = {'system_sn':get_serial_number(), 'mac_address':'0', 'digital_serial_number':'0', 'rf_rx_serial_number':'0',
+                         'rf_tx_serial_number':'0', 'rf_rx_hw_rev':'0', 'rf_tx_hw_rev':'0', 'dac_val':0,
+                         'rx_freq_offset':0.0, 'tx_offset_invert':0, 'ambient':25.0, 'slope':0.04, 'RFtemp':0, 'digital':0
+                         , 'total_tpc':57, 'total_temps':1, 'total_freqs':3}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print(f"rebooting terminal after mtd2 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.Full_link.get(), self.gps_fix.get(),  # 7-9
-                     self.testType.get(), self.testerName.get(), product_type, st_or_dy,  # 10-13
+                     self.testType.get(), self.testerName.get().lower(), product_type, st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.full_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
