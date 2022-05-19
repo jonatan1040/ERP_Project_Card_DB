@@ -112,6 +112,7 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_UL_toHub_dynamic = {
+            "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -595,7 +596,7 @@ class full_link(allInitDefinitions):
 
         print(f"hub att5: {self.hub_att}")
         change_tx_state(0)  # off not save
-        pdb.set_trace()
+        # pdb.set_trace()
         # # config_modem_tx()
         # # config_Hub_modem_rx()
         # #
@@ -694,10 +695,9 @@ class full_link(allInitDefinitions):
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']11:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
             # if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
-            print(f"self.digital_att1: {self.digital_att}")
             self.myAtt.set_attenuation(float(self.digital_att))
             # config_modem_tx()
-            config_Hub_modem_rx()
+            # config_Hub_modem_rx()
             self.rcv_the_packets_hub()
             print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             print(
@@ -731,8 +731,9 @@ class full_link(allInitDefinitions):
                     print(f"self.digital_att4:{self.digital_att}")
                     self.myAtt.set_attenuation(float(self.digital_att))
                     # config_modem_tx()
-                    config_Hub_modem_rx()
+                    # config_Hub_modem_rx()
                     self.rcv_the_packets_hub()
+            print(f"self.digital_att1: {self.digital_att}")
             if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvDH.all_strck.modemParamMsg[
                 'modemSnr'] < 1:
                 print(f"digital fixed: {self.digital_att}")
@@ -740,9 +741,9 @@ class full_link(allInitDefinitions):
                     f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
                 print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 print(f"------------UPLINK ESTABLISHED--------------- "
-                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
-                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
                 self.uplink_pass = True
                 break
@@ -1299,80 +1300,80 @@ class full_link(allInitDefinitions):
     #         t2.join()
     #         return last_ebno # float(sum_ebno / avg_range)
     #
-    def dec_att(self, cur_ebno):
-        print(f"dec_att")
-
-        resolution = abs(cur_ebno - self.ebnoTarget)
-        logging.info(f"dec_att with resolution {resolution}")
-        print(f"dec_att with resolution {resolution}")
-        if resolution < 4:
-            att_change = 1
-        else:
-            att_change = 4
-
-        # change hardware att according to requirements
-        # connectToHubWifi()
-
-        self.cur_att = self.cur_att + att_change
-        # self.config_card_att(self.cur_att)
-        ConfigHubTxAtt(self.cur_att)
-
-    def inc_att(self, cur_ebno):
-        print(f"inc_att")
-
-        resolution = abs(cur_ebno - self.ebnoTarget)
-        logging.info(f"inc_att with resolution {resolution}")
-        print(f"inc_att with resolution {resolution}")
-        if resolution < 5:
-            att_change = 1
-        else:
-            att_change = 5
-
-        # change hardware att according to requirements
-        # connectToHubWifi()
-        # self.cur_att = self.cur_att - att_change
-        # self.config_card_att(self.cur_att)
-        ConfigHubTxAtt(self.cur_att)
-
-    def dec_digatt(self, cur_ebno):
-        print(f"dec_digatt")
-
-        resolution = abs(cur_ebno - self.ebnoTarget)
-        logging.info(f"dec_digatt with resolution {resolution}")
-        if resolution < 5:
-            att_change = 1
-        else:
-            att_change = 5
-
-        # change dig att according to requirements
-
-        self.cur_digatt = self.cur_digatt + att_change
-        print(f"dec_digatt config dig att to {self.cur_digatt}")
-        im.logger.log(logging.INFO, f"dec_digatt config dig att to {self.cur_digatt}")
-        logging.info(f"dec_digatt config dig att to {self.cur_digatt}")
-        self.myAtt.set_attenuation(float(self.cur_digatt))
-
-    def inc_digatt(self, cur_ebno):
-        print(f"inc_digatt")
-
-        resolution = abs(cur_ebno - self.ebnoTarget)
-        logging.info(f"inc_digatt with resolution {resolution}")
-        if resolution < 4:
-            att_change = 1
-        else:
-            att_change = 4
-
-        # change dig att according to requirements
-
-        self.cur_digatt = self.cur_digatt - att_change
-        if self.cur_digatt < 0:
-            self.cur_digatt = 0
-        elif self.cur_digatt > 60:
-            self.cur_digatt = 60
-        print(f"inc_digatt config dig att to {self.cur_digatt}")
-        im.logger.log(logging.INFO, f"inc_digatt config dig att to {self.cur_digatt}")
-        logging.info(f"inc_digatt config dig att to {self.cur_digatt}")
-        self.myAtt.set_attenuation(float(self.cur_digatt))
+    # def dec_att(self, cur_ebno):
+    #     print(f"dec_att")
+    #
+    #     resolution = abs(cur_ebno - self.ebnoTarget)
+    #     logging.info(f"dec_att with resolution {resolution}")
+    #     print(f"dec_att with resolution {resolution}")
+    #     if resolution < 4:
+    #         att_change = 1
+    #     else:
+    #         att_change = 4
+    #
+    #     # change hardware att according to requirements
+    #     # connectToHubWifi()
+    #
+    #     self.cur_att = self.cur_att + att_change
+    #     # self.config_card_att(self.cur_att)
+    #     ConfigHubTxAtt(self.cur_att)
+    #
+    # def inc_att(self, cur_ebno):
+    #     print(f"inc_att")
+    #
+    #     resolution = abs(cur_ebno - self.ebnoTarget)
+    #     logging.info(f"inc_att with resolution {resolution}")
+    #     print(f"inc_att with resolution {resolution}")
+    #     if resolution < 5:
+    #         att_change = 1
+    #     else:
+    #         att_change = 5
+    #
+    #     # change hardware att according to requirements
+    #     # connectToHubWifi()
+    #     # self.cur_att = self.cur_att - att_change
+    #     # self.config_card_att(self.cur_att)
+    #     ConfigHubTxAtt(self.cur_att)
+    #
+    # def dec_digatt(self, cur_ebno):
+    #     print(f"dec_digatt")
+    #
+    #     resolution = abs(cur_ebno - self.ebnoTarget)
+    #     logging.info(f"dec_digatt with resolution {resolution}")
+    #     if resolution < 5:
+    #         att_change = 1
+    #     else:
+    #         att_change = 5
+    #
+    #     # change dig att according to requirements
+    #
+    #     self.cur_digatt = self.cur_digatt + att_change
+    #     print(f"dec_digatt config dig att to {self.cur_digatt}")
+    #     im.logger.log(logging.INFO, f"dec_digatt config dig att to {self.cur_digatt}")
+    #     logging.info(f"dec_digatt config dig att to {self.cur_digatt}")
+    #     self.myAtt.set_attenuation(float(self.cur_digatt))
+    #
+    # def inc_digatt(self, cur_ebno):
+    #     print(f"inc_digatt")
+    #
+    #     resolution = abs(cur_ebno - self.ebnoTarget)
+    #     logging.info(f"inc_digatt with resolution {resolution}")
+    #     if resolution < 4:
+    #         att_change = 1
+    #     else:
+    #         att_change = 4
+    #
+    #     # change dig att according to requirements
+    #
+    #     self.cur_digatt = self.cur_digatt - att_change
+    #     if self.cur_digatt < 0:
+    #         self.cur_digatt = 0
+    #     elif self.cur_digatt > 60:
+    #         self.cur_digatt = 60
+    #     print(f"inc_digatt config dig att to {self.cur_digatt}")
+    #     im.logger.log(logging.INFO, f"inc_digatt config dig att to {self.cur_digatt}")
+    #     logging.info(f"inc_digatt config dig att to {self.cur_digatt}")
+    #     self.myAtt.set_attenuation(float(self.cur_digatt))
 
     #     def config_card_att(self, att=0):
     #         print(f"config_card_att")
@@ -1570,16 +1571,14 @@ class full_link(allInitDefinitions):
             #                  ])
 
             # -------------------------db-------------------------------------
-            self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(self.EbNo2Test)
-            # self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(ebno))
-            self.full_link_DL_toTerminal_dynamic["Freq_Offset"]. \
-                append(float((self.rcvD.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-            self.full_link_DL_toTerminal_dynamic["sync"]. \
-                append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
-            # self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(link_per[0]))
-            # self.full_link_DL_toTerminal_dynamic["crc"].append(float(link_per[1]))
-            # self.full_link_DL_toTerminal_dynamic["droped"].append(float(link_per[2]))
-            # self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.cur_att)
+            # self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(self.EbNo2Test)
+            self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.rcvD.all_strck.modemParamMsg['modemSnr']))
+            self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.rcvD.all_strck.modemParamMsg['modemEstFreq']))
+            self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
+            self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))
+            self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.crcT))
+            self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.dropedT))
+            self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
             # self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
             # self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
@@ -1684,28 +1683,26 @@ class full_link(allInitDefinitions):
         #                              self.anoki_temp_tx, self.anoki_temp_rx
         #                              ])
         #
-        #             # -------------------------db-------------------------------------
-        #             self.full_link_UL_toHub_dynamic["target_EbNo"].append(self.EbNo2Test)
-        #             self.full_link_UL_toHub_dynamic["EbNo"].append(float(ebno))
-        #             self.full_link_UL_toHub_dynamic["Freq_Offset"]. \
-        #                 append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000))
-        #             self.full_link_UL_toHub_dynamic["sync"]. \
-        #                 append(float(self.rcvDH.all_strck.modemParamMsg["modemSync"]))
-        #             self.full_link_UL_toHub_dynamic["packets_total"].append(float(link_per[0]))
-        #             self.full_link_UL_toHub_dynamic["crc"].append(float(link_per[1]))
-        #             self.full_link_UL_toHub_dynamic["droped"].append(float(link_per[2]))
-        #             self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
-        #             self.full_link_UL_toHub_dynamic["dig_Att"].append(self.cur_digatt)
-        #             self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
-        #             self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
-        #             self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
-        #             self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
-        #
-        #             im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
-        #
-        #             col_name = self.collection_names[12]
-        #             mycol = self.mydb[col_name]
-        #             mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
+            # -------------------------db-------------------------------------
+            # self.full_link_UL_toHub_dynamic["target_EbNo"].append(self.EbNo2Test)
+            self.full_link_UL_toHub_dynamic["EbNo"].append(float(self.rcvDH.all_strck.modemParamMsg['modemSnr']))
+            self.full_link_UL_toHub_dynamic["Freq_Offset"].append(float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq']))) #float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000)
+            self.full_link_UL_toHub_dynamic["sync"].append(float(self.rcvDH.all_strck.modemParamMsg['modemSync']))
+            self.full_link_UL_toHub_dynamic["packets_total"].append(float(self.totPacksH))
+            self.full_link_UL_toHub_dynamic["crc"].append(float(self.crcH))
+            self.full_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
+            # self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
+            self.full_link_UL_toHub_dynamic["dig_Att"].append(self.digital_att)
+            # self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
+            # self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
+            # self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
+            # self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
+
+            im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
+
+            col_name = self.collection_names[12]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
         #
         #             self.hub_ebno_goto()
         #             # self.tolerance_limits()
@@ -1753,58 +1750,66 @@ class full_link(allInitDefinitions):
                 self.fullLinkLabl.config(bg="pale green")
                 self.ws9.append(["test status is:", "Pass"])
                 self.ws9.append(["", "Pass"])
-        #             self.finish_test()
-        #
-        #         if self.full_linkStatus.get() == 'Pass':
-        #             mac_obj = mac_management()
-        #             terminal_new_mac = mac_obj.add_mac()
-        #
-        #             # change params in mtd0 file
-        #             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        #             mtd_to_burn = "0"
-        #             extention_type = get_params_path()["paths"]["mtd0_extention"]
-        #             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        #             kwargs = {"macaddr": terminal_new_mac}
-        #             db3.change_mtd2_file(**kwargs)
-        #
-        #             # burn mtd0 file to terminal
-        #             file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        #             file_name = str(file_name).replace('{num}', mtd_to_burn)
-        #             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        #             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        #             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        #             print('mtd0 was changed and burn to terminal')
-        #             im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-        #
-        #             # change params in mtd1 file
-        #             # mtd_to_burn = "1"
-        #             # extention_type = get_params_path()["paths"]["mtd1_extention"]
-        #             # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        #             # kwargs = {"mac_address":}
-        #             # db3.change_mtd2_file(**kwargs)
-        #
-        #             # change params in mtd2 file
-        #             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        #             mtd_to_burn = "2"
-        #             extention_type = get_params_path()["paths"]["mtd2_extention"]
-        #             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        #             kwargs = {"mac_address": terminal_new_mac}
-        #             db3.change_mtd2_file(**kwargs)
-        #
-        #             # burn mtd2 file to terminal
-        #             file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        #             file_name = str(file_name).replace('{num}', mtd_to_burn)
-        #             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        #             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        #             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        #
-        #             # reboot after mtd file burn
-        #             print(f"rebooting terminal after mtd0 and mtd1 burn")
-        #             im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-        #             turn_ps_on(0)
-        #             turn_ps_on()
-        #             time.sleep(18)
-        #
+
+            # if self.full_linkStatus.get() == 'Pass':
+            #     mac_obj = mac_management()
+            #     terminal_new_mac = mac_obj.add_mac()
+            #
+            #     # change params in mtd0 file
+            #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            #     mtd_to_burn = "0"
+            #     extention_type = get_params_path()["paths"]["mtd0_extention"]
+            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            #     kwargs = {"macaddr": terminal_new_mac}
+            #     db3.change_mtd0_file(**kwargs)
+            #
+            #     # burn mtd0 file to terminal
+            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     print('mtd0 was changed and burn to terminal')
+            #     im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+            #
+            #     # change params in mtd1 file
+            #     mtd_to_burn = "1"
+            #     extention_type = get_params_path()["paths"]["mtd1_extention"]
+            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            #     kwargs = {"mac_address": terminal_new_mac}
+            #     db3.change_mtd1_file(**kwargs)
+            #
+            #     # burn mtd1 file to terminal
+            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     print('mtd1 was changed and burn to terminal')
+            #     im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
+            #
+            #     # change params in mtd2 file
+            #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            #     mtd_to_burn = "2"
+            #     extention_type = get_params_path()["paths"]["mtd2_extention"]
+            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            #     kwargs = {"mac_address": terminal_new_mac}
+            #     db3.change_mtd2_file(**kwargs)
+            #
+            #     # burn mtd2 file to terminal
+            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #
+            #     # reboot after mtd file burn
+            #     print(f"rebooting terminal after mtd0 and mtd1 burn")
+            #     im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+            #     turn_ps_on(0)
+            #     turn_ps_on()
+            #     time.sleep(18)
+
         end_time = datetime.now()
         print(end_time)
         im.logger.log(logging.INFO, f"ends at {end_time}")
