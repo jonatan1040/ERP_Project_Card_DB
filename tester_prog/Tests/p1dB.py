@@ -483,10 +483,11 @@ class p1db(allInitDefinitions):
                     "pout_sa": self.freqs_pw_sa,
                     "pout_anoki": self.freqs_pw_ad
                 }
-                # im.logger.log(logging.INFO, "saving to DB...")
-                # col_name = self.collection_names[18]
-                # mycol = self.mydb[col_name]
-                # mycol.insert_one(p1db_pwr_results_dict)
+                print(f"p1db_pwr_results_dict for {freq_i} freq_i: {p1db_pwr_results_dict}")
+                im.logger.log(logging.INFO, "saving to DB...")
+                col_name = self.collection_names[18]
+                mycol = self.mydb[col_name]
+                mycol.insert_one(p1db_pwr_results_dict)
 
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
