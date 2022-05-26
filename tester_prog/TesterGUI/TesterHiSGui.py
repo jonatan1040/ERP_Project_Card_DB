@@ -402,12 +402,8 @@ class HiSkyTGui:
         JabilEcos = ''
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
-            from ecos.create_and_compare_ecos import CreateJabilEcos
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
             GetParamsFromTerminal(self.testerName.get().lower().lower())
-            # check jabil eco against hisky eco
-            JabilEcos = CreateJabilEcos()
-            JabilEcos.create_jabil_eco_and_compare_with_hisky()
         else:
             from Tests.commFunctions import get_params_path
             set_product_type(self.product_type.get())
@@ -450,6 +446,13 @@ class HiSkyTGui:
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
+
+        if self.isjabil.get():
+            from ecos.create_and_compare_ecos import CreateJabilEcos
+            # check jabil eco against hisky eco
+            JabilEcos = CreateJabilEcos()
+            JabilEcos.create_jabil_eco_and_compare_with_hisky()
+
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6

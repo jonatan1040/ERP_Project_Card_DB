@@ -100,6 +100,7 @@ class TxCalib(allInitDefinitions):
         print(start_time)
 
         tcxo_cal_dict = {
+            "location": get_params_path()['location'],
             "_id": id_general,
             "start_time": start_time,
             "X": [],

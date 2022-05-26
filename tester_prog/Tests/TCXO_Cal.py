@@ -122,7 +122,7 @@ class tcxo_cal(allInitDefinitions):
                     self.sa_test_index = 0
                 result = self.get_sa_result()
                 time.sleep(1)
-                pdb.set_trace()
+                # pdb.set_trace()
             return result
         except TypeError:
             print("caught TypeError")
@@ -358,6 +358,26 @@ class tcxo_cal(allInitDefinitions):
             kwargs = {"dac_val": val2Dac,"rx_freq_offset": rx_freq_offset,"tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
+            # burn mtd2 file to terminal
+            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print(f"rebooting terminal after mtd2 burn")
+            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            turn_ps_on(0)
+            turn_ps_on()
+            time.sleep(18)
+
+            self.rcvD.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_hub_receive_order()
+            time.sleep(0.5)
+
             print(datetime.now())
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
             im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - start_time}")
@@ -392,6 +412,7 @@ class tcxo_cal(allInitDefinitions):
 
             # db
             tcxo_cal_dict = {
+                "location": get_params_path()['location'],
                 "_id": id_general,
                 "start_time": start_time,
                 "x": float(self.ang_x),

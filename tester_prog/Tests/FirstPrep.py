@@ -471,13 +471,13 @@ class firstPrep(allInitDefinitions):
         db.change_mtd0_file(**kwargs)
 
         # burn mtd0 file to terminal
-        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        # file_name = str(file_name).replace('{num}', mtd_to_burn)
-        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        # print('mtd0 was changed and burn to terminal')
-        # im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print('mtd0 was changed and burn to terminal')
+        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
 
         # changing mtd1 file
         mtd_to_burn = "1"
@@ -506,6 +506,13 @@ class firstPrep(allInitDefinitions):
         turn_ps_on()
         time.sleep(18)
 
+        self.rcvD.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.5)
+
         # connect wifi and ping to wifi
         print("Try to connect to terminal wifi")
         im.logger.log(logging.INFO, "Try to connect to terminal wifi")
@@ -522,6 +529,7 @@ class firstPrep(allInitDefinitions):
 
         # save ping to db
         ping_stat_dict = {
+            "location": get_params_path()['location'],
             "date": datetime.now(),
             "_id": id_general,
             "pingStatus_msec": round_ping,
@@ -598,6 +606,25 @@ class firstPrep(allInitDefinitions):
                   "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
         db3.change_mtd2_file(**kwargs)
 
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print(f"rebooting terminal after mtd2 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+
+        self.rcvD.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.5)
+
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
         if pic_regs_from_params['sw_ver'] == self.unitVer_Adr0:
@@ -625,6 +652,7 @@ class firstPrep(allInitDefinitions):
         self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
         # saving pic regs to db
         pic_read_dict = {
+            "location": get_params_path()['location'],
             "date": datetime.now(),
             "_id": id_general,
             "version_sw": self.unitVer_Adr0,
@@ -647,6 +675,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(["", "Pass"])
             # db
             status_dict = {
+                "location": get_params_path()['location'],
                 "date": datetime.now(),
                 "_id": id_general,
                 "status": "Pass",
@@ -663,6 +692,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(self.status)
             # db
             status_dict = {
+                "location": get_params_path()['location'],
                 "date": datetime.now(),
                 "_id": id_general,
                 "status": "Fail",

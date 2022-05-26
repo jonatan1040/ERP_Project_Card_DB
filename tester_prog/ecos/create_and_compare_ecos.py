@@ -11,6 +11,8 @@ import pymongo
 import TesterGUI.init_gui as im
 from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_number
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+import time
+import pathlib
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -252,7 +254,8 @@ class CreateJabilEcos:
 
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "2"
         extention_type = get_params_path()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -264,6 +267,18 @@ class CreateJabilEcos:
                   , "rf_tx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][1]['Serial_Number']
                   , "rf_tx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][1]['Rev']}
         db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        print(f"rebooting terminal after mtd2 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
 
         if not pn_no_matches and not rev_no_match:
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})

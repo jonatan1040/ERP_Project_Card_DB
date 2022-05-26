@@ -95,6 +95,7 @@ class full_link(allInitDefinitions):
 
         self.full_link_DL_toTerminal_dynamic = {
             "date": datetime.now(),
+            "status": "null",
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -113,6 +114,7 @@ class full_link(allInitDefinitions):
 
         self.full_link_UL_toHub_dynamic = {
             "date": datetime.now(),
+            "status": "null",
             "test_id": self.id_general,
             "target_EbNo": [],
             "EbNo": [],
@@ -537,8 +539,7 @@ class full_link(allInitDefinitions):
             config_Hub_modem_tx()
             config_modem_rx()
             self.rcv_the_packets_terminal()
-            if self.rcvD.all_strck.modemParamMsg["modemSync"] == 1 and self.rcvD.all_strck.modemParamMsg[
-                "modemSnr"] < 10:
+            if self.rcvD.all_strck.modemParamMsg["modemSync"] == 1:
                 print(
                     f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(
@@ -686,7 +687,7 @@ class full_link(allInitDefinitions):
         change_tx_state(2)
         self.myAtt.set_attenuation(60.0)
         ConfigHubTxAtt(80.0)
-        pdb.set_trace()
+        # pdb.set_trace()
         # self.create_uplink_ku()
 
         for self.digital_att in range(60, 0, -10):
@@ -703,8 +704,7 @@ class full_link(allInitDefinitions):
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
             # pdb.set_trace()
-            if self.rcvDH.all_strck.modemParamMsg["modemSync"] == 1 and abs(
-                    self.rcvDH.all_strck.modemParamMsg['modemSnr']) < 10:
+            if self.rcvDH.all_strck.modemParamMsg["modemSync"] == 1:
                 print(
                     f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                 print(
@@ -1586,6 +1586,7 @@ class full_link(allInitDefinitions):
             # self.full_link_DL_toTerminal_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
             im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
+            self.full_link_DL_toTerminal_dynamic["status"] = self.full_linkStatus.get()
 
             col_name = self.collection_names[11]
             mycol = self.mydb[col_name]
@@ -1604,6 +1605,13 @@ class full_link(allInitDefinitions):
             turn_ps_on(0)
             turn_ps_on()
             time.sleep(18)
+
+            self.rcvD.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_hub_receive_order()
+            time.sleep(0.5)
 
             reset_tester_card()
 
@@ -1699,6 +1707,7 @@ class full_link(allInitDefinitions):
             # self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
             im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
+            self.full_link_UL_toHub_dynamic["status"] = self.full_linkStatus.get()
 
             col_name = self.collection_names[12]
             mycol = self.mydb[col_name]
@@ -1726,6 +1735,7 @@ class full_link(allInitDefinitions):
         #             end_time = datetime.now()
         #             # db
         #             full_link_general = {
+        #                 "location": get_params_path()['location'],
         #                 "_id": self.id_general,
         #                 "Start_date": init_time,
         #                 "End_date": end_time,

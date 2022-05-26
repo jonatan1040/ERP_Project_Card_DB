@@ -1,14 +1,14 @@
 from openpyxl import load_workbook
 from openpyxl.styles import Font, Alignment
 from tkinter import messagebox
-from Tests.all_init import *
+from Tests import all_init
 import logging
 import os
 
 from Tests.commFunctions import get_serial_number
 
 
-class mac_management(allInitDefinitions):
+class mac_management(all_init.allInitDefinitions):
     def __init__(self):
         # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
         # self.wb = load_workbook(filename=self.filename)
@@ -87,7 +87,7 @@ class mac_management(allInitDefinitions):
                 }
         }
 
-        im.logger.log(logging.INFO, "saving MAC to DB...")
+        all_init.im.logger.log(logging.INFO, "saving MAC to DB...")
         self.col_name_mac.update_one(myquery, newvalues)
         change_mac = self.col_name_mac.find_one_and_update(
             myquery,
