@@ -45,6 +45,7 @@ class eirp_tx(allInitDefinitions):
         self.hw_version = hwVer  # "V1" or "V2"
         # db
         self.eirp_dict_dynamic_shift = {
+            "location": get_params_path()['location'],
             "date": datetime.now(),
             "test_id": self.id_general,
             "result_zero": [],
@@ -190,6 +191,7 @@ class eirp_tx(allInitDefinitions):
         # db
         if pltType == "main":
             self.eirp_tx_dict_main = {
+                "location": get_params_path()['location'],
                 "date": datetime.now(),
                 "test_id": self.id_general,
                 "freq": 1,
@@ -388,7 +390,6 @@ class eirp_tx(allInitDefinitions):
 
             self.ws4.append(["freq", borst_freq, "bor_x", borst_x, "bor_y", borst_y])
 
-
             # db
             if pltType == "main":
                 self.eirp_tx_dict_main["boresight_x_y"] = [borst_x, borst_y]
@@ -421,20 +422,28 @@ class eirp_tx(allInitDefinitions):
         print(f"pwrList1:{pwrList1}")
         pwrList2 = self.angle_x_arr[peak_index:]
         print(f"pwrList2:{pwrList2}")
-        lobe_point1 = self.closest(pwrList1, peak)
-        print(f"lobe_point1:{lobe_point1}")
-        lobe_point2 = self.closest(pwrList2, peak)
-        print(f"lobe_point2:{lobe_point2}")
-        lobe_point1_index = self.angle_x_arr.index(lobe_point1)
-        print(f"lobe_point1_index:{lobe_point1_index}")
-        lobe_point2_index = self.angle_x_arr.index(lobe_point2)
-        print(f"lobe_point2_index:{lobe_point2_index}")
-        self.bw_angle = abs(xyAxis[lobe_point1_index] - xyAxis[lobe_point2_index])
-        print(f"self.bw_angle:{self.bw_angle}")
-        print(f"self.bw_angle_max: {self.bw_angle_max}")
-        print(f"self.bw_angle_min: {self.bw_angle_min}")
-        if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
-            self.status.append('bw angle is not in range configured in DB')
+        # pdb.set_trace()
+        if len(pwrList1) != 0 and len(pwrList2) != 0:
+            lobe_point1 = self.closest(pwrList1, peak)
+            print(f"lobe_point1:{lobe_point1}")
+            lobe_point2 = self.closest(pwrList2, peak)
+            print(f"lobe_point2:{lobe_point2}")
+            lobe_point1_index = self.angle_x_arr.index(lobe_point1)
+            print(f"lobe_point1_index:{lobe_point1_index}")
+            lobe_point2_index = self.angle_x_arr.index(lobe_point2)
+            print(f"lobe_point2_index:{lobe_point2_index}")
+            self.bw_angle = abs(xyAxis[lobe_point1_index] - xyAxis[lobe_point2_index])
+            print(f"self.bw_angle:{self.bw_angle}")
+            print(f"self.bw_angle_max: {self.bw_angle_max}")
+            print(f"self.bw_angle_min: {self.bw_angle_min}")
+            if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
+                self.status.append('bw angle is not in range configured in DB')
+        else:
+            print("can not find peaks of lobe width, please close gui and rerun tests")
+            im.logger.log(logging.ERROR, "can not find peaks of lobe width, please close gui and rerun tests")
+            # tkinter.messagebox.showerror(title="eirp test - lobe width peaks issue",
+            #                              message="can not find peaks of lobe width, please close gui and rerun tests")
+            pass
 
     def side_lobes(self):
         peak_index = self.pw_x
@@ -442,13 +451,13 @@ class eirp_tx(allInitDefinitions):
         xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
         print(f"lobe xyAxis: {xyAxis}")
 
-        left_side = peak_index-20
-        if peak_index-20 < 0:
+        left_side = peak_index - 20
+        if peak_index - 20 < 0:
             left_side = 0
         print(f"left_side: {left_side}")
 
-        right_side = peak_index+20
-        if peak_index+20 > len(self.angle_x_arr):
+        right_side = peak_index + 20
+        if peak_index + 20 > len(self.angle_x_arr):
             right_side = len(self.angle_x_arr)
         print(f"right_side: {right_side}")
 
@@ -456,28 +465,36 @@ class eirp_tx(allInitDefinitions):
         print(f"pwrList1:{pwrList1}")
         pwrList2 = self.angle_x_arr[peak_index:right_side]
         print(f"pwrList2:{pwrList2}")
-        left_side_min = min(pwrList1)
-        print(f"left_side_min:{left_side_min}")
-        right_side_min = min(pwrList2)
-        print(f"right_side_min:{right_side_min}")
+        if len(pwrList1) !=0 and len(pwrList2):
+            left_side_min = min(pwrList1)
+            print(f"left_side_min:{left_side_min}")
+            right_side_min = min(pwrList2)
+            print(f"right_side_min:{right_side_min}")
 
-        left_lobe_max = max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)])
-        right_lobe_max = max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)])
-        main_lobe_max = self.angle_x_arr[self.pw_x]
+            left_lobe_max = max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)])
+            right_lobe_max = max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)])
+            main_lobe_max = self.angle_x_arr[self.pw_x]
 
-        print(f"left_lobe_max: {left_lobe_max}")
-        print(f"right_lobe_max: {right_lobe_max}")
-        print(f"main_lobe_max: {main_lobe_max}")
+            print(f"left_lobe_max: {left_lobe_max}")
+            print(f"right_lobe_max: {right_lobe_max}")
+            print(f"main_lobe_max: {main_lobe_max}")
 
-        self.main_to_left_lobe = main_lobe_max-left_lobe_max
-        self.main_to_right_lobe = main_lobe_max-right_lobe_max
+            self.main_to_left_lobe = main_lobe_max - left_lobe_max
+            self.main_to_right_lobe = main_lobe_max - right_lobe_max
 
-        print(f"main_to_left_lobe: {self.main_to_left_lobe}")
-        print(f"main_to_right_lobe: {self.main_to_right_lobe}")
+            print(f"main_to_left_lobe: {self.main_to_left_lobe}")
+            print(f"main_to_right_lobe: {self.main_to_right_lobe}")
 
-        print(f"self.side_lobes_delta: {self.side_lobes_delta}")
-        if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-            self.status.append('side lobes are bigger then side_lobes_delta configured in DB')
+            print(f"self.side_lobes_delta: {self.side_lobes_delta}")
+            if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
+                self.status.append('side lobes are bigger then side_lobes_delta configured in DB/'
+                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe} and side_lobes_delta is:{self.side_lobes_delta}')
+        else:
+            print("can not find peaks of side lobs, please close gui and rerun tests")
+            im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
+            # tkinter.messagebox.showerror(title="eirp test - side lobs peaks issue",
+            #                              message="can not find peaks of side lobs, please close gui and rerun tests")
+            pass
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
@@ -517,7 +534,8 @@ class eirp_tx(allInitDefinitions):
             result = self.get_sa_result()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             if abs(result[1]) - abs(self.angle_x_arr[self.pw_x]) > self.peak_delta:
-                self.status.append('peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
+                self.status.append(
+                    'peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
             print(f"self.angle_x_arr: {self.angle_x_arr}")
             # pdb.set_trace()
 
@@ -570,6 +588,7 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
+                "location": get_params_path()['location'],
                 "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": start_time,

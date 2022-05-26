@@ -22,6 +22,8 @@ class p1db(allInitDefinitions):
         self.p1dbStat = p1dbStat
         self.p1dbLabel = p1dbLbl
         self.hwVersion = hw_version
+        self.freqs_pw_sa_tpc = {}
+        self.freqs_pw_ad_tpc = {}
         self.freqs_pw_sa = {}
         self.freqs_pw_ad = {}
         # check_if_exist(self.unitSnum)
@@ -89,6 +91,7 @@ class p1db(allInitDefinitions):
                     self.rcvD.all_strck.dynamicAnokiPwr["pwrAnokiAvg"],
                     self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
                 ]
+            print(f"self.rfDet:{self.rfDet}")
             print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
         # for static only:
         # elif self.stOrDy == 1:
@@ -374,7 +377,7 @@ class p1db(allInitDefinitions):
                     #     pwrDalist.append(self.rf_det)
                     # else:
                     pwrDalist.append(self.rfDet[0])
-                    self.anokipwr.append(self.rfDet[0])
+                    self.anokipwr.append(self.rfDet[:-1][0])
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
                         # time.sleep(3)
@@ -453,12 +456,16 @@ class p1db(allInitDefinitions):
                         res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
                     pout_sa_deltas.append(res)
                 print(f"pout_sa_deltas: {pout_sa_deltas}")
-                self.freqs_pw_sa[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas
+                self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
+                self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas
 
                 print(f"self.freqs_pw_sa: {self.freqs_pw_sa}")
                 print(f"self.anokipwr: {self.anokipwr}")
-
+                print(f"len(self.anokipwr): {len(self.anokipwr)}")
+                print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
+                # pdb.set_trace()
                 anokipwr = self.anokipwr[::-1]
+                self.anokipwr = []
                 anokipwr_avg = []
                 for i, v in enumerate(anokipwr):
                     v = float("{:.2f}".format(float(v)))
@@ -468,14 +475,17 @@ class p1db(allInitDefinitions):
                         res = float("{:.2f}".format(float(anokipwr[i - 1] - v)))
                     anokipwr_avg.append(res)
                 print(f"anokipwr_avg: {anokipwr_avg}")
-                self.freqs_pw_ad[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg
+                self.freqs_pw_ad[str("{:d}".format(freq_i))] = anokipwr_avg
+                self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg
+
                 print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
 
                 print(f"self.freqs_pw_sa2: {self.freqs_pw_sa}")
                 print(f"self.freqs_pw_ad2: {self.freqs_pw_ad}")
 
                 # the id will be Mongo-DB object, find is with query
-                p1db_pwr_results_dict = {
+                self.p1db_pwr_results_dict = {
+                    "location": get_params_path()['location'],
                     "end_time": datetime.now(),
                     "test_id": id_general,
                     "frequency": freq_i,
@@ -483,11 +493,11 @@ class p1db(allInitDefinitions):
                     "pout_sa": self.freqs_pw_sa,
                     "pout_anoki": self.freqs_pw_ad
                 }
-                print(f"p1db_pwr_results_dict for {freq_i} freq_i: {p1db_pwr_results_dict}")
+                print(f"self.p1db_pwr_results_dict for {freq_i} freq_i: {self.p1db_pwr_results_dict}")
                 im.logger.log(logging.INFO, "saving to DB...")
                 col_name = self.collection_names[18]
                 mycol = self.mydb[col_name]
-                mycol.insert_one(p1db_pwr_results_dict)
+                mycol.insert_one(self.p1db_pwr_results_dict)
 
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
@@ -505,6 +515,7 @@ class p1db(allInitDefinitions):
 
             #db
             p1db_dict = {
+                "location": get_params_path()['location'],
                 "_id": id_general,
                 "start_time": start_time,
                 "freqs": self.freq_s,
@@ -523,6 +534,10 @@ class p1db(allInitDefinitions):
             im.logger.log(logging.INFO, 'Done p1db !')
 
         finally:
+            self.p1db_pwr_results_dict['pout_sa'] = {}
+            self.p1db_pwr_results_dict['pout_sa'] = self.freqs_pw_sa_tpc
+            self.p1db_pwr_results_dict['pout_anoki'] = {}
+            self.p1db_pwr_results_dict['pout_anoki'] = self.freqs_pw_ad_tpc
             self.stop_thread = True
             t1.join()
             t2.join()
@@ -532,6 +547,10 @@ class p1db(allInitDefinitions):
             print(f"tpc num p1db:{self.all_tpc}")
             print(f"temp p1db:{self.temp_p1dB}")
             print(f"self.freqs_pw_sa:{self.freqs_pw_sa}")
+            print(f"self.freqs_pw_sa_tpc:{self.freqs_pw_sa_tpc}")
+            print(f"self.freqs_pw_ad:{self.freqs_pw_ad}")
+            print(f"self.freqs_pw_ad_tpc:{self.freqs_pw_ad_tpc}")
+            # pdb.set_trace()
 
             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             mtd_to_burn = "2"
@@ -541,8 +560,29 @@ class p1db(allInitDefinitions):
             db3.download_mtd_file_to_mongo()
             kwargs = {"total_tpc": self.tpc_table_size,"total_temps": 1,"total_freqs": len(self.freq_s)
                          ,"tpc_num_p1db": self.all_tpc,"temp_p1db": self.temp_p1dB
-                         ,"freqs_pw_sa": self.freqs_pw_sa} #"freqs_pw_ad":
+                         ,"freqs_pw_sa": self.freqs_pw_sa_tpc, "freqs_pw_ad":self.freqs_pw_ad_tpc} #"freqs_pw_ad":self.freqs_pw_ad_tpc
             db3.change_mtd2_file(**kwargs)
+
+            # burn mtd2 file to terminal
+            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print(f"rebooting terminal after mtd2 burn")
+            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            turn_ps_on(0)
+            turn_ps_on()
+            time.sleep(18)
+
+            # reconnect to terminal and hub
+            self.rcvD.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_receive_order()
+            time.sleep(0.5)
+            self.rcvDH.send_hub_receive_order()
+            time.sleep(0.5)
 
             print(datetime.now())
             logging.info(f"stoped at {datetime.now()}")

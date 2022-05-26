@@ -164,6 +164,7 @@ class gpsfix(allInitDefinitions):
             print(f"self.fixedTime - {self.fixedTime}")
             # db
             gps_status_dict = {
+                "location": get_params_path()['location'],
                 "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],

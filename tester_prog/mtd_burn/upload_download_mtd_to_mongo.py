@@ -237,7 +237,7 @@ class MongoConn_mtd:
         with open(file) as f:
             mtd2 = json.load(f)
         if system_sn is not None:
-            mtd2['cells'][0]['system info']['system_serial_number'] = str(system_sn)
+            mtd2['cells'][0]['system info']['system_serial_number'] = int(system_sn)
             print(f"mtd2:{mtd2['cells'][0]['system info']['system_serial_number']}")
             im.logger.log(logging.INFO, f"system_serial_number in mtd2 file was changed to: {system_sn}")
             print(f"system_serial_number in mtd2 file was changed to: {system_sn}")

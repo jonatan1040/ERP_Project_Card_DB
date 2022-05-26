@@ -35,10 +35,13 @@ class imuNgps(allInitDefinitions):
         self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
         self.imu_Yaxs_calibration = get_params_path()["imu_Yaxs_calibration"]
+        self.imu_error = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error"]
+
         if hw_version == "V2":
             self.ang_range_y[0] = 0
         # db
         self.imu_status_dict = {
+            "location": get_params_path()['location'],
             "date": datetime.now(),
             "_id": 1,
             "start_time": 1,
@@ -63,7 +66,8 @@ class imuNgps(allInitDefinitions):
         try:
             for [data, addr] in self.rcvD.start_receiving():
                 self.rcvD.updateFeildsFromInputMsg()
-                print(f"self.rcvD.all_strck.PointAntStruct['imuYaw'] rcv_the_packets: {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
+                print(
+                    f"self.rcvD.all_strck.PointAntStruct['imuYaw'] rcv_the_packets: {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
                 # if time.time() - ctime > 0.1:
                 self.update_batstat_excel()
                 # ctime = time.time()
@@ -159,9 +163,12 @@ class imuNgps(allInitDefinitions):
         im.logger.log(logging.INFO, "waiting for imu to stop changing...")
         if self.my_eng.engineType == "azimuth":
             x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
+            x1 = self.rcvD.all_strck.PointAntStruct["imuPitch"]
+            x2 = self.rcvD.all_strck.PointAntStruct["imuRoll"]
             print(f"PointAntStruct['imuYaw'] x is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
             print(f"delta_x: {delta_x}")
-            while abs(delta_x) > 1:
+            times = 0
+            while abs(delta_x) > 1 or delta_x != 0 and times < 3:
                 time.sleep(0.5)
                 delta_x = self.rcvD.all_strck.PointAntStruct["imuYaw"] - x
                 print(f"PointAntStruct['imuYaw'] x2 is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
@@ -170,6 +177,7 @@ class imuNgps(allInitDefinitions):
                 x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
                 x1 = self.rcvD.all_strck.PointAntStruct["imuPitch"]
                 x2 = self.rcvD.all_strck.PointAntStruct["imuRoll"]
+                times += 1
             print(f"X: {x}")
             self.imu_yaw_ang.append(x)
             self.imu_pitch_ang.append(x1)
@@ -177,13 +185,15 @@ class imuNgps(allInitDefinitions):
         elif self.my_eng.engineType == "elevation":
             y = self.rcvD.all_strck.PointAntStruct["imuPitch"]
             print(f"PointAntStruct['imuPitch'] y is {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
-            while abs(delta_y) > 1:
+            times = 0
+            while abs(delta_y) < 1 or delta_y != 0 and times < 3:
                 time.sleep(2)
                 delta_y = self.rcvD.all_strck.PointAntStruct["imuPitch"] - y
                 print(f"PointAntStruct['imuPitch'] y is {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
                 print(f"delta y is {delta_y}")
                 time.sleep(0.1)
                 y = self.rcvD.all_strck.PointAntStruct["imuPitch"]
+                times += 1
             self.imu_yaw_ang.append(y)
 
     def check_imu(self):
@@ -199,16 +209,36 @@ class imuNgps(allInitDefinitions):
             # imu_x_delta = self.imu_yaw_ang[1] - self.imu_yaw_ang[0]
             # if len(self.yaw_data) > 0:
             #     imu_x_delta = max(self.yaw_data) - min(self.yaw_data)
-            self.imu_error = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error"]
+            print(f'imu error:{self.imu_error}')
+            print(f"self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error:{self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error}")
+            print(f"self.imu_yaw_ang[0]:{self.imu_yaw_ang[0]}")
+            print(f"self.imu_yaw_ang[1] + self.ang_range_x[0] + self.imu_error:{self.imu_yaw_ang[1] + self.ang_range_x[0] + self.imu_error}")
+            print(f"self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error :{self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error }")
+            print(f"self.imu_yaw_ang[2]:{self.imu_yaw_ang[2]}")
+            print(f"self.imu_yaw_ang[1] + self.ang_range_x[2] + self.imu_error:{self.imu_yaw_ang[1] + self.ang_range_x[2] + self.imu_error}")
+            print(f"self.imu_pitch_ang[1] - self.imu_error:{self.imu_pitch_ang[1] - self.imu_error}")
+            print(f"self.imu_pitch_ang[0]:{self.imu_pitch_ang[0]}")
+            print(f"self.imu_pitch_ang[1] + self.imu_error:{self.imu_pitch_ang[1] + self.imu_error}")
+            print(f"self.imu_pitch_ang[1] - self.imu_error:{self.imu_pitch_ang[1] - self.imu_error}")
+            print(f"self.imu_pitch_ang[2]:{self.imu_pitch_ang[2]}")
+            print(f"self.imu_pitch_ang[1] + self.ang_range_x[2] + self.imu_error:{self.imu_pitch_ang[1] + self.ang_range_x[2] + self.imu_error}")
+            print(f"self.imu_roll_ang[1] - self.imu_error:{self.imu_roll_ang[1] - self.imu_error}")
+            print(f"self.imu_roll_ang[0]:{self.imu_roll_ang[0]}")
+            print(f"self.imu_roll_ang[1] + self.imu_error:{self.imu_roll_ang[1] + self.imu_error}")
+            print(f"self.imu_roll_ang[1] - self.imu_error:{self.imu_roll_ang[1] - self.imu_error}")
+            print(f"self.imu_roll_ang[2]:{self.imu_roll_ang[2]}")
+            print(f"self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error:{self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error}")
+            # pdb.set_trace()
             if self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error <= self.imu_yaw_ang[0] <= self.imu_yaw_ang[
                 1] + \
-                    self.ang_range_x[0] + self.imu_error \
-                    and self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error <= self.imu_yaw_ang[2] <= \
-                    self.imu_yaw_ang[1]:
-                    # self.ang_range_x[2] + self.imu_error and self.imu_pitch_ang[0] - self.imu_error <= \
-                    # self.imu_pitch_ang[1] <= self.imu_pitch_ang[2] + self.imu_error \
-                    # and self.imu_roll_ang[0] - self.imu_error <= self.imu_roll_ang[1] <= self.imu_roll_ang[
-                # 2] + self.imu_error:
+                    self.ang_range_x[0] + self.imu_error and self.imu_yaw_ang[1] + self.ang_range_x[2] - \
+                    self.imu_error <= self.imu_yaw_ang[2] <= self.imu_yaw_ang[1] + self.ang_range_x[
+                2] + self.imu_error and self.imu_pitch_ang[1] - self.imu_error <= self.imu_pitch_ang[0] <= \
+                    self.imu_pitch_ang[1] + self.imu_error and self.imu_pitch_ang[1] - self.imu_error <= \
+                    self.imu_pitch_ang[2] <= self.imu_pitch_ang[1] + self.ang_range_x[2] + self.imu_error and \
+                    self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[0] <= self.imu_roll_ang[
+                1] + self.imu_error and self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[2] <= \
+                    self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error:
                 print(f"imu yaw is working as excected")
                 self.status.append(f"imu yaw is working as expected")
                 self.imuGpsStatus.set("Pass")
@@ -300,7 +330,6 @@ class imuNgps(allInitDefinitions):
             self.my_eng.engineType = "azimuth"
             self.ws2.append(["GPs Test", "azimuth - X axis", ""])
             self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
-
             self.stop_thread = False
             t2 = threading.Thread(target=self.rcv_the_packets)
             t2.start()
@@ -308,7 +337,6 @@ class imuNgps(allInitDefinitions):
             im.logger.log(logging.INFO, "moving engine ... ")
             self.moveEngine()
             #always read GPS - check status = 1
-
             self.my_eng.engineType = "elevation"
             self.ws2.append(["time", datetime.now()])
             self.ws2.append(["GPs Test", "elevation - Y axis", ""])
@@ -320,7 +348,6 @@ class imuNgps(allInitDefinitions):
             self.stop_thread = True
             self.gpsTest = False
             t2.join()
-
             self.check_imu()
             '''
 
