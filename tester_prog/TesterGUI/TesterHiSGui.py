@@ -392,7 +392,8 @@ class HiSkyTGui:
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
 
-    def start_test_click(self):  # everything that has .get() is if the checkbox/input field was checked or not,
+    def start_test_click(self):
+        # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
             set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic
