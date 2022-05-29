@@ -1301,6 +1301,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
+    turn_ps_on()
     # checkWifi()
     # set_sdm()
     # rcvD = ReceiveData()
@@ -1315,5 +1316,5 @@ if __name__ == '__main__':
     # time.sleep(10)
     # change_tx_state(1)
     # poly_and_enable_status(self.rcvD)
-    change_tx_state(2)
+    # change_tx_state(2)
     print('done')
