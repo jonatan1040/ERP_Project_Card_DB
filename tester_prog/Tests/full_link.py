@@ -539,7 +539,7 @@ class full_link(allInitDefinitions):
             config_Hub_modem_tx()
             config_modem_rx()
             self.rcv_the_packets_terminal()
-            pdb.set_trace()
+            # pdb.set_trace()
             if self.rcvD.all_strck.modemParamMsg['modemSync'] == 1:
                 print(
                     f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
@@ -1754,7 +1754,7 @@ class full_link(allInitDefinitions):
         #             mycol.insert_one(full_link_general)
         #
         finally:
-            if self.downlink_pass == False and self.uplink_pass == False:
+            if self.downlink_pass == False or self.uplink_pass == False:
                 self.full_linkStatus.set("Fail")
                 self.fullLinkLabl.config(bg="tomato")
                 self.ws9.append(["status:", "Fail"])
