@@ -531,7 +531,7 @@ class full_link(allInitDefinitions):
         # t1.join()
         # pdb.set_trace()
         print("t1.start()")
-        for self.hub_att in range(80, 0, -10):
+        for self.hub_att in range(10, 0, -10):
             # self.stop_terminal_thread = False
             print(f"self.rcvD.all_strck.modemParamMsg['modemSync']11:{self.rcvD.all_strck.modemParamMsg['modemSync']}")
             print(f"hub att is: {self.hub_att}")
@@ -539,7 +539,8 @@ class full_link(allInitDefinitions):
             config_Hub_modem_tx()
             config_modem_rx()
             self.rcv_the_packets_terminal()
-            if self.rcvD.all_strck.modemParamMsg["modemSync"] == 1:
+            pdb.set_trace()
+            if self.rcvD.all_strck.modemParamMsg['modemSync'] == 1:
                 print(
                     f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(
@@ -836,9 +837,9 @@ class full_link(allInitDefinitions):
         self.mytestercard.recover_connection()
         # self.mytestercard.turn_on_amp_to_sa()
         # time.sleep(1)
-        self.mytestercard.set_upConverterATT1(30)
+        self.mytestercard.set_upConverterATT1(0)
         time.sleep(0.5)
-        self.mytestercard.set_upConverterATT2(20)
+        self.mytestercard.set_upConverterATT2(0)
         # time.sleep(1)
         time.sleep(0.5)
         self.mytestercard.config_upconverter(rfFreq=self.term_rx * 1e6, ifFreq=self.hub_tx * 1e6)
@@ -889,7 +890,7 @@ class full_link(allInitDefinitions):
                 # self.update_freq_offset_terminal()
                 # if self.stop_terminal_thread:
                 end = time.time()
-                if end - start > float(5):
+                if end - start > float(105):
                     print(f"start:{start},end:{end},end-start:{end - start}")
                     break
         except ValueError:
@@ -1452,6 +1453,8 @@ class full_link(allInitDefinitions):
         turn_ps_on()
         time.sleep(18)
 
+        self.config_tester_card_downlink()  # updownconverter emulator
+
         reset_hub_card()
         reset_tester_card()
 
@@ -1461,6 +1464,7 @@ class full_link(allInitDefinitions):
         time.sleep(0.5)
         self.rcvDH.send_hub_receive_order()
         time.sleep(0.5)
+
 
         print(f"activate_full_link")
         poly_and_enable_status(self.rcvD)
