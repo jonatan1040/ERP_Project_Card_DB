@@ -16,7 +16,7 @@ class Target_state(Enum):
 
 class Target:
     GUI_TX_RX_PORT_DEFAULT = 8889 # the UDP port that the target is communicates with
-    TARGET_IP_DEFAULT      = "192.168.0.1"
+    TARGET_IP_DEFAULT      = "192.168.1.5"
 
     response_to_ping: bool = False
 

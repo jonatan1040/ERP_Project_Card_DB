@@ -53,15 +53,15 @@ class GetVersion(allInitDefinitions):
             time.sleep(time_to_wait)
 
 
-if __name__ == "__main__":
-    # rcvD = ReceiveData()
-    # rcvD.send_receive_order()
-    # time.sleep(2)
-    # rcvD = ReceiveHubData()
-    # rcvD.send_hub_receive_order()
-    # rcvD.send_receive_order()
-    d = GetVersion()
-    t1 = threading.Thread(target=d.rcv_the_packets, daemon=True)
-    t1.start()
-    t2 = threading.Thread(target=d.send_packets, daemon=True)
-    t2.start()
+# if __name__ == "__main__":
+#     # rcvD = ReceiveData()
+#     # rcvD.send_receive_order()
+#     # time.sleep(2)
+#     # rcvD = ReceiveHubData()
+#     # rcvD.send_hub_receive_order()
+#     # rcvD.send_receive_order()
+#     d = GetVersion()
+#     t1 = threading.Thread(target=d.rcv_the_packets, daemon=True)
+#     t1.start()
+#     t2 = threading.Thread(target=d.send_packets, daemon=True)
+#     t2.start()

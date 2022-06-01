@@ -25,7 +25,7 @@ class PowerSuplyGPD:
     def __init__(self):
         from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial(get_params_path()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM3', baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
             tkinter.messagebox.showwarning(title="Automation Power Supply",
@@ -145,6 +145,6 @@ if __name__ == "__main__":
     # test_voltage()
     # check_status()
     # sum_ch_i()
-    check_status()
-    # turn_ps_output_on()
+    # check_status()
+    turn_ps_output_on()
     print("Done")

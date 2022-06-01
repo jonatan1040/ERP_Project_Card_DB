@@ -486,6 +486,8 @@ class p1db(allInitDefinitions):
                 # the id will be Mongo-DB object, find is with query
                 self.p1db_pwr_results_dict = {
                     "location": get_params_path()['location'],
+                    "SN": get_serial_number(),
+                    'date': datetime.now(),
                     "end_time": datetime.now(),
                     "test_id": id_general,
                     "frequency": freq_i,
@@ -516,6 +518,8 @@ class p1db(allInitDefinitions):
             #db
             p1db_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                'date': datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "freqs": self.freq_s,

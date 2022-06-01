@@ -102,6 +102,7 @@ class eirp_rx(allInitDefinitions):
 
         eirp_rx_results_dict = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             'date': datetime.now(),
             "test_id": self.id_general,
             "x": [],
@@ -347,6 +348,8 @@ class eirp_rx(allInitDefinitions):
             # db
             eirp_rx_general_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                'date': datetime.now(),
                 "_id": self.id_general,
                 "start_time": nnow,
                 "uut_freq_MHz": self.freq_s,

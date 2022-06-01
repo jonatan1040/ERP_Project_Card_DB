@@ -165,6 +165,8 @@ class gpsfix(allInitDefinitions):
             # db
             gps_status_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                'date': datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],
