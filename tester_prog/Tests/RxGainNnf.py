@@ -108,6 +108,7 @@ class rx_gain_nf(allInitDefinitions):
         # db
         working_pnt_dict = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "test_id": self.id_general,
             "x": [],
@@ -127,6 +128,8 @@ class rx_gain_nf(allInitDefinitions):
 
         working_pnt_results = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
+            'date': datetime.now(),
             "_id": self.id_general,
             "start_time": "",
             "working_points": [],
@@ -297,6 +300,7 @@ class rx_gain_nf(allInitDefinitions):
         # db
         rx_gain_nf_dict = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "test_id": self.id_general,
             "x": [],
@@ -315,6 +319,9 @@ class rx_gain_nf(allInitDefinitions):
         }
 
         rx_gain_nf_dict_results = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
+            'date': datetime.now(),
             "_id": self.id_general,
             "start_time": "",
             "end_time": ""

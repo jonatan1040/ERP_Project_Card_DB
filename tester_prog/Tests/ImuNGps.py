@@ -42,6 +42,7 @@ class imuNgps(allInitDefinitions):
         # db
         self.imu_status_dict = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "_id": 1,
             "start_time": 1,
@@ -162,9 +163,9 @@ class imuNgps(allInitDefinitions):
         delta_x = delta_y = 10
         im.logger.log(logging.INFO, "waiting for imu to stop changing...")
         if self.my_eng.engineType == "azimuth":
-            x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
-            x1 = self.rcvD.all_strck.PointAntStruct["imuPitch"]
-            x2 = self.rcvD.all_strck.PointAntStruct["imuRoll"]
+            # x = self.rcvD.all_strck.PointAntStruct["imuYaw"]
+            # x1 = self.rcvD.all_strck.PointAntStruct["imuPitch"]
+            # x2 = self.rcvD.all_strck.PointAntStruct["imuRoll"]
             print(f"PointAntStruct['imuYaw'] x is {self.rcvD.all_strck.PointAntStruct['imuYaw']}")
             print(f"delta_x: {delta_x}")
             times = 0
@@ -205,6 +206,7 @@ class imuNgps(allInitDefinitions):
         print(f"self.imu_pitch_ang is {self.imu_pitch_ang}")
         print(f"self.imu_roll_ang is {self.imu_roll_ang}")
         print(f"self.ang_range_x: {self.ang_range_x}")
+        # pdb.set_trace()
         if len(self.imu_yaw_ang) >= 3:
             # imu_x_delta = self.imu_yaw_ang[1] - self.imu_yaw_ang[0]
             # if len(self.yaw_data) > 0:
@@ -275,6 +277,14 @@ class imuNgps(allInitDefinitions):
         #     print("no data from y axis to determine if imu pitch report from unit is correct.")
 
     def activate(self, id_general):
+
+        self.rcvD.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.5)
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.5)
+
         poly_and_enable_status(self.rcvD)
         try:
             start_time = datetime.now()

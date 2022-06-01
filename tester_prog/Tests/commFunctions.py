@@ -1301,7 +1301,9 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
+    turn_ps_on(0)
     turn_ps_on()
+    # turn_ps_output_on()
     # checkWifi()
     # set_sdm()
     # rcvD = ReceiveData()

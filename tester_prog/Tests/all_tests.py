@@ -165,7 +165,11 @@ class all_tests():
         elif self.stOrDy == 2:
             unitAntType = "dynamic"
 
+        from Tests.commFunctions import get_params_path,get_serial_number
         general_data_diction = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
+            'date': datetime.now(),
             "_id": self.last_id_in_col.get(),
             "Tester_name": testerName,
             "Test_Date_start": datetime.now(),
@@ -249,8 +253,11 @@ class all_tests():
         try:
             self.write_general_data_db(testerNameVar.get(), product_type)
             # self.write_general_data_db()
-
+            from Tests.commFunctions import get_params_path,get_serial_number
             jabil_system_tester_review = {
+                "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                'date': datetime.now(),
                 "_id": self.last_id_in_col.get(),
                 "serial number": f'S{str(self.unitSnum.get())}',
                 "C": "CHISKY",

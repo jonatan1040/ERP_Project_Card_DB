@@ -530,7 +530,8 @@ class firstPrep(allInitDefinitions):
         # save ping to db
         ping_stat_dict = {
             "location": get_params_path()['location'],
-            "date": datetime.now(),
+            "SN": get_serial_number(),
+            'date': datetime.now(),
             "_id": id_general,
             "pingStatus_msec": round_ping,
             "pingEthStatus_msec": round_ping_eth
@@ -676,6 +677,7 @@ class firstPrep(allInitDefinitions):
             # db
             status_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
                 "date": datetime.now(),
                 "_id": id_general,
                 "status": "Pass",
@@ -693,6 +695,7 @@ class firstPrep(allInitDefinitions):
             # db
             status_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
                 "date": datetime.now(),
                 "_id": id_general,
                 "status": "Fail",

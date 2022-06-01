@@ -413,6 +413,8 @@ class tcxo_cal(allInitDefinitions):
             # db
             tcxo_cal_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                'date': datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
                 "x": float(self.ang_x),

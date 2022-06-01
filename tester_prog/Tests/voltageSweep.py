@@ -69,9 +69,10 @@ class VoltageSweepTest(allInitDefinitions):
             self.voltageSweepLbl.config(bg="tomato")
 
         # db
-        from Tests.commFunctions import  get_params_path
+        from Tests.commFunctions import  get_params_path, get_serial_number
         voltage_sweep_dict = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "status": self.voltageStatus.get(),
             "test_id": self.id_general,

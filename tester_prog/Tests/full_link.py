@@ -36,6 +36,7 @@ class full_link(allInitDefinitions):
         self.stOrDy = stOrDy
         self.hwVersion = hw_version
 
+        self.terminal_is_synced = 0
         self.numOfTry = 0
         self.ebnoTarget = 0
         self.cur_att = 80
@@ -62,6 +63,8 @@ class full_link(allInitDefinitions):
 
         # -------------------------db dictionaries-------------------------------------
         self.full_link_DL_toTerminal_static = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
@@ -78,6 +81,8 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_UL_toHub_static = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "test_id": self.id_general,
             "target_EbNo": [],
@@ -94,6 +99,8 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_DL_toTerminal_dynamic = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "status": "null",
             "test_id": self.id_general,
@@ -113,6 +120,8 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_UL_toHub_dynamic = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "status": "null",
             "test_id": self.id_general,
@@ -132,6 +141,9 @@ class full_link(allInitDefinitions):
         }
 
         self.cross_poll_test_dict = {
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
+            'date': datetime.now(),
             "test_id": self.id_general,
             "_id": self.id_general,
             "Start_date": "16/03/2022 22:00:00 PM",
@@ -531,27 +543,31 @@ class full_link(allInitDefinitions):
         # t1.join()
         # pdb.set_trace()
         print("t1.start()")
+        start = time.time()
         for self.hub_att in range(10, 0, -10):
+            self.rcvD.send_receive_order()
             # self.stop_terminal_thread = False
             print(f"self.rcvD.all_strck.modemParamMsg['modemSync']11:{self.rcvD.all_strck.modemParamMsg['modemSync']}")
             print(f"hub att is: {self.hub_att}")
             ConfigHubTxAtt(self.hub_att)
             config_Hub_modem_tx()
             config_modem_rx()
-            self.rcv_the_packets_terminal()
             # pdb.set_trace()
-            if self.rcvD.all_strck.modemParamMsg['modemSync'] == 1:
+            self.rcv_the_packets_terminal(timer=60)
+            if self.terminal_is_synced == 1:
+                end = time.time()
+                print(f"start333333333:{start},end:{end},end-start:{end - start}")
                 print(
-                    f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                    f"modemSync is: {self.terminal_is_synced } and EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(
                     f"self.hub_att + self.rcvD.all_strck.modemParamMsg['modemSnr']2:{self.hub_att, self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(f"self.rcvD.all_strck.modemParamMsg['modemSnr']2:{self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(
-                    f"self.rcvD.all_strck.modemParamMsg['modemSync']2:{self.rcvD.all_strck.modemParamMsg['modemSync']}")
+                    f"self.terminal_is_synced 2:{self.terminal_is_synced }")
                 # self.rcvD.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
                 while self.rcvD.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvD.all_strck.modemParamMsg[
-                    "modemSnr"] and times < 6:
+                    "modemSnr"]: # and times < 6:
                     times += 1
                     print(f"got you: {self.all_strck.modemParamMsg['modemSync']}")
                     print(f"got you2: {self.all_strck.modemParamMsg['modemSnr']}")
@@ -567,20 +583,20 @@ class full_link(allInitDefinitions):
                     ConfigHubTxAtt(self.hub_att)
                     config_Hub_modem_tx()
                     config_modem_rx()
-                    self.rcv_the_packets_terminal()
+                    self.rcv_the_packets_terminal(timer=20)
             print('before')
             print(f"hub att4: {self.hub_att}")
             # pdb.set_trace()
-            if self.rcvD.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvD.all_strck.modemParamMsg[
+            if self.terminal_is_synced  == 1 and -1 < self.rcvD.all_strck.modemParamMsg[
                 'modemSnr'] < 1:
                 print(f"hub fixed: {self.hub_att}")
                 print(
                     f"self.rcvD.all_strck.modemParamMsg['modemEstFreq']:{self.rcvD.all_strck.modemParamMsg['modemEstFreq']}")
                 print(f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                 print(f"------------DOWNLINK ESTABLISHED--------------- "
-                      f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} , EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.rcvD.all_strck.modemParamMsg['modemEstFreq']}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                      f"modemSync is: {self.terminal_is_synced } , EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.rcvD.all_strck.modemParamMsg['modemEstFreq']}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                 im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
-                                            f"modemSync is: {self.rcvD.all_strck.modemParamMsg['modemSync']} , EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.rcvD.all_strck.modemParamMsg['modemEstFreq']}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                                            f"modemSync is: {self.terminal_is_synced } , EBNO is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.rcvD.all_strck.modemParamMsg['modemEstFreq']}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                 self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
                 self.downlink_pass = True
                 break
@@ -867,30 +883,50 @@ class full_link(allInitDefinitions):
     #             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
     #         time.sleep(10)
     #
-    def rcv_the_packets_terminal(self):
+    def rcv_the_packets_terminal(self, timer):
         print(f"rcv_the_packets_terminal")
         print("receiving terminal ...")
         im.logger.log(logging.DEBUG, "receiving terminal ...")
         logging.info("receiving terminal ...")
         self.rcvD.send_receive_order()
         time.sleep(0.1)
+        self.rcvDH.send_hub_receive_order()
+        time.sleep(0.1)
+        self.rcvDH.send_receive_order()
+        time.sleep(0.1)
         try:
             # self.deb_i = 0
             start = time.time()
             for [data, addr] in self.rcvD.start_receiving():
+                print(f"rcv_the_packets_terminal data:{data}")
+                print(f"rcv_the_packets_terminal data2:{data[0]}")
                 print(
                     f"rcv_the_packets_terminal self.rcvD.all_strck.modemParamMsg['modemSnr']:{self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 print(
                     f"rcv_the_packets_terminal self.rcvD.all_strck.modemParamMsg['modemSync']:{self.rcvD.all_strck.modemParamMsg['modemSync']}")
                 print(f"rcv_the_packets_terminal data {data} addr {addr}")
+                time.sleep(0.05)
                 self.rcvD.updateFeildsFromInputMsg()
+                if self.rcvD.all_strck.modemParamMsg['modemSync'] == 1:
+                    # self.strFormats = self.all_strck.strFormats
+                    # params_var = unpack(self.strFormats["modemParamMsg"], data)
+                    # print(f'38 modemParamMsg - {params_var}')
+                    # self.all_strck.modemParamMsg["opcode"] = params_var[0]
+                    # self.all_strck.modemParamMsg["modemSnr"] = params_var[1] / 16  # --- textBox_EbN0_Graph
+                    # self.all_strck.modemParamMsg["modemEstFreq"] = params_var[2]
+                    # self.all_strck.modemParamMsg["modemSync"] = params_var[3]
+                    # self.all_strck.modemParamMsg["modemEnN0Rem"] = params_var[4]
+                    self.terminal_is_synced = 1
+                    # end = time.time()
+                    # print(f"start33333333333:{start},end:{end},end-start:{end - start}")
+                    # break
                 self.update_link_params_T()
                 # self.update_EbNo_CRC_Link_terminal()
                 # self.update_temp_terminal()
                 # self.update_freq_offset_terminal()
                 # if self.stop_terminal_thread:
                 end = time.time()
-                if end - start > float(105):
+                if end - start > float(timer):
                     print(f"start:{start},end:{end},end-start:{end - start}")
                     break
         except ValueError:
@@ -1436,7 +1472,7 @@ class full_link(allInitDefinitions):
     #                 self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
     #
     def activate_full_link(self):
-
+        pdb.set_trace()
         # burn mtd2 file to terminal
         mtd_to_burn = "2"
         extention_type = get_params_path()["paths"]["mtd2_extention"]
@@ -1458,12 +1494,14 @@ class full_link(allInitDefinitions):
         reset_hub_card()
         reset_tester_card()
 
+        # pdb.set_trace()
         self.rcvD.send_receive_order()
         time.sleep(0.5)
         self.rcvDH.send_receive_order()
         time.sleep(0.5)
         self.rcvDH.send_hub_receive_order()
         time.sleep(0.5)
+        # pdb.set_trace()
 
 
         print(f"activate_full_link")
@@ -1510,15 +1548,14 @@ class full_link(allInitDefinitions):
         #         return
         #
         # elif self.prodType == "Ku":
-        for x in range(3):
-            if not self.downlink_pass:
-                self.create_downlink_ku()
+        # for x in range(3):
+        #     if not self.downlink_pass:
+        self.create_downlink_ku()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                   f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
             im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                                         f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
-
         # pdb.set_trace()
         try:
             # self.ws9.append(["", "", "Terminal Data"])

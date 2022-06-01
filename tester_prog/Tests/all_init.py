@@ -28,7 +28,7 @@ class allInitDefinitions():
     parameters = get_params_path()
 
     sdm = Send_The_Data()
-    sdm_hub = Send_The_Data(get_params_path()['ips']['hub_ip'])
+    # sdm_hub = Send_The_Data(get_params_path()['ips']['hub_ip'])
     sm_hub = Send_Data()
 
     # ---------------------------

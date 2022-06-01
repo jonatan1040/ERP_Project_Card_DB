@@ -46,6 +46,7 @@ class eirp_tx(allInitDefinitions):
         # db
         self.eirp_dict_dynamic_shift = {
             "location": get_params_path()['location'],
+            "SN": get_serial_number(),
             "date": datetime.now(),
             "test_id": self.id_general,
             "result_zero": [],
@@ -192,6 +193,7 @@ class eirp_tx(allInitDefinitions):
         if pltType == "main":
             self.eirp_tx_dict_main = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
                 "date": datetime.now(),
                 "test_id": self.id_general,
                 "freq": 1,
@@ -589,6 +591,7 @@ class eirp_tx(allInitDefinitions):
             # db
             eirp_tx_general_dict = {
                 "location": get_params_path()['location'],
+                "SN": get_serial_number(),
                 "date": datetime.now(),
                 "_id": self.id_general,
                 "start_time": start_time,
