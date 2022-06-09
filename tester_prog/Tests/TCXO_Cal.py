@@ -138,11 +138,16 @@ class tcxo_cal(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
+        reset_tester_card()
+
         # import pdb
-        # pdb.set_trace()
-        poly_and_enable_status(self.rcvD)
-        # pdb.set_trace()
+        pdb.set_trace()
+        self.rcvD.send_the_message("polygon_update_search", self.rcvD.all_strck.polygon_update_search)
+        time.sleep(2)
+        self.rcvD.send_the_message("write_enable_status", self.rcvD.all_strck.write_enable_status)
+        # poly_and_enable_status(self.rcvD)
         turn_search_mode() # 1Xd1
+        pdb.set_trace()
         config_modem_tx()
 
         # pdb.set_trace()
@@ -173,12 +178,6 @@ class tcxo_cal(allInitDefinitions):
             # for n in range(2):
             self.config_uut()
             time.sleep(0.5)
-            # if self.prodType == "Ka":
-            #     self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-            # elif self.prodType == "Ku":
-            #     self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
-            # time.sleep(5)
-            # pdb.set_trace()
 
             ref_lvl = -40.0
             # config sa:
@@ -194,160 +193,51 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.1)
             # self.mybb60csa.vbw_auto()
 
-            self.stop_thread = False
-            t1 = threading.Thread(target=self.rcv_the_packets)
-            t1.start()
-            t2 = threading.Thread(target=self.send_packets)
-            t2.start()
+            # self.stop_thread = False
+            # t1 = threading.Thread(target=self.rcv_the_packets)
+            # t1.start()
+            # t2 = threading.Thread(target=self.send_packets)
+            # t2.start()
             # pdb.set_trace()
 
-            if self.hwVersion == "V1":
-                val2Dac = 1500
-                self.all_strck.clkDacMsg["val"] = val2Dac
-                print(f"value to clkDacMsg = {val2Dac}")
-                im.logger.log(logging.INFO, f"value to clkDacMsg = {val2Dac}")
-                self.rcvD.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
-                time.sleep(1)
-                # check freq precision
+            # peak search in narrow span
+            print("configure bb60c sa...V2")
+            im.logger.log(logging.INFO, "configure bb60c sa...V2")
 
-                # peak search in narrow span
-                print("configure bb60c sa...")
-                im.logger.log(logging.INFO, "configure bb60c sa...")
+            pdb.set_trace()
+            sa_results = self.get_sa_result()
+            pdb.set_trace()
 
+            print(f"sa_results: {sa_results}")
+            if sa_results[1] < -80:
+                self.config_uut()
+                time.sleep(0.5)
                 sa_results = self.get_sa_result()
-                if sa_results[1] < -80:
-                    self.config_uut()
-                    time.sleep(0.5)
-                    sa_results = self.get_sa_result()
-                ref_lvl = sa_results[1] + 25
-                self.mybb60csa.ref_lvl(ref_lvl)
-                logging.info(sa_results)
-
-                tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
-                print(f"freq is {sa_results[0]} expected is {expected_freq_in_sa * 1e9}")
-                print(tcxo_res)
-                im.logger.log(logging.INFO, f"tcxo_res {tcxo_res}")
-
-                ctime1 = datetime.now()
-                unit_react = 0
-                #  to cancel the next line after SW fix.
-                if self.prodType != "Ku":
-                    while self.rcvD.all_strck.batParamRep["digTemp"] == 0 or self.rcvD.all_strck.PICReadWriteMsg[
-                        "data"] == 255:
-                        time.sleep(0.01)
-                        unit_react += 1
-                        if unit_react > 2000:
-                            print("unit didn't react...")
-                            im.logger.log(logging.ERROR,
-                                          f"unit didn't react for {2000 * 0.01} sec... stopping the test.")
-                            tkinter.messagebox.showerror(logging.ERROR,
-                                                         f"unit didn't react for {2000 * 0.01} sec... stop the test !")
-                            return
-                            # break
-                print(f"time waiting : {datetime.now() - ctime1}")
-
-                max_times = 0
-                print("taking results...")
-                im.logger.log(logging.INFO, "taking results...")
-                timesNegative = 0
-                while abs(tcxo_res) > 1000:
-                    if tcxo_res < 0:
-                        val2Dac = val2Dac + 10
-                    else:
-                        val2Dac = val2Dac - 10
-                    if val2Dac < 0:
-                        print(f"value of val2Dac was  {val2Dac} < 0!")
-                        im.logger.log(logging.WARNING, f"value of val2Dac was  {val2Dac} < 0!")
-                        self.config_uut()
-                        time.sleep(1)
-                        timesNegative += 1
-                    if timesNegative > 5:
-                        print("couldn't config uut !! check SMA is connected to SA.")
-                        im.logger.log(logging.ERROR, "couldn't config uut !!check SMA is connected to SA.")
-                    self.all_strck.clkDacMsg["val"] = val2Dac
-                    print(f"value to clkDacMsg = {val2Dac}")
-                    im.logger.log(logging.INFO, f"value to clkDacMsg = {val2Dac}")
-                    self.rcvD.send_the_message("clkDacMsg", self.all_strck.clkDacMsg)
-                    self.mybb60csa.freq(expected_freq_in_sa * 1e9)
-                    sa_results = self.get_sa_result()
-                    tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
-                    print(f"freq is {sa_results[0]} expected is {expected_freq_in_sa * 1e9}")
-                    print(tcxo_res)
-                    im.logger.log(logging.INFO, f"tcxo_res {tcxo_res}")
-                    logging.info(tcxo_res)
-                    time.sleep(1)
-                    max_times += 1
-                    if max_times > 250:
-                        self.status.append(f"couldn't get below 1kHz to target after {max_times} times.")
-                        im.logger.log(logging.WARNING, f"couldn't get below 1kHz to target after {max_times} times.")
-                        logging.debug(f"couldn't get below 1kHz to target after {max_times} times.")
-                        break
-
-            elif self.hwVersion == "V2":
-
-                # peak search in narrow span
-                print("configure bb60c sa...V2")
-                im.logger.log(logging.INFO, "configure bb60c sa...V2")
-                # self.stop_thread = True
-                # t1.join()
-                # t2.join()
-                # pdb.set_trace()
-                sa_results = self.get_sa_result()
-                # start = time.time()
-                # while sa_results[0]<3*1e9:
-                #     print(f"sa_results: {sa_results}")
-                # end = time.time()
-                # print(f"this is the timelapsed: {end - start}")
-                print(f"sa_results: {sa_results}")
-                # pdb.set_trace()
-                if sa_results[1] < -80:
-                    self.config_uut()
-                    time.sleep(0.5)
-                    sa_results = self.get_sa_result()
-                # pdb.set_trace()
-                ref_lvl = sa_results[1] + 25
-                self.mybb60csa.ref_lvl(ref_lvl)
-                logging.info(sa_results)
-                #time.sleep(180)
-                print(f"sa_results1: {sa_results}")
-                print(f"sa_results[0]: {sa_results[0]}")
-                print(f"expected_freq_in_sa: {expected_freq_in_sa}")
-                tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
-                print(f"tcxo_res: {tcxo_res}")
-                default_tx = 14137.757e6
-                default_rx = 11086.273e6
-                # crystal_freq = 40e6
-                # pdb.set_trace()
-                rx_freq_offset = round(float((sa_results[0])-expected_freq_in_sa * 1e9),2)
-                print(f"rx_freq_offset: {rx_freq_offset}")
-                val2Dac = 0
-
-            # check_if_exist(self.unitSnum)
-            # self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            # self.file_name = str(self.file_name).replace('{num}', '2')
-            # self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
-            #                          self.file_name + get_params_path()['paths']['mtd2_extention'])
-            # with open(self.file) as f:
-            #     self.tpc_data = json.load(f)
-            # self.tpc_data["cells"][0]["system info"]["dac_val"] = val2Dac
-            # self.tpc_data["cells"][0]["system info"]["rx_freq_offset"] = rx_freq_offset
-            # self.tpc_data["cells"][0]["system info"]["tx_offset_invert"] = tx_offset_invert
-            # print(
-            #     f"self.tpc_data['cells'][0]['system info']['dac_val'] is {self.tpc_data['cells'][0]['system info']['dac_val']} in {get_unit_path(self.unitSnum)}/tpc.json, val2dac is {val2Dac}")
-            #
-            # # save tpc file to mtd_burn\download:
-            # save_json(self.tpc_data, self.file)
-            #
-            # # save tpc file to TesterResults folder for log observation
-            # save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')
+            # pdb.set_trace()
+            ref_lvl = sa_results[1] + 25
+            self.mybb60csa.ref_lvl(ref_lvl)
+            logging.info(sa_results)
+            #time.sleep(180)
+            print(f"sa_results1: {sa_results}")
+            print(f"sa_results[0]: {sa_results[0]}")
+            print(f"expected_freq_in_sa: {expected_freq_in_sa}")
+            tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
+            print(f"tcxo_res: {tcxo_res}")
+            default_tx = 14137.757e6
+            default_rx = 11086.273e6
+            # crystal_freq = 40e6
+            # pdb.set_trace()
+            rx_freq_offset = round(float((sa_results[0])-expected_freq_in_sa * 1e9),2)
+            print(f"rx_freq_offset: {rx_freq_offset}")
+            val2Dac = 0
 
             print("Done tcxo cal process !")
             im.logger.log(logging.INFO, "Done tcxo cal process !")
 
         finally:
             self.stop_thread = True
-            t1.join()
-            t2.join()
+            # t1.join()
+            # t2.join()
             change_tx_state(1)
 
             # change params in mtd2 file
