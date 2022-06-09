@@ -135,6 +135,10 @@ class TestCard:
         self.ser.write(chip.SA_Amp_On.encode())
         time.sleep(0.4)
 
+    def turn_off_amp_to_sa(self):
+        self.ser.write(chip.SA_Amp_Bypss.encode())
+        time.sleep(0.4)
+
     def reset_downConverterMIXER_ADMV1014(self):
         self.ser.write(chip.ADMV1014mixerRST_en.encode())
         time.sleep(1)
@@ -269,20 +273,27 @@ class TestCard:
         print(tempArr)
         return sumTemps / len(tempArr)
 
-    # ok, example - tester_config_ku_downconverter(rfFreq = 14998*1e6,ifFreq = 3200*1e6)    # 13 ÷ 14.5GHz
+    # set_upConverterATT1(0)
+    # time.sleep(0.5)
+    # set_upConverterATT2(0)
+    # time.sleep(0.5)
+    # config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+
+# ok, example - tester_config_ku_downconverter(rfFreq = 14998*1e6,ifFreq = 3200*1e6)    # 13 ÷ 14.5GHz
     # ok, example - tester_config_ka_downconverter(rfFreq = 26000*1e6,ifFreq = 3201*1e6)    # 27÷31GHz
     # ok, example - tester_config_upconverter(rfFreq = 10112*1e6,ifFreq = 3200*1e6)         # 10÷13GHz / 17÷21GHz
     # ok, example - tester_config_upconverter(rfFreq = 17898*1e6,ifFreq = 3200*1e6)         # 10÷13 / 17÷21GHz
 
 
 def upconvert(att1=0, att2=0):
+    # testCard = TestCard()
     # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
-    testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
-    time.sleep(3)
-    print("attenuation...")
     testCard.set_upConverterATT1(att1)
-    time.sleep(1)
+    time.sleep(0.5)
     testCard.set_upConverterATT2(att2)
+    time.sleep(0.5)
+    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    print("attenuation...")
 
 
 def downconvert():
@@ -293,6 +304,7 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
+    # upconvert()
     # for EIRP p1db
     # testCard.turn_on_amp_to_sa()
     # for uplink

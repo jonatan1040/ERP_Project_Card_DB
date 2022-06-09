@@ -7,7 +7,7 @@ from Drivers.Terminal.buildBuf import *
 
 
 class Send_Data:
-    def __init__(self, host_ip=None):
+    def __init__(self, host_ip='192.168.1.35'):
         from Tests.commFunctions import get_params_path
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
         self.udp_host = host_ip or get_params_path()["ips"]["hub_ip"]
