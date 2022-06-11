@@ -139,15 +139,15 @@ class tcxo_cal(allInitDefinitions):
 
     def activate(self, id_general):
         reset_tester_card()
-
+        self.rcvD.send_receive_order()
         # import pdb
-        pdb.set_trace()
-        self.rcvD.send_the_message("polygon_update_search", self.rcvD.all_strck.polygon_update_search)
-        time.sleep(2)
-        self.rcvD.send_the_message("write_enable_status", self.rcvD.all_strck.write_enable_status)
-        # poly_and_enable_status(self.rcvD)
+        # pdb.set_trace()
+        # self.sdm.send_the_message("polygon_update_search", self.sdm.all_strck.polygozn_update_search)
+        # time.sleep(2)
+        # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
+        poly_and_enable_status(self.rcvD)
         turn_search_mode() # 1Xd1
-        pdb.set_trace()
+        # pdb.set_trace()
         config_modem_tx()
 
         # pdb.set_trace()
@@ -204,11 +204,12 @@ class tcxo_cal(allInitDefinitions):
             print("configure bb60c sa...V2")
             im.logger.log(logging.INFO, "configure bb60c sa...V2")
 
-            pdb.set_trace()
+            # pdb.set_trace()
             sa_results = self.get_sa_result()
-            pdb.set_trace()
+            print('stop here')
+            # pdb.set_trace()
 
-            print(f"sa_results: {sa_results}")
+            # print(f"sa_results: {sa_results}")
             if sa_results[1] < -80:
                 self.config_uut()
                 time.sleep(0.5)
@@ -218,7 +219,7 @@ class tcxo_cal(allInitDefinitions):
             self.mybb60csa.ref_lvl(ref_lvl)
             logging.info(sa_results)
             #time.sleep(180)
-            print(f"sa_results1: {sa_results}")
+            # print(f"sa_results1: {sa_results}")
             print(f"sa_results[0]: {sa_results[0]}")
             print(f"expected_freq_in_sa: {expected_freq_in_sa}")
             tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
@@ -239,6 +240,7 @@ class tcxo_cal(allInitDefinitions):
             # t1.join()
             # t2.join()
             change_tx_state(1)
+            # pdb.set_trace()
 
             # change params in mtd2 file
             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -267,6 +269,7 @@ class tcxo_cal(allInitDefinitions):
             time.sleep(0.5)
             self.rcvDH.send_hub_receive_order()
             time.sleep(0.5)
+            # pdb.set_trace()
 
             print(datetime.now())
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
@@ -277,12 +280,12 @@ class tcxo_cal(allInitDefinitions):
             # save results to excel
             print("saving to excel...")
             im.logger.log(logging.INFO, "saving to excel...")
-            self.ws3.append(["X", "Y", "clkDac val", "Tpc", "rx_freq_offset", "tx_offset_invert", "Tpc-ref 71",
-                             "Tpc-PIC reg 4", "Dig Temp", "Rf temp"])
-            self.ws3.append([float(self.ang_x), float(self.ang_y), float(val2Dac), self.tpc_val, rx_freq_offset,
-                             tx_offset_invert, self.iCD.TPC_VEC[self.tpc_val][0], self.iCD.TPC_VEC[self.tpc_val][1],
-                             self.temp[1], self.temp[2]])
-            self.ws3.append(["", "status"])
+            # self.ws3.append(["X", "Y", "clkDac val", "Tpc", "rx_freq_offset", "tx_offset_invert", "Tpc-ref 71",
+            #                  "Tpc-PIC reg 4", "Dig Temp", "Rf temp"])
+            # self.ws3.append([float(self.ang_x), float(self.ang_y), float(val2Dac), self.tpc_val, rx_freq_offset,
+            #                  tx_offset_invert, self.iCD.TPC_VEC[self.tpc_val][0], self.iCD.TPC_VEC[self.tpc_val][1],
+            #                  self.temp[1], self.temp[2]])
+            # self.ws3.append(["", "status"])
             if len(self.status) > 0:
                 self.TcxoCalStatus.set("Fail")
                 self.TcxoCalStatus.set("Fail")
@@ -315,13 +318,14 @@ class tcxo_cal(allInitDefinitions):
                 "tx_offset_invert": tx_offset_invert,
                 "Tpc-ref 71": self.iCD.TPC_VEC[self.tpc_val][0],
                 "Tpc-PIC reg 4": self.iCD.TPC_VEC[self.tpc_val][1],
-                "dig_temp": self.temp[1],
-                "rf_temp": self.temp[2],
+                # "dig_temp": self.temp[1],
+                # "rf_temp": self.temp[2],
                 "status": '',  # pass / fail
                 "details": self.status,  # reasons of fail
                 "end_time": datetime.now()
             }
 
+            # pdb.set_trace()
 
             if self.TcxoCalStatus.get() == 'Pass':
                 tcxo_cal_dict["status"] = 'Pass'
@@ -339,3 +343,4 @@ class tcxo_cal(allInitDefinitions):
             #     json.dump(self.parameters, json_file, indent=4)
             # save_json(self.parameters,)
             im.logger.log(logging.INFO, "Done Tcxo Cal...")
+            pdb.set_trace()

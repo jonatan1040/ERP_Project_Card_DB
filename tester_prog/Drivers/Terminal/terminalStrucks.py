@@ -74,7 +74,7 @@ class icd_strucks:
         self.setLmxTxFreqMsg = {
             "opcode": 160,
             "cmnd": 0,
-            "txFreq": 29098
+            "txFreq": 14000 #29098
         }
 
         self.getReportMsg = {

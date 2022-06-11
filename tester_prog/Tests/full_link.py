@@ -559,6 +559,7 @@ class full_link(allInitDefinitions):
             config_Hub_modem_tx()
             config_modem_rx()
             pdb.set_trace()
+
             l = get_terminal_packets()
             l.get_packets()
             pdb.set_trace()
@@ -1491,17 +1492,17 @@ class full_link(allInitDefinitions):
         time.sleep(2)
         self.mytestercard.turn_off_amp_to_sa()
 
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_path,get_serial_number,base_dir,turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset':0.0}
-        db3.change_mtd2_file(**kwargs)
-
+        # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        # from Tests.commFunctions import get_params_path,get_serial_number,base_dir,turn_ps_on
+        # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        # mtd_to_burn = "2"
+        # extention_type = get_params_path()["paths"]["mtd2_extention"]
+        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        # kwargs = {'rx_freq_offset':0.0}
+        # db3.change_mtd2_file(**kwargs)
+        #
         # burn mtd2 file to terminal
         mtd_to_burn = "2"
         extention_type = get_params_path()["paths"]["mtd2_extention"]
