@@ -118,7 +118,10 @@ class ReceiveData:
             self.start_receiving()
 
     def closeSock(self):
+        self.sock.shutdown()
+        print('shutdown')
         self.sock.close()
+        print('close')
 
     def packet_into_strct(self, msgName):
         return unpack(self.strFormats[msgName], self.data)
