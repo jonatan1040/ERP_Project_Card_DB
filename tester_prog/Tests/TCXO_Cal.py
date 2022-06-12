@@ -228,7 +228,7 @@ class tcxo_cal(allInitDefinitions):
             default_rx = 11086.273e6
             # crystal_freq = 40e6
             # pdb.set_trace()
-            rx_freq_offset = round(float((sa_results[0])-expected_freq_in_sa * 1e9),2)
+            rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
             print(f"rx_freq_offset: {rx_freq_offset}")
             val2Dac = 0
 
