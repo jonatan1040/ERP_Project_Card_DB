@@ -725,7 +725,6 @@ class full_link(allInitDefinitions):
         # self.create_uplink_ku()
 
         for self.digital_att in range(60, 0, -10):
-            # pdb.set_trace()
             # self.stop_terminal_thread = False
             print(f"self.digital_att: {self.digital_att}")
             print(
@@ -1591,6 +1590,7 @@ class full_link(allInitDefinitions):
         # for x in range(3):
         #     if not self.downlink_pass:
         self.create_downlink_ku()
+        pdb.set_trace()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                   f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
@@ -1710,6 +1710,7 @@ class full_link(allInitDefinitions):
             # for x in range(3):
             #     if not self.uplink_pass:
             self.create_uplink_ku()
+            pdb.set_trace()
             if not self.uplink_pass:
                 print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
