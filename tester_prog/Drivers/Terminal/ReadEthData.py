@@ -117,9 +117,11 @@ class ReceiveData:
             time.sleep(0.01)
             self.start_receiving()
 
-    def closeSock(self):
-        self.sock.shutdown()
+    def shutdownSock(self):
+        self.sock.shutdown(1)
         print('shutdown')
+
+    def closeSock(self):
         self.sock.close()
         print('close')
 

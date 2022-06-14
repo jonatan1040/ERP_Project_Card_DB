@@ -1590,7 +1590,7 @@ class full_link(allInitDefinitions):
         # for x in range(3):
         #     if not self.downlink_pass:
         self.create_downlink_ku()
-        pdb.set_trace()
+        # pdb.set_trace()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                   f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
@@ -1710,7 +1710,7 @@ class full_link(allInitDefinitions):
             # for x in range(3):
             #     if not self.uplink_pass:
             self.create_uplink_ku()
-            pdb.set_trace()
+            # pdb.set_trace()
             if not self.uplink_pass:
                 print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
@@ -1911,6 +1911,7 @@ class full_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"sum ot time is: {end_time - init_time}")
         logging.info(f"sum ot time is: {end_time - init_time}")
         self.ws9.append(["sum ot time:", end_time - init_time])
+        self.rcvD.closeSock()
         print("Done !")
         im.logger.log(logging.INFO, "Done !")
         logging.info("Done !")
