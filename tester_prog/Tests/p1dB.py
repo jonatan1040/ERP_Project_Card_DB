@@ -229,9 +229,11 @@ class p1db(allInitDefinitions):
 
         # open_Tx_pic() # only for static uut, canceled happens automaticlly
         # turn on tx
+        self.rcvD.send_receive_order()
         poly_and_enable_status(self.rcvD)
         turn_search_mode()
         config_modem_tx()
+        config_modem_rx()
         logging.info("turning Tx on...")
         # change_tx_state(2)
 

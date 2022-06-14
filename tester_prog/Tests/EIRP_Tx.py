@@ -423,7 +423,7 @@ class eirp_tx(allInitDefinitions):
         pwrList1 = self.angle_x_arr[:peak_index]
         print(f"pwrList1:{pwrList1}")
         pwrList2 = self.angle_x_arr[peak_index:]
-        print(f"pwrList2:{pwrList2}")
+        print(f"c:{pwrList2}")
         # pdb.set_trace()
         if len(pwrList1) != 0 and len(pwrList2) != 0:
             lobe_point1 = self.closest(pwrList1, peak)
@@ -500,16 +500,19 @@ class eirp_tx(allInitDefinitions):
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
+        # self.rcvD.closeSock()
+        # pdb.set_trace()
         # turn_ps_on(0)
         # time.sleep(5)
         # turn_ps_on()
         # time.sleep(25)
+        self.rcvD.send_receive_order()
         poly_and_enable_status(self.rcvD)
         # pdb.set_trace()
         turn_search_mode()
         # pdb.set_trace()
-        # config_modem_tx()
-        # config_modem_rx()
+        config_modem_tx()
+        config_modem_rx()
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
@@ -629,3 +632,4 @@ class eirp_tx(allInitDefinitions):
             # sn = get_serial_number()
             # with open(f'{get_unit_path(sn).as_posix()}', 'w') as json_file:
             #     json.dump(self.parameters, json_file, indent=4)
+            # pdb.set_trace()

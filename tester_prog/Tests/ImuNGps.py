@@ -277,6 +277,7 @@ class imuNgps(allInitDefinitions):
         #     print("no data from y axis to determine if imu pitch report from unit is correct.")
 
     def activate(self, id_general):
+        # pdb.set_trace()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)

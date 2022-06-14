@@ -16,6 +16,7 @@ class MyStepEngine():
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
             if ans:
+
                 self.__init__(engine_type)
             else:
                 print("press yes when told...")
