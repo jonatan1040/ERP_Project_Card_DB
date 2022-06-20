@@ -405,6 +405,7 @@ class firstPrep(allInitDefinitions):
     #     f2.close()
 
     def activate(self, fpArgs):
+        self.firstPrepStatus.set("Execution")
         print(f"fpArgs in firstprep is {fpArgs}")
         testType = fpArgs[1].get()
         testerName = fpArgs[2].get()
@@ -715,7 +716,7 @@ class firstPrep(allInitDefinitions):
 
         print('Done first prep !')
         im.logger.log(logging.INFO, 'Done first prep !')
-
+        return self.sw_version
 # if __name__ == "__main__":
 #
 #     from bs4 import BeautifulSoup

@@ -1,4 +1,5 @@
 import logging
+import pdb
 import time
 from datetime import datetime, timezone
 import pymongo
@@ -7,10 +8,13 @@ import tkinter.messagebox
 import json
 import pathlib
 
+from Drivers.mac_add_assign import mac_management
+
 
 class all_tests():
     def __init__(self, win):
         from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk
+        self.sw_terminal_version = 'no version found'
         self.master = win
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
@@ -28,7 +32,6 @@ class all_tests():
         col_name1 = "jabil_system_tester_review"
         self.mycol1 = self.mydb[col_name1]
 
-
     # ==============================
     #       General
     # ==============================
@@ -41,7 +44,7 @@ class all_tests():
         print(f'fp Args is {fpArgs}')
         # im.logger.log(logging.INFO, f"first prep args are {fpArgs}")
         self.fp = fip.firstPrep(self.master, fpArgs[0], fpArgs[4], fpArgs[7])
-        self.fp.activate(fpArgs)
+        self.sw_terminal_version = self.fp.activate(fpArgs)
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
@@ -400,117 +403,120 @@ class all_tests():
         tests_failed = []
         tests_passed = []
         myquery = {"_id": self.last_id_in_col.get()}
+        newvalues = {}
 
         if firstprepStatus.get().lower() == "fail":
             tests_failed.append("firstprep")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mfirst_prep": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues = {"tests_status": {"Mfirst_prep": "qF"}}
+                # self.mycol1.update_one(myquery, newvalues)
         elif firstprepStatus.get().lower() == "pass":
             tests_passed.append("firstprep")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mfirst_prep": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues = {"tests_status": {"Mfirst_prep": "qP"}}
+                # self.mycol1.update_one(myquery, newvalues)
         if imuGpsStatus.get().lower() == "fail":
             tests_failed.append("imu")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mimu": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mimu"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif imuGpsStatus.get().lower() == "pass":
             tests_passed.append("imu")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mimu": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mimu"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if TcxoCalStatus.get().lower() == "fail":
             tests_failed.append("TcxoCal")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mtcxo_calibration": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mtcxo_calibration"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif TcxoCalStatus.get().lower() == "pass":
             tests_passed.append("TcxoCal")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mtcxo_calibration": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mtcxo_calibration"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if EirpTxtatus.get().lower() == "fail":
             tests_failed.append("EirpTx")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Meirp_tx": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Meirp_tx"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif EirpTxtatus.get().lower() == "pass":
             tests_passed.append("EirpTx")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Meirp_tx": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Meirp_tx"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if p1dBStatus.get().lower() == "fail":
             tests_failed.append("p1dB")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mp1db": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mp1db"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif p1dBStatus.get().lower() == "pass":
             tests_passed.append("p1dB")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mp1db": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mp1db"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if TxCalStatus.get().lower() == "fail":
             tests_failed.append("TxCal")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mtx_calibration": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mtx_calibration"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif TxCalStatus.get().lower() == "pass":
             tests_passed.append("TxCal")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mtx_calibration": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mtx_calibration"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if EirpRxStatus.get().lower() == "fail":
             tests_failed.append("EirpRx")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Meirp_rx": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Meirp_rx"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif EirpRxStatus.get().lower() == "pass":
             tests_passed.append("EirpRx")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Meirp_rx": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Meirp_rx"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if RxGainNFStatus.get().lower() == "fail":
             tests_failed.append("RxGainNF")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mrx_gain_and_nf": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mrx_gain_and_nf"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif RxGainNFStatus.get().lower() == "pass":
             tests_passed.append("RxGainNF")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mrx_gain_and_nf": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mrx_gain_and_nf"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if voltageSweepStatus.get().lower() == "fail":
             tests_failed.append("voltage_sweep")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mgps": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mgps"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif voltageSweepStatus.get().lower() == "pass":
             tests_passed.append("voltage_sweep")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mgps": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mgps"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if gpsfixStatus.get().lower() == "fail":
             tests_failed.append("gpsfix")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mvoltage_sweep": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mvoltage_sweep"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif gpsfixStatus.get().lower() == "pass":
             tests_passed.append("gpsfix")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mvoltage_sweep": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mvoltage_sweep"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
         if full_linkStatus.get().lower() == "fail":
             tests_failed.append("full_link")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mfull_link": "qF"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mfull_link"] = "qF"
+                # self.mycol1.update_one(myquery, newvalues)
         elif full_linkStatus.get().lower() == "pass":
             tests_passed.append("full_link")
             if jabil_eco_status != '':
-                newvalues = {"$set": {"tests_status": {"Mfull_link": "qP"}}}
-                self.mycol1.update_one(myquery, newvalues)
+                newvalues["tests_status"]["Mfull_link"] = "qP"
+                # self.mycol1.update_one(myquery, newvalues)
+        newvalues = {"$set":newvalues}
+        self.mycol1.update_one(myquery, newvalues)
 
         if len(tests_failed) > 0:
             general_result = "Fail"
@@ -521,11 +527,14 @@ class all_tests():
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
 
+        # mac_obj = mac_management()
+        # pdb.set_trace()
+
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"final_test_result": general_result}}
         self.mycol.update_one(myquery, newvalues)
-        newvalues = {"$set": {"tests_failed": tests_failed}}
-        self.mycol.update_one(myquery, newvalues)
+        # newvalues = {"$set": {"tests_failed": tests_failed}}
+        # self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"Test_Date_end": f"]{datetime.now()}"}}
         self.mycol.update_one(myquery, newvalues)
 
@@ -533,7 +542,7 @@ class all_tests():
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
             newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
             self.mycol1.update_one(myquery, newvalues)
-            newvalues = {"$set": {"MSW": f"d0.9.7"}}
+            newvalues = {"$set": {"MSW": f"d{self.sw_terminal_version}"}}
             self.mycol1.update_one(myquery, newvalues)
             jabil_eco_status_doc = jabil_eco_status.get_hisky_eco_from_db_2()
             for doc in jabil_eco_status_doc:
@@ -544,16 +553,27 @@ class all_tests():
             newvalues = {"$set": {"T": f"T{'P' if passFailGen.get().lower() == 'pass' else 'F'}"}}
             self.mycol1.update_one(myquery, newvalues)
 
+            # adding tests pass/fail
+            from Tests.commFunctions import get_ecos_results
+            ecos_results = get_ecos_results()
+            eco_results={}
+            for item in ecos_results:
+                eco_results = eco_results | item
+            newvalues = {"$set": {'ecos_results':eco_results}}
+            self.mycol1.update_one(myquery, newvalues)
+
             # create and save jabil log file
-            from Tests.commFunctions import get_serial_number,get_base_dir
+            from Tests.commFunctions import get_serial_number, get_base_dir
             self.mycol2 = "jabil_system_tester_review"
             self.collection2 = self.mydb[self.mycol2]
-            last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort("_id",pymongo.DESCENDING).limit(1)
+            last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort(
+                "_id", pymongo.DESCENDING).limit(1)
             d = list(last_system_tester_review_doc)[0]
             final_path = pathlib.Path('//Itmacm2rep02/parser$/Final fvt/HISKY')
-            filename = pathlib.Path(get_base_dir(),'jabil_tester_reviews')
+            filename = pathlib.Path(get_base_dir(), 'jabil_tester_reviews')
             filename.mkdir(exist_ok=True, parents=True)
-            filepath = pathlib.Path(filename,f"{get_serial_number()}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{general_result.upper()}_SYSTEM_TESTER_REVIEW.txt")
+            filepath = pathlib.Path(filename,
+                                    f"{get_serial_number()}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{general_result.upper()}_SYSTEM_TESTER_REVIEW.txt")
             with open(filepath.as_posix(), 'w') as f:
                 f.write(d['serial number'] + '\n')
                 f.write(d['C'] + '\n')
@@ -565,10 +585,12 @@ class all_tests():
                 f.write(d['Test_Date_end'] + '\n')
                 f.write('MSW\n@\n' + d['MSW'] + '\n@\n')
                 f.write('MHW\n@\n' + d['MHW'] + '\n@\n')
-                for k,v in d['tests_status'].items():
+                for k1, v1 in d['ecos_results'].items():
+                    f.write(k1 + '\n@\n' + v1 + '\n@\n')
+                for k, v in d['tests_status'].items():
                     f.write(k + '\n@\n' + v + '\n@\n')
             import shutil
-            shutil.copy(filepath,final_path)
+            shutil.copy(filepath, final_path)
             # filepath.unlink()
 
         print("Test is Done.")

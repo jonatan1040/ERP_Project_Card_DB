@@ -287,6 +287,8 @@ class rx_gain_nf(allInitDefinitions):
             return self.work_points
 
     def activate(self, rx_w_pnt):
+        self.RxGainNFStatus.set("Execution")
+
         ''' find noise figure and rx gain '''
 
         self.ws8.append(["X", "Y", "uut Freq(GHz)", "Calib", "Pin_HW_Att", "Irms", "Qrms", "Rssi(I,Q)",

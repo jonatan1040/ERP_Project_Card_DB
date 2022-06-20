@@ -96,6 +96,7 @@ class eirp_rx(allInitDefinitions):
         time.sleep(5)
 
     def activate(self, rx_w_pnt):
+        self.EirpRxStatus.set("Execution")
         self.ws7.append(["X", "Y", "uut Freq(GHz)", "Pin_HW_Att", "Irms", "Qrms", "Rssi(I,Q)"])
 
         # db

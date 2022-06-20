@@ -138,8 +138,9 @@ class tcxo_cal(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
-        reset_tester_card()
+        self.TcxoCalStatus.set("Execution")
         self.rcvD.send_receive_order()
+        reset_tester_card()
         # import pdb
         # pdb.set_trace()
         # self.sdm.send_the_message("polygon_update_search", self.sdm.all_strck.polygozn_update_search)
@@ -209,12 +210,16 @@ class tcxo_cal(allInitDefinitions):
             print('stop here')
             # pdb.set_trace()
 
-            # print(f"sa_results: {sa_results}")
+            print(f"sa_results: {sa_results}")
             if sa_results[1] < -80:
-                self.config_uut()
-                time.sleep(0.5)
-                sa_results = self.get_sa_result()
-            # pdb.set_trace()
+                print(f"smaller then 80")
+                pdb.set_trace()
+
+            #     self.config_uut()
+            #     time.sleep(0.5)
+            #     sa_results = self.get_sa_result()
+
+
             ref_lvl = sa_results[1] + 25
             self.mybb60csa.ref_lvl(ref_lvl)
             logging.info(sa_results)
@@ -263,6 +268,8 @@ class tcxo_cal(allInitDefinitions):
             turn_ps_on()
             time.sleep(18)
 
+
+            # pdb.set_trace()
             self.rcvD.send_receive_order()
             time.sleep(0.5)
             self.rcvDH.send_receive_order()
@@ -287,7 +294,6 @@ class tcxo_cal(allInitDefinitions):
             #                  self.temp[1], self.temp[2]])
             # self.ws3.append(["", "status"])
             if len(self.status) > 0:
-                self.TcxoCalStatus.set("Fail")
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
                 self.ws3.append(["", "Fail"])

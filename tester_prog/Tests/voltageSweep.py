@@ -17,6 +17,7 @@ class VoltageSweepTest(allInitDefinitions):
         self.my_ps.close()
 
     def test_in_range(self, product_type="Ku", min_voltage=12, max_voltage=24):
+        self.voltageStatus.set("Execution")
         im.logger.log(logging.INFO, "starting voltage sweep test...")
         # self.my_ps.send_cmd(f"VSET3:0")
         # self.my_ps.send_cmd(f"VSET4:0")

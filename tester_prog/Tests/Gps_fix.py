@@ -116,6 +116,7 @@ class gpsfix(allInitDefinitions):
 
     def activate(self, id_general):
         try:
+            self.GpsfixStatus.set("Execution")
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
             poly_and_enable_status(self.rcvD)
             # print("rebooting unit...")

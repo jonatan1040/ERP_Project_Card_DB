@@ -2,6 +2,7 @@
 #  imports
 # =================
 # print('__file__={0:<35} | __name__={1:<20} | __package__={2:<20}'.format(__file__,__name__,str(__package__)))
+import pdb
 import tkinter as tk
 from tkinter import ttk
 from tkinter import scrolledtext
@@ -112,7 +113,7 @@ class HiSkyTGui:
         Choose_allcheck = tk.Checkbutton(self.testsFrame, text="Choose all"
                                          , variable=self.Choose_all, command=self.select_all_tests)
         Choose_allcheck.deselect()
-        Choose_allcheck.configure(state='disabled')
+        # Choose_allcheck.configure(state='disabled')
         Choose_allcheck.grid(column=1, row=0, sticky=tk.W)
 
         self.isjabil = tk.IntVar()
@@ -120,7 +121,7 @@ class HiSkyTGui:
                                       , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
         # isjabilcheck.deselect()
         isjabilcheck.select()
-        isjabilcheck.configure(state='disabled')
+        # isjabilcheck.configure(state='disabled')
         isjabilcheck.grid(column=2, row=0, sticky=tk.W)
 
         ttk.Label(self.testsFrame, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
@@ -134,7 +135,7 @@ class HiSkyTGui:
                                     , variable=self.firstprep)
         Test1check.select()
         # Test1check.deselect()
-        Test1check.configure(state='disabled')
+        # Test1check.configure(state='disabled')
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
@@ -149,7 +150,7 @@ class HiSkyTGui:
                                     , variable=self.imuGps)
         # Test2check.deselect()
         Test2check.select()
-        Test2check.configure(state='disabled')
+        # Test2check.configure(state='disabled')
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         self.imuGpsStatus = tk.StringVar()
         self.imuGpsLbl = tk.Label(self.testsFrame, textvariable=self.imuGpsStatus)
@@ -164,7 +165,7 @@ class HiSkyTGui:
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         # Test3check.deselect()
         Test3check.select()
-        Test3check.configure(state='disabled')
+        # Test3check.configure(state='disabled')
         self.TcxoCalStatus = tk.StringVar()
         self.tcxoCalLbl = tk.Label(self.testsFrame, textvariable=self.TcxoCalStatus)
         self.tcxoCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -178,7 +179,7 @@ class HiSkyTGui:
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         # Test4check.deselect()
         Test4check.select()
-        Test4check.configure(state='disabled')
+        # Test4check.configure(state='disabled')
         self.EirpTxtatus = tk.StringVar()
         self.eirpTxLbl = tk.Label(self.testsFrame, textvariable=self.EirpTxtatus)
         self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -190,7 +191,7 @@ class HiSkyTGui:
                                     , variable=self.p1dB)
         # Test5check.deselect()
         Test5check.select()
-        Test5check.configure(state='disabled')
+        # Test5check.configure(state='disabled')
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
@@ -205,7 +206,7 @@ class HiSkyTGui:
         Test6check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         # Test6check.select()
         Test6check.deselect()
-        Test6check.configure(state='disabled')
+        # Test6check.configure(state='disabled')
         self.TxCalStatus = tk.StringVar()
         self.txCalLbl = tk.Label(self.testsFrame, textvariable=self.TxCalStatus)
         self.txCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -217,7 +218,7 @@ class HiSkyTGui:
                                     , variable=self.EirpRx)
         # Test7check.select()
         Test7check.deselect()
-        Test7check.configure(state='disabled')
+        # Test7check.configure(state='disabled')
         Test7check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpRxStatus = tk.StringVar()
@@ -231,7 +232,7 @@ class HiSkyTGui:
                                     , variable=self.RxGainNF)
         # Test8check.select()
         Test8check.deselect()
-        Test8check.configure(state='disabled')
+        # Test8check.configure(state='disabled')
         Test8check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.RxGainNFStatus = tk.StringVar()
@@ -245,7 +246,7 @@ class HiSkyTGui:
                                       , variable=self.gps_fix)
         # TestGpscheck.deselect()
         TestGpscheck.select()
-        TestGpscheck.configure(state='disabled')
+        # TestGpscheck.configure(state='disabled')
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
@@ -260,7 +261,7 @@ class HiSkyTGui:
                                           , variable=self.voltage_sweep)
         TestVoltagecheck.select()
         # TestVoltagecheck.deselect()
-        TestVoltagecheck.configure(state='disabled')
+        # TestVoltagecheck.configure(state='disabled')
         TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         self.voltageSweepStatus = tk.StringVar()
         self.voltageSweepLbl = tk.Label(self.testsFrame, textvariable=self.voltageSweepStatus)
@@ -274,7 +275,7 @@ class HiSkyTGui:
                                     , variable=self.Full_link)
         # Test9check.deselect()
         Test9check.select()
-        Test9check.configure(state='disabled')
+        # Test9check.configure(state='disabled')
         Test9check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.full_linkStatus = tk.StringVar()
@@ -302,7 +303,7 @@ class HiSkyTGui:
     def updateTextArea(self, msg):
         self.text_area.configure(state='normal')
         self.text_area.insert(tk.INSERT, msg + '\n')
-        self.text_area.configure(state='disabled')
+        # self.text_area.configure(state='disabled')
         # Autoscroll to the bottom
         self.text_area.yview(tk.END)
 
@@ -459,12 +460,16 @@ class HiSkyTGui:
         turn_ps_on()
         time.sleep(18)
 
+        # pdb.set_trace()
         if self.isjabil.get():
             from ecos.create_and_compare_ecos import CreateJabilEcos
+            from Tests.commFunctions import get_ecos_results
             # check jabil eco against hisky eco
             JabilEcos = CreateJabilEcos()
             JabilEcos.create_jabil_eco_and_compare_with_hisky()
-
+            ecos_results = get_ecos_results()
+            print(f'ecos_results:{ecos_results}')
+            # pdb.set_trace()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
