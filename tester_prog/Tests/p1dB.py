@@ -220,6 +220,8 @@ class p1db(allInitDefinitions):
             time.sleep(5)
 
     def activate(self, id_general):
+        self.p1dbStat.set("Execution")
+
         dt = datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])
         filename = str(filename).replace('{dt}', dt)
@@ -631,7 +633,7 @@ class p1db(allInitDefinitions):
             # turn_ps_on()
             # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             # time.sleep(18)
-
+            self.my_eng.close_engine()
             im.logger.log(logging.INFO, "p1db test finished")
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 

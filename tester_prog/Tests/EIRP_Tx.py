@@ -500,6 +500,7 @@ class eirp_tx(allInitDefinitions):
 
     def activate(self, stOrDy):
         print(f"self.stOrDy is {stOrDy}")
+        self.eirptxStatus.set("Execution")
         # self.rcvD.closeSock()
         # pdb.set_trace()
         # turn_ps_on(0)

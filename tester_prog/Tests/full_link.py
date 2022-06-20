@@ -549,7 +549,7 @@ class full_link(allInitDefinitions):
         # 
         print("t1.start()")
         start = time.time()
-        for self.hub_att in range(10, -10, -10):
+        for self.hub_att in range(20, -10, -10):
             self.rcvD.send_receive_order()
             # self.stop_terminal_thread = False
             print(f"self.modemSync:{self.modemSync}")
@@ -1496,6 +1496,8 @@ class full_link(allInitDefinitions):
     #                 self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
     #
     def activate_full_link(self):
+        self.full_linkStatus.set("Execution")
+
         self.mytestercard.turn_gps(0)
         time.sleep(2)
         self.mytestercard.turn_off_amp_to_sa()
@@ -1845,7 +1847,9 @@ class full_link(allInitDefinitions):
 
             # if self.full_linkStatus.get() == 'Pass':
             #     mac_obj = mac_management()
+            #     pdb.set_trace()
             #     terminal_new_mac = mac_obj.add_mac()
+            #     mac_obj.checkIfSNExist()
             #
             #     # change params in mtd0 file
             #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd

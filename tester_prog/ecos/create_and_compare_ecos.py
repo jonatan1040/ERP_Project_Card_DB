@@ -1,6 +1,7 @@
 import copy
 import json
 import logging
+import pdb
 import pprint
 import re
 from datetime import datetime
@@ -170,6 +171,7 @@ class CreateJabilEcos:
         self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
+        self.for_jabil_log_file = get_params_file()["cells"][0]["general_parameters"]["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
 
@@ -220,6 +222,7 @@ class CreateJabilEcos:
         pn_no_matches = []
         rev_no_match = []
         changed = {}
+        eco_results_for_jabil = []
 
         # d is hisky eco copy
         # check hisky part number is exist in jabil xml if not exist it will added to pn_no_matches list (but will not be changed in jabil eco doc!!)
@@ -233,12 +236,23 @@ class CreateJabilEcos:
             try:
                 pn_index = pns.index(Part_Number)
                 pn_matches.append(Part_Number)
+                if len(pn_no_matches) != 0:
+                    t= {'MST_PN': f'd{pn_no_matches[pn_index]}',
+                        'MST_REV': f'd{revs[pn_index]}',
+                        'MST_CHECK': "dFAIL"}
+                else:
+                    t= {'MST_PN': f'd{pn_matches[pn_index]}',
+                        'MST_REV': f'd{revs[pn_index]}',
+                        'MST_CHECK': "dPASS"}
+                eco_results_for_jabil.append(t)
                 rev_from_to = None
                 sn_from_to = None
                 if revs[pn_index] != Rev:
                     rev_from_to = f"{d['Rev']} => {revs[pn_index]}"
                     d['Rev'] = revs[pn_index]
                     rev_no_match.append(rev_from_to)
+                    eco_results_for_jabil[-1]['MST_REV'] = f'd{revs[pn_index]}'
+                    eco_results_for_jabil[-1]['MST_CHECK'] = 'dFAIL'
                 if sns[pn_index] != Serial_Number:
                     sn_from_to = f"{d['Serial_Number']} => {sns[pn_index]}"
                     d['Serial_Number'] = sns[pn_index]
@@ -246,11 +260,48 @@ class CreateJabilEcos:
                     changed[Part_Number] = {'sn': sn_from_to, 'rev': rev_from_to}
             except ValueError:
                 pn_no_matches.append(Part_Number)
+            # finally:
+                # print(f"eco_results_for_jabil: {eco_results_for_jabil}")
+                # from Tests.commFunctions import set_ecos_results
+                # for eco_result in eco_results_for_jabil:
+                #     for k,v in self.for_jabil_log_file:
+                #         print(f'key:{k},value:{v}')
+                #         if eco_result['MST_PN'] == k:
+                #             for item in eco_result.items():
+                #                 words = item.split('_')
+                #                 words[0] = v
+                #         else:
+                #             eco_results_for_jabil.pop(index)
+                # set_ecos_results(eco_results_for_jabil)
             if Children and len(Children):
                 for child in Children:
                     check_match(child)
 
         check_match(self.jabil_ecos_from_hisky_copy)
+
+        print(f"eco_results_for_jabil: {eco_results_for_jabil}")
+        from Tests.commFunctions import set_ecos_results
+        eco_results_for_jabil2 = []
+        for index, eco_result in enumerate(eco_results_for_jabil):
+            print(f'index:{index},eco_result:{eco_result}')
+            for k, v in self.for_jabil_log_file.items():
+                print(f'key:{k},value:{v}')
+                if eco_result['MST_PN'] == k:
+                    eco_result1={}
+                    for k1,v1 in eco_result.items():
+                        print(f'key1:{k1},value1:{v1}')
+                        words = k1.split('_')
+                        words[0] = v
+                        eco_result1['_'.join(words)] = v1
+                        # del eco_result[k1]
+                    eco_results_for_jabil2.append(eco_result1)
+                    # wanted_eco_item_indexes.append(index)
+        # for index, eco_result in enumerate(eco_results_for_jabil):
+        #     eco_results_for_jabil.pop(value)
+        # if not changed_item_indexes:
+        #     eco_results_for_jabil.pop(index)
+
+        set_ecos_results(eco_results_for_jabil2)
 
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd

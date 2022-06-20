@@ -278,6 +278,7 @@ class imuNgps(allInitDefinitions):
 
     def activate(self, id_general):
         # pdb.set_trace()
+        self.imuGpsStatus.set("Execution")
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
