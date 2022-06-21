@@ -165,7 +165,7 @@ if __name__ == "__main__":
     #     print(f"a is {a}")
     # for n in range(2):
     # my_mac.get_mac_from_db()
-    my_mac.add_mac()
+    # my_mac.add_mac()
     #     my_mac.save_spread_sheet()
     # print(my_mac.get_mac_from_db())
     print("Done.")

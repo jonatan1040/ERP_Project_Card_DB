@@ -1,3 +1,6 @@
+import pdb
+
+from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Tests.all_init import *
 import tkinter.messagebox
@@ -218,6 +221,15 @@ class firstPrep(allInitDefinitions):
                 print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
                 if self.stop_thread:
                     break
+
+    def get_temp_sens_temp(self):
+        pcs = PcSensor()
+        pcs.check_pc_sensor()
+        time.sleep(5)
+        pcs.close_temp()
+        self.ambTemp = pcs.read_temp()
+        # pcs.delete_file()
+        print(f"ambTemp is {self.ambTemp}")
 
     # def sendReboot(self):
     #
@@ -556,6 +568,18 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
 
+        # get temp sensor ambient temp
+        self.get_temp_sens_temp()
+        self.ws1.append(["ambient temp", "result"])
+        self.ws1.append(["", self.ambTemp[0]])
+
+        # db
+        ambient_temp_dict = {"_id": id_general, "average_ambient_temp": self.ambTemp[0], "ambient_temp": self.ambTemp[1]}
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[0]
+        mycol = self.mydb[col_name]
+        mycol.insert_one(ambient_temp_dict)
+
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
@@ -604,7 +628,7 @@ class firstPrep(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
-        kwargs = {"system_sn": get_serial_number(), "ambient": 25, "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
+        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
                   "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
         db3.change_mtd2_file(**kwargs)
 
