@@ -526,9 +526,8 @@ class all_tests():
             general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
-
-        # mac_obj = mac_management()
-        # pdb.set_trace()
+            mac_obj = mac_management()
+            pdb.set_trace()
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"final_test_result": general_result}}

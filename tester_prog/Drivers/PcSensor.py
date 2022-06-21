@@ -8,11 +8,11 @@ import csv
 class PcSensor:
     def __init__(self):
         self.temp = 0
-        self.myfile = 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TEMPerX/1.csv'
+        self.myfile = 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TEMPerX/TEMPerX/1.csv'
 
     def check_pc_sensor(self):
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
-            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer V26/TEMPer.exe")
+            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer/TEMPer.exe")
             time.sleep(5.5)
 
     def print_all_proccess(self):
@@ -71,9 +71,15 @@ class PcSensor:
             with open(self.myfile, 'r') as file:
                 reader = csv.reader(file)
                 for row in reader:
-                    all_rows.append(row)
-            return all_rows[-1][1][:5]
-        return None
+                    all_rows.append(row[1][:5])
+                all_rows.pop(0)
+        sum = 0
+        for temp in all_rows:
+            sum += float(temp)
+        avg_temp = sum/len(all_rows)
+        avg_temp = "%.2f" % avg_temp
+        #     return all_rows[-1][1][:5]
+        return [avg_temp,all_rows]
 
     def delete_file(self):
         if os.path.exists(self.myfile):
@@ -86,5 +92,5 @@ if __name__ == "__main__":
     time.sleep(10)
     pcs.close_temp()
     print(pcs.read_temp())
-    pcs.delete_file()
+    # pcs.delete_file()
     print("Done")
