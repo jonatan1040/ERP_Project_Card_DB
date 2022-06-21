@@ -482,7 +482,7 @@ class HiSkyTGui:
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, JabilEcos  # 42-44
+                     self.voltage_sweep.get(), hw_version, JabilEcos, self.isjabil.get()  # 42-45
                      ]
 
         if len(self.unitSnumber.get()) < 14:

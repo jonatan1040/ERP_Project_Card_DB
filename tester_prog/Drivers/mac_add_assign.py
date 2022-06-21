@@ -44,7 +44,7 @@ class mac_management(all_init.allInitDefinitions):
                     self.next_mac = rec['Mac_Address']
                     return rec['Mac_Address']
 
-        return None
+        return ''
 
     def checkIfSNExistinExcL(self, unitSNum):
         """checks inside the Excel file if the sn exist"""
