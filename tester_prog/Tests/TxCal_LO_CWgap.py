@@ -56,6 +56,7 @@ class TxCalib(allInitDefinitions):
 
     def activate(self, id_general):
         self.txCalibLbl.set("Execution")
+        self.txCalibLbl.config(bg="gold2")
 
         poly_and_enable_status(self.rcvD)
         dt = datetime.now().strftime('%d-%m-%Y')

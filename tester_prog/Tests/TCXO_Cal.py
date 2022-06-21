@@ -139,6 +139,8 @@ class tcxo_cal(allInitDefinitions):
 
     def activate(self, id_general):
         self.TcxoCalStatus.set("Execution")
+        self.TcxoCalStatus.config(bg="gold2")
+
         self.rcvD.send_receive_order()
         reset_tester_card()
         # import pdb

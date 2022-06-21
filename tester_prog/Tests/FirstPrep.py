@@ -418,6 +418,8 @@ class firstPrep(allInitDefinitions):
 
     def activate(self, fpArgs):
         self.firstPrepStatus.set("Execution")
+        self.firstPrepStatus.config(bg="gold2")
+
         print(f"fpArgs in firstprep is {fpArgs}")
         testType = fpArgs[1].get()
         testerName = fpArgs[2].get()
