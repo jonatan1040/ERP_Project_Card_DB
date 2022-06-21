@@ -288,6 +288,7 @@ class rx_gain_nf(allInitDefinitions):
 
     def activate(self, rx_w_pnt):
         self.RxGainNFStatus.set("Execution")
+        self.RxGainNFStatus.config(bg="gold2")
 
         ''' find noise figure and rx gain '''
 

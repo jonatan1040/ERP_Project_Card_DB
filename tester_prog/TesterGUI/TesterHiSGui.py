@@ -29,7 +29,7 @@ class HiSkyTGui:
         # self.win.geometry('500x500')
         self.win.title("Tester hiSky GUI")
         self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta",
-                       "misty rose", "salmom", "wheet1", "gray77", "pale green"]
+                       "misty rose", "salmom", "wheet1", "gray77", "pale green","gold2","orange2"]
         self.win.configure(background=self.colors[10])
         self.entryLen = 25
         self.myPrintText = tk.StringVar()
