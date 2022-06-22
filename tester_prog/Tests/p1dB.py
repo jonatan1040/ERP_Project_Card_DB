@@ -221,7 +221,7 @@ class p1db(allInitDefinitions):
 
     def activate(self, id_general):
         self.p1dbStat.set("Execution")
-        self.p1dbStat.config(bg="gold2")
+        self.p1dbLabel.config(bg="gold2")
 
         dt = datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])

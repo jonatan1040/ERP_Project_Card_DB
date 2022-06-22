@@ -139,7 +139,7 @@ class tcxo_cal(allInitDefinitions):
 
     def activate(self, id_general):
         self.TcxoCalStatus.set("Execution")
-        self.TcxoCalStatus.config(bg="gold2")
+        self.tcxocalLbl.config(bg="gold2")
 
         self.rcvD.send_receive_order()
         reset_tester_card()
@@ -148,6 +148,7 @@ class tcxo_cal(allInitDefinitions):
         # self.sdm.send_the_message("polygon_update_search", self.sdm.all_strck.polygozn_update_search)
         # time.sleep(2)
         # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
+        #print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
         poly_and_enable_status(self.rcvD)
         turn_search_mode() # 1Xd1
         # pdb.set_trace()
@@ -212,14 +213,26 @@ class tcxo_cal(allInitDefinitions):
             print('stop here')
             # pdb.set_trace()
 
+            ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
+            if ping_eth != -1:
+                round_ping_eth = round(ping_eth * 1000, 5)
+                print(f"round_ping_eth:{round_ping_eth}")
+            else:
+                print('can not ping')
             print(f"sa_results: {sa_results}")
             if sa_results[1] < -80:
+                reset_tester_card()
+                time.sleep(3)
+                self.rcvD.send_receive_order()
+                poly_and_enable_status(self.rcvD)
+                turn_search_mode()  # 1Xd1
+                # pdb.set_trace()
+                config_modem_tx()
                 print(f"smaller then 80")
                 pdb.set_trace()
-
-            #     self.config_uut()
-            #     time.sleep(0.5)
-            #     sa_results = self.get_sa_result()
+                self.config_uut()
+                time.sleep(0.5)
+                sa_results = self.get_sa_result()
 
 
             ref_lvl = sa_results[1] + 25

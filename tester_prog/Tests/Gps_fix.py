@@ -117,7 +117,7 @@ class gpsfix(allInitDefinitions):
     def activate(self, id_general):
         try:
             self.GpsfixStatus.set("Execution")
-            self.GpsfixStatus.config(bg="gold2")
+            self.gpsFixLabl.config(bg="gold2")
 
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
             poly_and_enable_status(self.rcvD)

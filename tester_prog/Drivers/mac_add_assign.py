@@ -82,7 +82,7 @@ class mac_management(all_init.allInitDefinitions):
         newvalues = {
             "$set":
                 {
-                    'SN': get_serial_number(),
+                    'SN': unitSNum,
                     'isTaken': 'TRUE'
                 }
         }
@@ -159,13 +159,14 @@ class mac_management(all_init.allInitDefinitions):
 
 if __name__ == "__main__":
     my_mac = mac_management()
-    # a = my_mac.checkIfSNExist(2420000003)
-    # print(a)
-    # if a == None:
-    #     print(f"a is {a}")
+    a = my_mac.checkIfSNExist('29500000000100')
+    print(a)
+    # print(type(a))
+    if a == '':
+        print(f"a is {a}")
     # for n in range(2):
     # my_mac.get_mac_from_db()
-    # my_mac.add_mac()
+    b = my_mac.add_mac()
     #     my_mac.save_spread_sheet()
-    # print(my_mac.get_mac_from_db())
+    print(f"b is {b}")
     print("Done.")
