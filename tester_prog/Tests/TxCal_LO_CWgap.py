@@ -55,7 +55,7 @@ class TxCalib(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
-        self.txCalibLbl.set("Execution")
+        self.TxCalStatus.set("Execution")
         self.txCalibLbl.config(bg="gold2")
 
         poly_and_enable_status(self.rcvD)

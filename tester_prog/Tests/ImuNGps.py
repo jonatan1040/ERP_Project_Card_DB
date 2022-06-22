@@ -279,7 +279,7 @@ class imuNgps(allInitDefinitions):
     def activate(self, id_general):
         # pdb.set_trace()
         self.imuGpsStatus.set("Execution")
-        self.imuGpsStatus.config(bg="gold2")
+        self.imuGpslbl.config(bg="gold2")
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)

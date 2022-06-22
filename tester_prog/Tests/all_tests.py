@@ -527,51 +527,56 @@ class all_tests():
             general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
-            from Tests.commFunctions import get_serial_number
-            mac_obj = mac_management()
-            mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
-            if mac_serial_exist == '' and isjabil:
-                mac_obj.add_mac()
 
-            # change params in mtd0 file
-            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-            from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
-            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            mtd_to_burn = "0"
-            extention_type = get_params_path()["paths"]["mtd0_extention"]
-            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"macaddr": mac_serial_exist}
-            db3.change_mtd0_file(**kwargs)
-
-            # burn mtd0 file to terminal
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            print('mtd0 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-
-            # change params in mtd2 file
-            mtd_to_burn = "2"
-            extention_type = get_params_path()["paths"]["mtd2_extention"]
-            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"mac_address": mac_serial_exist}
-            db3.change_mtd2_file(**kwargs)
-
-            # burn mtd2 file to terminal
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-
-            # reboot after mtd file burn
-            print(f"rebooting terminal after mtd0 and mtd1 burn")
-            im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-            turn_ps_on(0)
-            turn_ps_on()
-            time.sleep(18)
+            # # SAVING MAC ADDRESS TO DB AND TERMINAL
+            # from Tests.commFunctions import get_serial_number
+            # mac_obj = mac_management()
+            # mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+            # # pdb.set_trace()
+            # if mac_serial_exist == '' and isjabil == 1:
+            #     # pdb.set_trace()
+            #     mac_address = mac_obj.add_mac(get_serial_number())
+            #     # pdb.set_trace()
+            #
+            #     # change params in mtd0 file
+            #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+            #     from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
+            #     from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            #     mtd_to_burn = "0"
+            #     extention_type = get_params_path()["paths"]["mtd0_extention"]
+            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            #     kwargs = {"macaddr": mac_address}
+            #     db3.change_mtd0_file(**kwargs)
+            #
+            #     # burn mtd0 file to terminal
+            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     print('mtd0 was changed and burn to terminal')
+            #     im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+            #
+            #     # change params in mtd2 file
+            #     mtd_to_burn = "2"
+            #     extention_type = get_params_path()["paths"]["mtd2_extention"]
+            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            #     kwargs = {"mac_address": mac_address}
+            #     db3.change_mtd2_file(**kwargs)
+            #
+            #     # burn mtd2 file to terminal
+            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #
+            #     # reboot after mtd file burn
+            #     print(f"rebooting terminal after mtd0 and mtd1 burn")
+            #     im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+            #     turn_ps_on(0)
+            #     turn_ps_on()
+            #     time.sleep(18)
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"final_test_result": general_result}}

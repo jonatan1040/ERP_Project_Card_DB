@@ -1497,7 +1497,7 @@ class full_link(allInitDefinitions):
     #
     def activate_full_link(self):
         self.full_linkStatus.set("Execution")
-        self.full_linkStatus.config(bg="gold2")
+        self.fullLinkLabl.config(bg="gold2")
 
         self.mytestercard.turn_gps(0)
         time.sleep(2)

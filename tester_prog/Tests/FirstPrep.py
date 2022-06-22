@@ -228,7 +228,7 @@ class firstPrep(allInitDefinitions):
         time.sleep(5)
         pcs.close_temp()
         self.ambTemp = pcs.read_temp()
-        # pcs.delete_file()
+        pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
 
     # def sendReboot(self):
@@ -418,7 +418,7 @@ class firstPrep(allInitDefinitions):
 
     def activate(self, fpArgs):
         self.firstPrepStatus.set("Execution")
-        self.firstPrepStatus.config(bg="gold2")
+        self.firstPrepLabl.config(bg="gold2")
 
         print(f"fpArgs in firstprep is {fpArgs}")
         testType = fpArgs[1].get()
@@ -556,6 +556,18 @@ class firstPrep(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(ping_stat_dict)
 
+        # get temp sensor ambient temp
+        self.get_temp_sens_temp()
+        self.ws1.append(["ambient temp", "result"])
+        self.ws1.append(["", self.ambTemp[0]])
+
+        # db
+        ambient_temp_dict = {"_id": id_general, "average_ambient_temp": self.ambTemp[0], "ambient_temp": self.ambTemp[1]}
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[0]
+        mycol = self.mydb[col_name]
+        mycol.insert_one(ambient_temp_dict)
+
         # checking NMS sw version from terminal
         self.stop_thread = False
         print("checking SW version")
@@ -569,18 +581,6 @@ class firstPrep(allInitDefinitions):
         self.get_sw_version = False
         # t1.join()
         # t2.join()
-
-        # get temp sensor ambient temp
-        self.get_temp_sens_temp()
-        self.ws1.append(["ambient temp", "result"])
-        self.ws1.append(["", self.ambTemp[0]])
-
-        # db
-        ambient_temp_dict = {"_id": id_general, "average_ambient_temp": self.ambTemp[0], "ambient_temp": self.ambTemp[1]}
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[0]
-        mycol = self.mydb[col_name]
-        mycol.insert_one(ambient_temp_dict)
 
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
