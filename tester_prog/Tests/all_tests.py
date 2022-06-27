@@ -12,10 +12,11 @@ from Drivers.mac_add_assign import mac_management
 
 
 class all_tests():
-    def __init__(self, win):
+    def __init__(self, gui):
         from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk
         self.sw_terminal_version = 'no version found'
-        self.master = win
+        self.master = gui.win
+        self.gui = gui
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
         self.last_id_in_col = tk.IntVar()
@@ -641,8 +642,12 @@ class all_tests():
             shutil.copy(filepath, final_path)
             # filepath.unlink()
 
-        print("Test is Done.")
-        im.logger.log(logging.INFO, "Test is Done.")
+        print("All Tests are Done.")
+        im.logger.log(logging.INFO, "All Tests are Done.")
+        # threading.main_thread()
+        # from TesterGUI.TesterHiSGui import Tgui
+        # from TesterGUI.TesterHiSGui import Tgui
+        self.gui.stop_test_click()
 
 
 if __name__ == "__main__":

@@ -132,6 +132,9 @@ class Target:
         return False, None
 
     def recive_udp_rx(self):
+        import TesterGUI.init_gui as im
+        print(f"recive_udp_rx  self.ip_addr: {self.ip_addr} self.rx_port: {self.rx_port} self.tx_port: {self.tx_port} self.stream_port: {self.stream_port} self.target_state: {self.Target_state.OFF} self.conectivity_stat: {self.conectivity_stat}")
+        im.logger.log(logging.INFO, f"recive_udp_rx  self.ip_addr: {self.ip_addr} self.rx_port: {self.rx_port} self.tx_port: {self.tx_port} self.stream_port: {self.stream_port} self.target_state: {self.Target_state.OFF} self.conectivity_stat: {self.conectivity_stat}")
         ret = False
         data = None
         try:

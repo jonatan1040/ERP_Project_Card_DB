@@ -235,12 +235,13 @@ class imuNgps(allInitDefinitions):
                 1] + \
                     self.ang_range_x[0] + self.imu_error and self.imu_yaw_ang[1] + self.ang_range_x[2] - \
                     self.imu_error <= self.imu_yaw_ang[2] <= self.imu_yaw_ang[1] + self.ang_range_x[
-                2] + self.imu_error and self.imu_pitch_ang[1] - self.imu_error <= self.imu_pitch_ang[0] <= \
-                    self.imu_pitch_ang[1] + self.imu_error and self.imu_pitch_ang[1] - self.imu_error <= \
-                    self.imu_pitch_ang[2] <= self.imu_pitch_ang[1] + self.ang_range_x[2] + self.imu_error and \
-                    self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[0] <= self.imu_roll_ang[
-                1] + self.imu_error and self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[2] <= \
-                    self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error:
+                2] + self.imu_error:
+                #     and self.imu_pitch_ang[1] - self.imu_error <= self.imu_pitch_ang[0] <= \
+                #     self.imu_pitch_ang[1] + self.imu_error and self.imu_pitch_ang[1] - self.imu_error <= \
+                #     self.imu_pitch_ang[2] <= self.imu_pitch_ang[1] + self.ang_range_x[2] + self.imu_error and \
+                #     self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[0] <= self.imu_roll_ang[
+                # 1] + self.imu_error and self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[2] <= \
+                #     self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error:
                 print(f"imu yaw is working as excected")
                 self.status.append(f"imu yaw is working as expected")
                 self.imuGpsStatus.set("Pass")

@@ -107,7 +107,7 @@ class tcxo_cal(allInitDefinitions):
                 print(f"while result is None: result is {result}")
                 self.sa_test_index += 1
                 if self.sa_test_index >= 10:
-                    tkinter.messagebox(logging.ERROR, title="sa error",
+                    tkinter.messagebox.showwarning(title="sa error",
                                        message="reconnect spectrum and continue.")
                     self.sa_test_index = 0
                 result = self.get_sa_result()
@@ -117,7 +117,7 @@ class tcxo_cal(allInitDefinitions):
                 print(f"while result[1] == 0 or result[0] == 0: result is {result}")
                 self.sa_test_index += 1
                 if self.sa_test_index >= 10:
-                    tkinter.messagebox(logging.ERROR, title="sa error",
+                    tkinter.messagebox.showwarning(title="sa error",
                                        message="reconnect spectrum and continue.")
                     self.sa_test_index = 0
                 result = self.get_sa_result()
@@ -141,7 +141,13 @@ class tcxo_cal(allInitDefinitions):
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
 
-        self.rcvD.send_receive_order()
+        # self.rcvD.send_receive_order()
+        # time.sleep(0.5)
+        # self.rcvDH.send_receive_order()
+        # time.sleep(0.5)
+        # self.rcvDH.send_hub_receive_order()
+        # time.sleep(0.5)
+        # pdb.set_trace()
         reset_tester_card()
         # import pdb
         # pdb.set_trace()
@@ -221,18 +227,21 @@ class tcxo_cal(allInitDefinitions):
                 print('can not ping')
             print(f"sa_results: {sa_results}")
             if sa_results[1] < -80:
-                reset_tester_card()
-                time.sleep(3)
-                self.rcvD.send_receive_order()
-                poly_and_enable_status(self.rcvD)
-                turn_search_mode()  # 1Xd1
+                # reset_tester_card()
+                # time.sleep(3)
+                # self.rcvD.send_receive_order()
+                # poly_and_enable_status(self.rcvD)
+                # turn_search_mode()  # 1Xd1
+                # # pdb.set_trace()
+                # config_modem_tx()
+                # print(f"smaller then 80")
                 # pdb.set_trace()
-                config_modem_tx()
-                print(f"smaller then 80")
-                pdb.set_trace()
-                self.config_uut()
-                time.sleep(0.5)
-                sa_results = self.get_sa_result()
+                # self.config_uut()
+                # time.sleep(0.5)
+                # sa_results = self.get_sa_result()
+                tkinter.messagebox.showwarning(title="Automation Warning",
+                                               message="TCXO - sa result is under -80 please check system")
+                self.status.append('sa result is under -80')
 
 
             ref_lvl = sa_results[1] + 25

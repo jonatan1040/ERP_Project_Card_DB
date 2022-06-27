@@ -68,41 +68,41 @@ class full_link(allInitDefinitions):
         self.hub_rx = 3100
 
         # -------------------------db dictionaries-------------------------------------
-        self.full_link_DL_toTerminal_static = {
-            "location": get_params_path()['location'],
-            "SN": get_serial_number(),
-            "date": datetime.now(),
-            "test_id": self.id_general,
-            "target_EbNo": [],
-            "EbNo": [],
-            "Freq_Offset": [],
-            "sync": [],
-            "packets_total": [],
-            "crc": [],
-            "droped": [],
-            "HW_att": [],
-            "dig_Att": [],
-            "dig_Temp": [],
-            "Rf_Temp": []
-        }
-
-        self.full_link_UL_toHub_static = {
-            "location": get_params_path()['location'],
-            "SN": get_serial_number(),
-            "date": datetime.now(),
-            "test_id": self.id_general,
-            "target_EbNo": [],
-            "EbNo": [],
-            "Freq_Offset": [],
-            "sync": [1],
-            "packets_total": [],
-            "crc": [],
-            "droped": [],
-            "HW_att": [],
-            "dig_Att": [],
-            "dig_Temp": [],
-            "Rf_Temp": []
-        }
+        # self.full_link_DL_toTerminal_static = {
+        #     "location": get_params_path()['location'],
+        #     "SN": get_serial_number(),
+        #     "date": datetime.now(),
+        #     "test_id": self.id_general,
+        #     "target_EbNo": [],
+        #     "EbNo": [],
+        #     "Freq_Offset": [],
+        #     "sync": [],
+        #     "packets_total": [],
+        #     "crc": [],
+        #     "droped": [],
+        #     "HW_att": [],
+        #     "dig_Att": [],
+        #     "dig_Temp": [],
+        #     "Rf_Temp": []
+        # }
+        #
+        # self.full_link_UL_toHub_static = {
+        #     "location": get_params_path()['location'],
+        #     "SN": get_serial_number(),
+        #     "date": datetime.now(),
+        #     "test_id": self.id_general,
+        #     "target_EbNo": [],
+        #     "EbNo": [],
+        #     "Freq_Offset": [],
+        #     "sync": [1],
+        #     "packets_total": [],
+        #     "crc": [],
+        #     "droped": [],
+        #     "HW_att": [],
+        #     "dig_Att": [],
+        #     "dig_Temp": [],
+        #     "Rf_Temp": []
+        # }
 
         self.full_link_DL_toTerminal_dynamic = {
             "location": get_params_path()['location'],
@@ -110,7 +110,7 @@ class full_link(allInitDefinitions):
             "date": datetime.now(),
             "status": "null",
             "test_id": self.id_general,
-            "target_EbNo": [],
+            # "target_EbNo": [],
             "EbNo": [],
             "Freq_Offset": [],
             "sync": [],
@@ -118,11 +118,11 @@ class full_link(allInitDefinitions):
             "crc": [],
             "droped": [],
             "HW_att": [],
-            "dig_Att": [],
-            "dig_Temp": [],
-            "Rf_Temp": [],
-            "Rf_anoki_tx": [],
-            "Rf_anoki_rx": []
+            # "dig_Att": [],
+            # "dig_Temp": [],
+            # "Rf_Temp": [],
+            # "Rf_anoki_tx": [],
+            # "Rf_anoki_rx": []
         }
 
         self.full_link_UL_toHub_dynamic = {
@@ -131,36 +131,36 @@ class full_link(allInitDefinitions):
             "date": datetime.now(),
             "status": "null",
             "test_id": self.id_general,
-            "target_EbNo": [],
+            # "target_EbNo": [],
             "EbNo": [],
             "Freq_Offset": [],
             "sync": [],
             "packets_total": [],
             "crc": [],
             "droped": [],
-            "HW_att": [],
+            # "HW_att": [],
             "dig_Att": [],
-            "dig_Temp": [],
-            "Rf_Temp": [],
-            "Rf_anoki_tx": [],
-            "Rf_anoki_rx": []
+            # "dig_Temp": [],
+            # "Rf_Temp": [],
+            # "Rf_anoki_tx": [],
+            # "Rf_anoki_rx": []
         }
 
-        self.cross_poll_test_dict = {
-            "location": get_params_path()['location'],
-            "SN": get_serial_number(),
-            'date': datetime.now(),
-            "test_id": self.id_general,
-            "_id": self.id_general,
-            "Start_date": "16/03/2022 22:00:00 PM",
-            "freq_left_pol_GHz": [],
-            "results_left_pol_dbm": [],
-            "freq_right_pol_GHz": [],
-            "results_right_pol_dbm": [],
-            "delta_pwr": [],
-            "result": [],
-            "End_date": "16/3/2022 22:00:00 PM"
-        }
+        # self.cross_poll_test_dict = {
+        #     "location": get_params_path()['location'],
+        #     "SN": get_serial_number(),
+        #     'date': datetime.now(),
+        #     "test_id": self.id_general,
+        #     "_id": self.id_general,
+        #     "Start_date": "16/03/2022 22:00:00 PM",
+        #     "freq_left_pol_GHz": [],
+        #     "results_left_pol_dbm": [],
+        #     "freq_right_pol_GHz": [],
+        #     "results_right_pol_dbm": [],
+        #     "delta_pwr": [],
+        #     "result": [],
+        #     "End_date": "16/3/2022 22:00:00 PM"
+        # }
 
         # ---------------------------------------------------------------
         # ---------------- Variables of the link ------------------------
@@ -1656,12 +1656,12 @@ class full_link(allInitDefinitions):
 
             # -------------------------db-------------------------------------
             # self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(self.EbNo2Test)
-            self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.rcvD.all_strck.modemParamMsg['modemSnr']))
-            self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.rcvD.all_strck.modemParamMsg['modemEstFreq']))
-            self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.rcvD.all_strck.modemParamMsg["modemSync"]))
-            self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))
-            self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.crcT))
-            self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.dropedT))
+            self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.terminal_sync_data['modemSnr']))
+            self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.terminal_sync_data['rx_freq_offset']))
+            self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.terminal_sync_data['modemSync']))
+            self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.terminal_sync_data['totPacksT']))
+            self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.terminal_sync_data['crcT']))
+            self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.terminal_sync_data['dropedT']))
             self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
             # self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
             # self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
@@ -1669,13 +1669,7 @@ class full_link(allInitDefinitions):
             # self.full_link_DL_toTerminal_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
             # self.full_link_DL_toTerminal_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
-            im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
-            self.full_link_DL_toTerminal_dynamic["status"] = self.full_linkStatus.get()
 
-            col_name = self.collection_names[11]
-            mycol = self.mydb[col_name]
-            print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
-            mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
 
             #             # self.terminal_ebno_goto()
             #             self.ws9.append(["", "", "HUB Data"])
@@ -1791,12 +1785,7 @@ class full_link(allInitDefinitions):
             # self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
             # self.full_link_UL_toHub_dynamic["Rf_anoki_rx"].append(self.anoki_temp_rx)
 
-            im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
-            self.full_link_UL_toHub_dynamic["status"] = self.full_linkStatus.get()
 
-            col_name = self.collection_names[12]
-            mycol = self.mydb[col_name]
-            mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
         #
         #             self.hub_ebno_goto()
         #             # self.tolerance_limits()
@@ -1845,6 +1834,22 @@ class full_link(allInitDefinitions):
                 self.fullLinkLabl.config(bg="pale green")
                 self.ws9.append(["test status is:", "Pass"])
                 self.ws9.append(["", "Pass"])
+
+            im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
+            self.full_link_DL_toTerminal_dynamic["status"] = self.full_linkStatus.get()
+
+            col_name = self.collection_names[11]
+            mycol = self.mydb[col_name]
+            print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
+            mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
+
+            im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
+            self.full_link_UL_toHub_dynamic["status"] = self.full_linkStatus.get()
+
+            col_name = self.collection_names[12]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
+
 
             # if self.full_linkStatus.get() == 'Pass':
             #     mac_obj = mac_management()
