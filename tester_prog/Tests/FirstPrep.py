@@ -473,6 +473,8 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["", "pingEthStatus"])
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
+        else:
+            round_ping_eth = ping_eth
         self.ws1.append(["", round_ping_eth, "msec"])
 
         # changing mtd0 file
@@ -534,13 +536,14 @@ class firstPrep(allInitDefinitions):
         checkWifi()
         print("Terminal wifi network connected")
         im.logger.log(logging.INFO, "Terminal wifi network connected")
-        round_ping = -1
         round_ping_eth = -1
-        ping = CheckPingAllAngles(get_params_path()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+        ping_wifi = CheckPingAllAngles(get_params_path()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
-        if ping != -1:
-            round_ping = round(ping * 1000, 5)
-        self.ws1.append(["", round_ping, "msec"])
+        if ping_wifi != -1:
+            round_ping_wifi = round(ping_wifi * 1000, 5)
+        else:
+            round_ping_wifi = ping_wifi
+        self.ws1.append(["", round_ping_wifi, "msec"])
 
         # save ping to db
         ping_stat_dict = {
@@ -548,8 +551,8 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             'date': datetime.now(),
             "_id": id_general,
-            "pingStatus_msec": round_ping,
-            "pingEthStatus_msec": round_ping_eth
+            "pingStatus_msec": round_ping_eth,
+            "pingEthStatus_msec": round_ping_wifi
         }
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[6]
@@ -562,7 +565,13 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["", self.ambTemp[0]])
 
         # db
-        ambient_temp_dict = {"_id": id_general, "average_ambient_temp": self.ambTemp[0], "ambient_temp": self.ambTemp[1]}
+        ambient_temp_dict = {"_id": id_general,
+                             "location": get_params_path()['location'],
+                             "date": datetime.now(),
+                             "SN": get_serial_number(),
+                             "average_ambient_temp": self.ambTemp[0],
+                             "ambient_temp": self.ambTemp[1]
+                             }
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[0]
         mycol = self.mydb[col_name]
@@ -592,12 +601,14 @@ class firstPrep(allInitDefinitions):
             swu_init = MongoConn()
             swu_init.upload_terminal_version_file_to_mongo()
             swu_init.download_terminal_version_file_to_mongo()
+            pdb.set_trace()
             burn_sw_version()
             # checking NMS sw version from terminal
             self.stop_thread = False
             print("checking SW version")
             im.logger.log(logging.INFO, "checking SW version")
             self.get_sw_version = True
+            # pdb.set_trace()
             t3 = threading.Thread(target=self.rcv_the_packets)
             t3.start()
             t4 = threading.Thread(target=self.send_packets)
@@ -682,6 +693,7 @@ class firstPrep(allInitDefinitions):
         pic_read_dict = {
             "location": get_params_path()['location'],
             "date": datetime.now(),
+            "SN": get_serial_number(),
             "_id": id_general,
             "version_sw": self.unitVer_Adr0,
             "version_hw": self.stOdy_Adr1

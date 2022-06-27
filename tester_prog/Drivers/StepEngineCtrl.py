@@ -40,7 +40,7 @@ class MyStepEngine():
             self.ser = serial.Serial(get_params_path()['com_ports']['step_engine'], baudrate=115200, timeout=None)
         except:
             print("turn engine ON... and press yes")
-            ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
+            # ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
             if ans :
                 self.reconnect()
             else:

@@ -16,7 +16,7 @@ class ReceiveData:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
-        # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 100)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 25)
         self.sock.settimeout(10)
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
@@ -29,6 +29,7 @@ class ReceiveData:
         self.parameters = get_params_path()
         self.udp_host = '192.168.1.5'  # Host IP
         self.udp_port = 8889  # specified port to connect
+        self.connected = True
 
     def bind_all(self):
         try:
@@ -36,6 +37,25 @@ class ReceiveData:
         except OSError:
             tkinter.messagebox.showwarning(title="Automation", message="turn off Gui and press OK...")
             self.bind_all()
+
+    # def reconnect(self):
+    #     self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #     # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
+    #     self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
+    #     self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 25)
+    #     self.sock.settimeout(10)
+    #     self.all_strck = icd_strucks()
+    #     self.strFormats = self.all_strck.strFormats
+    #     self.packet_size = 1500
+    #     self.host = ''
+    #     self.port = 10088
+    #     self.bind_all()
+    #     self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
+    #     self.Buf = self.myDatB.build_data_buffer()
+    #     self.parameters = get_params_path()
+    #     self.udp_host = '192.168.1.5'  # Host IP
+    #     self.udp_port = 8889  # specified port to connect
+    #     self.connected = True
 
     def send_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import checkWifi
@@ -48,8 +68,20 @@ class ReceiveData:
         except:
             # checkWifi()
             self.send_receive_order()
+        # except socket.error:
+        #     self.connected = False
+        #     clientSocket = socket.socket()
+        #     print("connection lost... reconnecting")
+        #     while not self.connected:
+        #         # attempt to reconnect, otherwise sleep for 2 seconds
+        #         try:
+        #             clientSocket.connect((self.host, self.port))
+        #             self.connected = True
+        #             print("re-connection successful")
+        #         except socket.error:
+        #             time.sleep(2)
 
-    # def send_get_version(self, demandOpcodeNum=0x3d):
+                    # def send_get_version(self, demandOpcodeNum=0x3d):
     #     self.myDatB = DataBufBuilder("get_ver_status", self.all_strck.get_ver_status)
     #     self.all_strck.get_ver_status["get_ver_status"] = demandOpcodeNum
     #     self.Buf = self.myDatB.build_data_buffer()
@@ -175,6 +207,7 @@ class ReceiveData:
             logging.info(f"inputThroughputMsg length is {len(self.data)}")
 
         elif self.data[0] == 61:
+            print(f"self.data[0] 61: {self.data[0]}")
             logging.info(f"software_version length is {len(self.data)}")
             x = self.data.decode()
             print(f"software_version:{x}")

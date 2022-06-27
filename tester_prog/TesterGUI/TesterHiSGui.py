@@ -408,8 +408,14 @@ class HiSkyTGui:
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
-            set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic
+            set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic,turn_ps_on
         set_serial_number(self.unitSnumber.get())
+
+        print(f"rebooting terminal on first use")
+        im.logger.log(logging.INFO, "rebooting terminal on first use")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
 
         # ecos check
         JabilEcos = ''
@@ -489,7 +495,7 @@ class HiSkyTGui:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
 
-        self.my_all_test = all_tests(self.win)
+        self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,
                                      daemon=True)
@@ -498,19 +504,45 @@ class HiSkyTGui:
         # self.start_test.state(["!disabled"])  # Enable the button.
 
     def stop_test_click(self):
+        # im.logger.log(logging.INFO, "Stopping the test (if asked - press a key)")
         print("stoping the test (if asked - press a key)")
-        im.logger.log(logging.INFO, "Stopping the test (if asked - press a key)")
 
+        def close():
+            self.win.destroy()
+
+        # root window title and dimension
+        # self.win.title("When you press a button the message will pop up")
+        # self.win.geometry('500x300')
+
+        # Create a messagebox showinfo
+
+        # def onClick():
+        tkinter.messagebox.showinfo(title="finish test message.", message="all test runs finished")
+
+        # Create a Button
+        # button = ttk.Button(self.win, text="Click Me", command=onClick, width=10)
+
+        # Set the position of button on the top of window.
+        # button.pack(side='bottom')
+        # self.win.mainloop()
         # thread that checks if stoping the test was pressed
-        self.sTT.kill()
-        self.sTT.join()
-        if not self.sTT.is_alive():
-            print('thread killed')
-            im.logger.log(logging.INFO, "thread killed")
-            self._quit()
-        else:
-            print('Tread is alive')
-            im.logger.log(logging.INFO, "Tread is alive")
+        # pdb.set_trace()
+        # self.sTT.kill()
+        # self.sTT.join()
+        # self.win.quit()
+        self.win.destroy()
+        # sys.exit()
+        # while self.sTT.is_alive():
+        #     print('Tread is alive')
+        # self._quit()
+
+        # if not self.sTT.is_alive():
+        #     print('thread killed')
+        #     im.logger.log(logging.INFO, "thread killed")
+        #     self._quit()
+        # else:
+        #     print('Tread is alive')
+        #     im.logger.log(logging.INFO, "Tread is alive")
 
     def _quit(self):
         self.win.quit()
@@ -518,25 +550,6 @@ class HiSkyTGui:
         exit()
 
 
-def stop_failed_test(self):
-    print("stoping the test (if asked - press a key)")
-    im.logger.log(logging.INFO, "Stopping the test (if asked - press a key)")
-
-    # thread that checks if stoping the test was pressed
-    self.sTT.kill()
-    self.sTT.join()
-    if not self.sTT.is_alive():
-        print('thread killed')
-        im.logger.log(logging.INFO, "thread killed")
-        self.quit_test()
-    else:
-        print('Tread is alive')
-        im.logger.log(logging.INFO, "Tread is alive")
-
-
-def quit_test(self):
-    self.win.quit()
-    exit()
 
 # ======================
 # Start GUI
@@ -553,3 +566,4 @@ Tgui = HiSkyTGui()
 
 # use instance variable to call mainloop via win
 Tgui.win.mainloop()
+
