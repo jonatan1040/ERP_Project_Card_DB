@@ -46,12 +46,12 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data('192.168.1.35')  # get_params_path()["ips"]["hub_ip"]
+    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])  # get_params_path()["ips"]["hub_ip"]
 
 
 def set_sm():
     global sm
-    sm = Send_Data()
+    sm = Send_Data(get_params_path()["ips"]["hub_ip"])
 
 
 # sdm = Send_The_Data()  # get_params_path()["ips"]["unit_ip"]
