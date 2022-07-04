@@ -141,6 +141,12 @@ class tcxo_cal(allInitDefinitions):
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
 
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+
+        # pdb.set_trace()
+        self.rcvD.send_receive_order()
         # self.rcvD.send_receive_order()
         # time.sleep(0.5)
         # self.rcvDH.send_receive_order()
@@ -323,6 +329,7 @@ class tcxo_cal(allInitDefinitions):
                 self.ws3.append(["", "Fail"])
                 self.ws3.append(["", "The status is:"])
                 self.ws3.append(self.status)
+                set_has_test_failed(True)
             else:
                 self.TcxoCalStatus.set("Pass")
                 self.tcxocalLbl.config(bg="pale green")

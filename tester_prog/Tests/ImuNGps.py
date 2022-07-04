@@ -375,6 +375,7 @@ class imuNgps(allInitDefinitions):
                 self.imuGpslbl.config(bg="tomato")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Fail"])
+                set_has_test_failed(True)
 
             self.ws2.append(["time", datetime.now()])
             im.logger.log(logging.INFO, "Done imu and gps test ! ")

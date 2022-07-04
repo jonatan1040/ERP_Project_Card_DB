@@ -8,7 +8,7 @@ import tkinter.messagebox
 import json
 import pathlib
 
-from Drivers.mac_add_assign import mac_management
+# from Drivers.mac_add_assign import mac_management
 
 
 class all_tests():
@@ -23,9 +23,9 @@ class all_tests():
 
         MONGO_DB_PASSWORD = "MG841752!"
 
-        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
         myclient = pymongo.MongoClient(con_str)
-        self.mydb = myclient.testDB
+        self.mydb = myclient.jabil_tester1
         col_name = "general_tester_data"
         self.mycol = self.mydb[col_name]
         self.tester_params_path = ''
@@ -86,13 +86,13 @@ class all_tests():
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        from Tests.commFunctions import turn_search_mode
+        from Tests.commFunctions import turn_search_mode,get_has_test_failed
         turn_search_mode()  # turning search off
-        if EirpTx:
+        if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
-        if p1dB:
+        if p1dB and not get_has_test_failed():
             self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
-        if TxCal:
+        if TxCal and not get_has_test_failed():
             self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
 
     # ==============================
@@ -161,6 +161,7 @@ class all_tests():
         # print(self.mycol)
         # x = self.mycol.find_one()
         # print(x)
+        from Tests.commFunctions import get_params_path,get_serial_number
         self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         # print(self.last_id_in_col.get())
         unitAntType = ""  # 1 is static 2 is dynamic
@@ -171,6 +172,9 @@ class all_tests():
 
         general_data_diction = {
             "_id": self.last_id_in_col.get(),
+            "location": get_params_path()['location'],
+            "SN": get_serial_number(),
+            "date": datetime.now(),
             "Tester_name": testerName,
             "Test_Date_start": datetime.now(),
             "Test_Date_end": "",
@@ -186,7 +190,7 @@ class all_tests():
                 '$eq': datetime(2021, 12, 20, 13, 13, 7, tzinfo=timezone.utc)
             }
         }
-        result = self.mycol['testDB']['general_tester_data'].find(
+        result = self.mycol['jabil_tester']['general_tester_data'].find(
             filter=filter
         )
         self.mycol.insert_one(general_data_diction)
@@ -336,23 +340,23 @@ class all_tests():
         # turn_ps_on()
         # time.sleep(18)
 
-        from Tests.commFunctions import PicVresionError, LowpwrCurr
+        from Tests.commFunctions import PicVresionError, LowpwrCurr, get_has_test_failed
         try:
             if firstprep:
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col.get(), firstPrepLbl, hw_version)
-            if imuGps:
+            if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
-            if TcxoCal:
+            if TcxoCal and not get_has_test_failed():
                 self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
             self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
                             p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
             self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
-            if gps_fix_test:
+            if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
-            if voltage_sweep:
+            if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
-            if full_link:
+            if full_link and not get_has_test_failed():
                 self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not full_link:
@@ -529,55 +533,63 @@ class all_tests():
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
 
-            # # SAVING MAC ADDRESS TO DB AND TERMINAL
-            # from Tests.commFunctions import get_serial_number
-            # mac_obj = mac_management()
-            # mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
-            # # pdb.set_trace()
-            # if mac_serial_exist == '' and isjabil == 1:
-            #     # pdb.set_trace()
-            #     mac_address = mac_obj.add_mac(get_serial_number())
-            #     # pdb.set_trace()
-            #
-            #     # change params in mtd0 file
-            #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-            #     from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
-            #     from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            #     mtd_to_burn = "0"
-            #     extention_type = get_params_path()["paths"]["mtd0_extention"]
-            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            #     kwargs = {"macaddr": mac_address}
-            #     db3.change_mtd0_file(**kwargs)
-            #
-            #     # burn mtd0 file to terminal
-            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            #     print('mtd0 was changed and burn to terminal')
-            #     im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-            #
-            #     # change params in mtd2 file
-            #     mtd_to_burn = "2"
-            #     extention_type = get_params_path()["paths"]["mtd2_extention"]
-            #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            #     kwargs = {"mac_address": mac_address}
-            #     db3.change_mtd2_file(**kwargs)
-            #
-            #     # burn mtd2 file to terminal
-            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            #
-            #     # reboot after mtd file burn
-            #     print(f"rebooting terminal after mtd0 and mtd1 burn")
-            #     im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-            #     turn_ps_on(0)
-            #     turn_ps_on()
-            #     time.sleep(18)
+            # SAVING MAC ADDRESS TO DB AND TERMINAL
+            from Tests.commFunctions import get_serial_number
+            from Drivers.mac_add_assign import mac_management
+            mac_obj = mac_management()
+            mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+            # pdb.set_trace()
+            print(f"mac_serial_exist:{mac_serial_exist}")
+            print(f"isjabil:{isjabil}")
+            print(f"tests_passed:{tests_passed}")
+            print(f"len(tests_passed):{len(tests_passed)}")
+            if mac_serial_exist == '' and isjabil == 0: #and isjabil == 1 and len(tests_passed) == 8:
+                # pdb.set_trace()
+                mac_address = mac_obj.add_mac(get_serial_number())
+                # pdb.set_trace()
+
+                # change params in mtd0 file
+                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+                from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                mtd_to_burn = "0"
+                extention_type = get_params_path()["paths"]["mtd0_extention"]
+                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+                kwargs = {"macaddr": mac_address}
+                db3.change_mtd0_file(**kwargs)
+
+                # burn mtd0 file to terminal
+                file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                print('mtd0 was changed and burn to terminal')
+                im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
+                # change params in mtd2 file
+                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+                from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                mtd_to_burn = "2"
+                extention_type = get_params_path()["paths"]["mtd2_extention"]
+                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+                kwargs = {"mac_address": mac_address}
+                db3.change_mtd2_file(**kwargs)
+
+                # burn mtd2 file to terminal
+                file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+
+                # reboot after mtd file burn
+                print(f"rebooting terminal after mtd0 and mtd1 burn")
+                im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+                turn_ps_on(0)
+                turn_ps_on()
+                time.sleep(18)
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"final_test_result": general_result}}
@@ -647,7 +659,9 @@ class all_tests():
         # threading.main_thread()
         # from TesterGUI.TesterHiSGui import Tgui
         # from TesterGUI.TesterHiSGui import Tgui
-        self.gui.stop_test_click()
+        from Tests.commFunctions import turn_ps_on
+        turn_ps_on(0)
+        self.gui.stop_test_click(tests_failed,tests_passed,the_title='Test runs finished',the_message='All tests runs finished,thanks')
 
 
 if __name__ == "__main__":
@@ -657,9 +671,9 @@ if __name__ == "__main__":
 
     con_str = \
         f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}' \
-        f'@cluster0.nfwjm.mongodb.net/testDB?retryWrites=true&w=majority'
+        f'@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority'
     myclient = pymongo.MongoClient(con_str)
-    mydb = myclient.testDB
+    mydb = myclient.jabil_tester1
     print(mydb)
     # col_name = "articles"
     col_name = "general_tester_data"

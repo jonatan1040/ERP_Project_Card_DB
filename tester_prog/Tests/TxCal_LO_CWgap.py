@@ -256,6 +256,7 @@ class TxCalib(allInitDefinitions):
                 # db
                 tcxo_cal_dict["status"] = "Fail"
                 tcxo_cal_dict["details"] = self.status
+                set_has_test_failed(True)
 
 
             self.ws6.append(["end time", datetime.now()])

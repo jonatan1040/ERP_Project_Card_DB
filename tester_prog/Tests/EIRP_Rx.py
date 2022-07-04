@@ -342,6 +342,7 @@ class eirp_rx(allInitDefinitions):
                 self.ws7.append(["", "Fail"])
                 self.ws7.append(["", "The status is:"])
                 self.ws7.append(self.status)
+                set_has_test_failed(True)
             else:
                 self.ws7.append(["", "Pass"])
             self.ws7.append(["end the test time", datetime.now()])

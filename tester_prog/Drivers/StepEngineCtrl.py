@@ -40,7 +40,7 @@ class MyStepEngine():
             self.ser = serial.Serial(get_params_path()['com_ports']['step_engine'], baudrate=115200, timeout=None)
         except:
             print("turn engine ON... and press yes")
-            # ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry")
             if ans :
                 self.reconnect()
             else:
@@ -257,7 +257,7 @@ def main():
     my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
     my_eng.check_communication()
     # my_eng.set_speed("0")
-    my_eng.rotate_absolute("0")
+    my_eng.rotate_absolute("20")
     time.sleep(1)
     # my_eng.rotate_absolute("50")
     # my_eng.change_engine_type()

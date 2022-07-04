@@ -128,7 +128,6 @@ class gpsfix(allInitDefinitions):
             # time.sleep(55)  # unit is waking up...
             # checkWifi()
             # time.sleep(15)  # for the reading from UUT to refresh
-
             self.mytestercard.turn_gps()
             start_time = datetime.now()
             print(start_time)
@@ -186,7 +185,7 @@ class gpsfix(allInitDefinitions):
                 self.ws2.append(["", "test status is Fail:"])
                 self.ws2.append(self.status)
                 gps_status_dict["final_result"] = "Fail"
-
+                set_has_test_failed(True)
             else:
                 self.GpsfixStatus.set("Pass")
                 self.gpsFixLabl.config(bg="pale green")

@@ -7,12 +7,15 @@ import csv
 
 class PcSensor:
     def __init__(self):
+        from Tests.commFunctions import get_params_path
+        print(f"get_params_path()['paths']['pcsensor_result_file']: {get_params_path()['paths']['pcsensor_result_file']}")
         self.temp = 0
-        self.myfile = 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TEMPerX/TEMPerX/1.csv'
+        self.myfile = get_params_path()['paths']['pcsensor_result_file']
 
     def check_pc_sensor(self):
+        from Tests.commFunctions import get_params_path
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
-            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer/TEMPer.exe")
+            os.startfile(get_params_path()['paths']['pcsensor_run_file_location'])
             time.sleep(5.5)
 
     def print_all_proccess(self):

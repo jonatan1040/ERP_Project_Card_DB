@@ -411,13 +411,7 @@ class HiSkyTGui:
             set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic,turn_ps_on
         set_serial_number(self.unitSnumber.get())
 
-        print(f"rebooting terminal on first use")
-        im.logger.log(logging.INFO, "rebooting terminal on first use")
-        turn_ps_on(0)
-        turn_ps_on()
-        time.sleep(18)
-
-        # ecos check
+        # get params from db
         JabilEcos = ''
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
@@ -431,6 +425,9 @@ class HiSkyTGui:
             # get the params file from db
             set_params_file()
             set_params_path(self.testerName.get().lower())
+
+        turn_ps_on()
+        time.sleep(18)
 
         product_type = get_product_type()
         hw_version = get_hw_version()
@@ -467,6 +464,7 @@ class HiSkyTGui:
         time.sleep(18)
 
         # pdb.set_trace()
+        # ecos check
         if self.isjabil.get():
             from ecos.create_and_compare_ecos import CreateJabilEcos
             from Tests.commFunctions import get_ecos_results
@@ -503,51 +501,32 @@ class HiSkyTGui:
 
         # self.start_test.state(["!disabled"])  # Enable the button.
 
-    def stop_test_click(self):
-        # im.logger.log(logging.INFO, "Stopping the test (if asked - press a key)")
-        print("stoping the test (if asked - press a key)")
+    def stop_test_click(self,tests_failed=[],tests_passed=[],the_title='Warning message',the_message='Stop button was pressed - stop and close test runs'):
+        im.logger.log(logging.INFO, the_message)
+        print(the_message)
+        if len(tests_failed)>0:
+            the_message += '\nfailed tests:\n'
+            for test in tests_failed:
+                the_message += test + '\n'
+            the_message += '\npassed tests:\n'
+            for test in tests_passed:
+                the_message += test + '\n'
+            tkinter.messagebox.showinfo(title=the_title, message=the_message)
+        else:
+            the_message += '\npassed tests:\n'
+            for test in tests_passed:
+                the_message += test + '\n'
+            tkinter.messagebox.showinfo(title=the_title, message=the_message)
 
-        def close():
-            self.win.destroy()
-
-        # root window title and dimension
-        # self.win.title("When you press a button the message will pop up")
-        # self.win.geometry('500x300')
-
-        # Create a messagebox showinfo
-
-        # def onClick():
-        tkinter.messagebox.showinfo(title="finish test message.", message="all test runs finished")
-
-        # Create a Button
-        # button = ttk.Button(self.win, text="Click Me", command=onClick, width=10)
-
-        # Set the position of button on the top of window.
-        # button.pack(side='bottom')
-        # self.win.mainloop()
-        # thread that checks if stoping the test was pressed
-        # pdb.set_trace()
-        # self.sTT.kill()
-        # self.sTT.join()
-        # self.win.quit()
+        # is_test_stoped = tkinter.messagebox.askyesno(title='Restart GUI', message='Do you want to restart GUI?')
+        # print(f"is_test_stoped:{is_test_stoped}")
+        # if is_test_stoped:
         self.win.destroy()
-        # sys.exit()
-        # while self.sTT.is_alive():
-        #     print('Tread is alive')
-        # self._quit()
-
-        # if not self.sTT.is_alive():
-        #     print('thread killed')
-        #     im.logger.log(logging.INFO, "thread killed")
-        #     self._quit()
+            # tgui = HiSkyTGui()
+            # tgui.win.mainloop()
         # else:
-        #     print('Tread is alive')
-        #     im.logger.log(logging.INFO, "Tread is alive")
+        #     self.win.destroy()
 
-    def _quit(self):
-        self.win.quit()
-        self.win.destroy()
-        exit()
 
 
 
@@ -562,8 +541,9 @@ BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
 # print(f"this is BASE DIR:{BASE_DIR}")
 # print(f"this is BASE DIR2:{pathlib.Path(BASE_DIR)}")
 # create an instance of the class
-Tgui = HiSkyTGui()
+if __name__ == '__main__':
+    Tgui = HiSkyTGui()
 
-# use instance variable to call mainloop via win
-Tgui.win.mainloop()
+    # use instance variable to call mainloop via win
+    Tgui.win.mainloop()
 
