@@ -23,7 +23,7 @@ class MongoConn_mtd:
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_download"])
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
             self.myclient = pymongo.MongoClient(self.con_str)
             self.col_name = self.file_name
             self.mydb = self.myclient[self.col_name]
@@ -90,10 +90,10 @@ class MongoConn_mtd:
             print(f"hiskyid in mtd0 file was changed to: {hiskyid}")
             im.logger.log(logging.INFO, f"hiskyid in mtd0 file was changed to: {hiskyid}")
         if macaddr is not None:
-            old_tag = getattr(soup, macaddr)
-            new_tag = soup.new_tag(macaddr)
-            terminal_new_mac = self.my_mac.add_mac()
-            new_tag.string = terminal_new_mac
+            old_tag = getattr(soup, 'macaddr')
+            new_tag = soup.new_tag('macaddr')
+            # terminal_new_mac = self.my_mac.add_mac()
+            new_tag.string = int(macaddr)
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))

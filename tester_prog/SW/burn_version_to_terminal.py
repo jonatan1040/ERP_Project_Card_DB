@@ -15,7 +15,7 @@ class MongoConn:
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_download"])
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
             self.myclient = pymongo.MongoClient(self.con_str)
             self.col_name = self.file_name
             self.mydb = self.myclient[self.col_name]

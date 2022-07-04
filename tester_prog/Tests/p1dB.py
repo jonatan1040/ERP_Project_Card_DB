@@ -408,6 +408,7 @@ class p1db(allInitDefinitions):
                     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
                     self.p1dbStat.set("Fail")
                     self.p1dbLabel.config(bg="tomato")
+                    set_has_test_failed(True)
                 else:
                     self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
                     self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 45 dBm")

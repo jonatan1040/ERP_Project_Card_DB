@@ -65,7 +65,7 @@ class allInitDefinitions():
     pltC = pltAchart()
     # db
     myclient = pymongo.MongoClient(
-        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB?retryWrites=true&w=majority')
+        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
 
     # try:
         # The ismaster command is cheap and does not require auth.
@@ -76,7 +76,7 @@ class allInitDefinitions():
     #     tk.messagebox.showwarning(title="DB Error", message="MongoDB - Server not available. check LAN and start again.")
     #     exit(-1)
 
-    mydb = myclient["testDB"]
+    mydb = myclient["jabil_tester1"]
 
     # any change in this collection must come in the end
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data", # 0-2

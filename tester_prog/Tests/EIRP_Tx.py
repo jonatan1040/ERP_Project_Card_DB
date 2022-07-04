@@ -583,6 +583,7 @@ class eirp_tx(allInitDefinitions):
                 self.ws4.append(["", "Fail"])
                 self.ws4.append(["", "The status is:"])
                 self.ws4.append(self.status)
+                set_has_test_failed(True)
             else:
                 self.eirptxStatus.set("Pass")
                 self.eirptxLbl.config(bg="pale green")

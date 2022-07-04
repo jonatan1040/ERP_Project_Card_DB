@@ -82,6 +82,16 @@ params_file_paths = dict()
 base_dir = ''
 working_point = []
 eco_results = []
+has_test_failed = False
+
+
+def set_has_test_failed(test_failed):
+    global has_test_failed
+    has_test_failed = test_failed
+
+
+def get_has_test_failed():
+    return has_test_failed
 
 
 def set_ecos_results(ecos_results_obj):
@@ -153,9 +163,9 @@ def set_params_file():
     print("getting system parameters file from DB")
     im.logger.log(logging.INFO, "getting system parameters file from DB")
     MONGO_DB_PASSWORD = "MG841752!"
-    con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/testDB'
+    con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
     myclient = pymongo.MongoClient(con_str)
-    mydb = myclient.testDB
+    mydb = myclient.jabil_tester1
     col_name = "system_parameters"
     try:
         collection = mydb[col_name]

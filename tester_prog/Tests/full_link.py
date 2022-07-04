@@ -201,7 +201,7 @@ class full_link(allInitDefinitions):
 
         pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
-            tkinter.messagebox.showwarning(title="Aotumation", message="check HUB wifi and press ENTER...")
+            tkinter.messagebox.showwarning(title="Aotumation", message="check HUB connection and press ENTER...")
             pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
             time.sleep(0.5)
 
@@ -753,7 +753,7 @@ class full_link(allInitDefinitions):
                 # self.rcvDH.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
                 while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvDH.all_strck.modemParamMsg[
-                    "modemSnr"] and times < 6:
+                    "modemSnr"]: #and times < 6:
                     times += 1
                     print(
                         f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -1829,6 +1829,7 @@ class full_link(allInitDefinitions):
                 self.fullLinkLabl.config(bg="tomato")
                 self.ws9.append(["status:", "Fail"])
                 self.ws9.append(self.status)
+                set_has_test_failed(True)
             else:
                 self.full_linkStatus.set("Pass")
                 self.fullLinkLabl.config(bg="pale green")

@@ -94,7 +94,7 @@ class TestCard:
     def __init__(self):
         from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial('COM5', 9600, timeout=1) #get_params_path()['com_ports']['hub_test_card']
+            self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_path()['com_ports']['hub_test_card']
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:
@@ -304,6 +304,7 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
+    testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
     # testCard.turn_on_amp_to_sa()
@@ -314,11 +315,11 @@ if __name__ == '__main__':
 
     # for downlink
     ########################################################################################
-    testCard.set_upConverterATT1(0)
-    time.sleep(0.5)
-    testCard.set_upConverterATT2(0)
-    time.sleep(0.5)
-    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    #testCard.set_upConverterATT1(0)
+    #time.sleep(0.5)
+    #testCard.set_upConverterATT2(0)
+    #time.sleep(0.5)
+    #testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     #########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter
@@ -330,7 +331,7 @@ if __name__ == '__main__':
     # testCard.set_upConverterATT1(30)
     # time.sleep(0.5)
     # testCard.set_upConverterATT2(5)
-    # testCard.turn_gps()
+
 
     # print(testCard.read_tmp101())
     print("Done !")

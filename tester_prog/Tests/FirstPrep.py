@@ -20,7 +20,7 @@ class firstPrep(allInitDefinitions):
         self.TempTest = False
         self.unitVer_Adr0 = 1
         self.stOdy_Adr1 = 1
-        self.sw_version = 0
+        self.sw_version = ''
         self.get_pic_regs = False
         self.get_sw_version = False
         self.paInVolt_Adr2 = 0
@@ -210,6 +210,10 @@ class firstPrep(allInitDefinitions):
                 time.sleep(time_to_wait)
                 antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
                 antPwrCtrl()
+                time.sleep(time_to_wait)
+                self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.MAX2112RegMsg["addr"] = 0
+                self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
                 time.sleep(time_to_wait)
                 if self.stop_thread:
                     break
@@ -591,6 +595,8 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
 
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
+
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
@@ -618,6 +624,9 @@ class firstPrep(allInitDefinitions):
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
 
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']1:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
+
+
         # getting pic regs 0,1
         self.stop_thread = False
         print("waiting for getting PICregs")
@@ -632,6 +641,8 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
         self.stop_thread = True
+
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']2:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
@@ -748,6 +759,8 @@ class firstPrep(allInitDefinitions):
             turn_ps_on(0)
             tkinter.messagebox.showwarning(title="Automation",
                                            message="first prep faild. system is not good send terminal to debug")
+
+            set_has_test_failed(True)
 
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()

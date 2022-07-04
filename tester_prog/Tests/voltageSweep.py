@@ -68,8 +68,10 @@ class VoltageSweepTest(allInitDefinitions):
             self.voltageStatus.set("Pass")
             self.voltageSweepLbl.config(bg="pale green")
         else:
+            from Tests.commFunctions import set_has_test_failed
             self.voltageStatus.set("Fail")
             self.voltageSweepLbl.config(bg="tomato")
+            set_has_test_failed(True)
 
         # db
         from Tests.commFunctions import  get_params_path, get_serial_number
