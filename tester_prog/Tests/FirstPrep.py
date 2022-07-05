@@ -595,8 +595,6 @@ class firstPrep(allInitDefinitions):
         # t1.join()
         # t2.join()
 
-        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
-
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
@@ -624,9 +622,6 @@ class firstPrep(allInitDefinitions):
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
 
-        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']1:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
-
-
         # getting pic regs 0,1
         self.stop_thread = False
         print("waiting for getting PICregs")
@@ -643,6 +638,11 @@ class firstPrep(allInitDefinitions):
         self.stop_thread = True
 
         print(f"self.rcvD.all_strck.MAX2112RegMsg['data']2:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
+
+        # checking MAX2112 reg is 80 in hex = 128 in decimal
+        if self.rcvD.all_strck.MAX2112RegMsg['data'] != 128:
+            self.status.append(f"MAX2112 Register value is: {self.rcvD.all_strck.MAX2112RegMsg['data']}, should be 80")
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
@@ -719,7 +719,7 @@ class firstPrep(allInitDefinitions):
         print(f"self.stOdy_Adr1, {self.stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
 
-        if len(self.status) == 2:
+        if len(self.status) == 3:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
             self.ws1.append(["", "test status is"])
