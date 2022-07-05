@@ -641,7 +641,7 @@ class firstPrep(allInitDefinitions):
         print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
 
         # checking MAX2112 reg is 80 in hex = 128 in decimal
-        if self.rcvD.all_strck.MAX2112RegMsg['data'] != 128:
+        if self.rcvD.all_strck.MAX2112RegMsg['data'] == 128:
             self.status.append(f"MAX2112 Register value is: {self.rcvD.all_strck.MAX2112RegMsg['data']}, should be 80")
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
