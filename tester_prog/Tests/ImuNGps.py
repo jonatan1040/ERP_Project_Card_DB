@@ -278,6 +278,7 @@ class imuNgps(allInitDefinitions):
         #     print("no data from y axis to determine if imu pitch report from unit is correct.")
 
     def activate(self, id_general):
+        im.logger.log(logging.INFO, f"IMU Test Started at {datetime.now()}! ")
         # pdb.set_trace()
         self.imuGpsStatus.set("Execution")
         self.imuGpslbl.config(bg="gold2")
@@ -409,3 +410,5 @@ class imuNgps(allInitDefinitions):
             print(datetime.now())
             im.logger.log(logging.INFO, f"Test imu ends at {datetime.now()}")
             self.my_eng.close_engine()
+            print(f'Done IMU Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done IMU Test At {datetime.now()}!')

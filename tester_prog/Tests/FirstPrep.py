@@ -219,7 +219,6 @@ class firstPrep(allInitDefinitions):
                     break
             # read get version from terminal
             elif self.get_sw_version:
-                self.rcvD.all_strck.get_ver_status['data'] = 0
                 self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
                 time.sleep(time_to_wait)
                 print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
@@ -421,6 +420,7 @@ class firstPrep(allInitDefinitions):
     #     f2.close()
 
     def activate(self, fpArgs):
+        im.logger.log(logging.INFO, f"First Prep Test Started at {datetime.now()}! ")
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
 
@@ -582,6 +582,7 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(ambient_temp_dict)
 
         # checking NMS sw version from terminal
+        self.rcvD.all_strck.get_ver_status['data'] = 0
         self.stop_thread = False
         print("checking SW version")
         im.logger.log(logging.INFO, "checking SW version")
@@ -605,7 +606,7 @@ class firstPrep(allInitDefinitions):
             swu_init = MongoConn()
             swu_init.upload_terminal_version_file_to_mongo()
             swu_init.download_terminal_version_file_to_mongo()
-            pdb.set_trace()
+            # pdb.set_trace()
             burn_sw_version()
             # checking NMS sw version from terminal
             self.stop_thread = False
@@ -765,8 +766,8 @@ class firstPrep(allInitDefinitions):
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
 
-        print('Done first prep !')
-        im.logger.log(logging.INFO, 'Done first prep !')
+        print(f'Done first prep Test At {datetime.now()}!')
+        im.logger.log(logging.INFO, f'Done first prep Test At {datetime.now()}!')
         return self.sw_version
 # if __name__ == "__main__":
 #

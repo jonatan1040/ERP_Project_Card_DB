@@ -1496,6 +1496,8 @@ class full_link(allInitDefinitions):
     #                 self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
     #
     def activate_full_link(self):
+        im.logger.log(logging.INFO, f"Full Link Test Started at {datetime.now()}! ")
+
         self.full_linkStatus.set("Execution")
         self.fullLinkLabl.config(bg="gold2")
 

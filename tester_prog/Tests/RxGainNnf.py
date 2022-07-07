@@ -287,6 +287,8 @@ class rx_gain_nf(allInitDefinitions):
             return self.work_points
 
     def activate(self, rx_w_pnt):
+        im.logger.log(logging.INFO, f"RX Gain and NF Test Started at {datetime.now()}! ")
+
         self.RxGainNFStatus.set("Execution")
         self.rxGainNFLbl.config(bg="gold2")
 
@@ -472,8 +474,8 @@ class rx_gain_nf(allInitDefinitions):
             t1.join()
             t2.join()
 
-            print('Done find Rx working point !')
-            im.logger.log(logging.INFO, 'Done find Rx gain and noise figure !')
+            print(f'Done RX Gain and NF Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done RX Gain and NF Test At {datetime.now()}!')
 
 
 

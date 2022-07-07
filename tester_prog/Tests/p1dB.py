@@ -220,6 +220,8 @@ class p1db(allInitDefinitions):
             time.sleep(5)
 
     def activate(self, id_general):
+        im.logger.log(logging.INFO, f"P1db Test Started at {datetime.now()}! ")
+
         self.p1dbStat.set("Execution")
         self.p1dbLabel.config(bg="gold2")
 
@@ -636,7 +638,8 @@ class p1db(allInitDefinitions):
             # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             # time.sleep(18)
             self.my_eng.close_engine()
-            im.logger.log(logging.INFO, "p1db test finished")
+            print(f'Done P1db Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done P1db Test At {datetime.now()}!')
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
 # if __name__ == "__main__":

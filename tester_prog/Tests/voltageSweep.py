@@ -17,6 +17,8 @@ class VoltageSweepTest(allInitDefinitions):
         self.my_ps.close()
 
     def test_in_range(self, product_type="Ku", min_voltage=12, max_voltage=24):
+        im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {datetime.now()}! ")
+
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
 
@@ -91,7 +93,8 @@ class VoltageSweepTest(allInitDefinitions):
         mycol = self.mydb[col_name]
         mycol.insert_one(voltage_sweep_dict)
 
-        im.logger.log(logging.INFO, "finished voltage sweep test...")
+        print(f'Done Voltage Sweep Test At {datetime.now()}!')
+        im.logger.log(logging.INFO, f'Done Voltage Sweep Test At {datetime.now()}!')
 
 
 

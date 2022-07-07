@@ -110,10 +110,15 @@ class Target:
                 empty = True
 
     def recive_udp(self):
+        from Tests.commFunctions import turn_ps_on
         try:
-            data = self.__recv_timeout(self.io_socket, 1500, 0.5)
+            data = self.__recv_timeout(self.io_socket, 1500, 1.5)
             return True, data
         except Exception as e:
             logging.error(f"Recive err {e}")
+            turn_ps_on(0)
+            time.sleep(0.1)
+            turn_ps_on()
+            time.sleep(18)
 
         return False, None

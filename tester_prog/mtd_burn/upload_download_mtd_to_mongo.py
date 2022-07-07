@@ -77,6 +77,7 @@ class MongoConn_mtd:
                           f"Download Completed - the mtd file is in dir path {self.download_file_path_object.parent.as_posix()}")
 
     def change_mtd0_file(self, hiskyid=None, macaddr=None):
+        print(f"macaddr:{macaddr}")
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
@@ -93,7 +94,7 @@ class MongoConn_mtd:
             old_tag = getattr(soup, 'macaddr')
             new_tag = soup.new_tag('macaddr')
             # terminal_new_mac = self.my_mac.add_mac()
-            new_tag.string = int(macaddr)
+            new_tag.string = macaddr
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
