@@ -122,6 +122,11 @@ def burn_sw_version():
 
     while Target_state.SWU_INIT != target.target_state:
         try:
+            from Tests.commFunctions import turn_ps_on
+            turn_ps_on(0)
+            time.sleep(0.1)
+            turn_ps_on()
+            time.sleep(18)
             print('3')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),

@@ -96,6 +96,8 @@ class eirp_rx(allInitDefinitions):
         time.sleep(5)
 
     def activate(self, rx_w_pnt):
+        im.logger.log(logging.INFO, f"Eirp RX Test Started at {datetime.now()}! ")
+
         self.EirpRxStatus.set("Execution")
         self.eirpRxLabl.config(bg="gold2")
 
@@ -376,8 +378,8 @@ class eirp_rx(allInitDefinitions):
             self.t1.join()
             self.t2.join()
 
-            print('Done eirp rx !')
-            im.logger.log(logging.INFO, 'Done eirp rx !')
+            print(f'Done Eirp RX Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done Eirp RX Test At {datetime.now()}!')
 
 
 if __name__ == '__main__':

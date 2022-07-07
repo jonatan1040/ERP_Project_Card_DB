@@ -116,6 +116,8 @@ class gpsfix(allInitDefinitions):
 
     def activate(self, id_general):
         try:
+            im.logger.log(logging.INFO, f"GPS Test Started at {datetime.now()}! ")
+
             self.GpsfixStatus.set("Execution")
             self.gpsFixLabl.config(bg="gold2")
 

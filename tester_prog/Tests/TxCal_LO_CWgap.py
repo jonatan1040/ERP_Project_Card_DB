@@ -55,6 +55,8 @@ class TxCalib(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
+        im.logger.log(logging.INFO, f"TX Calibration Test Started at {datetime.now()}! ")
+
         self.TxCalStatus.set("Execution")
         self.txCalibLbl.config(bg="gold2")
 
@@ -282,4 +284,6 @@ class TxCalib(allInitDefinitions):
             im.logger.log(logging.INFO, "saving excel...")
             self.me.set_product_type(self.prodType)
             self.me.saveTheWorkBookWithtimestamp()
+            print(f'Done TX Calibration Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done TX Calibration Test At {datetime.now()}!')
 

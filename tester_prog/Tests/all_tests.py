@@ -3,10 +3,12 @@ import pdb
 import time
 from datetime import datetime, timezone
 import pymongo
+
 import TesterGUI.init_gui as im
 import tkinter.messagebox
 import json
 import pathlib
+
 
 # from Drivers.mac_add_assign import mac_management
 
@@ -14,12 +16,17 @@ import pathlib
 class all_tests():
     def __init__(self, gui):
         from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk
+        from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
         self.gui = gui
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
         self.last_id_in_col = tk.IntVar()
+        self.mybb60csa = bb60c_scpi()
+        self.mybb60csa.close_spike()
+        self.mybb60csa.close_device()
+        # pdb.set_trace()
 
         MONGO_DB_PASSWORD = "MG841752!"
 
@@ -86,7 +93,7 @@ class all_tests():
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        from Tests.commFunctions import turn_search_mode,get_has_test_failed
+        from Tests.commFunctions import turn_search_mode, get_has_test_failed
         turn_search_mode()  # turning search off
         if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
@@ -161,7 +168,7 @@ class all_tests():
         # print(self.mycol)
         # x = self.mycol.find_one()
         # print(x)
-        from Tests.commFunctions import get_params_path,get_serial_number
+        from Tests.commFunctions import get_params_path, get_serial_number
         self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         # print(self.last_id_in_col.get())
         unitAntType = ""  # 1 is static 2 is dynamic
@@ -178,7 +185,6 @@ class all_tests():
             "Tester_name": testerName,
             "Test_Date_start": datetime.now(),
             "Test_Date_end": "",
-            "unit_SN": str(self.unitSnum.get()),
             "antenna_type": unitAntType,
             "product_type": product_type,  # "Ka" / "Ku"
             "tests_failed": [],
@@ -194,6 +200,38 @@ class all_tests():
             filter=filter
         )
         self.mycol.insert_one(general_data_diction)
+
+    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='Tester770',
+                  receiver_address=['Jonatanm@hiskysat.com'],
+                  # 'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com',
+                  # 'Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+                  message_Subject=None,
+                  mail_content=None):
+        import smtplib
+        from email.mime.multipart import MIMEMultipart
+        from email.mime.text import MIMEText
+        if message_Subject is None:
+            message_Subject = f'Terminal SN-{self.unitSnum} {self.general_result} the maintenance test.'
+        if mail_content is None:
+            mail_content = f"Terminal SN-{self.unitSnum} {self.general_result} the maintenance test.\n " \
+                           f"failed tests are:\n {self.tests_failed}.\n" \
+                           f"Please do not reply to this message via e - mail.This address is automated, " \
+                           f"unattended, and cannot help with questions or requests."
+        message = MIMEMultipart()
+        message['From'] = sender_address
+        message['To'] = receiver_address
+        message['Subject'] = message_Subject  # The subject line
+        message['Body'] = mail_content
+        # The body and the attachments for the mail
+        # message.attach(MIMEText(mail_content, 'plain'))
+        # Create SMTP session for sending the mail
+        session = smtplib.SMTP('smtp.gmail.com', 587)  # use gmail with port
+        session.starttls()  # enable security
+        session.login(sender_address, sender_pass)  # login with mail_id and password
+        text = message.as_string()
+        session.sendmail(sender_address, receiver_address, text)
+        session.quit()
+        print('Mail Sent')
 
     def activateAll(self, *guiInputs):
         # what test was chosen:
@@ -406,13 +444,13 @@ class all_tests():
         #     if voltageSweepStatus.get().lower() == "fail":
         #         tests_failed.append("voltage_sweep")
 
-        tests_failed = []
+        self.tests_failed = []
         tests_passed = []
         myquery = {"_id": self.last_id_in_col.get()}
         newvalues = {}
 
         if firstprepStatus.get().lower() == "fail":
-            tests_failed.append("firstprep")
+            self.tests_failed.append("firstprep")
             if jabil_eco_status != '':
                 newvalues = {"tests_status": {"Mfirst_prep": "qF"}}
                 # self.mycol1.update_one(myquery, newvalues)
@@ -422,7 +460,7 @@ class all_tests():
                 newvalues = {"tests_status": {"Mfirst_prep": "qP"}}
                 # self.mycol1.update_one(myquery, newvalues)
         if imuGpsStatus.get().lower() == "fail":
-            tests_failed.append("imu")
+            self.tests_failed.append("imu")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mimu"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -432,7 +470,7 @@ class all_tests():
                 newvalues["tests_status"]["Mimu"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if TcxoCalStatus.get().lower() == "fail":
-            tests_failed.append("TcxoCal")
+            self.tests_failed.append("TcxoCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtcxo_calibration"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -442,7 +480,7 @@ class all_tests():
                 newvalues["tests_status"]["Mtcxo_calibration"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if EirpTxtatus.get().lower() == "fail":
-            tests_failed.append("EirpTx")
+            self.tests_failed.append("EirpTx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -452,7 +490,7 @@ class all_tests():
                 newvalues["tests_status"]["Meirp_tx"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if p1dBStatus.get().lower() == "fail":
-            tests_failed.append("p1dB")
+            self.tests_failed.append("p1dB")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mp1db"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -462,7 +500,7 @@ class all_tests():
                 newvalues["tests_status"]["Mp1db"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if TxCalStatus.get().lower() == "fail":
-            tests_failed.append("TxCal")
+            self.tests_failed.append("TxCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtx_calibration"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -472,7 +510,7 @@ class all_tests():
                 newvalues["tests_status"]["Mtx_calibration"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if EirpRxStatus.get().lower() == "fail":
-            tests_failed.append("EirpRx")
+            self.tests_failed.append("EirpRx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_rx"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -482,7 +520,7 @@ class all_tests():
                 newvalues["tests_status"]["Meirp_rx"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if RxGainNFStatus.get().lower() == "fail":
-            tests_failed.append("RxGainNF")
+            self.tests_failed.append("RxGainNF")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mrx_gain_and_nf"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -492,7 +530,7 @@ class all_tests():
                 newvalues["tests_status"]["Mrx_gain_and_nf"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if voltageSweepStatus.get().lower() == "fail":
-            tests_failed.append("voltage_sweep")
+            self.tests_failed.append("voltage_sweep")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mgps"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -502,7 +540,7 @@ class all_tests():
                 newvalues["tests_status"]["Mgps"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if gpsfixStatus.get().lower() == "fail":
-            tests_failed.append("gpsfix")
+            self.tests_failed.append("gpsfix")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mvoltage_sweep"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -512,7 +550,7 @@ class all_tests():
                 newvalues["tests_status"]["Mvoltage_sweep"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if full_linkStatus.get().lower() == "fail":
-            tests_failed.append("full_link")
+            self.tests_failed.append("full_link")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfull_link"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
@@ -521,15 +559,15 @@ class all_tests():
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfull_link"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
-        newvalues = {"$set":newvalues}
+        newvalues = {"$set": newvalues}
         self.mycol1.update_one(myquery, newvalues)
 
-        if len(tests_failed) > 0:
-            general_result = "Fail"
+        if len(self.tests_failed) > 0:
+            self.general_result = "Fail"
             passFailGen.set("Fail")
             generalResLbl.config(bg="tomato")
         else:
-            general_result = "Pass"
+            self.general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
 
@@ -543,14 +581,14 @@ class all_tests():
             print(f"isjabil:{isjabil}")
             print(f"tests_passed:{tests_passed}")
             print(f"len(tests_passed):{len(tests_passed)}")
-            if mac_serial_exist == '' and isjabil == 0: #and isjabil == 1 and len(tests_passed) == 8:
+            if mac_serial_exist == '' and isjabil == 1 and len(tests_passed) == 8:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
 
                 # change params in mtd0 file
                 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
+                from Tests.commFunctions import get_params_path, base_dir, turn_ps_on
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 mtd_to_burn = "0"
                 extention_type = get_params_path()["paths"]["mtd0_extention"]
@@ -569,7 +607,7 @@ class all_tests():
 
                 # change params in mtd2 file
                 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_path,base_dir,turn_ps_on
+                from Tests.commFunctions import get_params_path, base_dir, turn_ps_on
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 mtd_to_burn = "2"
                 extention_type = get_params_path()["paths"]["mtd2_extention"]
@@ -592,7 +630,7 @@ class all_tests():
                 time.sleep(18)
 
         # updating general_data_diction in general_tester_data col in db
-        newvalues = {"$set": {"final_test_result": general_result}}
+        newvalues = {"$set": {"final_test_result": self.general_result}}
         self.mycol.update_one(myquery, newvalues)
         # newvalues = {"$set": {"tests_failed": tests_failed}}
         # self.mycol.update_one(myquery, newvalues)
@@ -617,10 +655,10 @@ class all_tests():
             # adding tests pass/fail
             from Tests.commFunctions import get_ecos_results
             ecos_results = get_ecos_results()
-            eco_results={}
+            eco_results = {}
             for item in ecos_results:
                 eco_results = eco_results | item
-            newvalues = {"$set": {'ecos_results':eco_results}}
+            newvalues = {"$set": {'ecos_results': eco_results}}
             self.mycol1.update_one(myquery, newvalues)
 
             # create and save jabil log file
@@ -634,7 +672,7 @@ class all_tests():
             filename = pathlib.Path(get_base_dir(), 'jabil_tester_reviews')
             filename.mkdir(exist_ok=True, parents=True)
             filepath = pathlib.Path(filename,
-                                    f"{get_serial_number()}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{general_result.upper()}_SYSTEM_TESTER_REVIEW.txt")
+                                    f"{get_serial_number()}_{datetime.now().strftime('%Y%m%d%H%M%S')}_{self.general_result.upper()}_SYSTEM_TESTER_REVIEW.txt")
             with open(filepath.as_posix(), 'w') as f:
                 f.write(d['serial number'] + '\n')
                 f.write(d['C'] + '\n')
@@ -654,6 +692,18 @@ class all_tests():
             shutil.copy(filepath, final_path)
             # filepath.unlink()
 
+        # # GOLDEN UNIT CHECK
+        # from Tests.commFunctions import get_serial_number, get_params_path
+        # if get_serial_number() in get_params_path()['golden_units'] and isjabil == 1:
+        #     if self.general_result.lower() == 'pass':
+        #         self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='Tester770',
+        #                        receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+        #                        message_Subject=f"Terminal SN-{self.unitSnum} {self.general_result} the maintenance test. ",
+        #                        mail_content=f"Please do not reply to this message via e - mail.This address is automated, " \
+        #                                     f"unattended, and cannot help with questions or requests.")
+        #     elif self.general_result.lower() == 'fail':
+        #         self.send_mail()
+
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
         # threading.main_thread()
@@ -661,7 +711,8 @@ class all_tests():
         # from TesterGUI.TesterHiSGui import Tgui
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
-        self.gui.stop_test_click(tests_failed,tests_passed,the_title='Test runs finished',the_message='All tests runs finished,thanks')
+        self.gui.stop_test_click(self.tests_failed, tests_passed, the_title='Test runs finished',
+                                 the_message='All tests runs finished,thanks')
 
 
 if __name__ == "__main__":

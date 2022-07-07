@@ -138,6 +138,8 @@ class tcxo_cal(allInitDefinitions):
             self.get_sa_result()
 
     def activate(self, id_general):
+        im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
+
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
 
@@ -379,5 +381,6 @@ class tcxo_cal(allInitDefinitions):
             # with open(self.params_file_path, 'w') as json_file:
             #     json.dump(self.parameters, json_file, indent=4)
             # save_json(self.parameters,)
-            im.logger.log(logging.INFO, "Done Tcxo Cal...")
+            print(f'Done TCXO Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done TCXO Test At {datetime.now()}!')
             # pdb.set_trace()

@@ -499,6 +499,8 @@ class eirp_tx(allInitDefinitions):
             pass
 
     def activate(self, stOrDy):
+        im.logger.log(logging.INFO, f"Eirp TX Test Started at {datetime.now()}! ")
+
         print(f"self.stOrDy is {stOrDy}")
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
@@ -637,3 +639,5 @@ class eirp_tx(allInitDefinitions):
             # with open(f'{get_unit_path(sn).as_posix()}', 'w') as json_file:
             #     json.dump(self.parameters, json_file, indent=4)
             # pdb.set_trace()
+            print(f'Done Eirp TX Test At {datetime.now()}!')
+            im.logger.log(logging.INFO, f'Done Eirp TX Test At {datetime.now()}!')
