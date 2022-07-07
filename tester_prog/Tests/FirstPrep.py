@@ -219,7 +219,6 @@ class firstPrep(allInitDefinitions):
                     break
             # read get version from terminal
             elif self.get_sw_version:
-                self.rcvD.all_strck.get_ver_status['data'] = 0
                 self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
                 time.sleep(time_to_wait)
                 print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
@@ -524,6 +523,7 @@ class firstPrep(allInitDefinitions):
         print(f"rebooting terminal after mtd1 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         turn_ps_on(0)
+        time.sleep(0.1)
         turn_ps_on()
         time.sleep(18)
 
@@ -582,6 +582,7 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(ambient_temp_dict)
 
         # checking NMS sw version from terminal
+        self.rcvD.all_strck.get_ver_status['data'] = 0
         self.stop_thread = False
         print("checking SW version")
         im.logger.log(logging.INFO, "checking SW version")
@@ -605,7 +606,7 @@ class firstPrep(allInitDefinitions):
             swu_init = MongoConn()
             swu_init.upload_terminal_version_file_to_mongo()
             swu_init.download_terminal_version_file_to_mongo()
-            pdb.set_trace()
+            # pdb.set_trace()
             burn_sw_version()
             # checking NMS sw version from terminal
             self.stop_thread = False
@@ -665,6 +666,7 @@ class firstPrep(allInitDefinitions):
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
+        time.sleep(0.1)
         turn_ps_on()
         time.sleep(18)
 

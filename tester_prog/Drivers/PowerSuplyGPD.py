@@ -146,5 +146,9 @@ if __name__ == "__main__":
     # check_status()
     # sum_ch_i()
     # check_status()
-    turn_ps_output_on()
+    # turn_ps_output_on()
+    from Tests.commFunctions import turn_ps_on
+    turn_ps_on(0)
+    time.sleep(0.5)
+    turn_ps_on()
     print("Done")

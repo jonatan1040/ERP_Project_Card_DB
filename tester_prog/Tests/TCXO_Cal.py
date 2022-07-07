@@ -142,6 +142,7 @@ class tcxo_cal(allInitDefinitions):
         self.tcxocalLbl.config(bg="gold2")
 
         turn_ps_on(0)
+        time.sleep(0.1)
         turn_ps_on()
         time.sleep(18)
 
@@ -295,6 +296,7 @@ class tcxo_cal(allInitDefinitions):
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)
+            time.sleep(0.1)
             turn_ps_on()
             time.sleep(18)
 

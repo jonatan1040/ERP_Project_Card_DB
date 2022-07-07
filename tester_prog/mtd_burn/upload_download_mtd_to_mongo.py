@@ -93,7 +93,7 @@ class MongoConn_mtd:
             old_tag = getattr(soup, 'macaddr')
             new_tag = soup.new_tag('macaddr')
             # terminal_new_mac = self.my_mac.add_mac()
-            new_tag.string = int(macaddr)
+            new_tag.string = macaddr
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))

@@ -543,7 +543,7 @@ class all_tests():
             print(f"isjabil:{isjabil}")
             print(f"tests_passed:{tests_passed}")
             print(f"len(tests_passed):{len(tests_passed)}")
-            if mac_serial_exist == '' and isjabil == 0: #and isjabil == 1 and len(tests_passed) == 8:
+            if mac_serial_exist == '' and isjabil == 1 and len(tests_passed) == 8:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
@@ -588,6 +588,7 @@ class all_tests():
                 print(f"rebooting terminal after mtd0 and mtd1 burn")
                 im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
                 turn_ps_on(0)
+                time.sleep(0.1)
                 turn_ps_on()
                 time.sleep(18)
 
