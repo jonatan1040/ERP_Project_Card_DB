@@ -549,6 +549,7 @@ class full_link(allInitDefinitions):
         # 
         print("t1.start()")
         start = time.time()
+        # pdb.set_trace()
         for self.hub_att in range(20, -10, -10):
             self.rcvD.send_receive_order()
             # self.stop_terminal_thread = False
@@ -564,7 +565,7 @@ class full_link(allInitDefinitions):
             print(f"self.terminal_sync_data:{self.terminal_sync_data}")
             # pdb.set_trace()
             # self.rcv_the_packets_terminal(timer=40)
-            # 
+            # pdb.set_trace()
             if self.terminal_sync_data['modemSync'] == 1:
                 end = time.time()
                 print(f"start333333333:{start},end:{end},end-start:{end - start}")
@@ -577,6 +578,7 @@ class full_link(allInitDefinitions):
                     f"self.terminal_is_synced 2:{self.terminal_sync_data['modemSync'] }")
                 # self.rcvD.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
+                # pdb.set_trace()
                 while self.terminal_sync_data['modemSnr'] > 1 or -1 > self.terminal_sync_data['modemSnr']: # and times < 6:
                     times += 1
                     print(f"got you: {self.terminal_sync_data['modemSync']}")

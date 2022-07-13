@@ -304,7 +304,8 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
-    testCard.turn_gps()
+    # testCard.config_ku_downconverter(rfFreq=13750 * 1e6, ifFreq=3000 * 1e6)
+    # testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
     # testCard.turn_on_amp_to_sa()
@@ -315,11 +316,11 @@ if __name__ == '__main__':
 
     # for downlink
     ########################################################################################
-    #testCard.set_upConverterATT1(0)
-    #time.sleep(0.5)
-    #testCard.set_upConverterATT2(0)
-    #time.sleep(0.5)
-    #testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    testCard.set_upConverterATT1(0)
+    time.sleep(0.5)
+    testCard.set_upConverterATT2(0)
+    time.sleep(0.5)
+    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     #########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter

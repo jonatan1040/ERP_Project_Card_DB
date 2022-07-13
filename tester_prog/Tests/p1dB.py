@@ -262,11 +262,11 @@ class p1db(allInitDefinitions):
         logging.info(f"starts at {start_time}")
         print(start_time)
 
-        self.stop_thread = False
-        t1 = threading.Thread(target=self.rcv_the_packets)
-        t1.start()
-        t2 = threading.Thread(target=self.send_packets)
-        t2.start()
+        # self.stop_thread = False
+        # t1 = threading.Thread(target=self.rcv_the_packets)
+        # t1.start()
+        # t2 = threading.Thread(target=self.send_packets)
+        # t2.start()
 
         ref_lvl = -20.0
         self.mybb60csa.freq(3 * 1e9)
@@ -289,14 +289,21 @@ class p1db(allInitDefinitions):
 
         try:
             for freq_i in self.freq_s:
-                self.all_strck.Lmx2592FreqMsg["val"] = freq_i
-                self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+                self.stop_thread = False
+                t4 = threading.Thread(target=self.rcv_the_packets)
+                t4.start()
+                t5 = threading.Thread(target=self.send_packets)
+                t5.start()
 
                 # calib to default -> off
 
                 cal = find_calib(freq_i)
                 reset_tester_card()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
+                time.sleep(2)
+
+                self.all_strck.Lmx2592FreqMsg["val"] = freq_i
+                self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
 
                 self.result = self.result1 = [0, 0]
                 print("waiting for freq changed ... ")
@@ -392,6 +399,9 @@ class p1db(allInitDefinitions):
                                      float(self.temp[1]), float(self.temp[2]),
                                      float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det ] )
                     self.real_line.append([float(self.result[1] + cal), tpc_num])
+                self.stop_thread = True
+                t4.join()
+                t5.join()
 
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
@@ -403,19 +413,22 @@ class p1db(allInitDefinitions):
                 self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
                 # pdb.set_trace()
                 print(f"p1db[0]: {p1db[0]}")
-                if p1db[0] < 43.0:
-                    self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
-                    self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
-                    self.p1dbStat.set("Fail")
-                    self.p1dbLabel.config(bg="tomato")
-                    set_has_test_failed(True)
-                else:
-                    self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
-                    self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
-                    self.p1dbStat.set("Pass")
-                    self.p1dbLabel.config(bg="pale green")
+                if p1db[0] < 53.0:
+                #     self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
+                #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
+                #     self.p1dbStat.set("Fail")
+                #     self.p1dbLabel.config(bg="tomato")
+                    print('ERROR IN P1DB FOUND')
+                    pdb.set_trace()
+                #     set_has_test_failed(True)
+                # else:
+                #     self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
+                #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
+                #     self.p1dbStat.set("Pass")
+                #     self.p1dbLabel.config(bg="pale green")
                 # self.parameters["cells"][2]["tests"][4]["p1db"]["statusF"] +=
                 # f" p1dB {p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
+                print(f'get_has_test_failed:{get_has_test_failed()}')
                 self.ws5.append(["p1db pout", p1db[0], "p1db tpc", p1db[1]])
                 im.logger.log(logging.INFO, f"p1db pout {p1db[0]}, p1db tpc {p1db[1]}")
                 self.ws5.append([])  # add a blank raw between freq
@@ -451,40 +464,68 @@ class p1db(allInitDefinitions):
                     tpc_val.append(a)
                     pout_sa.append(pout)
 
+                # for DB
+                print(f"pout_sa: {pout_sa}")
+                pout_sa_deltas = []
+                for i, v in enumerate(pout_sa):
+                    v = float("{:.2f}".format(float(v)))
+                    res = v
+                    if i >= 1:
+                        # print(i, v)
+                        res = float("{:.2f}".format(float(v - pout_sa[i - 1])))
+                    pout_sa_deltas.append(res)
+                print(f"pout_sa_deltas: {pout_sa_deltas}")
+                self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
+
+                # for tpc/mtd2 file
                 pout_sa_reversed = pout_sa[::-1]
                 print(f"pout_sa_reversed: {pout_sa_reversed}")
-                pout_sa_deltas = []
+                pout_sa_deltas_tpc = []
                 for i, v in enumerate(pout_sa_reversed):
                     v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
                         # print(i, v)
                         res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
-                    pout_sa_deltas.append(res)
-                print(f"pout_sa_deltas: {pout_sa_deltas}")
-                self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
-                self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas
+                    pout_sa_deltas_tpc.append(res)
+                print(f"pout_sa_deltas_tpc: {pout_sa_deltas_tpc}")
+                self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
 
                 print(f"self.freqs_pw_sa: {self.freqs_pw_sa}")
+                print(f"self.freqs_pw_sa_tpc: {self.freqs_pw_sa_tpc}")
                 print(f"self.anokipwr: {self.anokipwr}")
                 print(f"len(self.anokipwr): {len(self.anokipwr)}")
                 print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
                 # pdb.set_trace()
-                anokipwr = self.anokipwr[::-1]
+
+                anokipwr = self.anokipwr
                 self.anokipwr = []
                 anokipwr_avg = []
+                # for DB
                 for i, v in enumerate(anokipwr):
                     v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
                         # print(i, v)
-                        res = float("{:.2f}".format(float(anokipwr[i - 1] - v)))
+                        res = float("{:.2f}".format(float(v - anokipwr[i - 1])))
                     anokipwr_avg.append(res)
                 print(f"anokipwr_avg: {anokipwr_avg}")
                 self.freqs_pw_ad[str("{:d}".format(freq_i))] = anokipwr_avg
-                self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg
+
+                # for tpc/mtd2 file
+                anokipwr_avg_tpc = []
+                for i, v in enumerate(anokipwr[::-1]): #anokipwr
+                    v = float("{:.2f}".format(float(v)))
+                    res = v
+                    if i >= 1:
+                        # print(i, v)
+                        res = float("{:.2f}".format(float(anokipwr[i - 1] - v)))
+                    anokipwr_avg_tpc.append(res)
+                print(f"anokipwr_avg_tpc: {anokipwr_avg_tpc}")
+                self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
 
                 print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
+                print(f"self.freqs_pw_ad_tpc: {self.freqs_pw_ad_tpc}")
 
                 print(f"self.freqs_pw_sa2: {self.freqs_pw_sa}")
                 print(f"self.freqs_pw_ad2: {self.freqs_pw_ad}")
@@ -512,6 +553,26 @@ class p1db(allInitDefinitions):
             logging.info(f"freq list is {self.freq_s}")
             logging.info(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"freq list is {self.freq_s}")
+
+            # pdb.set_trace()
+            count_passes = 0
+            for p1db_res in self.p1db_freq:
+                if p1db_res[0] >= 53.0:
+                    count_passes += 1
+
+            # pdb.set_trace()
+            if count_passes < 3:
+                self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
+                self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 53 dBm")
+                self.p1dbStat.set("Fail")
+                self.p1dbLabel.config(bg="tomato")
+                # pdb.set_trace()
+                set_has_test_failed(True)
+            else:
+                self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
+                self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
+                self.p1dbStat.set("Pass")
+                self.p1dbLabel.config(bg="pale green")
 
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
@@ -548,9 +609,9 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['pout_sa'] = self.freqs_pw_sa_tpc
             self.p1db_pwr_results_dict['pout_anoki'] = {}
             self.p1db_pwr_results_dict['pout_anoki'] = self.freqs_pw_ad_tpc
-            self.stop_thread = True
-            t1.join()
-            t2.join()
+            # self.stop_thread = True
+            # t1.join()
+            # t2.join()
 
             print(f"total tpc:{self.tpc_table_size}")
             print(f"total freqs:{len(self.freq_s)}")

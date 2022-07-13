@@ -352,6 +352,7 @@ class all_tests():
             self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
                             p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
             self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
+            print(f"get_has_test_failed()5:{get_has_test_failed()}")
             if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
             if voltage_sweep and not get_has_test_failed():

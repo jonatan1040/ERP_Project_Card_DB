@@ -761,7 +761,6 @@ class firstPrep(allInitDefinitions):
             turn_ps_on(0)
             tkinter.messagebox.showwarning(title="Automation",
                                            message="first prep faild. system is not good send terminal to debug")
-
             set_has_test_failed(True)
 
         set_product_type(product_type)
