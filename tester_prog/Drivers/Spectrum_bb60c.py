@@ -1,6 +1,4 @@
 # from bbdevice.bb_api import *
-import pdb
-
 import pyvisa
 import time
 import logging
@@ -126,7 +124,6 @@ class bb60c_scpi:
         self.check_spike()
         self.params = [3050000000.0, 10000000.0, -30.0, 1e6, 1e4]
         self.rm = pyvisa.ResourceManager()
-        # pdb.set_trace()
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
         except:
@@ -555,14 +552,13 @@ def bb60c_api():
 
 
 if __name__ == "__main__":
-    mybb60c_api = bb60c_scpi()
-    time.sleep(2)
-
+    # mybb60c_api = bb60c_scpi()
+    # time.sleep(2)
     # mybb60c_api.peak_search()
     # mybb60c_api.check_spike()
     # mybb60c_api.close_spike()
     # mybb60c_api.read_errors()
-    # mybb60c_api.close_spike()
+    mybb60c_api.close_spike()
     # mybb60c_api.close_device()
     # mybb60c_api.sys_preset()
     print('\nDone')

@@ -23,9 +23,9 @@ class all_tests():
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
         self.last_id_in_col = tk.IntVar()
-        self.mybb60csa = bb60c_scpi()
-        self.mybb60csa.close_spike()
-        self.mybb60csa.close_device()
+        # self.mybb60csa = bb60c_scpi()
+        # self.mybb60csa.close_spike()
+        # self.mybb60csa.close_device()
         # pdb.set_trace()
 
         MONGO_DB_PASSWORD = "MG841752!"
@@ -201,37 +201,31 @@ class all_tests():
         )
         self.mycol.insert_one(general_data_diction)
 
-    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='Tester770',
-                  receiver_address=['Jonatanm@hiskysat.com'],
+    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',#Tester770
+                  receiver_address=['Jonatanm@hiskysat.com','Jonatan1040@gmail.com'],
                   # 'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com',
                   # 'Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
-                  message_Subject=None,
+                  message_subject=None,
                   mail_content=None):
         import smtplib
-        from email.mime.multipart import MIMEMultipart
         from email.mime.text import MIMEText
-        if message_Subject is None:
-            message_Subject = f'Terminal SN-{self.unitSnum} {self.general_result} the maintenance test.'
+        from Tests.commFunctions import get_serial_number
+        if message_subject is None:
+            message_subject = f'Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.'
         if mail_content is None:
-            mail_content = f"Terminal SN-{self.unitSnum} {self.general_result} the maintenance test.\n " \
-                           f"failed tests are:\n {self.tests_failed}.\n" \
-                           f"Please do not reply to this message via e - mail.This address is automated, " \
-                           f"unattended, and cannot help with questions or requests."
-        message = MIMEMultipart()
+            mail_content = f"""Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to this message via e - mail.This address is automated, unattended, and cannot help with questions or requests. """
+        message = MIMEText(mail_content)
         message['From'] = sender_address
-        message['To'] = receiver_address
-        message['Subject'] = message_Subject  # The subject line
-        message['Body'] = mail_content
-        # The body and the attachments for the mail
-        # message.attach(MIMEText(mail_content, 'plain'))
-        # Create SMTP session for sending the mail
+        message['To'] = ", ".join(receiver_address)
+        message['Subject'] = message_subject  # The subject line
+        # message['Body'] = mail_content
         session = smtplib.SMTP('smtp.gmail.com', 587)  # use gmail with port
         session.starttls()  # enable security
         session.login(sender_address, sender_pass)  # login with mail_id and password
-        text = message.as_string()
-        session.sendmail(sender_address, receiver_address, text)
+        session.sendmail(sender_address, receiver_address, message.as_string())
         session.quit()
         print('Mail Sent')
+
 
     def activateAll(self, *guiInputs):
         # what test was chosen:
@@ -294,6 +288,13 @@ class all_tests():
         isjabil = guiInputs[45]
 
         try:
+            # check if spike is open then close it
+            # import psutil
+            # import os
+            # for proc in psutil.process_iter():
+            #     if proc.name() == 'Spike.exe':
+            #         os.system("taskkill /f /im Spike.exe")
+
             self.write_general_data_db(testerNameVar.get(), product_type)
             # self.write_general_data_db()
 
@@ -692,17 +693,19 @@ class all_tests():
             shutil.copy(filepath, final_path)
             # filepath.unlink()
 
-        # # GOLDEN UNIT CHECK
-        # from Tests.commFunctions import get_serial_number, get_params_path
-        # if get_serial_number() in get_params_path()['golden_units'] and isjabil == 1:
-        #     if self.general_result.lower() == 'pass':
-        #         self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='Tester770',
-        #                        receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
-        #                        message_Subject=f"Terminal SN-{self.unitSnum} {self.general_result} the maintenance test. ",
-        #                        mail_content=f"Please do not reply to this message via e - mail.This address is automated, " \
-        #                                     f"unattended, and cannot help with questions or requests.")
-        #     elif self.general_result.lower() == 'fail':
-        #         self.send_mail()
+        # GOLDEN UNIT CHECK
+        from Tests.commFunctions import get_serial_number, get_params_path
+        if get_serial_number() in get_params_path()['golden_units']: # and isjabil == 1:
+            if self.general_result.lower() == 'pass':
+                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+                               message_Subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+                               mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the 
+                               maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to 
+                               this message via e - mail.This address is automated, unattended, and cannot help with 
+                               questions or requests. """)
+            elif self.general_result.lower() == 'fail':
+                self.send_mail()
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
