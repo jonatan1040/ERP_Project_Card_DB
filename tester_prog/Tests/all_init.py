@@ -89,7 +89,7 @@ class allInitDefinitions():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general", # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",    # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses"  # 31
+                        "mac_addresses","sw_version_burned"  # 31-32
                         ]
 
     def __init__(self):
