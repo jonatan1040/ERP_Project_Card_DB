@@ -47,6 +47,8 @@ class firstPrep(allInitDefinitions):
 
         self.parameters = get_params_file()
         self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
+        self.ambiant_temp_low = get_params_path()["ambaint_temp"][0]
+        self.ambiant_temp_high = get_params_path()["ambaint_temp"][1]
         super().__init__()
 
     def rcv_the_packets(self):
@@ -479,6 +481,9 @@ class firstPrep(allInitDefinitions):
             round_ping_eth = round(ping_eth * 1000, 5)
         else:
             round_ping_eth = ping_eth
+            self.status.append("ping to eth failed")
+            print("ping to eth failed")
+            im.logger.log(logging.ERROR, "ping to eth failed")
         self.ws1.append(["", round_ping_eth, "msec"])
 
         # changing mtd0 file
@@ -496,9 +501,14 @@ class firstPrep(allInitDefinitions):
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        print('mtd0 was changed and burn to terminal')
-        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd0 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+        except:
+            self.status.append("burn mtd0 failed")
+            print("burn mtd0 failed")
+            im.logger.log(logging.ERROR, "burn mtd0 failed")
 
         # changing mtd1 file
         mtd_to_burn = "1"
@@ -516,9 +526,14 @@ class firstPrep(allInitDefinitions):
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        print('mtd1 was changed and burn to terminal')
-        im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd1 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
+        except:
+            self.status.append("burn mtd1 failed")
+            print("burn mtd1 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
 
         # reboot after mtd file burn
         print(f"rebooting terminal after mtd1 burn")
@@ -540,14 +555,21 @@ class firstPrep(allInitDefinitions):
         checkWifi()
         print("Terminal wifi network connected")
         im.logger.log(logging.INFO, "Terminal wifi network connected")
-        round_ping_eth = -1
+        # round_ping_eth = -1
         ping_wifi = CheckPingAllAngles(get_params_path()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
         if ping_wifi != -1:
             round_ping_wifi = round(ping_wifi * 1000, 5)
         else:
             round_ping_wifi = ping_wifi
+            self.status.append("ping to wifi failed")
+            print("ping to wifi failed")
+            im.logger.log(logging.ERROR, "ping to wifi failed")
         self.ws1.append(["", round_ping_wifi, "msec"])
+
+        status = "Pass"
+        if round_ping_eth == -1 or round_ping_wifi == -1:
+            status = "Fail"
 
         # save ping to db
         ping_stat_dict = {
@@ -555,6 +577,7 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             'date': datetime.now(),
             "_id": id_general,
+            "status": status,
             "pingStatus_msec": round_ping_eth,
             "pingEthStatus_msec": round_ping_wifi
         }
@@ -568,11 +591,19 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["ambient temp", "result"])
         self.ws1.append(["", self.ambTemp[0]])
 
+        status = "Pass"
+        if self.ambiant_temp_low > int(self.ambTemp[0]) > self.ambiant_temp_high:
+            status = "Fail"
+            self.status.append(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            im.logger.log(logging.ERROR, f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+
         # db
         ambient_temp_dict = {"_id": id_general,
                              "location": get_params_path()['location'],
                              "date": datetime.now(),
                              "SN": get_serial_number(),
+                             "status": status,
                              "average_ambient_temp": self.ambTemp[0],
                              "ambient_temp": self.ambTemp[1]
                              }
@@ -599,7 +630,7 @@ class firstPrep(allInitDefinitions):
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
-        while get_params_path()['paths']['sw_version'] != self.sw_version:
+        if get_params_path()['paths']['sw_version'] != self.sw_version:
             from SW.burn_version_to_terminal import MongoConn
             from SW.main import burn_sw_version
             print('start burnning version')
@@ -607,7 +638,14 @@ class firstPrep(allInitDefinitions):
             swu_init.upload_terminal_version_file_to_mongo()
             swu_init.download_terminal_version_file_to_mongo()
             # pdb.set_trace()
-            burn_sw_version()
+            try:
+                burn_sw_version()
+                print(f'burnning process finished successfully. current version is: {self.sw_version}')
+                im.logger.log(logging.INFO, f'burnning process finished successfully. current version is: {self.sw_version}')
+            except:
+                self.status.append("sw version burnning process failed!")
+                print("sw version burnning process failed!")
+                im.logger.log(logging.ERROR, "sw version burnning process failed!")
             # checking NMS sw version from terminal
             self.stop_thread = False
             print("checking SW version")
@@ -622,6 +660,27 @@ class firstPrep(allInitDefinitions):
             self.get_sw_version = False
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
+            if get_params_path()['paths']['sw_version'] != self.sw_version:
+                self.status.append(f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
+                print(f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
+                im.logger.log(logging.ERROR, f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
+            else:
+                print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                im.logger.log(logging.ERROR,
+                              f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+
+        sw_version_burned_dict = {
+            "location": get_params_path()['location'],
+            "date": datetime.now(),
+            "SN": get_serial_number(),
+            "_id": id_general,
+            "sw_version_burned": self.sw_version,
+        }
+        # ----------------db-------------------
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[32]
+        mycol = self.mydb[col_name]
+        mycol.insert_one(sw_version_burned_dict)
 
         # getting pic regs 0,1
         self.stop_thread = False
@@ -642,8 +701,13 @@ class firstPrep(allInitDefinitions):
         print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
 
         # checking MAX2112 reg is 80 in hex = 128 in decimal
-        if self.rcvD.all_strck.MAX2112RegMsg['data'] == 128:
-            self.status.append(f"MAX2112 Register value is: {self.rcvD.all_strck.MAX2112RegMsg['data']}, should be 80")
+        self.cpld_reg_val = self.rcvD.all_strck.MAX2112RegMsg['data']
+        if self.cpld_reg_val != 128:
+            self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+        else:
+            print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+            im.logger.log(logging.ERROR, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
@@ -662,7 +726,14 @@ class firstPrep(allInitDefinitions):
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            self.status.append("burn mtd2 failed")
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
@@ -678,26 +749,26 @@ class firstPrep(allInitDefinitions):
 
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
-        if pic_regs_from_params['sw_ver'] == self.unitVer_Adr0:
-            self.status.append(self.unitVer_Adr0)
-            print("SW ver match")
-            im.logger.log(logging.INFO, "SW ver match")
+        if pic_regs_from_params['sw_ver'] != self.unitVer_Adr0:
+            self.status.append(f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+            print(f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+            im.logger.log(logging.INFO, f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
         else:
             print(
-                f"SW ver not match, terminal sw ver is {self.unitVer_Adr0}, sw ver from params is {pic_regs_from_params['sw_ver']}")
+                f"SW ver match, terminal sw ver is {self.unitVer_Adr0}")
             im.logger.log(logging.INFO,
-                          f"SW ver not match, terminal sw ver is {self.unitVer_Adr0}, sw ver from params is {pic_regs_from_params['sw_ver']}")
+                          f"SW ver match, terminal sw ver is {self.unitVer_Adr0}")
 
         # check hw version match
-        if pic_regs_from_params['hw_ver'] == self.stOdy_Adr1:
-            self.status.append(self.stOdy_Adr1)
-            print("HW ver match")
-            im.logger.log(logging.INFO, "HW ver match")
+        if pic_regs_from_params['hw_ver'] != self.stOdy_Adr1:
+            self.status.append(f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+            print(f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+            im.logger.log(logging.INFO, f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
         else:
             print(
-                f"HW ver not match, terminal hw ver is {self.stOdy_Adr1}, hw ver from params is {pic_regs_from_params['hw_ver']}")
+                f"HW ver match, terminal hw ver is {self.stOdy_Adr1}")
             im.logger.log(logging.INFO,
-                          f"HW ver not match, terminal hw ver is {self.stOdy_Adr1}, hw ver from params is {pic_regs_from_params['hw_ver']}")
+                          f"HW ver match, terminal hw ver is {self.stOdy_Adr1}")
 
         self.ws1.append(["version_sw", "version_hw"])
         self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
@@ -708,7 +779,8 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             "_id": id_general,
             "version_sw": self.unitVer_Adr0,
-            "version_hw": self.stOdy_Adr1
+            "version_hw": self.stOdy_Adr1,
+            "cpld_reg": self.cpld_reg_val
         }
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
@@ -720,7 +792,7 @@ class firstPrep(allInitDefinitions):
         print(f"self.stOdy_Adr1, {self.stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
 
-        if len(self.status) == 3:
+        if len(self.status) == 0:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
             self.ws1.append(["", "test status is"])
