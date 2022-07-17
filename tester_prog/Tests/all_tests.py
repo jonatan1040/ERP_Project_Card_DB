@@ -23,6 +23,8 @@ class all_tests():
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
         self.last_id_in_col = tk.IntVar()
+        print(f"self.last_id_in_col:{self.last_id_in_col}")
+        print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
@@ -36,6 +38,12 @@ class all_tests():
         col_name = "general_tester_data"
         self.mycol = self.mydb[col_name]
         self.tester_params_path = ''
+
+        from Tests.commFunctions import set_id_for_db_doc
+        self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
+        db_id = self.last_id_in_col.get()
+        print(f"db_id:{db_id}")
+        set_id_for_db_doc(db_id)
 
         col_name1 = "jabil_system_tester_review"
         self.mycol1 = self.mydb[col_name1]
@@ -164,41 +172,50 @@ class all_tests():
         # self.fullLink.create_link()
         self.fullLink.activate_full_link()
 
-    def write_general_data_db(self, testerName, product_type="Ku"):
+    def write_general_data_db(self):
         # print(self.mycol)
         # x = self.mycol.find_one()
         # print(x)
-        from Tests.commFunctions import get_params_path, get_serial_number
-        self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
-        # print(self.last_id_in_col.get())
-        unitAntType = ""  # 1 is static 2 is dynamic
-        if self.stOrDy == 1:
-            unitAntType = "static"
-        elif self.stOrDy == 2:
-            unitAntType = "dynamic"
+        from Tests.commFunctions import get_params_path, get_serial_number,get_ecos_results,get_static_or_dynamic,\
+            get_st_or_dy_int,get_product_type,get_hw_version,get_params_file,get_params_path,get_id_for_db_doc
+        # self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
+        print(f'self.last_id_in_col.get()2:{self.last_id_in_col.get()}')
+        print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
+        # unitAntType = ""  # 1 is static 2 is dynamic
+        # if self.stOrDy == 1:
+        #     unitAntType = "static"
+        # elif self.stOrDy == 2:
+        #     unitAntType = "dynamic"
+        print(f"get_ecos_results:{get_ecos_results()}")
+        print(f"get_serial_number:{get_serial_number()}")
+        print(f"get_static_or_dynamic:{get_static_or_dynamic()}")
+        print(f"get_st_or_dy_int:{get_st_or_dy_int()}")
+        print(f"get_product_type:{get_product_type()}")
+        print(f"get_hw_version:{get_hw_version()}")
+        print(f"get_params_file:{get_params_file()}")
+        print(f"get_params_path:{get_params_path()}")
 
         general_data_diction = {
             "_id": self.last_id_in_col.get(),
-            "location": get_params_path()['location'],
             "SN": get_serial_number(),
-            "date": datetime.now(),
-            "Tester_name": testerName,
-            "Test_Date_start": datetime.now(),
+            "Tester_name": get_params_path()['name'],
+            "Location": get_params_path()['location'],
+            "Antenna_type": get_static_or_dynamic(),
+            "Product_type": get_product_type(),
+            "Test_Date_start": f'{datetime.now()}',
             "Test_Date_end": "",
-            "antenna_type": unitAntType,
-            "product_type": product_type,  # "Ka" / "Ku"
-            "tests_failed": [],
-            "final_test_result": "started"
+            "Tests_failed": [],
+            "Final_test_result": "started"
         }
         print(general_data_diction)
-        filter = {
-            'Test_Date': {
-                '$eq': datetime(2021, 12, 20, 13, 13, 7, tzinfo=timezone.utc)
-            }
-        }
-        result = self.mycol['jabil_tester']['general_tester_data'].find(
-            filter=filter
-        )
+        # filter = {
+        #     'Test_Date': {
+        #         '$eq': datetime(2021, 12, 20, 13, 13, 7, tzinfo=timezone.utc)
+        #     }
+        # }
+        # result = self.mycol['jabil_tester']['general_tester_data'].find(
+        #     filter=filter
+        # )
         self.mycol.insert_one(general_data_diction)
 
     def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',#Tester770
@@ -295,7 +312,7 @@ class all_tests():
             #     if proc.name() == 'Spike.exe':
             #         os.system("taskkill /f /im Spike.exe")
 
-            self.write_general_data_db(testerNameVar.get(), product_type)
+            self.write_general_data_db()
             # self.write_general_data_db()
 
             jabil_system_tester_review = {
@@ -573,7 +590,7 @@ class all_tests():
             generalResLbl.config(bg="pale green")
 
             # SAVING MAC ADDRESS TO DB AND TERMINAL
-            from Tests.commFunctions import get_serial_number
+            from Tests.commFunctions import get_serial_number,get_params_path
             from Drivers.mac_add_assign import mac_management
             mac_obj = mac_management()
             mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
@@ -582,7 +599,8 @@ class all_tests():
             print(f"isjabil:{isjabil}")
             print(f"tests_passed:{tests_passed}")
             print(f"len(tests_passed):{len(tests_passed)}")
-            if mac_serial_exist == '' and isjabil == 1 and len(tests_passed) == 8:
+            print(f"tests_count:{firstprep,imuGps,TcxoCal,EirpTx,p1dB,TxCal,EirpRx,RxGainNF,full_link,gps_fix_test,voltage_sweep}")
+            if mac_serial_exist == '' and isjabil == 1 and len(tests_passed) == get_params_path()['tests_passed_count_for_giving_mac']:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
@@ -631,12 +649,14 @@ class all_tests():
                 time.sleep(18)
 
         # updating general_data_diction in general_tester_data col in db
-        newvalues = {"$set": {"final_test_result": self.general_result}}
+        newvalues = {"$set": {"Final_test_result": self.general_result}}
         self.mycol.update_one(myquery, newvalues)
-        # newvalues = {"$set": {"tests_failed": tests_failed}}
+        newvalues = {"$set": {"Tests_failed": self.tests_failed}}
+        self.mycol.update_one(myquery, newvalues)
+        newvalues = {"$set": {"Test_Date_end": f"{datetime.now()}"}}
+        self.mycol.update_one(myquery, newvalues)
+        # newvalues = {"$set": {"Status": f"{self.general_result}"}}
         # self.mycol.update_one(myquery, newvalues)
-        newvalues = {"$set": {"Test_Date_end": f"]{datetime.now()}"}}
-        self.mycol.update_one(myquery, newvalues)
 
         if jabil_eco_status != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
@@ -699,7 +719,7 @@ class all_tests():
             if self.general_result.lower() == 'pass':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                                receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
-                               message_Subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
                                mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the 
                                maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to 
                                this message via e - mail.This address is automated, unattended, and cannot help with 

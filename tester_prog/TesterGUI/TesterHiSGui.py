@@ -436,6 +436,7 @@ class HiSkyTGui:
         print(f"get_params_file(): {get_params_file()}")
         set_base_dir(BASE_DIR)
 
+
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
         from Tests.commFunctions import get_params_path,get_serial_number,base_dir,turn_ps_on
