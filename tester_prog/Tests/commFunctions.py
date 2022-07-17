@@ -83,6 +83,16 @@ base_dir = ''
 working_point = []
 eco_results = []
 has_test_failed = False
+id_for_db_doc = 0
+
+
+def set_id_for_db_doc(db_id):
+    global id_for_db_doc
+    id_for_db_doc = db_id
+
+
+def get_id_for_db_doc():
+    return id_for_db_doc
 
 
 def set_has_test_failed(test_failed):
@@ -96,7 +106,7 @@ def get_has_test_failed():
 
 def set_ecos_results(ecos_results_obj):
     global eco_results
-    eco_results=ecos_results_obj
+    eco_results = ecos_results_obj
 
 
 def get_ecos_results():
