@@ -493,7 +493,7 @@ class firstPrep(allInitDefinitions):
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
-        kwargs = {"hiskyid": "hiskyid"}
+        kwargs = {"hiskyid": "hiSkyId"}
         db.change_mtd0_file(**kwargs)
 
         # burn mtd0 file to terminal

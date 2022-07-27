@@ -37,6 +37,7 @@ class imuNgps(allInitDefinitions):
         self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
         self.imu_Yaxs_calibration = get_params_path()["imu_Yaxs_calibration"]
         self.imu_error = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error"]
+        self.imu_error_in_ang_0 = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error_in_ang_0"]
 
         if hw_version == "V2":
             self.ang_range_y[0] = 0
@@ -47,12 +48,19 @@ class imuNgps(allInitDefinitions):
             "date": datetime.now(),
             "_id": 1,
             "start_time": 1,
-            "imu_yaw_status": "",
+            "imu_status": "",
             # "imu_pitch_status": "",
             "imu_yaw_ang": [],
             "imu_pitch_ang": [],
             "imu_roll_ang": [],
             "imu_error_set": 0,
+            "imu_error_in_ang_0": self.imu_error_in_ang_0,
+            "imu_yaw_min": 0,
+            "imu_yaw_max": 0,
+            "imu_pitch_min": 0,
+            "imu_pitch_max": 0,
+            "imu_roll_min": 0,
+            "imu_roll_max": 0,
             "end_time": datetime.now(),
             "details": self.status
         }
@@ -243,23 +251,29 @@ class imuNgps(allInitDefinitions):
                 #     self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[0] <= self.imu_roll_ang[
                 # 1] + self.imu_error and self.imu_roll_ang[1] - self.imu_error <= self.imu_roll_ang[2] <= \
                 #     self.imu_roll_ang[1] + self.ang_range_x[2] + self.imu_error:
-                print(f"imu yaw is working as excected")
-                self.status.append(f"imu yaw is working as expected")
-                self.imuGpsStatus.set("Pass")
-                self.imuGpslbl.config(bg="pale green")
-                self.ws2.append(["imu yaw Pass"])
-                self.imu_status_dict["imu_yaw_status"] = "Pass"
-                im.logger.log(logging.INFO, "imu yaw Pass")
+                print(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+                im.logger.log(logging.INFO, f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+
+                # self.status.append(f"imu yaw is working as expected")
+                # self.imuGpsStatus.set("Pass")
+                # self.imuGpslbl.config(bg="pale green")
+                # self.ws2.append(["imu yaw Pass"])
+                # self.imu_status_dict["imu_status"] = "Pass"
+                # im.logger.log(logging.INFO, "imu yaw Pass")
             else:
-                print("imu yaw is not working as excected")
-                self.status.append("imu yaw is not working as expected")
-                self.imuGpsStatus.set("Fail")
-                self.imuGpslbl.config(bg="tomato")
-                self.ws2.append(["imu yaw Fail"])
-                self.imu_status_dict["imu_yaw_status"] = "Fail"
-                im.logger.log(logging.INFO, "imu yaw Fail")
+                # self.imuGpsStatus.set("Fail")
+                # self.imuGpslbl.config(bg="tomato")
+                # self.ws2.append(["imu yaw Fail"])
+                # self.imu_status_dict["imu_status"] = "Fail"
+                print(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
+                im.logger.log(logging.INFO, f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
+                self.status.append(
+                    f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
         else:
-            print("no data from x axis to determine if imu yaw report from unit is correct.")
+            print(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+            im.logger.log(logging.INFO,
+                          f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+            self.status.append(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
         # if len(self.imu_yaw_ang) > 3:
         #     imu_y_delta = self.imu_yaw_ang[3] - self.imu_yaw_ang[2]
         #     if abs(imu_y_delta) > imu_y_min_lim:
@@ -293,9 +307,9 @@ class imuNgps(allInitDefinitions):
 
         poly_and_enable_status(self.rcvD)
         try:
-            start_time = datetime.now()
-            print(start_time)
-            im.logger.log(logging.INFO, f"test imu gps starts at: {start_time}")
+            self.start_time = datetime.now()
+            print(self.start_time)
+            im.logger.log(logging.INFO, f"test imu gps starts at: {self.start_time}")
             self.my_eng.check_communication()
             self.my_eng.set_speed(self.speed)
             self.mytestercard.turn_gps()
@@ -311,11 +325,62 @@ class imuNgps(allInitDefinitions):
             self.stop_thread = False
             t1 = threading.Thread(target=self.rcv_the_packets)
             t1.start()
+
+            self.my_eng.get_to_home()
             # pdb.set_trace()
             # move the engine from -90 to +90 (azimuth - X axis)
             self.my_eng.change_engine_type()
             self.my_eng.rotate_absolute(self.imu_Yaxs_calibration)
             self.my_eng.change_engine_type()
+
+            # check in 0 ang that no changes in yaw,pitch,roll
+            imuYaw_list = []
+            imuPitch_list = []
+            imuRoll_list = []
+            for zero_ang in range(20):
+                time.sleep(0.5)
+                imuYaw_list.append(self.rcvD.all_strck.PointAntStruct["imuYaw"])
+                imuPitch_list.append(self.rcvD.all_strck.PointAntStruct["imuPitch"])
+                imuRoll_list.append(self.rcvD.all_strck.PointAntStruct["imuRoll"])
+            self.imuYaw_list_min = min(imuYaw_list)
+            self.imuYaw_list_max = max(imuYaw_list)
+            self.imuPitch_list_min = min(imuPitch_list)
+            self.imuPitch_list_max = max(imuPitch_list)
+            self.imuRoll_list_min = min(imuRoll_list)
+            self.imuRoll_list_max = max(imuRoll_list)
+            print(f"imuYaw_list:{imuYaw_list}")
+            print(f"imuPitch_list:{imuPitch_list}")
+            print(f"imuRoll_list:{imuRoll_list}")
+            print(f"imuYaw_min:{self.imuYaw_list_min}")
+            print(f"imuYaw_max:{self.imuYaw_list_max}")
+            print(f"self.imuPitch_list_min:{self.imuPitch_list_min}")
+            print(f"self.imuPitch_list_max:{self.imuPitch_list_max}")
+            print(f"self.imuRoll_list_min:{self.imuRoll_list_min}")
+            print(f"self.imuRoll_list_max:{self.imuRoll_list_max}")
+            print(f"self.imu_error_in_ang_0:{self.imu_error_in_ang_0}")
+            print(f"type(self.imu_error_in_ang_0):{type(self.imu_error_in_ang_0)}")
+            if float(360) - self.imu_error_in_ang_0 > abs(self.imuYaw_list_max-self.imuYaw_list_min) > self.imu_error_in_ang_0:
+                self.status.append(
+                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                print(
+                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                im.logger.log(logging.INFO,
+                              f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+            if float(360) - self.imu_error_in_ang_0 > abs(self.imuPitch_list_max-self.imuPitch_list_min) > self.imu_error_in_ang_0:
+                self.status.append(
+                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                print(
+                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                im.logger.log(logging.INFO,
+                              f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+            if float(360) - self.imu_error_in_ang_0 > abs(self.imuRoll_list_max-self.imuRoll_list_min) > self.imu_error_in_ang_0:
+                self.status.append(
+                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                print(
+                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                im.logger.log(logging.INFO,
+                              f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+
             self.moveEngine()
             self.is_azimuth = False  # stops the yaw_data
             # always read
@@ -367,16 +432,18 @@ class imuNgps(allInitDefinitions):
             self.check_imu()
             '''
 
-            if self.imuGpsStatus.get() == 'Pass':
+            if len(self.status) == 0:
                 self.imuGpsStatus.set("Pass")
                 self.imuGpslbl.config(bg="pale green")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
+                self.imu_status_dict["imu_status"] = "Pass"
             else:
                 self.imuGpsStatus.set("Fail")
                 self.imuGpslbl.config(bg="tomato")
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Fail"])
+                self.imu_status_dict["imu_status"] = "Fail"
                 set_has_test_failed(True)
 
             self.ws2.append(["time", datetime.now()])
@@ -395,12 +462,19 @@ class imuNgps(allInitDefinitions):
             self.me.saveTheWorkBookWithtimestamp()
             # db
             self.imu_status_dict["_id"] = id_general
-            self.imu_status_dict["start_time"] = start_time
+            self.imu_status_dict["start_time"] = self.start_time
             self.imu_status_dict["imu_yaw_ang"] = self.imu_yaw_ang
             self.imu_status_dict["imu_pitch_ang"] = self.imu_pitch_ang
             self.imu_status_dict["imu_roll_ang"] = self.imu_roll_ang
             self.imu_status_dict["imu_error_set"] = self.imu_error
+            self.imu_status_dict["imu_error_in_ang_0"] = self.imu_error_in_ang_0
             self.imu_status_dict["end_time"] = datetime.now()
+            self.imu_status_dict["imu_yaw_min"] = self.imuYaw_list_min
+            self.imu_status_dict["imu_yaw_max"] = self.imuYaw_list_max
+            self.imu_status_dict["imu_pitch_min"] = self.imuPitch_list_min
+            self.imu_status_dict["imu_pitch_max"] = self.imuPitch_list_max
+            self.imu_status_dict["imu_roll_min"] = self.imuRoll_list_min
+            self.imu_status_dict["imu_roll_max"] = self.imuRoll_list_max
             self.imu_status_dict["details"] = self.status
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[15]
@@ -410,7 +484,7 @@ class imuNgps(allInitDefinitions):
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
             mycol = self.mydb[col_name]
-            newvalues = {"$set": {'imu_test_result': {'status':self.imu_status_dict["imu_yaw_status"],
+            newvalues = {"$set": {'imu_test_result': {'status':self.imu_status_dict["imu_status"],
                                                       'yaw_ang':self.imu_status_dict["imu_yaw_ang"],
                                                       'pitch_ang':self.imu_status_dict["imu_pitch_ang"],
                                                       'roll_ang':self.imu_status_dict["imu_roll_ang"],

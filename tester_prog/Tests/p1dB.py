@@ -39,6 +39,7 @@ class p1db(allInitDefinitions):
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
         # self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
 
+        self.p1db_sat = []
         self.angle_x = 0
         self.angle_y = 0
         self.stop_thread = False
@@ -93,6 +94,7 @@ class p1db(allInitDefinitions):
                 ]
             print(f"self.rfDet:{self.rfDet}")
             print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
+            print(f"self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki'']:{self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki']}")
         # for static only:
         # elif self.stOrDy == 1:
         #     if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
@@ -230,17 +232,25 @@ class p1db(allInitDefinitions):
         filename.parent.mkdir(exist_ok=True,parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-        # open_Tx_pic() # only for static uut, canceled happens automaticlly
+        #reboot terminal befor start
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        time.sleep(18)
+
+        reset_tester_card()
+
         # turn on tx
         self.rcvD.send_receive_order()
+        time.sleep(0.5)
         poly_and_enable_status(self.rcvD)
+        time.sleep(0.5)
         turn_search_mode()
         config_modem_tx()
         config_modem_rx()
         logging.info("turning Tx on...")
         # change_tx_state(2)
 
-        set_TPC(0)
 
         # logging.info("turning CW on...")
         # set_cw()
@@ -353,21 +363,22 @@ class p1db(allInitDefinitions):
                         ref_lvl = self.result[1] + 20
                         self.mybb60csa.ref_lvl(ref_lvl)
                         time.sleep(10)
-                    self.rfDet = [0, 0]
-                    self.rf_det = 0.222
-                    rfDet_index = 0
+                    # self.rfDet = [0, 0]
+                    im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
+                    # self.rf_det = 0.222
+                    # rfDet_index = 0
 
                     # for dynamic only !!
                     # if self.stOrDy != 1:
-                    while self.rfDet == [0, 0]:
-                        time.sleep(0.0001)
-                        rfDet_index += 0.0001
-                        if rfDet_index > 1:
-                            im.logger.log(logging.INFO,
-                                          "dynamic - coudn't read rf anoki detector, check Terminal version...")
-                            print("dynamic - coudn't read rf anoki detector, check Terminal version...")
-                            # checkWifi()
-                            break
+                    # while self.rfDet == [0, 0]:
+                    #     time.sleep(0.0001)
+                    #     rfDet_index += 0.0001
+                    #     if rfDet_index > 1:
+                    #         im.logger.log(logging.INFO,
+                    #                       "dynamic - coudn't read rf anoki detector, check Terminal version...")
+                    #         print("dynamic - coudn't read rf anoki detector, check Terminal version...")
+                    #         # checkWifi()
+                    #         break
                     # else: # for static only !!
                     #     while self.rf_det == 0.222:
                     #         time.sleep(0.0001)
@@ -399,6 +410,11 @@ class p1db(allInitDefinitions):
                                      float(self.temp[1]), float(self.temp[2]),
                                      float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det ] )
                     self.real_line.append([float(self.result[1] + cal), tpc_num])
+                    print(f"self.real_line:{self.real_line}")
+                    print(f"self.real_line[-1][0]:{self.real_line[-1][0]}")
+                    if tpc_num == 0:
+                        self.p1db_sat.append(self.real_line[-1][0])
+                        print(f'self.p1db_sat:{self.p1db_sat}')
                 self.stop_thread = True
                 t4.join()
                 t5.join()
@@ -413,13 +429,10 @@ class p1db(allInitDefinitions):
                 self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
                 # pdb.set_trace()
                 print(f"p1db[0]: {p1db[0]}")
-                if p1db[0] < 53.0:
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
                 #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
                 #     self.p1dbStat.set("Fail")
                 #     self.p1dbLabel.config(bg="tomato")
-                    print('ERROR IN P1DB FOUND')
-                    pdb.set_trace()
                 #     set_has_test_failed(True)
                 # else:
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
@@ -560,6 +573,7 @@ class p1db(allInitDefinitions):
                 if p1db_res[0] >= 53.0:
                     count_passes += 1
 
+            print(f"count_passes: {count_passes}")
             # pdb.set_trace()
             if count_passes < 3:
                 self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
@@ -582,6 +596,11 @@ class p1db(allInitDefinitions):
             self.setTpcToMB()
             set_p1db_tpc_result(self.all_tpc)
 
+            print(f"self.freq_s:{self.freq_s}")
+            print(f"self.all_tpc:{self.all_tpc}")
+            print(f"self.p1db_pout:{self.p1db_pout}")
+            print(f"self.temp_p1dB:{self.temp_p1dB}")
+
             #db
             p1db_dict = {
                 "location": get_params_path()['location'],
@@ -589,13 +608,16 @@ class p1db(allInitDefinitions):
                 'date': datetime.now(),
                 "_id": id_general,
                 "start_time": start_time,
-                "freqs": self.freq_s,
-                "p1db": self.all_tpc,
-                "p1db_pout": self.p1db_pout,
+                "p1db_freqs": self.freq_s,
+                "p1db_selected_tpc": self.all_tpc,
+                "p1db_sat": self.p1db_sat,
+                "p1db_pout_in_wp": self.p1db_pout,
                 "p1db_Rftemp": self.temp_p1dB,
+                "end_time": datetime.now(),
                 "status": self.p1dbStat.get(),
-                "end_time": datetime.now()
+                "details": self.status
             }
+
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[16]
             mycol = self.mydb[col_name]
@@ -640,9 +662,14 @@ class p1db(allInitDefinitions):
             file_name = str(file_name).replace('{num}', mtd_to_burn)
             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            print(f"rebooting terminal after mtd2 burn")
-            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            try:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                print(f"rebooting terminal after mtd2 burn")
+                im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                im.logger.log(logging.ERROR, "burn mtd2 failed")
             turn_ps_on(0)
             time.sleep(0.1)
             turn_ps_on()

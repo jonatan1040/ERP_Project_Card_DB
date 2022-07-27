@@ -27,7 +27,7 @@ class ReceiveData:
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
         self.parameters = get_params_path()
-        self.udp_host = '192.168.1.5'  # Host IP
+        self.udp_host = get_params_path()["ips"]["unit_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.connected = True
 
@@ -103,7 +103,7 @@ class ReceiveData:
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import BufBuilder, checkWifi
-        self.udp_hub_host = '192.168.1.35'  # Host IP
+        self.udp_hub_host = get_params_path()["ips"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
