@@ -600,7 +600,7 @@ class all_tests():
             print(f"tests_passed:{tests_passed}")
             print(f"len(tests_passed):{len(tests_passed)}")
             print(f"tests_count:{firstprep,imuGps,TcxoCal,EirpTx,p1dB,TxCal,EirpRx,RxGainNF,full_link,gps_fix_test,voltage_sweep}")
-            if mac_serial_exist == '' and isjabil == 1 and len(tests_passed) == get_params_path()['tests_passed_count_for_giving_mac']:
+            if mac_serial_exist == '' and len(tests_passed) == get_params_path()['tests_passed_count_for_giving_mac']: #and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()

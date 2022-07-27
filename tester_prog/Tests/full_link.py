@@ -549,7 +549,7 @@ class full_link(allInitDefinitions):
         # 
         print("t1.start()")
         start = time.time()
-        for self.hub_att in range(20, -10, -10):
+        for self.hub_att in range(80, -10, -10):
             self.rcvD.send_receive_order()
             # self.stop_terminal_thread = False
             print(f"self.modemSync:{self.modemSync}")
@@ -1523,8 +1523,14 @@ class full_link(allInitDefinitions):
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print(f"rebooting terminal after mtd2 burn")
+            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        except:
+            self.status.append("burn mtd2 failed")
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd2 failed")
         # reboot after mtd file burn
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")

@@ -175,7 +175,7 @@ class eirp_tx(allInitDefinitions):
         # TPC at saturation:
         print("TPC at saturation...")
         im.logger.log(logging.INFO, "TPC at saturation...")
-        self.tpc_num = 0
+        # self.tpc_num = 0
         set_TPC(self.tpc_num)
         config_modem_tx()
         config_modem_rx()
@@ -524,7 +524,7 @@ class eirp_tx(allInitDefinitions):
 
         try:
             if stOrDy != 1:
-                dynamic_antenna(rxtx=4, leftright=1, freq=14000)
+                dynamic_antenna(rxtx=4, leftright=0, freq=14000)
             # change_tx_state(2)
             turn_tpc_calib(0)
             turn_lo_calib(0)
@@ -608,13 +608,13 @@ class eirp_tx(allInitDefinitions):
                 "tpc_val": self.tpc_num,
                 "end_time": stop_time,
                 "status": self.eirptxStatus.get(),
-                "details": "",
+                "details": self.status,
             }
 
-            if self.eirptxStatus.get() == 'Pass':
-                eirp_tx_general_dict["details"] = 'Pass'
-            else:
-                eirp_tx_general_dict["details"] = f'Fail, {self.status}'
+            # if self.eirptxStatus.get() == 'Pass':
+            #     eirp_tx_general_dict["details"] = 'Pass'
+            # else:
+            #     eirp_tx_general_dict["details"] = f'Fail, {self.status}'
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[22]

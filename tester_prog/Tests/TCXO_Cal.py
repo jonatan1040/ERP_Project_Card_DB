@@ -249,7 +249,7 @@ class tcxo_cal(allInitDefinitions):
                 # sa_results = self.get_sa_result()
                 tkinter.messagebox.showwarning(title="Automation Warning",
                                                message="TCXO - sa result is under -80 please check system")
-                self.status.append('sa result is under -80')
+                self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
 
             ref_lvl = sa_results[1] + 25
@@ -266,6 +266,8 @@ class tcxo_cal(allInitDefinitions):
             # crystal_freq = 40e6
             # pdb.set_trace()
             rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
+            if abs(rx_freq_offset)>20000:
+                self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then 20K')
             print(f"rx_freq_offset: {rx_freq_offset}")
             val2Dac = 0
 
@@ -293,7 +295,14 @@ class tcxo_cal(allInitDefinitions):
             file_name = str(file_name).replace('{num}', mtd_to_burn)
             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            try:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                print('mtd2 was changed and burn to terminal')
+                im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                im.logger.log(logging.ERROR, "burn mtd1 failed")
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)
@@ -325,22 +334,6 @@ class tcxo_cal(allInitDefinitions):
             #                  tx_offset_invert, self.iCD.TPC_VEC[self.tpc_val][0], self.iCD.TPC_VEC[self.tpc_val][1],
             #                  self.temp[1], self.temp[2]])
             # self.ws3.append(["", "status"])
-            if len(self.status) > 0:
-                self.TcxoCalStatus.set("Fail")
-                self.tcxocalLbl.config(bg="tomato")
-                self.ws3.append(["", "Fail"])
-                self.ws3.append(["", "The status is:"])
-                self.ws3.append(self.status)
-                set_has_test_failed(True)
-            else:
-                self.TcxoCalStatus.set("Pass")
-                self.tcxocalLbl.config(bg="pale green")
-                self.ws3.append(["", "Pass"])
-                self.ws3.append(["", "The status is:"])
-                self.ws3.append(["", "Pass"])
-
-            self.me.set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
 
             # db
             tcxo_cal_dict = {
@@ -366,10 +359,24 @@ class tcxo_cal(allInitDefinitions):
 
             # pdb.set_trace()
 
-            if self.TcxoCalStatus.get() == 'Pass':
+            if len(self.status) == 0:
+                self.TcxoCalStatus.set("Pass")
+                self.tcxocalLbl.config(bg="pale green")
+                self.ws3.append(["", "Pass"])
+                self.ws3.append(["", "The status is:"])
+                self.ws3.append(["", "Pass"])
                 tcxo_cal_dict["status"] = 'Pass'
             else:
+                self.TcxoCalStatus.set("Fail")
+                self.tcxocalLbl.config(bg="tomato")
+                self.ws3.append(["", "Fail"])
+                self.ws3.append(["", "The status is:"])
+                self.ws3.append(self.status)
                 tcxo_cal_dict["status"] = 'Fail'
+                set_has_test_failed(True)
+
+            self.me.set_product_type(self.prodType)
+            self.me.saveTheWorkBookWithtimestamp()
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]

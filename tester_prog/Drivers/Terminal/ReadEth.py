@@ -24,7 +24,7 @@ class ReceiveHubData:
 
     def send_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import get_params_path,checkWifi
-        self.udp_host = '192.168.1.35'  # Host IP
+        self.udp_host = get_params_path()["ips"]["hub_ip"]  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -39,7 +39,7 @@ class ReceiveHubData:
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import get_params_path,BufBuilder,checkWifi
-        self.udp_hub_host = '192.168.1.35'  # Host IP
+        self.udp_hub_host = get_params_path()["ips"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum

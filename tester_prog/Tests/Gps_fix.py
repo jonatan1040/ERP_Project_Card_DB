@@ -34,7 +34,7 @@ class gpsfix(allInitDefinitions):
     def rcv_the_packets(self):
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
         logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
-
+        self.fixedTime = datetime.now()
         ctime = time.time()
         try:
             for [data, addr] in self.rcvD.start_receiving():
@@ -93,6 +93,7 @@ class gpsfix(allInitDefinitions):
 
         if self.rcvD.all_strck.gpsGgaMsg['status'] >= 1:
             print(f"got gps status message {self.rcvD.all_strck.gpsGgaMsg['status']}")
+            self.fixedTime = (datetime.now() - self.fixedTime)/1000
             self.stop_thread = True
 
     def wait_no_con(self):
@@ -108,7 +109,7 @@ class gpsfix(allInitDefinitions):
             i=i+1
             if i>=10:
                 print(f"finished waiting. can not get gps status message")
-                self.status.append(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']}")
+                self.status.append(f"can not find gps signal, Gps status is {self.rcvD.all_strck.gpsGgaMsg['status']}")
                 self.stop_thread = True
                 break
 
@@ -174,8 +175,11 @@ class gpsfix(allInitDefinitions):
                 "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],
+                "longitude": self.rcvD.all_strck.gpsGgaMsg['longitude'],
+                "latitude": self.rcvD.all_strck.gpsGgaMsg['latitude'],
+                "altitude": self.rcvD.all_strck.gpsGgaMsg['altitude'],
                 "start_fix_test": start_fix_test,
-                "time_fix": self.fixedTime,
+                "time_fix": f'{self.fixedTime}S',
                 "final_result": "pass",
                 "end_time": datetime.now(),
                 "details": self.status

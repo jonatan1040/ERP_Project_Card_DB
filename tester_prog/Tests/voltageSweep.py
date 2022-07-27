@@ -5,12 +5,15 @@ from Tests.all_init import *
 class VoltageSweepTest(allInitDefinitions):
     def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl):
         self.my_ps = PowerSuplyGPD()
+        self.status = []
         self.voltages = []
         self.currents = []
         self.powers = []
         self.id_general = idGeneral
         self.voltageStatus = voltageSweepStatus
         self.voltageSweepLbl = voltageSweepLbl
+        from Tests.commFunctions import get_params_path
+        self.pw_limits = get_params_path()["cells"][2]["tests"][10]["voltage_sweep"]
         super().__init__()
 
     def close_connection(self):
@@ -31,37 +34,44 @@ class VoltageSweepTest(allInitDefinitions):
         # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
         for v in range(min_voltage, max_voltage + 1):
-            self.my_ps.send_cmd(f"VSET1:{v}")
-            time.sleep(3.5)
-            self.my_ps.send_cmd("VOUT1?")
-            ans = self.my_ps.read_data()
-            self.voltages.append(float(ans[:-1]))
-            time.sleep(0.5)
-            self.my_ps.send_cmd("IOUT1?")
-            ans1 = self.my_ps.read_data()
-            self.my_ps.send_cmd("IOUT2?")
-            ans2 = self.my_ps.read_data()
             try:
+                self.my_ps.send_cmd(f"VSET1:{v}")
+                time.sleep(3.5)
+                self.my_ps.send_cmd("VOUT1?")
+                ans = self.my_ps.read_data()
+                self.voltages.append(float(ans[:-1]))
+                time.sleep(0.5)
+                self.my_ps.send_cmd("IOUT1?")
+                ans1 = self.my_ps.read_data()
+                self.my_ps.send_cmd("IOUT2?")
+                ans2 = self.my_ps.read_data()
                 current_res = float(ans1[:-1]) + float(ans2[:-1])
             except ValueError as valerr:
                 tkinter.messagebox.showwarning(title="Automation power supply",
-                                               message=f"Check power supply: {valerr}")
+                                               message=f"Check power supply: {valerr}, could not read from ps device")
                 self.currents.clear()
                 time.sleep(2)
-                self.test_in_range(product_type,min_voltage, max_voltage)
+                # self.test_in_range(product_type,min_voltage, max_voltage)
+                self.status.append(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
+                print(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
+                im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
             self.currents.append(current_res)
             time.sleep(0.5)
         # my_ps.send_cmd("OUT0")
         self.my_ps.send_cmd(f"VSET1:15")
         self.close_connection()
-        for i in range(len(self.voltages)):
-            self.powers.append(self.voltages[i] * self.currents[i])
-        print(f'voltages are {self.voltages}')
-        print(f'currents are {self.currents}')
         self.ws1.append([])
         self.ws1.append(['v[V]', 'I[A]', 'P[W]'])
         for i in range(len(self.voltages)):
-            self.ws1.append([self.voltages[i], self.currents[i], self.powers[i]])
+            if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
+                self.powers.append(self.voltages[i] * self.currents[i])
+                self.ws1.append([self.voltages[i], self.currents[i], self.powers[i]])
+        print(f'voltages are {self.voltages}')
+        print(f'currents are {self.currents}')
+        # self.ws1.append([])
+        # self.ws1.append(['v[V]', 'I[A]', 'P[W]'])
+        # for i in range(len(self.voltages)):
+        #     self.ws1.append([self.voltages[i], self.currents[i], self.powers[i]])
 
         self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
@@ -76,7 +86,7 @@ class VoltageSweepTest(allInitDefinitions):
             set_has_test_failed(True)
 
         # db
-        from Tests.commFunctions import  get_params_path, get_serial_number
+        from Tests.commFunctions import get_params_path, get_serial_number
         voltage_sweep_dict = {
             "location": get_params_path()['location'],
             "SN": get_serial_number(),
@@ -100,4 +110,9 @@ class VoltageSweepTest(allInitDefinitions):
 
 if __name__ == "__main__":
     volt_test = VoltageSweepTest()
-    volt_test.test_in_range(20, 25)
+    volt_test.my_ps.send_cmd(f"VSET1:15")
+    volt_test.my_ps.send_cmd("OUT1")
+    for i in range(10):
+        an = volt_test.my_ps.read_data()
+        print(f'an: {an}')
+    # volt_test.test_in_range(20, 25)
