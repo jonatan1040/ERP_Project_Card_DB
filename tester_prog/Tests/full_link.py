@@ -557,7 +557,7 @@ class full_link(allInitDefinitions):
             ConfigHubTxAtt(self.hub_att)
             config_Hub_modem_tx()
             config_modem_rx()
-            # pdb.set_trace()
+            pdb.set_trace()
 
             self.get_terminal_packets = get_terminal_packets()
             self.terminal_sync_data = self.get_terminal_packets.get_packets(timer=40)
@@ -733,6 +733,7 @@ class full_link(allInitDefinitions):
             self.myAtt.set_attenuation(float(self.digital_att))
             # config_modem_tx()
             # config_Hub_modem_rx()
+            pdb.set_trace()
             self.rcvDH.send_hub_receive_order()
             time.sleep(0.1)
             self.rcvDH.send_receive_order()

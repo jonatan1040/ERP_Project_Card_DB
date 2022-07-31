@@ -26,6 +26,8 @@ class eirp_tx(allInitDefinitions):
         self.bw_angle_max = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_max"]
         self.bw_angle_min = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_min"]
         self.side_lobes_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["side_lobes_delta"]
+        self.vershift_limit_from_zero = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
+        self.vershift_limit_zero_to_minus_ten = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -266,6 +268,7 @@ class eirp_tx(allInitDefinitions):
                 self.mybb60csa.ref_lvl(result[1] + 18)
 
                 pwrList.append(result[1])
+                self.angle_x_arr = []
                 self.angle_x_arr.append(result[1])
 
                 self.ws4.append(
@@ -310,6 +313,7 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.get_to_home()
             self.my_eng.rotate_absolute(str(borst_x))
             self.my_eng.change_engine_type()
+            self.angle_x = 0
             self.angle_x = borst_x
 
             # only for V2 units, that are too big, make the yAxis from 0.
@@ -337,6 +341,7 @@ class eirp_tx(allInitDefinitions):
                     if result[1] > borst_y:
                         borst_y = result[1]
                 pwrList.append(result[1])
+                self.angle_y_arr = []
                 self.angle_y_arr.append(result[1])
                 print(f"result3: {result}")
                 self.ws4.append(
@@ -523,8 +528,8 @@ class eirp_tx(allInitDefinitions):
         self.ws4.append(["start at", start_time])
 
         try:
-            if stOrDy != 1:
-                dynamic_antenna(rxtx=4, leftright=0, freq=14000)
+            # if stOrDy != 1:
+            dynamic_antenna(rxtx=4, leftright=0, freq=14000)
             # change_tx_state(2)
             turn_tpc_calib(0)
             turn_lo_calib(0)
@@ -535,24 +540,50 @@ class eirp_tx(allInitDefinitions):
             # -----------------------------------EIRP TEST--------------------------------------
             # ----------------------------------------------------------------------------------
             self.eirp_tx()
+
+            # dynamic_antenna(rxtx=4, leftright=1, freq=14000)
+            # turn_tpc_calib(0)
+            # turn_lo_calib(0)
+            # self.eirp_tx()
+            # if self.left_right_vershift_limit - abs(self.angle_x):
+
+            # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
             self.got_first_working_point = False
-            dynamic_antenna(rxtx=4, leftright=0, freq=14000)
+            dynamic_antenna(rxtx=4, leftright=1, freq=14000)
             self.my_eng.rotate_absolute(str(self.angle_x))
             self.my_eng.change_engine_type()
             self.my_eng.rotate_absolute(str(self.angle_y))
             # pdb.set_trace()
             result = self.get_sa_result()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
-            if abs(result[1]) - abs(self.angle_x_arr[self.pw_x]) > self.peak_delta:
+            print(f'self.angle_x_arr:{self.angle_x_arr}')
+            print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
+            print(f'self.pw_x:{self.pw_x}')
+            print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
+            if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
                 self.status.append(
                     'peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
             print(f"self.angle_x_arr: {self.angle_x_arr}")
+
+            # check that the working point azimute is correct and in limit
+            if abs(self.angle_x) > self.vershift_limit_from_zero:
+                self.status.append(
+                    f'engine azimute max power point is in abs{self.angle_x},vershift is 0, the point is not in vershift limit range which means error in vershift')
+
+
             # pdb.set_trace()
 
             self.lobe_width()
             self.side_lobes()
 
-            dynamic_antenna(rxtx=4, leftright=1, freq=14000, verShift=-10)
+            dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=-10)
+            turn_tpc_calib(0)
+            turn_lo_calib(0)
+            self.max_power_vershift0 = self.angle_x_arr[self.pw_x]
+            self.angle_x_vershift0 = self.angle_x
+            self.eirp_tx()
+            if abs(abs(self.angle_x_vershift0)-abs(self.angle_x)) > self.vershift_limit_zero_to_minus_ten:
+                self.status.append(f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(abs(self.angle_x_vershift0)-abs(self.angle_x))} which is not in range {self.vershift_limit_zero_to_minus_ten}')
 
             self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
             self.eirp_dict_dynamic_shift["band-width"].append(self.bw_angle)

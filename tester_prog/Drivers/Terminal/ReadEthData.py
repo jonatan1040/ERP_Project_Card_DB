@@ -16,7 +16,7 @@ class ReceiveData:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 25)
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 200)
         self.sock.settimeout(10)
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
@@ -103,6 +103,7 @@ class ReceiveData:
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import BufBuilder, checkWifi
+        from Tests.commFunctions import get_params_path
         self.udp_hub_host = get_params_path()["ips"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)

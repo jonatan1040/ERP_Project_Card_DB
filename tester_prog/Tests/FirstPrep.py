@@ -792,25 +792,7 @@ class firstPrep(allInitDefinitions):
         print(f"self.stOdy_Adr1, {self.stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
 
-        if len(self.status) == 0:
-            self.firstPrepStatus.set("Pass")
-            self.firstPrepLabl.config(bg="pale green")
-            self.ws1.append(["", "test status is"])
-            self.ws1.append(["", "Pass"])
-            # db
-            status_dict = {
-                "location": get_params_path()['location'],
-                "SN": get_serial_number(),
-                "date": datetime.now(),
-                "_id": id_general,
-                "status": "Pass",
-                "details": self.status
-            }
-            im.logger.log(logging.INFO, "saving to DB...")
-            col_name = self.collection_names[8]
-            mycol = self.mydb[col_name]
-            mycol.insert_one(status_dict)
-        else:
+        if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")
             self.firstPrepLabl.config(bg="tomato")
             self.ws1.append(["", "test status is"])
@@ -832,8 +814,25 @@ class firstPrep(allInitDefinitions):
             turn_ps_on(0)
             tkinter.messagebox.showwarning(title="Automation",
                                            message="first prep faild. system is not good send terminal to debug")
-
             set_has_test_failed(True)
+        else:
+            self.firstPrepStatus.set("Pass")
+            self.firstPrepLabl.config(bg="pale green")
+            self.ws1.append(["", "test status is"])
+            self.ws1.append(["", "Pass"])
+            # db
+            status_dict = {
+                "location": get_params_path()['location'],
+                "SN": get_serial_number(),
+                "date": datetime.now(),
+                "_id": id_general,
+                "status": "Pass",
+                "details": self.status
+            }
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[8]
+            mycol = self.mydb[col_name]
+            mycol.insert_one(status_dict)
 
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
