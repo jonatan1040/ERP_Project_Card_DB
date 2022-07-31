@@ -59,8 +59,12 @@ class all_tests():
         import Tests.FirstPrep as fip
         print(f'fp Args is {fpArgs}')
         # im.logger.log(logging.INFO, f"first prep args are {fpArgs}")
+        # pdb.set_trace()
         self.fp = fip.firstPrep(self.master, fpArgs[0], fpArgs[4], fpArgs[7])
+        # pdb.set_trace()
         self.sw_terminal_version = self.fp.activate(fpArgs)
+        # pdb.set_trace()
+
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
