@@ -122,7 +122,7 @@ import tkinter.messagebox
 class bb60c_scpi:
     def __init__(self):
         self.check_spike()
-        self.params = [3050000000.0, 10000000.0, -30.0, 1e6, 1e4]
+        self.params = [3000000000.0, 10000000.0, -30.0, 1e6, 1e4]
         self.rm = pyvisa.ResourceManager()
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
@@ -137,6 +137,8 @@ class bb60c_scpi:
             self.params[0] = freq
             self.BB60C.write(f':FREQuency:CENTer {freq}')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def span(self, span=50000000.0):
@@ -145,6 +147,8 @@ class bb60c_scpi:
             self.params[1] = span
             self.BB60C.write(f':FREQuency:SPAN {span}')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def ref_lvl(self, ref=-30.0):
@@ -153,12 +157,16 @@ class bb60c_scpi:
             self.params[2] = ref
             self.BB60C.write(f':POWer:RF:RLEVel {ref}DBM')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def rbw_auto(self):
         try:
             self.BB60C.write(f':BANDwidth:RESolution:AUTO ON')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def rbw(self, rbw=1e6):
@@ -167,12 +175,16 @@ class bb60c_scpi:
             self.params[3] = rbw
             self.BB60C.write(f':BANDwidth:RESolution {rbw}')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def vbw_auto(self):
         try:
             self.BB60C.write(f':BANDwidth:VIDeo:AUTO ON')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def vbw(self, vbw=1e4):
@@ -180,6 +192,8 @@ class bb60c_scpi:
             self.params[4] = vbw
             self.BB60C.write(f':BANDwidth:VIDeo {vbw}')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def cont1_sngle0(self, con):
@@ -189,20 +203,28 @@ class bb60c_scpi:
             elif con == 1:
                 self.BB60C.write(f':INITiate:CONTinuous ON')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
 
     def mark_to_freq(self, freq):
         try:
             self.BB60C.write(f':CALCulate:MARKer:X {freq}')
         except:
+            self.close_device()
+            time.sleep(3)
             self.recover()
             self.mark_to_freq(freq)
 
     def sys_preset(self):
         try:
+            print('spike benny')
             self.BB60C.write(f':SYSTem: PRESet')
-            time.sleep(5)
+            time.sleep(2)
         except:
+            self.close_device()
+            time.sleep(3)
+            print('spike benny1')
             self.recover()
             self.sys_preset()
 
@@ -225,21 +247,10 @@ class bb60c_scpi:
                 self.peak_search()
             else:
                 self.peak_search()
-        except TypeError:
-            time.sleep(1)
-            self.close_spike()
-            im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
-            tkinter.messagebox.showwarning(title="Automation warning",
-                                           message="reconnect the bb60c Spectrum A. USB and press a key...")
-            time.sleep(3)
-            self.recover()
-            self.peak_search()
         except:
             self.close_spike()
-            im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
-            tkinter.messagebox.showwarning(title="Automation warning",
-                                           message="reconnect the bb60c Spectrum A. USB and press a key...")
             time.sleep(3)
+            self.close_device()
             self.recover()
             self.peak_search()
 
@@ -248,20 +259,22 @@ class bb60c_scpi:
             self.BB60C.write(':POWer:RF:RLEVel?')
             return self.BB60C.read_bytes(3).decode()
         except:
+            self.close_spike()
+            time.sleep(3)
             self.recover()
             self.read_ref_lvl()
 
     def recover(self):
         print('spike 3')
+        self.close_spike()
+        time.sleep(1)
         self.check_spike()
         self.rm = pyvisa.ResourceManager()
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
         except:
+            print('spike recover except  ')
             self.close_spike()
-            im.logger.log(logging.ERROR, "reconnect the bb60c Spectrum A. USB and press a key...")
-            tkinter.messagebox.showwarning(title="Automation warning",
-                                           message="reconnect the bb60c Spectrum A. USB and press a key...")
             time.sleep(3)
             self.recover()
         self.BB60C.read_termination = '\n'
@@ -551,10 +564,13 @@ def bb60c_api():
 
 
 if __name__ == "__main__":
-    mybb60c_api = bb60c_scpi()
-    # time.sleep(2)
-    # mybb60c_api.peak_search()
+    while(1):
+        mybb60c_api = bb60c_scpi()
+        mybb60c_api.close_spike()
+        time.sleep(3)
+        mybb60c_api.sys_preset()
     # mybb60c_api.check_spike()
     # mybb60c_api.close_spike()
     # mybb60c_api.read_errors()
-    print('\nDone')
+        print('\nDone')
+        time.sleep(3)

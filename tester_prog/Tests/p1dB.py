@@ -230,17 +230,25 @@ class p1db(allInitDefinitions):
         filename.parent.mkdir(exist_ok=True,parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-        # open_Tx_pic() # only for static uut, canceled happens automaticlly
+        #reboot terminal befor start
+        turn_ps_on(0)
+        time.sleep(0.5)
+        turn_ps_on()
+        time.sleep(18)
+
+        reset_tester_card()
+
         # turn on tx
         self.rcvD.send_receive_order()
+        time.sleep(0.5)
         poly_and_enable_status(self.rcvD)
+        time.sleep(0.5)
         turn_search_mode()
         config_modem_tx()
         config_modem_rx()
         logging.info("turning Tx on...")
         # change_tx_state(2)
 
-        set_TPC(0)
 
         # logging.info("turning CW on...")
         # set_cw()
@@ -413,13 +421,10 @@ class p1db(allInitDefinitions):
                 self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
                 # pdb.set_trace()
                 print(f"p1db[0]: {p1db[0]}")
-                if p1db[0] < 53.0:
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
                 #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
                 #     self.p1dbStat.set("Fail")
                 #     self.p1dbLabel.config(bg="tomato")
-                    print('ERROR IN P1DB FOUND')
-                    pdb.set_trace()
                 #     set_has_test_failed(True)
                 # else:
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Passed"])

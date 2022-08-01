@@ -1529,7 +1529,7 @@ class full_link(allInitDefinitions):
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
         turn_ps_on(0)
-        time.sleep(0.1)
+        time.sleep(2)
         turn_ps_on()
         time.sleep(18)
 
@@ -1683,7 +1683,7 @@ class full_link(allInitDefinitions):
             print(f"rebooting terminal after downlink")
             im.logger.log(logging.INFO, "rebooting terminal after downlink")
             turn_ps_on(0)
-            time.sleep(0.1)
+            time.sleep(2)
             turn_ps_on()
             time.sleep(18)
 

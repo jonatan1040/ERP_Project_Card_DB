@@ -555,8 +555,8 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             'date': datetime.now(),
             "_id": id_general,
-            "pingStatus_msec": round_ping_eth,
-            "pingEthStatus_msec": round_ping_wifi
+            "pingStatus_eth_msec": round_ping_eth,
+            "pingStatus_wifi_msec": round_ping_wifi
         }
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[6]
