@@ -1,6 +1,8 @@
 import json
 import logging
 import pathlib
+import pdb
+
 import pymongo
 import gridfs
 from Drivers.mac_add_assign import mac_management
@@ -79,10 +81,11 @@ class MongoConn_mtd:
     def change_mtd0_file(self, hiskyid=None, macaddr=None):
         print(f"macaddr:{macaddr}")
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
+        print(f"file:{file}")
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
         if hiskyid is not None:
-            old_tag = getattr(soup, hiskyid)
+            old_tag = getattr(soup, hiskyid.lower())
             new_tag = soup.new_tag(hiskyid)
             new_tag.string = get_serial_number()
             old_tag.replace_with(new_tag)

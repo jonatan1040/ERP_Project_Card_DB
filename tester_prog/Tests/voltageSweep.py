@@ -12,8 +12,8 @@ class VoltageSweepTest(allInitDefinitions):
         self.id_general = idGeneral
         self.voltageStatus = voltageSweepStatus
         self.voltageSweepLbl = voltageSweepLbl
-        from Tests.commFunctions import get_params_path
-        self.pw_limits = get_params_path()["cells"][2]["tests"][10]["voltage_sweep"]
+        from Tests.commFunctions import get_params_file
+        self.pw_limits = get_params_file()["cells"][2]["tests"][10]["voltage_sweep"]
         super().__init__()
 
     def close_connection(self):

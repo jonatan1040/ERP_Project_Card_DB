@@ -591,8 +591,13 @@ class firstPrep(allInitDefinitions):
         self.ws1.append(["ambient temp", "result"])
         self.ws1.append(["", self.ambTemp[0]])
 
+        print(f"self.ambTemp: {self.ambTemp}")
+        print(f"self.ambTemp[0]: {self.ambTemp[0]}")
+        print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
+        print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
+        print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
         status = "Pass"
-        if self.ambiant_temp_low > int(self.ambTemp[0]) > self.ambiant_temp_high:
+        if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
             status = "Fail"
             self.status.append(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
             print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
@@ -706,7 +711,7 @@ class firstPrep(allInitDefinitions):
             self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
         else:
             print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-            im.logger.log(logging.ERROR, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+            im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
 
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")

@@ -24,6 +24,8 @@ class p1db(allInitDefinitions):
         self.hwVersion = hw_version
         self.freqs_pw_sa_tpc = {}
         self.freqs_pw_ad_tpc = {}
+        self.pout_sa_reversed2 = {}
+        self.pout_ad_reversed2 = {}
         self.freqs_pw_sa = {}
         self.freqs_pw_ad = {}
         # check_if_exist(self.unitSnum)
@@ -503,6 +505,7 @@ class p1db(allInitDefinitions):
                     pout_sa_deltas_tpc.append(res)
                 print(f"pout_sa_deltas_tpc: {pout_sa_deltas_tpc}")
                 self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
+                self.pout_sa_reversed2[str("{:.2f}".format(freq_i / 1000))] = pout_sa_reversed
 
                 print(f"self.freqs_pw_sa: {self.freqs_pw_sa}")
                 print(f"self.freqs_pw_sa_tpc: {self.freqs_pw_sa_tpc}")
@@ -527,21 +530,37 @@ class p1db(allInitDefinitions):
 
                 # for tpc/mtd2 file
                 anokipwr_avg_tpc = []
-                for i, v in enumerate(anokipwr[::-1]): #anokipwr
+                anokipwr_reversed = anokipwr[::-1]
+                for i, v in enumerate(anokipwr_reversed): #anokipwr
                     v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
                         # print(i, v)
-                        res = float("{:.2f}".format(float(anokipwr[i - 1] - v)))
+                        res = float("{:.2f}".format(float(anokipwr_reversed[i - 1] - v)))
                     anokipwr_avg_tpc.append(res)
                 print(f"anokipwr_avg_tpc: {anokipwr_avg_tpc}")
                 self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
+                self.pout_ad_reversed2[str("{:.2f}".format(freq_i / 1000))] = anokipwr_reversed
+
 
                 print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
                 print(f"self.freqs_pw_ad_tpc: {self.freqs_pw_ad_tpc}")
 
                 print(f"self.freqs_pw_sa2: {self.freqs_pw_sa}")
                 print(f"self.freqs_pw_ad2: {self.freqs_pw_ad}")
+
+                self.freqs_pw_sa_tpc_for_db = self.pout_sa_reversed2
+                self.freqs_pw_sa_tpc_keys_list = [key for key, val in self.freqs_pw_sa_tpc_for_db.items() if '.' in key]
+                self.freqs_pw_sa_tpc_keys_list = [str(int(float(element) * 1000)) for element in self.freqs_pw_sa_tpc_keys_list]
+                self.freqs_pw_sa_tpc_for_db = dict(zip(self.freqs_pw_sa_tpc_keys_list, list(self.freqs_pw_sa_tpc_for_db.values())))
+
+                self.freqs_pw_ad_tpc_for_db = self.pout_ad_reversed2
+                self.freqs_pw_ad_tpc_keys_list = [key for key, val in self.freqs_pw_ad_tpc_for_db.items() if '.' in key]
+                self.freqs_pw_ad_tpc_keys_list = [str(int(float(element) * 1000)) for element in self.freqs_pw_ad_tpc_keys_list]
+                self.freqs_pw_ad_tpc_for_db = dict(zip(self.freqs_pw_ad_tpc_keys_list, list(self.freqs_pw_ad_tpc_for_db.values())))
+
+                print(f"self.freqs_pw_sa_tpc_for_db:{self.freqs_pw_sa_tpc_for_db}")
+                print(f"self.freqs_pw_ad_tpc:{self.freqs_pw_ad_tpc}")
 
                 # the id will be Mongo-DB object, find is with query
                 self.p1db_pwr_results_dict = {
@@ -551,11 +570,12 @@ class p1db(allInitDefinitions):
                     "end_time": datetime.now(),
                     "test_id": id_general,
                     "frequency": freq_i,
-                    "tpc_values": tpc_val,
-                    "pout_sa": self.freqs_pw_sa,
-                    "pout_anoki": self.freqs_pw_ad
+                    "tpc_values": tpc_val[::-1],
+                    "pout_sa": self.freqs_pw_sa_tpc_for_db, #self.freqs_pw_sa,
+                    "pout_anoki": self.freqs_pw_ad_tpc_for_db, #self.freqs_pw_ad
                 }
                 print(f"self.p1db_pwr_results_dict for {freq_i} freq_i: {self.p1db_pwr_results_dict}")
+                # pdb.set_trace()
                 im.logger.log(logging.INFO, "saving to DB...")
                 col_name = self.collection_names[18]
                 mycol = self.mydb[col_name]
@@ -566,6 +586,7 @@ class p1db(allInitDefinitions):
             logging.info(f"freq list is {self.freq_s}")
             logging.info(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"freq list is {self.freq_s}")
+            # pdb.set_trace()
 
             # pdb.set_trace()
             count_passes = 0
@@ -584,7 +605,7 @@ class p1db(allInitDefinitions):
                 set_has_test_failed(True)
             else:
                 self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
-                self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
+                # self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
                 self.p1dbStat.set("Pass")
                 self.p1dbLabel.config(bg="pale green")
 
