@@ -1,4 +1,5 @@
 import logging
+import pdb
 import time
 from struct import unpack
 
@@ -49,21 +50,41 @@ class get_terminal_packets(allInitDefinitions):
             print(f"data {data} addr {addr}")
             # logging.info(f"{data[0]}")
             # self.update_link_params_T()
+            self.rcvD.updateFeildsFromInputMsg()
             if data[0] == 38:
-                self.rcvD.updateFeildsFromInputMsg()
                 self.strFormats = self.all_strck.strFormats
                 params_var = unpack(self.strFormats["modemParamMsg"], data)
                 # print(f'38 modemParamMsg - {params_var}')
                 # print(f'type(38 modemParamMsg) - {type(params_var)}')
                 # self.all_strck.modemParamMsg["opcode"] = params_var[0]
                 self.modemSnr = params_var[1] / 16  # --- textBox_EbN0_Graph
-                # self.all_strck.modemParamMsg["modemEstFreq"] = params_var[2]
+                self.rx_freq_offset = params_var[2]
                 self.modemSync = params_var[3]
                 # self.all_strck.modemParamMsg["modemEnN0Rem"] = params_var[4]
-                print(
-                    f"self.modemSnr:{self.modemSnr}")
-                print(
-                    f"self.modemSync:{self.modemSync}")
+                print(f"self.modemSnr:{self.modemSnr}")
+                print(f"self.modemSync:{self.modemSync}")
+                print(f"self.rx_freq_offset:{self.rx_freq_offset}")
+            # elif data[0] == 90:
+            #     # if len(data) == 28:
+            #     params_var = unpack(self.strFormats["dataStatusRepMsg"], data)
+            #     print(f'90 dataStatusRepMsg - {params_var}')
+            #     self.totPacksT += params_var[2]
+            #     self.crcT += params_var[3]
+            #     self.dropedT += params_var[5]
+            #     print(f"self.totPacksT:{self.totPacksT}")
+            #     print(f"self.crcT:{self.crcT}")
+            #     print(f"self.dropedT:{self.dropedT}")
+            # self.rcvD.all_strck.dataStatusRepMsg = {
+            #     "rcvMsgCnt": params_var[2],
+            #     "crcErrCnt": params_var[3],
+            #     "dropPackCnt": params_var[5],
+            # }
+            # print(f"rcvMsgCnt:{self.all_strck.dataStatusRepMsg['rcvMsgCnt']}")
+            # print(f"crcErrCnt:{self.all_strck.dataStatusRepMsg['crcErrCnt}']}")
+            # print(f"dropPackCnt:{self.all_strck.dataStatusRepMsg['modemSync}']}")
+            # else:
+            #     print(f"! ----- dataStatusRepMsg was not in the right size {len(self.data)}. ----------- !")
+            #     logging.info(f"! ----- dataStatusRepMsg was not in the right size {len(self.data)}. ----------- !")
             self.update_link_params_T()
             end = time.time()
             # if self.modemSync == 1 and -1<self.modemSnr<1 or end - start > float(self.timer):
@@ -82,6 +103,7 @@ class get_terminal_packets(allInitDefinitions):
         self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
                                    'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
                                    'crcT':self.crcT,'dropedT':self.dropedT}
+        # pdb.set_trace()
         return self.terminal_sync_data
 
     def update_link_params_T(self):
@@ -90,18 +112,22 @@ class get_terminal_packets(allInitDefinitions):
         self.totPacksT += self.rcvD.all_strck.dataStatusRepMsg["rcvMsgCnt"]
         if self.totPacksT > 65535:
             self.totPacksT = 0
+        print(f"self.totPacksT:{self.totPacksT}")
         self.crcT += self.rcvD.all_strck.dataStatusRepMsg["crcErrCnt"]
         if self.crcT > 65535:
             self.crcT = 0
         self.dropedT += self.rcvD.all_strck.dataStatusRepMsg["dropPackCnt"]
+        print(f"self.crcT:{self.crcT}")
         if self.dropedT > 65535:
             self.dropedT = 0
+        print(f"self.dropedT:{self.dropedT}")
         print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
 if __name__ == "__main__":
-    from Tests.full_link import full_link
-    fl = full_link()
-    print(f'11111111{fl.config_tester_card_downlink}')
-    print(f'22222222{type(fl.config_tester_card_downlink)}')
-    l = get_terminal_packets(fl.config_tester_card_downlink)
+    # from Tests.full_link import full_link
+    # fl = full_link()
+    # print(f'11111111{fl.config_tester_card_downlink}')
+    # print(f'22222222{type(fl.config_tester_card_downlink)}')
+    # l = get_terminal_packets(fl.config_tester_card_downlink)
+    l = get_terminal_packets()
     l.get_packets()

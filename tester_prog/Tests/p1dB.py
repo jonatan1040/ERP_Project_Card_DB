@@ -479,18 +479,18 @@ class p1db(allInitDefinitions):
                     tpc_val.append(a)
                     pout_sa.append(pout)
 
-                # for DB
-                print(f"pout_sa: {pout_sa}")
-                pout_sa_deltas = []
-                for i, v in enumerate(pout_sa):
-                    v = float("{:.2f}".format(float(v)))
-                    res = v
-                    if i >= 1:
-                        # print(i, v)
-                        res = float("{:.2f}".format(float(v - pout_sa[i - 1])))
-                    pout_sa_deltas.append(res)
-                print(f"pout_sa_deltas: {pout_sa_deltas}")
-                self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
+                # # for DB
+                # print(f"pout_sa: {pout_sa}")
+                # pout_sa_deltas = []
+                # for i, v in enumerate(pout_sa):
+                #     v = float("{:.2f}".format(float(v)))
+                #     res = v
+                #     if i >= 1:
+                #         # print(i, v)
+                #         res = float("{:.2f}".format(float(v - pout_sa[i - 1])))
+                #     pout_sa_deltas.append(res)
+                # print(f"pout_sa_deltas: {pout_sa_deltas}")
+                # self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
 
                 # for tpc/mtd2 file
                 pout_sa_reversed = pout_sa[::-1]
@@ -500,37 +500,39 @@ class p1db(allInitDefinitions):
                     v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
-                        # print(i, v)
+                        print(i, v)
                         res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
                     pout_sa_deltas_tpc.append(res)
                 print(f"pout_sa_deltas_tpc: {pout_sa_deltas_tpc}")
                 self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
-                self.pout_sa_reversed2[str("{:.2f}".format(freq_i / 1000))] = pout_sa_reversed
+                self.pout_sa_reversed2[str(freq_i / 1000)] = pout_sa_deltas_tpc
 
                 print(f"self.freqs_pw_sa: {self.freqs_pw_sa}")
                 print(f"self.freqs_pw_sa_tpc: {self.freqs_pw_sa_tpc}")
+                print(f"{self.freqs_pw_sa_tpc[str('{:.2f}'.format(freq_i / 1000))]}")
                 print(f"self.anokipwr: {self.anokipwr}")
                 print(f"len(self.anokipwr): {len(self.anokipwr)}")
                 print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
                 # pdb.set_trace()
 
-                anokipwr = self.anokipwr
-                self.anokipwr = []
-                anokipwr_avg = []
-                # for DB
-                for i, v in enumerate(anokipwr):
-                    v = float("{:.2f}".format(float(v)))
-                    res = v
-                    if i >= 1:
-                        # print(i, v)
-                        res = float("{:.2f}".format(float(v - anokipwr[i - 1])))
-                    anokipwr_avg.append(res)
-                print(f"anokipwr_avg: {anokipwr_avg}")
-                self.freqs_pw_ad[str("{:d}".format(freq_i))] = anokipwr_avg
+                # anokipwr = self.anokipwr
+                # self.anokipwr = []
+                # anokipwr_avg = []
+                # # for DB
+                # for i, v in enumerate(anokipwr):
+                #     v = float("{:.2f}".format(float(v)))
+                #     res = v
+                #     if i >= 1:
+                #         # print(i, v)
+                #         res = float("{:.2f}".format(float(v - anokipwr[i - 1])))
+                #     anokipwr_avg.append(res)
+                # print(f"anokipwr_avg: {anokipwr_avg}")
+                # self.freqs_pw_ad[str("{:d}".format(freq_i))] = anokipwr_avg
 
                 # for tpc/mtd2 file
                 anokipwr_avg_tpc = []
-                anokipwr_reversed = anokipwr[::-1]
+                anokipwr_reversed = self.anokipwr[::-1]
+                print(f"anokipwr_reversed: {anokipwr_reversed}")
                 for i, v in enumerate(anokipwr_reversed): #anokipwr
                     v = float("{:.2f}".format(float(v)))
                     res = v
@@ -540,10 +542,9 @@ class p1db(allInitDefinitions):
                     anokipwr_avg_tpc.append(res)
                 print(f"anokipwr_avg_tpc: {anokipwr_avg_tpc}")
                 self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
-                self.pout_ad_reversed2[str("{:.2f}".format(freq_i / 1000))] = anokipwr_reversed
+                self.pout_ad_reversed2[str(freq_i / 1000)] = anokipwr_avg_tpc
 
-
-                print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
+                # print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
                 print(f"self.freqs_pw_ad_tpc: {self.freqs_pw_ad_tpc}")
 
                 print(f"self.freqs_pw_sa2: {self.freqs_pw_sa}")
@@ -660,6 +661,7 @@ class p1db(allInitDefinitions):
             print(f"total freqs:{len(self.freq_s)}")
             print(f"tpc num p1db:{self.all_tpc}")
             print(f"temp p1db:{self.temp_p1dB}")
+            print(f"temp p1db:{self.temp_p1dB}")
             print(f"self.freqs_pw_sa:{self.freqs_pw_sa}")
             print(f"self.freqs_pw_sa_tpc:{self.freqs_pw_sa_tpc}")
             print(f"self.freqs_pw_ad:{self.freqs_pw_ad}")
@@ -747,6 +749,7 @@ class p1db(allInitDefinitions):
             # time.sleep(18)
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "p1db test finished")
+            # pdb.set_trace()
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
 # if __name__ == "__main__":

@@ -15,7 +15,7 @@ import pathlib
 
 class all_tests():
     def __init__(self, gui):
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk,get_params_path
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -29,6 +29,7 @@ class all_tests():
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
         # pdb.set_trace()
+        self.golden_unit_compare_precentage = get_params_path()["golden_unit_compare_precentage"]
 
         MONGO_DB_PASSWORD = "MG841752!"
 
@@ -64,7 +65,6 @@ class all_tests():
         # pdb.set_trace()
         self.sw_terminal_version = self.fp.activate(fpArgs)
         # pdb.set_trace()
-
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
@@ -180,8 +180,8 @@ class all_tests():
         # print(self.mycol)
         # x = self.mycol.find_one()
         # print(x)
-        from Tests.commFunctions import get_params_path, get_serial_number,get_ecos_results,get_static_or_dynamic,\
-            get_st_or_dy_int,get_product_type,get_hw_version,get_params_file,get_params_path,get_id_for_db_doc
+        from Tests.commFunctions import get_params_path, get_serial_number, get_ecos_results, get_static_or_dynamic, \
+            get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, get_params_path, get_id_for_db_doc
         # self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         print(f'self.last_id_in_col.get()2:{self.last_id_in_col.get()}')
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
@@ -222,9 +222,9 @@ class all_tests():
         # )
         self.mycol.insert_one(general_data_diction)
 
-    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',#Tester770
-                  receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com',
-                  'Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
+                  receiver_address=['Jonatanm@hiskysat.com'],
+                  # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
                   message_subject=None,
                   mail_content=None):
         import smtplib
@@ -246,6 +246,30 @@ class all_tests():
         session.quit()
         print('Mail Sent')
 
+    def get_docs_from_db(self, col_name=None, filter=None, sort=None, limit=None):
+        result = ''
+        if col_name is not None:
+            MONGO_DB_PASSWORD = "MG841752!"
+            myclient = pymongo.MongoClient(
+                f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
+            mycol = myclient["jabil_tester1"][col_name]
+            if filter is not None and sort is not None and limit is not None:
+                result = mycol.find(filter=filter, sort=sort, limit=limit)
+            elif filter is not None and sort is not None:
+                result = mycol.find(filter=filter, sort=sort)
+            elif filter is not None:
+                result = mycol.find(filter=filter)
+        return result
+
+    def compare_docs(self,specific_doc,last_doc,objects_keys_list):
+        compare_result = False
+        count = 0
+        for search_key in objects_keys_list:
+            if specific_doc[search_key] * (100-self.golden_unit_compare_precentage)/100 < last_doc[search_key] < specific_doc[search_key] * (self.golden_unit_compare_precentage+100)/100:
+                count += 1
+        if count == len(objects_keys_list):
+            compare_result = True
+        return compare_result
 
     def activateAll(self, *guiInputs):
         # what test was chosen:
@@ -604,7 +628,6 @@ class all_tests():
         newvalues = {"$set": newvalues}
         self.mycol1.update_one(myquery, newvalues)
 
-
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
             passFailGen.set("Fail")
@@ -615,7 +638,7 @@ class all_tests():
             generalResLbl.config(bg="pale green")
 
             # SAVING MAC ADDRESS TO DB AND TERMINAL
-            from Tests.commFunctions import get_serial_number,get_params_path
+            from Tests.commFunctions import get_serial_number, get_params_path
             from Drivers.mac_add_assign import mac_management
             mac_obj = mac_management()
             mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
@@ -624,8 +647,10 @@ class all_tests():
             print(f"isjabil:{isjabil}")
             print(f"self.tests_passed:{self.tests_passed}")
             print(f"len(self.tests_passed):{len(self.tests_passed)}")
-            print(f"tests_count:{firstprep,imuGps,TcxoCal,EirpTx,p1dB,TxCal,EirpRx,RxGainNF,full_link,gps_fix_test,voltage_sweep}")
-            if mac_serial_exist == '' and len(self.tests_passed) == get_params_path()['self.tests_passed_count_for_giving_mac']: #and isjabil == 1:
+            print(
+                f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, full_link, gps_fix_test, voltage_sweep}")
+            if mac_serial_exist == '' and len(self.tests_passed) == get_params_path()[
+                'self.tests_passed_count_for_giving_mac']:  # and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
@@ -739,26 +764,107 @@ class all_tests():
             # filepath.unlink()
 
         # GOLDEN UNIT CHECK
-        from Tests.commFunctions import get_serial_number, get_params_path
-        if get_serial_number() in get_params_path()['golden_units']: # and isjabil == 1:
-            if self.general_result.lower() == 'pass':
-                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
-                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
-                               mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the 
-                               maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to 
-                               this message via e - mail.This address is automated, unattended, and cannot help with 
-                               questions or requests. """)
-            elif self.general_result.lower() == 'fail':
-                self.send_mail()
+        # golden_unit_comaper_result = []
+        # from Tests.commFunctions import get_serial_number
+        #
+        # # collection_names[0]
+        # ambient_temp_specified_id_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number(),'_id': 233})
+        # ambient_temp_last_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['average_ambient_temp']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=ambient_temp_specified_id_doc, last_doc=ambient_temp_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[32]
+        # sw_version_specified_id_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number(),'_id': 365})
+        # sw_version_last_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['sw_version_burned']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=sw_version_specified_id_doc, last_doc=sw_version_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[5]
+        # pic_version_specified_id_doc = self.get_docs_from_db(col_name='first_prep_pic_version', filter={'SN': get_serial_number(),'_id': 335})
+        # pic_version_last_doc = self.get_docs_from_db(col_name='first_prep_pic_version', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['version_sw','version_hw','cpld_reg']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=pic_version_specified_id_doc, last_doc=pic_version_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[15]
+        # imu_specified_id_doc = self.get_docs_from_db(col_name='imu_gps_status', filter={'SN': get_serial_number(),'_id': 366})
+        # imu_last_doc = self.get_docs_from_db(col_name='imu_gps_status', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=imu_specified_id_doc, last_doc=imu_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        # # collection_names[0]
+        # tcxo_specified_id_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number(),'_id': 357})
+        # tcxo_last_doc = self.get_docs_from_db(col_name='tcxo_cal', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
+        # objects_keys_list = ['rx_freq_offset']
+        # golden_unit_comaper_result.append(self.compare_docs(specific_doc=tcxo_specified_id_doc, last_doc=tcxo_last_doc, objects_keys_list=objects_keys_list))
+        #
+        #
+        #
+        # for x in tcxo_specified_id_doc:
+        #     print(f'x is: {x}')
+        #     print(f"rx_freq_offset is: {x['rx_freq_offset']}")
+        # for x1 in tcxo_last_doc:
+        #     print(f'x1 is: {x1}')
+        # pdb.set_trace()
+        #
+        # from Tests.commFunctions import get_serial_number, get_params_path
+        # if get_serial_number() in get_params_path()['golden_units']:  # and isjabil == 1:
+        #     if self.general_result.lower() == 'pass':
+        #         self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+        #                        receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+        #                        message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+        #                        mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the
+        #                        maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to
+        #                        this message via e - mail.This address is automated, unattended, and cannot help with
+        #                        questions or requests. """)
+        #     elif self.general_result.lower() == 'fail':
+        #         self.send_mail()
+
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
+        pdb.set_trace()
         # threading.main_thread()
         # from TesterGUI.TesterHiSGui import Tgui
         # from TesterGUI.TesterHiSGui import Tgui
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
+
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')
 
