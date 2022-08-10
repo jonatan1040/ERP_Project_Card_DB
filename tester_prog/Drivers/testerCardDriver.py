@@ -1,7 +1,7 @@
 import serial
 import time
 
-from Tests.commFunctions import reset_tester_card
+from Tests.commFunctions import reset_tester_card, reset_hub_card
 
 from Drivers.testerCard.lmx2592_PLL import *
 from Drivers.testerCard.admv1014_ka_rx_mix import *
@@ -304,7 +304,7 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
-    testCard.turn_gps()
+    # testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
     # testCard.turn_on_amp_to_sa()
@@ -314,13 +314,15 @@ if __name__ == '__main__':
     #########################
 
     # for downlink
+    #######################################################################################
+    # reset_hub_card()
+    # reset_tester_card()
+    testCard.set_upConverterATT1(0)
+    time.sleep(0.5)
+    testCard.set_upConverterATT2(0)
+    time.sleep(0.5)
+    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     ########################################################################################
-    #testCard.set_upConverterATT1(0)
-    #time.sleep(0.5)
-    #testCard.set_upConverterATT2(0)
-    #time.sleep(0.5)
-    #testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
-    #########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter
     # testCard.config_ka_downconverter(rfFreq=29000*1e6, ifFreq=3100*1e6)
