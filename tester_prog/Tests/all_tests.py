@@ -857,7 +857,7 @@ class all_tests():
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
-        pdb.set_trace()
+        # pdb.set_trace()
         # threading.main_thread()
         # from TesterGUI.TesterHiSGui import Tgui
         # from TesterGUI.TesterHiSGui import Tgui
