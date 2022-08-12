@@ -225,6 +225,7 @@ class imuNgps(allInitDefinitions):
             print(f"self.imu_yaw_ang[0]:{self.imu_yaw_ang[0]}")
             print(f"self.imu_yaw_ang[1] + self.ang_range_x[0] + self.imu_error:{self.imu_yaw_ang[1] + self.ang_range_x[0] + self.imu_error}")
             print(f"self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error :{self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error }")
+            print(f"self.imu_yaw_ang[1]:{self.imu_yaw_ang[1]}")
             print(f"self.imu_yaw_ang[2]:{self.imu_yaw_ang[2]}")
             print(f"self.imu_yaw_ang[1] + self.ang_range_x[2] + self.imu_error:{self.imu_yaw_ang[1] + self.ang_range_x[2] + self.imu_error}")
             print(f"self.imu_pitch_ang[1] - self.imu_error:{self.imu_pitch_ang[1] - self.imu_error}")
