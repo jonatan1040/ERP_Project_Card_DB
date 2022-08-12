@@ -347,6 +347,7 @@ class p1db(allInitDefinitions):
 
                 all_tpc_temp.clear()
                 self.real_line.clear()
+                self.anokipwr = []
                 # The start TPC will be from minimum Pout
                 self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
                 if self.prodType == "Ku":
@@ -534,14 +535,17 @@ class p1db(allInitDefinitions):
                 anokipwr_reversed = self.anokipwr[::-1]
                 print(f"anokipwr_reversed: {anokipwr_reversed}")
                 for i, v in enumerate(anokipwr_reversed): #anokipwr
-                    v = float("{:.2f}".format(float(v)))
+                    # v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
                         # print(i, v)
-                        res = float("{:.2f}".format(float(anokipwr_reversed[i - 1] - v)))
+                        res = anokipwr_reversed[i - 1] - v
                     anokipwr_avg_tpc.append(res)
                 print(f"anokipwr_avg_tpc: {anokipwr_avg_tpc}")
-                self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
+                if (freq_i/1000).is_integer():
+                    self.freqs_pw_ad_tpc[str(int(freq_i / 1000))] = anokipwr_avg_tpc
+                else:
+                    self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
                 self.pout_ad_reversed2[str(freq_i / 1000)] = anokipwr_avg_tpc
 
                 # print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
@@ -588,11 +592,13 @@ class p1db(allInitDefinitions):
             logging.info(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"freq list is {self.freq_s}")
             # pdb.set_trace()
+            print(f"self.freqs_pw_sa_tpc_for_db: {self.freqs_pw_sa_tpc_for_db}")
+            print(f"self.freqs_pw_ad_tpc_for_db: {self.freqs_pw_ad_tpc_for_db}")
 
             # pdb.set_trace()
             count_passes = 0
             for p1db_res in self.p1db_freq:
-                if p1db_res[0] >= 53.0:
+                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['power_limit']:
                     count_passes += 1
 
             print(f"count_passes: {count_passes}")
