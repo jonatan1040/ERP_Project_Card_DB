@@ -34,8 +34,10 @@ class full_link(allInitDefinitions):
         self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
         self.droped_crc_precentage_from_total = get_params_file()["cells"][2]["tests"][8]["full_link"][
             "droped_crc_precentage_from_total"]
-        self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["downlink_rx_freq_offset_limit"]
-        self.uplink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["uplink_rx_freq_offset_limit"]
+        self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
+            "downlink_rx_freq_offset_limit"]
+        self.uplink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
+            "uplink_rx_freq_offset_limit"]
         self.hub_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["hub_att_upper_limit"]
         self.hub_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["hub_att_lower_limit"]
         self.digital_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_upper_limit"]
@@ -525,11 +527,11 @@ class full_link(allInitDefinitions):
         turn_lo_calib(0)  # disable lo
         change_tx_state(0)  # change it from save to off
         # print(f"before config_modem_rx")
-        # 
+        #
         # config_modem_rx()  # sends reset to modem
         # config_modem_tx()  # sends reset to modem
         # print(f"after config_modem_rx")
-        # 
+        #
 
         # freq_tx = self.term_tx
         freq_rx = self.term_rx
@@ -549,12 +551,12 @@ class full_link(allInitDefinitions):
         ConfigHubTxAtt(80.0)
 
         self.config_tester_card_downlink()  # updownconverter emulator
-        # 
+        #
 
         # t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         # t1.start()
         # t1.join()
-        # 
+        #
         print("t1.start()")
         start = time.time()
         for self.hub_att in range(80, -10, -10):
@@ -572,7 +574,7 @@ class full_link(allInitDefinitions):
             print(f"self.terminal_sync_data:{self.terminal_sync_data}")
             # pdb.set_trace()
             # self.rcv_the_packets_terminal(timer=40)
-            # 
+            #
             if self.terminal_sync_data['modemSync'] == 1:
                 end = time.time()
                 print(f"start333333333:{start},end:{end},end-start:{end - start}")
@@ -611,43 +613,48 @@ class full_link(allInitDefinitions):
             print('before')
             print(f"hub att4: {self.hub_att}")
             # pdb.set_trace()
-            if self.terminal_sync_data['modemSync'] == 1 and -1 < self.terminal_sync_data['modemSnr'] < 1 \
-                    and abs(self.terminal_sync_data['rx_freq_offset']) < self.downlink_rx_freq_offset_limit and \
-                    self.terminal_sync_data['totPacksT'] * self.droped_crc_precentage_from_total / 100 > \
-                    self.terminal_sync_data['crcT'] and self.terminal_sync_data[
-                'totPacksT'] * self.droped_crc_precentage_from_total / 100 > self.terminal_sync_data[
-                'dropedT'] and self.hub_att_lower_limit < self.hub_att < self.hub_att_upper_limit:
-                print(f"hub fixed: {self.hub_att}")
-                print(f"self.terminal_sync_data['rx_freq_offset']:{self.terminal_sync_data['rx_freq_offset']}")
-                print(
-                    f"type(self.terminal_sync_data['rx_freq_offset']):{type(self.terminal_sync_data['rx_freq_offset'])}")
-                print(
-                    f"self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-                print(f"------------DOWNLINK ESTABLISHED--------------- "
-                      f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-                im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
-                                            f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']} , att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-                self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
-                self.downlink_pass = True
-                # pdb.set_trace()
-                break
+            if self.terminal_sync_data['modemSync'] == 1 and -1 < self.terminal_sync_data['modemSnr'] < 1:
+                if abs(self.terminal_sync_data['rx_freq_offset']) < self.downlink_rx_freq_offset_limit and \
+                self.terminal_sync_data['totPacksT'] * self.droped_crc_precentage_from_total / 100 > \
+                self.terminal_sync_data['crcT'] and self.terminal_sync_data[
+            'totPacksT'] * self.droped_crc_precentage_from_total / 100 > self.terminal_sync_data[
+            'dropedT'] and self.hub_att_lower_limit < self.hub_att < self.hub_att_upper_limit:
+                    print(f"hub fixed: {self.hub_att}")
+                    print(f"self.terminal_sync_data['rx_freq_offset']:{self.terminal_sync_data['rx_freq_offset']}")
+                    print(
+                        f"type(self.terminal_sync_data['rx_freq_offset']):{type(self.terminal_sync_data['rx_freq_offset'])}")
+                    print(
+                        f"self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
+                    print(f"------------DOWNLINK ESTABLISHED--------------- "
+                          f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
+                    im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
+                                                f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']} , att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
+                    self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
+                    self.downlink_pass = True
+                    # pdb.set_trace()
+                    print('break')
+                    break
+            # if self.downlink_pass:
+            #     print('break2')
+            #     break
+
         # pdb.set_trace()
 
-            # elif self.rcvDH.all_strck.modemParamMsg['modemSync'] == 0 or not -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1 and self.times<3:
-            #     print(f"retries downlink {3 -self.times} more times")
-            #     im.logger.log(logging.INFO, f"retries downlink {3 -self.times} more times")
-            #     self.times += 1
-            #     self.create_downlink_ku()
-            # else:
-            #     print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-            #           f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
-            #     im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-            #                                 f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
-            #     break
+        # elif self.rcvDH.all_strck.modemParamMsg['modemSync'] == 0 or not -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1 and self.times<3:
+        #     print(f"retries downlink {3 -self.times} more times")
+        #     im.logger.log(logging.INFO, f"retries downlink {3 -self.times} more times")
+        #     self.times += 1
+        #     self.create_downlink_ku()
+        # else:
+        #     print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+        #           f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+        #     im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+        #                                 f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+        #     break
 
         print(f"hub att5: {self.hub_att}")
         change_tx_state(0)  # off not save
-        # 
+        #
         # # config_modem_tx()
         # # config_Hub_modem_rx()
         # #
@@ -711,7 +718,7 @@ class full_link(allInitDefinitions):
         #     self.stop_terminal_thread = True
         #     t1.join()
         #     print(f"finished rcv_the_packets_terminal thread")
-        #     # 
+        #     #
         #     # t2.join()
         #
         #     # config_modem_rx()
@@ -790,25 +797,28 @@ class full_link(allInitDefinitions):
                     # pdb.set_trace()
                     self.rcv_the_packets_hub()
             print(f"self.digital_att1: {self.digital_att}")
-            pdb.set_trace()
-            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvDH.all_strck.modemParamMsg[
-                'modemSnr'] < 1 and abs(self.rcvDH.all_strck.modemParamMsg[ \
-                               'modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
-                    self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
-                    and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
-                    self.digital_att_lower_limit < self.hub_att < self.digital_att_upper_limit:
-                print(f"digital fixed: {self.digital_att}")
-                print(
-                    f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
-                print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                print(f"------------UPLINK ESTABLISHED--------------- "
-                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
-                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
-                self.uplink_pass = True
-                pdb.set_trace()
+            # pdb.set_trace()
+            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1:
+                if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
+                        self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
+                        and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
+                        self.digital_att_lower_limit < self.hub_att < self.digital_att_upper_limit:
+                    print(f"digital fixed: {self.digital_att}")
+                    print(
+                        f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
+                    print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    print(f"------------UPLINK ESTABLISHED--------------- "
+                          f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
+                                                f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
+                    self.uplink_pass = True
+                    # pdb.set_trace()
+                print('break2')
                 break
+            # if self.uplink_pass:
+            #     print('break3')
+            #     break
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
             print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")

@@ -1,6 +1,4 @@
 # from bbdevice.bb_api import *
-import pdb
-
 import pyvisa
 import time
 import logging
@@ -268,20 +266,16 @@ class bb60c_scpi:
 
     def recover(self):
         print('spike 3')
-        # self.close_spike()
-        # self.close_device()
+        self.close_spike()
         time.sleep(1)
-        # self.check_spike()
+        self.check_spike()
         self.rm = pyvisa.ResourceManager()
-        time.sleep(0.1)
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
         except:
             print('spike recover except  ')
             self.close_spike()
-            # self.close_device()
             time.sleep(3)
-            self.check_spike()
             self.recover()
         self.BB60C.read_termination = '\n'
         time.sleep(0.5)
@@ -570,20 +564,13 @@ def bb60c_api():
 
 
 if __name__ == "__main__":
-    import pdb
     while(1):
         mybb60c_api = bb60c_scpi()
-        time.sleep(0.1)
-        mybb60c_api.ref_lvl(-20)
-        # pdb.set_trace()
-        time.sleep(0.1)
         mybb60c_api.close_spike()
-        time.sleep(0.1)
-        mybb60c_api.close_device()
         time.sleep(3)
-        # mybb60c_api.sys_preset()
+        mybb60c_api.sys_preset()
     # mybb60c_api.check_spike()
     # mybb60c_api.close_spike()
     # mybb60c_api.read_errors()
         print('\nDone')
-        # time.sleep(3)
+        time.sleep(3)
