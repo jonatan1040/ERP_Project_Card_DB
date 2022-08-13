@@ -494,6 +494,7 @@ class p1db(allInitDefinitions):
                 # self.freqs_pw_sa[str("{:d}".format(freq_i))] = pout_sa_deltas
 
                 # for tpc/mtd2 file
+                print(f'freq_i:{freq_i}')
                 pout_sa_reversed = pout_sa[::-1]
                 print(f"pout_sa_reversed: {pout_sa_reversed}")
                 pout_sa_deltas_tpc = []
@@ -505,6 +506,10 @@ class p1db(allInitDefinitions):
                         res = float("{:.2f}".format(float(pout_sa_reversed[i - 1] - v)))
                     pout_sa_deltas_tpc.append(res)
                 print(f"pout_sa_deltas_tpc: {pout_sa_deltas_tpc}")
+                # if (freq_i/1000).is_integer():
+                #     self.freqs_pw_sa_tpc[str("{:.1f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
+                # else:
+                #     self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
                 self.freqs_pw_sa_tpc[str("{:.2f}".format(freq_i / 1000))] = pout_sa_deltas_tpc
                 self.pout_sa_reversed2[str(freq_i / 1000)] = pout_sa_deltas_tpc
 
@@ -542,10 +547,13 @@ class p1db(allInitDefinitions):
                         res = anokipwr_reversed[i - 1] - v
                     anokipwr_avg_tpc.append(res)
                 print(f"anokipwr_avg_tpc: {anokipwr_avg_tpc}")
-                if (freq_i/1000).is_integer():
-                    self.freqs_pw_ad_tpc[str(int(freq_i / 1000))] = anokipwr_avg_tpc
-                else:
-                    self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
+                print(f'freq_i2:{freq_i}')
+                # pdb.set_trace()
+                # if (freq_i/1000).is_integer():
+                #     self.freqs_pw_ad_tpc[str("{:.1f}".format(freq_i / 1000))] = anokipwr_avg_tpc
+                # else:
+                #     self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
+                self.freqs_pw_ad_tpc[str("{:.2f}".format(freq_i / 1000))] = anokipwr_avg_tpc
                 self.pout_ad_reversed2[str(freq_i / 1000)] = anokipwr_avg_tpc
 
                 # print(f"self.freqs_pw_ad: {self.freqs_pw_ad}")
@@ -565,7 +573,7 @@ class p1db(allInitDefinitions):
                 self.freqs_pw_ad_tpc_for_db = dict(zip(self.freqs_pw_ad_tpc_keys_list, list(self.freqs_pw_ad_tpc_for_db.values())))
 
                 print(f"self.freqs_pw_sa_tpc_for_db:{self.freqs_pw_sa_tpc_for_db}")
-                print(f"self.freqs_pw_ad_tpc:{self.freqs_pw_ad_tpc}")
+                print(f"self.freqs_pw_ad_tpc2:{self.freqs_pw_ad_tpc}")
 
                 # the id will be Mongo-DB object, find is with query
                 self.p1db_pwr_results_dict = {
@@ -586,6 +594,7 @@ class p1db(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.p1db_pwr_results_dict)
 
+            print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
             logging.info(f"freq list is {self.freq_s}")
