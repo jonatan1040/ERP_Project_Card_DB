@@ -257,8 +257,8 @@ class eirp_tx(allInitDefinitions):
             # this for loop is for the x axis
             for ang in xyAxis:
                 time.sleep(3)
-                print("changing angle...")
-                im.logger.log(logging.INFO, "changing angle...")
+                print(f"changing angle...{ang}")
+                im.logger.log(logging.INFO, f"changing angle...{ang}")
 
                 self.my_eng.rotate_absolute(str(ang))
 
@@ -331,8 +331,8 @@ class eirp_tx(allInitDefinitions):
             # this for loop is for the y axis
             for ang in xyAxis:
                 time.sleep(3)
-                print("changing angle...")
-                im.logger.log(logging.INFO, "changing angle...")
+                print(f"changing angle...{ang}")
+                im.logger.log(logging.INFO, f"changing angle...{ang}")
 
                 self.my_eng.rotate_absolute(str(ang))
 

@@ -632,8 +632,8 @@ class full_link(allInitDefinitions):
                     self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
                     self.downlink_pass = True
                     # pdb.set_trace()
-                    print('break')
-                    break
+                print('break')
+                break
             # if self.downlink_pass:
             #     print('break2')
             #     break
@@ -802,7 +802,7 @@ class full_link(allInitDefinitions):
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
-                        self.digital_att_lower_limit < self.hub_att < self.digital_att_upper_limit:
+                        self.digital_att_lower_limit < self.digital_att < self.digital_att_upper_limit:
                     print(f"digital fixed: {self.digital_att}")
                     print(
                         f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
