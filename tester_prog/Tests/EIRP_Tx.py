@@ -532,6 +532,8 @@ class eirp_tx(allInitDefinitions):
         poly_and_enable_status(self.rcvD)
         # pdb.set_trace()
         turn_search_mode()
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         config_modem_tx()
         config_modem_rx()

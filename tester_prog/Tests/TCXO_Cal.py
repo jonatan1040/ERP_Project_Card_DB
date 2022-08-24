@@ -146,7 +146,8 @@ class tcxo_cal(allInitDefinitions):
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
-
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         self.rcvD.send_receive_order()
         # self.rcvD.send_receive_order()
@@ -164,6 +165,8 @@ class tcxo_cal(allInitDefinitions):
         # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
         #print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
         poly_and_enable_status(self.rcvD)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
         turn_search_mode() # 1Xd1
         # pdb.set_trace()
         config_modem_tx()
@@ -296,6 +299,7 @@ class tcxo_cal(allInitDefinitions):
             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
+                self.me.saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
                 print('mtd2 was changed and burn to terminal')
                 im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
@@ -308,7 +312,8 @@ class tcxo_cal(allInitDefinitions):
             turn_ps_on(0)
             turn_ps_on()
             time.sleep(18)
-
+            from Drivers.test import create_check_sw_hw_pic_regs_class
+            create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
             self.rcvD.send_receive_order()

@@ -21,6 +21,7 @@ import json
 import os
 import numpy as np
 import pymongo
+
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
 

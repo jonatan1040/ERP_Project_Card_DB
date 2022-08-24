@@ -570,20 +570,30 @@ def bb60c_api():
 
 
 if __name__ == "__main__":
-    import pdb
-    while(1):
-        mybb60c_api = bb60c_scpi()
-        time.sleep(0.1)
-        mybb60c_api.ref_lvl(-20)
-        # pdb.set_trace()
-        time.sleep(0.1)
-        mybb60c_api.close_spike()
-        time.sleep(0.1)
-        mybb60c_api.close_device()
-        time.sleep(3)
-        # mybb60c_api.sys_preset()
-    # mybb60c_api.check_spike()
-    # mybb60c_api.close_spike()
-    # mybb60c_api.read_errors()
-        print('\nDone')
-        # time.sleep(3)
+    # !/usr/bin/python
+    import sys
+    import usb.core
+
+    # find USB devices
+    dev = usb.core.find(find_all=True)
+    # loop through devices, printing vendor and product ids in decimal and hex
+    for cfg in dev:
+        sys.stdout.write('Decimal VendorID=' + str(cfg.idVendor) + ' & ProductID=' + str(cfg.idProduct) + '\n')
+        sys.stdout.write('Hexadecimal VendorID=' + hex(cfg.idVendor) + ' & ProductID=' + hex(cfg.idProduct) + '\n\n')
+    # import pdb
+    # while(1):
+    #     mybb60c_api = bb60c_scpi()
+    #     time.sleep(0.1)
+    #     mybb60c_api.ref_lvl(-20)
+    #     # pdb.set_trace()
+    #     time.sleep(0.1)
+    #     mybb60c_api.close_spike()
+    #     time.sleep(0.1)
+    #     mybb60c_api.close_device()
+    #     time.sleep(3)
+    #     mybb60c_api.sys_preset()
+    # # mybb60c_api.check_spike()
+    # # mybb60c_api.close_spike()
+    # # mybb60c_api.read_errors()
+    #     print('\nDone')
+    #     # time.sleep(3)

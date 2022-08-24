@@ -1,5 +1,6 @@
 import logging
 import pdb
+import threading
 import time
 from datetime import datetime, timezone
 import pymongo
@@ -15,7 +16,7 @@ import pathlib
 
 class all_tests():
     def __init__(self, gui):
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk,get_params_path
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_path
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -261,11 +262,12 @@ class all_tests():
                 result = mycol.find(filter=filter)
         return result
 
-    def compare_docs(self,specific_doc,last_doc,objects_keys_list):
+    def compare_docs(self, specific_doc, last_doc, objects_keys_list):
         compare_result = False
         count = 0
         for search_key in objects_keys_list:
-            if specific_doc[search_key] * (100-self.golden_unit_compare_precentage)/100 < last_doc[search_key] < specific_doc[search_key] * (self.golden_unit_compare_precentage+100)/100:
+            if specific_doc[search_key] * (100 - self.golden_unit_compare_precentage) / 100 < last_doc[search_key] < \
+                    specific_doc[search_key] * (self.golden_unit_compare_precentage + 100) / 100:
                 count += 1
         if count == len(objects_keys_list):
             compare_result = True
@@ -649,7 +651,8 @@ class all_tests():
             print(f"len(self.tests_passed):{len(self.tests_passed)}")
             print(
                 f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, full_link, gps_fix_test, voltage_sweep}")
-            if mac_serial_exist == '' and len(self.tests_passed) == get_params_path()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
+            if mac_serial_exist == '' and len(self.tests_passed) == get_params_path()[
+                'tests_passed_count_for_giving_mac']:  # and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
@@ -669,7 +672,13 @@ class all_tests():
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
                 download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                try:
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                    print('mtd2 was changed and burn to terminal')
+                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+                except:
+                    print("burn mtd2 failed")
+                    im.logger.log(logging.ERROR, "burn mtd1 failed")
                 print('mtd0 was changed and burn to terminal')
                 im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
 
@@ -688,7 +697,13 @@ class all_tests():
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
                 download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                try:
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                    print('mtd2 was changed and burn to terminal')
+                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+                except:
+                    print("burn mtd2 failed")
+                    im.logger.log(logging.ERROR, "burn mtd1 failed")
 
                 # reboot after mtd file burn
                 print(f"rebooting terminal after mtd0 and mtd1 burn")
@@ -696,6 +711,8 @@ class all_tests():
                 turn_ps_on(0)
                 turn_ps_on()
                 time.sleep(18)
+                from Drivers.test import create_check_sw_hw_pic_regs_class
+                create_check_sw_hw_pic_regs_class()
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"Final_test_result": self.general_result}}
@@ -853,7 +870,6 @@ class all_tests():
         #                        questions or requests. """)
         #     elif self.general_result.lower() == 'fail':
         #         self.send_mail()
-
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")

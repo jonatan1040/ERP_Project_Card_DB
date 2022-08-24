@@ -236,6 +236,7 @@ class firstPrep(allInitDefinitions):
         pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
 
+
     # def sendReboot(self):
     #
     #     unit_ip = get_params_path()["ips"]["unit_ip"]
@@ -473,6 +474,8 @@ class firstPrep(allInitDefinitions):
         #         self.rcvD.updateFeildsFromInputMsg()
         #         # if wait_for_optcode and data[0] == wait_for_optcode:
         #         #     return self.rcvD
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
@@ -502,6 +505,7 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
+            self.me.saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             print('mtd0 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
@@ -527,6 +531,7 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
+            self.me.saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             print('mtd1 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
@@ -541,6 +546,8 @@ class firstPrep(allInitDefinitions):
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
@@ -732,6 +739,7 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
+            self.me.saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
@@ -744,6 +752,8 @@ class firstPrep(allInitDefinitions):
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
@@ -838,6 +848,28 @@ class firstPrep(allInitDefinitions):
             col_name = self.collection_names[8]
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
+
+        #     myquery = {"_id": get_id_for_db_doc()}
+        #     col_name = self.collection_names[14]
+        #     mycol = self.mydb[col_name]
+        #     newvalues = {"$set": {'imu_test_result': {'status':self.ping_stat_dict["status"],
+        #                                               'first_prep_ambient_temp':self.imu_status_dict["imu_yaw_ang"],
+        #                                               'first_prep_ping_stat':self.imu_status_dict["imu_pitch_ang"],
+        #                                               'first_prep_pic_version':self.imu_status_dict["imu_roll_ang"],
+        #                                               'sw_version_burned':self.imu_status_dict["imu_error_set"],
+        #                                               'details':self.status_dict["details"]}}}
+        #     mycol.update_one(myquery,newvalues)
+        #
+        # ping_stat_dict = {
+        #     "location": get_params_path()['location'],
+        #     "SN": get_serial_number(),
+        #     'date': datetime.now(),
+        #     "_id": id_general,
+        #     "status": status,
+        #     "pingStatus_msec": round_ping_eth,
+        #     "pingEthStatus_msec": round_ping_wifi
+
+
 
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()

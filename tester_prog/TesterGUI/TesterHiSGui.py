@@ -457,12 +457,21 @@ class HiSkyTGui:
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
+
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
         turn_ps_on()
         time.sleep(18)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
         # ecos check
