@@ -287,7 +287,7 @@ class MongoConn_mtd:
             print(f"rx_freq_offset in mtd2 file was changed to: {rx_freq_offset}")
         if tx_offset_invert is not None:
             mtd2['cells'][0]['system info']['tx_offset_invert'] = int(tx_offset_invert)
-            print(f"mtd2:{mtd2['cells'][0]['system info']['v']}")
+            print(f"mtd2:{mtd2['cells'][0]['system info']['tx_offset_invert']}")
             im.logger.log(logging.INFO, f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
             print(f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
         if ambient is not None:

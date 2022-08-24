@@ -75,7 +75,8 @@ class full_link(allInitDefinitions):
             self.term_tx = 14000
             self.term_rx = 11000
         self.hub_tx = 1370
-        self.hub_rx = 3100
+        self.hub_rx = 3100.005
+        self.hub_rx_ku_downconverter = 3100
 
         # -------------------------db dictionaries-------------------------------------
         # self.full_link_DL_toTerminal_static = {
@@ -742,13 +743,13 @@ class full_link(allInitDefinitions):
         time.sleep(0.1)
         self.config_tester_card_uplink()
         change_tx_state(2)
-        set_TPC(25)
+        set_TPC(30)  #[0x122a, 0x35c]
         self.myAtt.set_attenuation(60.0)
         ConfigHubTxAtt(89.0)
         # 
         # self.create_uplink_ku()
 
-        for self.digital_att in range(60, 0, -10):
+        for self.digital_att in range(30, 0, -10):
             # self.stop_terminal_thread = False
             print(f"self.digital_att: {self.digital_att}")
             print(
@@ -777,10 +778,10 @@ class full_link(allInitDefinitions):
                     f"self.rcvDH.all_strck.modemParamMsg['modemSync']2:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 # self.rcvDH.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
-                while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvDH.all_strck.modemParamMsg[
+                while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1.5 or -1.5 > self.rcvDH.all_strck.modemParamMsg[
                     "modemSnr"]:
                     # pdb.set_trace()
-                    if 0 < self.digital_att < 60:  # and times < 6:
+                    if 0 < self.digital_att < 30:  # and times < 6:
                         times += 1
                         print(
                             f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -791,7 +792,7 @@ class full_link(allInitDefinitions):
                         print(
                             f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                         print(f"self.digital_att3:{self.digital_att}")
-                        self.digital_att += self.rcvDH.all_strck.modemParamMsg["modemSnr"]
+                        self.digital_att += (self.rcvDH.all_strck.modemParamMsg["modemSnr"])/2
                         print(f"self.digital_att4:{self.digital_att}")
                         self.myAtt.set_attenuation(float(self.digital_att))
                     # config_modem_tx()
@@ -800,10 +801,10 @@ class full_link(allInitDefinitions):
                         self.rcv_the_packets_hub()
                     else:
                         break
-            print(f"self.digital_att1: {self.digital_att}")
+            print(f"self.digital_att3: {self.digital_att}")
             # pdb.set_trace()
             # pdb.set_trace()
-            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1:
+            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1.5 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1.5:
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
@@ -902,7 +903,7 @@ class full_link(allInitDefinitions):
         #     time.sleep(0.5)
         #     self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
         # self.prodType == "Ku":
-        self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
+        self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
 
         # time.sleep(5)
 
@@ -1132,7 +1133,7 @@ class full_link(allInitDefinitions):
                 # self.update_freq_offset_terminal()
                 # if self.stop_terminal_thread:
                 end = time.time()
-                if end - start > float(10):
+                if end - start > float(20):
                     print(f"start2:{start},end2:{end},end-start2:{end - start}")
                     break
         # try:
