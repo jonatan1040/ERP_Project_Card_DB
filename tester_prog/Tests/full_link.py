@@ -744,7 +744,7 @@ class full_link(allInitDefinitions):
         change_tx_state(2)
         set_TPC(25)
         self.myAtt.set_attenuation(60.0)
-        ConfigHubTxAtt(80.0)
+        ConfigHubTxAtt(89.0)
         # 
         # self.create_uplink_ku()
 
@@ -765,7 +765,7 @@ class full_link(allInitDefinitions):
             print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
-
+            # pdb.set_trace()
             if self.rcvDH.all_strck.modemParamMsg["modemSync"] == 1:
                 print(
                     f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']} and EBNO is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -778,25 +778,30 @@ class full_link(allInitDefinitions):
                 # self.rcvDH.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
                 while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvDH.all_strck.modemParamMsg[
-                    "modemSnr"]:  # and times < 6:
-                    times += 1
-                    print(
-                        f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                    print(
-                        f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                    print(
-                        f"self.digital_att2: {float(self.digital_att + self.rcvDH.all_strck.modemParamMsg['modemSnr'])}")
-                    print(
-                        f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                    print(f"self.digital_att3:{self.digital_att}")
-                    self.digital_att += self.rcvDH.all_strck.modemParamMsg["modemSnr"]
-                    print(f"self.digital_att4:{self.digital_att}")
-                    self.myAtt.set_attenuation(float(self.digital_att))
+                    "modemSnr"]:
+                    # pdb.set_trace()
+                    if 0 < self.digital_att < 60:  # and times < 6:
+                        times += 1
+                        print(
+                            f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(
+                            f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(
+                            f"self.digital_att2: {float(self.digital_att + self.rcvDH.all_strck.modemParamMsg['modemSnr'])}")
+                        print(
+                            f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(f"self.digital_att3:{self.digital_att}")
+                        self.digital_att += self.rcvDH.all_strck.modemParamMsg["modemSnr"]
+                        print(f"self.digital_att4:{self.digital_att}")
+                        self.myAtt.set_attenuation(float(self.digital_att))
                     # config_modem_tx()
                     # config_Hub_modem_rx()
                     # pdb.set_trace()
-                    self.rcv_the_packets_hub()
+                        self.rcv_the_packets_hub()
+                    else:
+                        break
             print(f"self.digital_att1: {self.digital_att}")
+            # pdb.set_trace()
             # pdb.set_trace()
             if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1:
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
@@ -1562,6 +1567,7 @@ class full_link(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
+            self.me.saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
@@ -1576,6 +1582,8 @@ class full_link(allInitDefinitions):
         time.sleep(2)
         turn_ps_on()
         time.sleep(18)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         self.config_tester_card_downlink()  # updownconverter emulator
 
@@ -1593,6 +1601,15 @@ class full_link(allInitDefinitions):
 
         print(f"activate_full_link")
         poly_and_enable_status(self.rcvD)
+
+        # from Tests.commFunctions import create_check_sw_hw_pic_regs_class
+        # try:
+        #     create_check_sw_hw_pic_regs_class()
+        # except:
+
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
+
         # turn_search_mode()
         # config_modem_tx()
         # print(f"stOrDy is {self.stOrDy}")
@@ -1641,9 +1658,14 @@ class full_link(allInitDefinitions):
         # pdb.set_trace()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                  f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                  f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
             im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                                        f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']} , att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
+
+            # print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+            #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+            # im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+            #                             f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
             self.downlink_pass = False
         # pdb.set_trace()
         try:
@@ -1727,6 +1749,8 @@ class full_link(allInitDefinitions):
             turn_ps_on(0)
             turn_ps_on()
             time.sleep(18)
+            from Drivers.test import create_check_sw_hw_pic_regs_class
+            create_check_sw_hw_pic_regs_class()
 
             self.rcvD.send_receive_order()
             time.sleep(0.5)
@@ -1754,9 +1778,13 @@ class full_link(allInitDefinitions):
             # pdb.set_trace()
             if not self.uplink_pass:
                 print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                      f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                # print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
+                # im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                #                             f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 self.uplink_pass = False
             # pdb.set_trace()
 
@@ -2187,8 +2215,8 @@ class full_link(allInitDefinitions):
 #         print("finishing test...")
 #         im.logger.log(logging.INFO, "finishing test...")
 #         logging.info("finishing test...")
-#         self.me.set_product_type(self.prodType)
-#         self.me.saveTheWorkBookWithtimestamp()
+        self.me.set_product_type(self.prodType)
+        self.me.saveTheWorkBookWithtimestamp()
 #         print(f"end time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 #
 #

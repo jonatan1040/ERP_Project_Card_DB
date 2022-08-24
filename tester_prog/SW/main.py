@@ -127,6 +127,8 @@ def burn_sw_version():
             time.sleep(0.1)
             turn_ps_on()
             time.sleep(18)
+            from Drivers.test import create_check_sw_hw_pic_regs_class
+            create_check_sw_hw_pic_regs_class()
             print('3')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),

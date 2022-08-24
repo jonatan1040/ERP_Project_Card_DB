@@ -1,7 +1,10 @@
 import logging
 import pdb
+import tkinter.messagebox
 import time
+import threading
 from struct import unpack
+import TesterGUI.init_gui as im
 
 from Drivers.Terminal.ReadEthData import ReceiveData
 from Tests.all_init import allInitDefinitions
@@ -123,11 +126,102 @@ class get_terminal_packets(allInitDefinitions):
         print(f"self.dropedT:{self.dropedT}")
         print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
+
+from Tests.all_init import allInitDefinitions
+
+
+class CheckSwHwPicRegs(allInitDefinitions):
+    def __init__(self):
+        self.stop_thread = False
+        self.pic_reg_1 = 255
+
+    def rcv_the_packets(self):
+        ctime = time.time()
+        print("thread rcv started...")
+        im.logger.log(logging.INFO, "thread rcv started...")
+        try:
+            start_timer = time.time()
+            for [data, addr] in self.rcvD.start_receiving():
+                # logging.debug(f"data {data} addr {addr}")
+                self.rcvD.updateFeildsFromInputMsg()
+                self.update_pic_regs()
+                end_timer = time.time()
+                print(f"end_timer - start_timer:{end_timer - start_timer}")
+                print(f"type end_timer - start_timer:{type(end_timer - start_timer)}")
+                if end_timer - start_timer > 30 or self.pic_reg_1 == 3:
+                    self.stop_thread = True
+                if self.stop_thread:
+                    break
+        except:
+            tkinter.messagebox.showerror(title="Automation",
+                                         message="wrong version in SD card ! stop and start again.")
+
+    def update_pic_regs(self):
+        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # hw
+            self.pic_reg_1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+
+    def send_packets(self):
+        time_to_wait = 0.5
+        while True:
+            self.rcvD.send_receive_order()
+            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.PICReadWriteMsg["addr"] = 1
+            self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+            time.sleep(time_to_wait)
+            if self.stop_thread:
+                break
+
+    def check_sw_hw_pic_regs(self):
+        self.rcvD.all_strck.PICReadWriteMsg["data"] = 255
+        self.stop_thread = False
+        print("waiting to recoonect to terminal")
+        im.logger.log(logging.INFO, "waiting to recoonect to terminal")
+        t5 = threading.Thread(target=self.rcv_the_packets)
+        t5.start()
+        t6 = threading.Thread(target=self.send_packets)
+        t6.start()
+        t5.join()
+        t6.join()
+        # self.stop_thread = True
+        print(f'self.pic_reg_1:{self.pic_reg_1}')
+        print(f'type(self.pic_reg_1):{type(self.pic_reg_1)}')
+        # print(f'could not establish connection to terminal')
+        # im.logger.log(logging.INFO, "could not establish connection to terminal")
+        return self.pic_reg_1
+
+    def terminal_reconnect(self):
+        from Tests.commFunctions import poly_and_enable_status
+        self.rcvD.send_receive_order()
+        time.sleep(0.5)
+        poly_and_enable_status(self.rcvD)
+
+
+def create_check_sw_hw_pic_regs_class():
+    print(f'terminal disconnect')
+    # pdb.set_trace()
+    check_sw_hw_pic_reg = CheckSwHwPicRegs()
+    res = True
+    check_sw_hw_pic_reg.terminal_reconnect()
+    while check_sw_hw_pic_reg.check_sw_hw_pic_regs() != 3:
+        res = False
+        print(f"rebooting terminal")
+        im.logger.log(logging.WARNING, "rebooting terminal")
+        from Tests.commFunctions import turn_ps_on
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        time.sleep(18)
+        check_sw_hw_pic_reg.terminal_reconnect()
+        print(f'could not establish connection to terminal')
+        im.logger.log(logging.INFO, "could not establish connection to terminal")
+
+
 if __name__ == "__main__":
+    create_check_sw_hw_pic_regs_class()
     # from Tests.full_link import full_link
     # fl = full_link()
     # print(f'11111111{fl.config_tester_card_downlink}')
     # print(f'22222222{type(fl.config_tester_card_downlink)}')
     # l = get_terminal_packets(fl.config_tester_card_downlink)
-    l = get_terminal_packets()
-    l.get_packets()
+    # l = get_terminal_packets()
+    # l.get_packets()

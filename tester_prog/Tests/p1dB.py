@@ -239,13 +239,16 @@ class p1db(allInitDefinitions):
         time.sleep(2)
         turn_ps_on()
         time.sleep(18)
-
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
         reset_tester_card()
 
         # turn on tx
         self.rcvD.send_receive_order()
         time.sleep(0.5)
         poly_and_enable_status(self.rcvD)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
         time.sleep(0.5)
         turn_search_mode()
         config_modem_tx()
@@ -701,6 +704,7 @@ class p1db(allInitDefinitions):
             download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
+                self.me.saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
                 print(f"rebooting terminal after mtd2 burn")
                 im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
@@ -712,6 +716,8 @@ class p1db(allInitDefinitions):
             time.sleep(0.1)
             turn_ps_on()
             time.sleep(18)
+            from Drivers.test import create_check_sw_hw_pic_regs_class
+            create_check_sw_hw_pic_regs_class()
 
             # reconnect to terminal and hub
             self.rcvD.send_receive_order()

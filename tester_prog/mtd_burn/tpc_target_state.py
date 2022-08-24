@@ -120,5 +120,7 @@ class Target:
             time.sleep(0.1)
             turn_ps_on()
             time.sleep(18)
+            from Drivers.test import create_check_sw_hw_pic_regs_class
+            create_check_sw_hw_pic_regs_class()
 
         return False, None
