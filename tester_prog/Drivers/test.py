@@ -148,7 +148,7 @@ class CheckSwHwPicRegs(allInitDefinitions):
                 end_timer = time.time()
                 print(f"end_timer - start_timer:{end_timer - start_timer}")
                 print(f"type end_timer - start_timer:{type(end_timer - start_timer)}")
-                if end_timer - start_timer > 30 or self.pic_reg_1 == 3:
+                if end_timer - start_timer > 10 or self.pic_reg_1 == 3:
                     self.stop_thread = True
                 if self.stop_thread:
                     break
@@ -162,12 +162,16 @@ class CheckSwHwPicRegs(allInitDefinitions):
 
     def send_packets(self):
         time_to_wait = 0.5
+        start_timer = time.time()
         while True:
             self.rcvD.send_receive_order()
             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 1
             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(time_to_wait)
+            end_timer = time.time()
+            if end_timer - start_timer > 10 or self.pic_reg_1 == 3:
+                self.stop_thread = True
             if self.stop_thread:
                 break
 
@@ -210,10 +214,12 @@ def create_check_sw_hw_pic_regs_class():
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
-        time.sleep(18)
+        time.sleep(25)
         check_sw_hw_pic_reg.terminal_reconnect()
         print(f'could not establish connection to terminal')
         im.logger.log(logging.INFO, "could not establish connection to terminal")
+    print(f'connection to terminal established')
+    im.logger.log(logging.INFO, "connection to terminal established")
 
 
 if __name__ == "__main__":

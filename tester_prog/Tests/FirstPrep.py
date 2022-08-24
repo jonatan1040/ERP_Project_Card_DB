@@ -849,9 +849,9 @@ class firstPrep(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
 
-        #     myquery = {"_id": get_id_for_db_doc()}
-        #     col_name = self.collection_names[14]
-        #     mycol = self.mydb[col_name]
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
         #     newvalues = {"$set": {'imu_test_result': {'status':self.ping_stat_dict["status"],
         #                                               'first_prep_ambient_temp':self.imu_status_dict["imu_yaw_ang"],
         #                                               'first_prep_ping_stat':self.imu_status_dict["imu_pitch_ang"],
