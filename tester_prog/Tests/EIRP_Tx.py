@@ -609,6 +609,13 @@ class eirp_tx(allInitDefinitions):
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             # pdb.set_trace()
 
+            # # add test results to general_tester_data
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
+            # newvalues = {"$set": {'eirptx_test_result': {'eirptx_no_shift_result':self.eirp_dict_dynamic_shift}}}
+            # mycol.update_one(myquery,newvalues)
+
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
             self.my_eng.get_to_home()
@@ -649,6 +656,16 @@ class eirp_tx(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             # pdb.set_trace()
+
+            # # add test results to general_tester_data
+            # pdb.set_trace()
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
+            # newvalues = {"$set": {'eirptx_test_result': {'eirptx_shift_result':self.eirp_dict_dynamic_shift}}}
+            # mycol.update_one(myquery,newvalues)
+            # pdb.set_trace()
+
 
             if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
                 self.status.append(
@@ -707,6 +724,13 @@ class eirp_tx(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(eirp_tx_general_dict)
             # pdb.set_trace()
+
+            # # add test results to general_tester_data
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
+            # newvalues = {"$set": {'eirptx_test_result': {'eirptx_general_result':eirp_tx_general_dict}}}
+            # mycol.update_one(myquery,newvalues)
 
             im.logger.log(logging.INFO, "Done eirp tx test !")
             print('Done eirp tx test !')

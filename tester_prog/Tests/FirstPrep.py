@@ -849,6 +849,13 @@ class firstPrep(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(status_dict)
 
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.mydb[col_name]
+            newvalues = {"$set": {'firstprep_test_result': {'ping_result':ping_stat_dict,'ambient_result':ambient_temp_dict,'sw_version_result':sw_version_burned_dict,'pic_result':pic_read_dict,'status_result':status_dict}}}
+            mycol.update_one(myquery,newvalues)
+
             # myquery = {"_id": get_id_for_db_doc()}
             # col_name = self.collection_names[14]
             # mycol = self.mydb[col_name]
