@@ -58,6 +58,7 @@ class p1db(allInitDefinitions):
         self.all_tpc = []
         self.status = []
         self.p1db_pout = []
+        self.all_p1db_pwr_results_dict = {}
         # checkWifi()
 
         self.mybb60csa = bb60c_scpi()
@@ -606,6 +607,16 @@ class p1db(allInitDefinitions):
                 col_name = self.collection_names[18]
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.p1db_pwr_results_dict)
+                self.all_p1db_pwr_results_dict[f'p1db_pwr_result_for_{freq_i}'] = self.p1db_pwr_results_dict
+                print(f'in forloop self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
+
+            print(f'out forloop self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
+            # # add test results to general_tester_data
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
+            # newvalues = {"$set": {f'p1db_test_result': self.all_p1db_pwr_results_dict}}
+            # mycol.update_one(myquery, newvalues)
 
             print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")
             print(f"p1db_freq is {self.p1db_freq}")
@@ -672,6 +683,14 @@ class p1db(allInitDefinitions):
             col_name = self.collection_names[16]
             mycol = self.mydb[col_name]
             mycol.insert_one(p1db_dict)
+
+            # # add test results to general_tester_data
+            # myquery = {"_id": get_id_for_db_doc()}
+            # col_name = self.collection_names[14]
+            # mycol = self.mydb[col_name]
+            # pdb.set_trace()
+            # newvalues['p1db_test_result'].update({'p1db_result':p1db_dict})
+            # mycol.update_one(myquery,newvalues)
 
             print('Done p1db !')
             im.logger.log(logging.INFO, 'Done p1db !')

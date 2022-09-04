@@ -370,6 +370,13 @@ class tcxo_cal(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(tcxo_cal_dict)
 
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.mydb[col_name]
+            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result':tcxo_cal_dict}}}
+            mycol.update_one(myquery,newvalues)
+
             # self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"] = val2Dac
             im.logger.log(logging.INFO, "saving to parameters json...")
             # with open(self.params_file_path, 'w') as json_file:

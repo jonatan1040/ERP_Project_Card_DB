@@ -491,7 +491,7 @@ class all_tests():
         #     if voltageSweepStatus.get().lower() == "fail":
         #         tests_failed.append("voltage_sweep")
 
-        pdb.set_trace()
+        # pdb.set_trace()
         self.tests_failed = []
         self.tests_passed = []
         myquery = {"_id": self.last_id_in_col.get()}
@@ -609,10 +609,10 @@ class all_tests():
                 newvalues["tests_status"]["Mfull_link"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
-        pdb.set_trace()
+        # pdb.set_trace()
         newvalues = {"$set": newvalues}
         self.mycol1.update_one(myquery, newvalues)
-        pdb.set_trace()
+        # pdb.set_trace()
 
 
         if len(self.tests_failed) > 0:

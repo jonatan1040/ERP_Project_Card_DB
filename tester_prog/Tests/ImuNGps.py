@@ -485,15 +485,17 @@ class imuNgps(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(self.imu_status_dict)
 
+            # add test results to general_tester_data
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
             mycol = self.mydb[col_name]
-            newvalues = {"$set": {'imu_test_result': {'status':self.imu_status_dict["imu_status"],
-                                                      'yaw_ang':self.imu_status_dict["imu_yaw_ang"],
-                                                      'pitch_ang':self.imu_status_dict["imu_pitch_ang"],
-                                                      'roll_ang':self.imu_status_dict["imu_roll_ang"],
-                                                      'error_set':self.imu_status_dict["imu_error_set"],
-                                                      'details':self.imu_status_dict["details"]}}}
+            # newvalues = {"$set": {'imu_test_result': {'status':self.imu_status_dict["imu_status"],
+            #                                           'yaw_ang':self.imu_status_dict["imu_yaw_ang"],
+            #                                           'pitch_ang':self.imu_status_dict["imu_pitch_ang"],
+            #                                           'roll_ang':self.imu_status_dict["imu_roll_ang"],
+            #                                           'error_set':self.imu_status_dict["imu_error_set"],
+            #                                           'details':self.imu_status_dict["details"]}}}
+            newvalues = {"$set": {'imu_test_result': {'imu_result':self.imu_status_dict}}}
             mycol.update_one(myquery,newvalues)
 
             print(self.imu_yaw_ang)
