@@ -560,7 +560,7 @@ class full_link(allInitDefinitions):
         #
         print("t1.start()")
         start = time.time()
-        for self.hub_att in range(80, -10, -10):
+        for self.hub_att in range(30, -10, -10):
             self.rcvD.send_receive_order()
             # self.stop_terminal_thread = False
             print(f"self.modemSync:{self.modemSync}")
@@ -802,7 +802,6 @@ class full_link(allInitDefinitions):
                     else:
                         break
             print(f"self.digital_att3: {self.digital_att}")
-            # pdb.set_trace()
             # pdb.set_trace()
             if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1.5 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1.5:
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \

@@ -98,44 +98,28 @@ class tcxo_cal(allInitDefinitions):
         time.sleep(1)
 
     def get_sa_result(self):
-        print("Trying to get result from signal analyzer.")
         try:
-            time.sleep(0.3)
             result = self.mybb60csa.peak_search()
-            while result is None:
+            while result == None:
                 time.sleep(5)
-                print(f"while result is None: result is {result}")
-                self.sa_test_index += 1
-                if self.sa_test_index >= 10:
-                    tkinter.messagebox.showwarning(title="sa error",
-                                       message="reconnect spectrum and continue.")
-                    self.sa_test_index = 0
-                result = self.get_sa_result()
+                result = self.get_result_from_sa()
                 time.sleep(5)
             while result[1] == 0 or result[0] == 0:
                 time.sleep(5)
-                print(f"while result[1] == 0 or result[0] == 0: result is {result}")
-                self.sa_test_index += 1
-                if self.sa_test_index >= 10:
-                    tkinter.messagebox.showwarning(title="sa error",
-                                       message="reconnect spectrum and continue.")
-                    self.sa_test_index = 0
-                result = self.get_sa_result()
-                time.sleep(1)
-                # pdb.set_trace()
+                result = self.get_result_from_sa()
+                time.sleep(5)
             return result
         except TypeError:
             print("caught TypeError")
-            print(f"result is {result}")
             time.sleep(8)
             self.mybb60csa.recover()
             self.get_sa_result()
         except:
             print("caught Exception")
-            print(f"result is {result}")
             time.sleep(8)
             self.mybb60csa.recover()
             self.get_sa_result()
+
 
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
@@ -165,9 +149,7 @@ class tcxo_cal(allInitDefinitions):
         # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
         #print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
         poly_and_enable_status(self.rcvD)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
-        turn_search_mode() # 1Xd1
+        turn_search_mode() #1Xd1
         # pdb.set_trace()
         config_modem_tx()
 

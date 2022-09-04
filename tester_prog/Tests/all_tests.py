@@ -491,144 +491,129 @@ class all_tests():
         #     if voltageSweepStatus.get().lower() == "fail":
         #         tests_failed.append("voltage_sweep")
 
+        pdb.set_trace()
         self.tests_failed = []
         self.tests_passed = []
         myquery = {"_id": self.last_id_in_col.get()}
-        newvalues = {}
+        newvalues = {"tests_status":{}}
         # pdb.set_trace()
 
         if firstprepStatus.get().lower() == "fail":
             self.tests_failed.append("firstprep")
             if jabil_eco_status != '':
-                newvalues = {"tests_status": {"Mfirst_prep": "qF"}}
+                newvalues["tests_status"]["Mfirst_prep"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif firstprepStatus.get().lower() == "pass":
             self.tests_passed.append("firstprep")
             if jabil_eco_status != '':
-                newvalues = {"tests_status": {"Mfirst_prep": "qP"}}
+                newvalues["tests_status"]["Mfirst_prep"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if imuGpsStatus.get().lower() == "fail":
             self.tests_failed.append("imu")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mimu"] = "qF"
-                newvalues = {"tests_status": {"Mimu": "qF"}}
+                newvalues["tests_status"]["Mimu"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif imuGpsStatus.get().lower() == "pass":
             self.tests_passed.append("imu")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mimu"] = "qP"
-                newvalues = {"tests_status": {"Mimu": "qP"}}
+                newvalues["tests_status"]["Mimu"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mtcxo_calibration"] = "qF"
-                newvalues = {"tests_status": {"Mtcxo_calibration": "qF"}}
+                newvalues["tests_status"]["Mtcxo_calibation"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif TcxoCalStatus.get().lower() == "pass":
             self.tests_passed.append("TcxoCal")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mtcxo_calibration"] = "qP"
-                newvalues = {"tests_status": {"Mtcxo_calibration": "qP"}}
+                newvalues["tests_status"]["Mtcxo_calibation"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if EirpTxtatus.get().lower() == "fail":
             self.tests_failed.append("EirpTx")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Meirp_tx"] = "qF"
-                newvalues = {"tests_status": {"Meirp_tx": "qF"}}
+                newvalues["tests_status"]["Meirp_tx"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif EirpTxtatus.get().lower() == "pass":
             self.tests_passed.append("EirpTx")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Meirp_tx"] = "qP"
-                newvalues = {"tests_status": {"Meirp_tx": "qP"}}
+                newvalues["tests_status"]["Meirp_tx"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if p1dBStatus.get().lower() == "fail":
             self.tests_failed.append("p1dB")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mp1db"] = "qF"
-                newvalues = {"tests_status": {"Mp1db": "qF"}}
+                newvalues["tests_status"]["Mp1db"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif p1dBStatus.get().lower() == "pass":
             self.tests_passed.append("p1dB")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mp1db"] = "qP"
-                newvalues = {"tests_status": {"Mp1db": "qP"}}
+                newvalues["tests_status"]["Mp1db"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if TxCalStatus.get().lower() == "fail":
             self.tests_failed.append("TxCal")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mtx_calibration"] = "qF"
-                newvalues = {"tests_status": {"Mtx_calibration": "qF"}}
+                newvalues["tests_status"]["Mtx_calibraion"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif TxCalStatus.get().lower() == "pass":
             self.tests_passed.append("TxCal")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mtx_calibration"] = "qP"
-                newvalues = {"tests_status": {"Mtx_calibration": "qP"}}
+                newvalues["tests_status"]["Mtx_calibraion"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if EirpRxStatus.get().lower() == "fail":
             self.tests_failed.append("EirpRx")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Meirp_rx"] = "qF"
-                newvalues = {"tests_status": {"Meirp_rx": "qF"}}
+                newvalues["tests_status"]["Meirp_rx"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif EirpRxStatus.get().lower() == "pass":
             self.tests_passed.append("EirpRx")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Meirp_rx"] = "qP"
-                newvalues = {"tests_status": {"Meirp_rx": "qP"}}
+                newvalues["tests_status"]["Meirp_rx"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if RxGainNFStatus.get().lower() == "fail":
             self.tests_failed.append("RxGainNF")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mrx_gain_and_nf"] = "qF"
-                newvalues = {"tests_status": {"Mrx_gain_and_nf": "qF"}}
+                newvalues["tests_status"]["Mrx_gain_an_nf"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif RxGainNFStatus.get().lower() == "pass":
             self.tests_passed.append("RxGainNF")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mrx_gain_and_nf"] = "qP"
-                newvalues = {"tests_status": {"Mrx_gain_and_nf": "qP"}}
+                newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if voltageSweepStatus.get().lower() == "fail":
             self.tests_failed.append("voltage_sweep")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mgps"] = "qF"
-                newvalues = {"tests_status": {"Mgps": "qF"}}
+                newvalues["tests_status"]["Mgps"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif voltageSweepStatus.get().lower() == "pass":
             self.tests_passed.append("voltage_sweep")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mgps"] = "qP"
-                newvalues = {"tests_status": {"Mgps": "qP"}}
+                newvalues["tests_status"]["Mgps"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mvoltage_sweep"] = "qF"
-                newvalues = {"tests_status": {"Mvoltage_sweep": "qF"}}
+                newvalues["tests_status"]["Mvoltage_swep"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mvoltage_sweep"] = "qP"
-                newvalues = {"tests_status": {"Mvoltage_sweep": "qP"}}
+                newvalues["tests_status"]["Mvoltage_swep"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
         if full_linkStatus.get().lower() == "fail":
             self.tests_failed.append("full_link")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mfull_link"] = "qF"
-                newvalues = {"tests_status": {"Mfull_link": "qF"}}
+                newvalues["tests_status"]["Mfull_link"] = "qF"
                 # self.mycol1.update_one(myquery, newvalues)
         elif full_linkStatus.get().lower() == "pass":
             self.tests_passed.append("full_link")
             if jabil_eco_status != '':
-                # newvalues["tests_status"]["Mfull_link"] = "qP"
-                newvalues = {"tests_status": {"Mfull_link": "qP"}}
+                newvalues["tests_status"]["Mfull_link"] = "qP"
                 # self.mycol1.update_one(myquery, newvalues)
+        print(f'newvalues:{newvalues}')
+        pdb.set_trace()
         newvalues = {"$set": newvalues}
         self.mycol1.update_one(myquery, newvalues)
+        pdb.set_trace()
+
 
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
@@ -709,6 +694,7 @@ class all_tests():
                 print(f"rebooting terminal after mtd0 and mtd1 burn")
                 im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
                 turn_ps_on(0)
+                time.sleep(1)
                 turn_ps_on()
                 time.sleep(18)
                 from Drivers.test import create_check_sw_hw_pic_regs_class
@@ -724,6 +710,7 @@ class all_tests():
         # newvalues = {"$set": {"Status": f"{self.general_result}"}}
         # self.mycol.update_one(myquery, newvalues)
 
+        print(f'jabil_eco_status:{jabil_eco_status}')
         if jabil_eco_status != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
             newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
@@ -739,7 +726,7 @@ class all_tests():
             newvalues = {"$set": {"T": f"T{'P' if passFailGen.get().lower() == 'pass' else 'F'}"}}
             self.mycol1.update_one(myquery, newvalues)
 
-            # adding tests pass/fail
+            # adding ecos pass/fail
             from Tests.commFunctions import get_ecos_results
             ecos_results = get_ecos_results()
             eco_results = {}
