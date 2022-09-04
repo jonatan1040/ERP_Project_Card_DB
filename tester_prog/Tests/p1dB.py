@@ -234,31 +234,7 @@ class p1db(allInitDefinitions):
         filename.parent.mkdir(exist_ok=True,parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-        #reboot terminal befor start
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
-        reset_tester_card()
 
-        # turn on tx
-        self.rcvD.send_receive_order()
-        time.sleep(0.5)
-        poly_and_enable_status(self.rcvD)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
-        time.sleep(0.5)
-        turn_search_mode()
-        config_modem_tx()
-        config_modem_rx()
-        logging.info("turning Tx on...")
-        # change_tx_state(2)
-
-
-        # logging.info("turning CW on...")
-        # set_cw()
 
         # move the engine to the working point x,y
         print(f"self.working_point: {self.working_point}")
@@ -277,18 +253,7 @@ class p1db(allInitDefinitions):
         logging.info(f"starts at {start_time}")
         print(start_time)
 
-        # self.stop_thread = False
-        # t1 = threading.Thread(target=self.rcv_the_packets)
-        # t1.start()
-        # t2 = threading.Thread(target=self.send_packets)
-        # t2.start()
 
-        ref_lvl = -20.0
-        self.mybb60csa.freq(3 * 1e9)
-        self.mybb60csa.span(50 * 1e6)
-        self.mybb60csa.rbw(3 * 1e6)
-        self.mybb60csa.vbw(3 * 1e4)
-        self.mybb60csa.ref_lvl(ref_lvl)
         all_tpc_temp = []
         pwrList = []
         pwrDalist = []
@@ -297,13 +262,53 @@ class p1db(allInitDefinitions):
         freq_pw_sa = {}
         freq_pw_ad = {}
 
-        turn_tpc_calib(0)
-        turn_lo_calib(0)
-        dynamic_antenna()
-        change_tx_state(2)
-
         try:
             for freq_i in self.freq_s:
+                # reboot terminal befor start
+                turn_ps_on(0)
+                time.sleep(1)
+                turn_ps_on()
+                time.sleep(25)
+
+                reset_tester_card()
+
+                from Drivers.test import create_check_sw_hw_pic_regs_class
+                create_check_sw_hw_pic_regs_class()
+
+                # turn on tx
+                self.rcvD.send_receive_order()
+                time.sleep(0.1)
+                poly_and_enable_status(self.rcvD)
+                time.sleep(0.1)
+                turn_search_mode()
+                time.sleep(0.1)
+                config_modem_tx()
+                time.sleep(0.1)
+                config_modem_rx()
+                time.sleep(0.1)
+                logging.info("turning Tx on...")
+
+
+                ref_lvl = -20.0
+                self.mybb60csa.span(50 * 1e6)
+                time.sleep(0.1)
+                self.mybb60csa.rbw(3 * 1e6)
+                time.sleep(0.1)
+                self.mybb60csa.vbw(3 * 1e4)
+                time.sleep(0.1)
+                self.mybb60csa.ref_lvl(ref_lvl)
+                time.sleep(0.1)
+                self.mybb60csa.freq(3 * 1e9)
+
+                turn_tpc_calib(0)
+                time.sleep(0.1)
+                turn_lo_calib(0)
+                time.sleep(0.1)
+                dynamic_antenna()
+                time.sleep(0.1)
+                set_TPC(30)
+                time.sleep(0.1)
+
                 self.stop_thread = False
                 t4 = threading.Thread(target=self.rcv_the_packets)
                 t4.start()
@@ -314,11 +319,15 @@ class p1db(allInitDefinitions):
 
                 cal = find_calib(freq_i)
                 reset_tester_card()
-                self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-                time.sleep(2)
 
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+
+                self.config_tester_card(freqFrom=freq_i, freqTo=3000)
+                time.sleep(0.1)
+
+                change_tx_state(2)
+                time.sleep(1)
 
                 self.result = self.result1 = [0, 0]
                 print("waiting for freq changed ... ")
@@ -368,7 +377,7 @@ class p1db(allInitDefinitions):
                         self.result = self.get_result_from_sa()
                         ref_lvl = self.result[1] + 20
                         self.mybb60csa.ref_lvl(ref_lvl)
-                        time.sleep(10)
+                        time.sleep(1)
                     # self.rfDet = [0, 0]
                     im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
                     # self.rf_det = 0.222
@@ -400,6 +409,7 @@ class p1db(allInitDefinitions):
                     im.logger.log(logging.INFO, "Read from sa...")
                     ref_lvl = self.result[1] + 20
                     self.mybb60csa.ref_lvl(round(ref_lvl))
+                    time.sleep(0.1)
                     self.result = self.get_result_from_sa()
                     all_tpc_temp.append(self.temp[2])
                     # if self.stOrDy == 1:

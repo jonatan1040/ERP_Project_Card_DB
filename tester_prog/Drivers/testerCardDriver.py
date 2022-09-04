@@ -95,6 +95,7 @@ class TestCard:
         from Tests.commFunctions import get_params_path
         try:
             self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_path()['com_ports']['hub_test_card']
+            #self.ser = serial.Serial('COM5', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:
@@ -310,18 +311,18 @@ if __name__ == '__main__':
     # testCard.turn_on_amp_to_sa()
     # for uplink
     #########################
-    # testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
+    testCard.config_ku_downconverter(rfFreq=16500 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
     #######################################################################################
     # reset_hub_card()
     # reset_tester_card()
-    testCard.set_upConverterATT1(0)
-    time.sleep(0.5)
-    testCard.set_upConverterATT2(0)
-    time.sleep(0.5)
-    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    #testCard.set_upConverterATT1(0)
+    #time.sleep(0.5)
+    #testCard.set_upConverterATT2(0)
+    #time.sleep(0.5)
+    #testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     ########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter

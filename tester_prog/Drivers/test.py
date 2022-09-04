@@ -206,18 +206,20 @@ def create_check_sw_hw_pic_regs_class():
     check_sw_hw_pic_reg = CheckSwHwPicRegs()
     res = True
     check_sw_hw_pic_reg.terminal_reconnect()
-    while check_sw_hw_pic_reg.check_sw_hw_pic_regs() != 3:
+    num_of_times = 0
+    while (check_sw_hw_pic_reg.check_sw_hw_pic_regs() != 3) and (num_of_times < 10):
         res = False
         print(f"rebooting terminal")
         im.logger.log(logging.WARNING, "rebooting terminal")
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
-        time.sleep(2)
+        time.sleep(3)
         turn_ps_on()
         time.sleep(25)
         check_sw_hw_pic_reg.terminal_reconnect()
         print(f'could not establish connection to terminal')
         im.logger.log(logging.INFO, "could not establish connection to terminal")
+        num_of_times = num_of_times + 1
     print(f'connection to terminal established')
     im.logger.log(logging.INFO, "connection to terminal established")
 
