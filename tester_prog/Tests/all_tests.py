@@ -452,7 +452,7 @@ class all_tests():
         except LowpwrCurr:
             tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
         except IndexError as Ierr:
-            tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
+           tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
         # general_result = "Pass"
         # passFailGen.set("Pass")

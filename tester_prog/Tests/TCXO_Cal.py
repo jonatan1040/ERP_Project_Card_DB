@@ -34,7 +34,7 @@ class tcxo_cal(allInitDefinitions):
         self.parameters = get_params_path()
 
         self.unit_Freq = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
-        self.rx_frew_max_limit = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["rx_frew_max_limit"]
+        self.rx_freq_max_limit = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
         self.mybb60csa = bb60c_scpi()
         super().__init__()
 
@@ -251,7 +251,7 @@ class tcxo_cal(allInitDefinitions):
             # crystal_freq = 40e6
             # pdb.set_trace()
             rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
-            if abs(rx_freq_offset)>self.rx_frew_max_limit:
+            if abs(rx_freq_offset)>self.rx_freq_max_limit:
                 self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then 20K')
             print(f"rx_freq_offset: {rx_freq_offset}")
             val2Dac = 0

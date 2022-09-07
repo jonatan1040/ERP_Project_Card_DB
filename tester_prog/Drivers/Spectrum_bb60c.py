@@ -124,12 +124,11 @@ import tkinter.messagebox
 class bb60c_scpi:
     def __init__(self):
         self.check_spike()
-        self.params = [3000000000.0, 50000000.0, -30.0, 1e6, 1e4]
+        self.params = [3000000000.0, 10000000.0, -30.0, 1e6, 1e4]
         self.rm = pyvisa.ResourceManager()
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
         except:
-            self.close_spike()
             self.recover()
         self.BB60C.read_termination = '\n'
         print('spike 1')
@@ -223,7 +222,7 @@ class bb60c_scpi:
         try:
             print('spike benny')
             self.BB60C.write(f':SYSTem: PRESet')
-            time.sleep(4)
+            time.sleep(2)
         except:
             self.close_device()
             time.sleep(3)
@@ -236,7 +235,6 @@ class bb60c_scpi:
         result = []
         try:
             self.BB60C.write(':CALCulate:MARKer:MAXimum')
-            time.sleep(0.1)
             temp_values = self.BB60C.query_ascii_values(':CALCulate:MARKer:X?')
             freq_max = temp_values[0]
             result.append(freq_max)
@@ -252,8 +250,9 @@ class bb60c_scpi:
             else:
                 self.peak_search()
         except:
-            self.close_device()
+            self.close_spike()
             time.sleep(3)
+            self.close_device()
             self.recover()
             self.peak_search()
 
@@ -269,15 +268,20 @@ class bb60c_scpi:
 
     def recover(self):
         print('spike 3')
-        self.close_spike()
-        self.check_spike()
+        # self.close_spike()
+        # self.close_device()
+        time.sleep(1)
+        # self.check_spike()
         self.rm = pyvisa.ResourceManager()
         time.sleep(0.1)
         try:
             self.BB60C = self.rm.open_resource('TCPIP0::localhost::5025::SOCKET', write_termination='\n')
-            print('rm has done')
         except:
             print('spike recover except  ')
+            self.close_spike()
+            # self.close_device()
+            time.sleep(3)
+            self.check_spike()
             self.recover()
         self.BB60C.read_termination = '\n'
         time.sleep(0.5)
@@ -298,21 +302,15 @@ class bb60c_scpi:
     def get_peak_search(self, freq=3050000000.0, span=10000000.0, ref=-1):
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
-        time.sleep(0.1)
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        time.sleep(0.1)
         if ref != -1:
             self.BB60C.write(f':POWer:RLEVel:OFFSet {ref}')
         self.BB60C.write(f':BANDwidth:RESolution:AUTO ON')
-        time.sleep(0.1)
         self.BB60C.write(f':BANDwidth:VIDeo:AUTO ON')
-        time.sleep(0.1)
         self.BB60C.write(f':INITiate:CONTinuous OFF')
-        time.sleep(0.1)
+        time.sleep(0.2)
         self.BB60C.write(f':CALCulate:MARKer:X {freq}')
-        time.sleep(0.1)
         self.BB60C.write(':CALCulate:MARKer:MAXimum')
-        time.sleep(0.1)
         temp_values = self.BB60C.query_ascii_values(':CALCulate:MARKer:X?')
         freq_max = temp_values[0]
         result.append(freq_max)
@@ -322,22 +320,17 @@ class bb60c_scpi:
         self.BB60C.write(f':INITiate:CONTinuous ON')
         return result
 
-    def get_peak_search_rbw_vbw(self, freq=3000000000.0, span=10000000.0, ref=-30, rbw=1e6, vbw=1e4):
+    def get_peak_search_rbw_vbw(self, freq=3050000000.0, span=10000000.0, ref=-30, rbw=1e6, vbw=1e4):
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
-        time.sleep(0.1)
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        time.sleep(0.1)
+        # self.BB60C.write(f':POWer:RLEVel:OFFSet {ref}')
         self.BB60C.write(f':BANDwidth:RESolution {rbw}')
-        time.sleep(0.1)
         self.BB60C.write(f':BANDwidth:VIDeo {vbw}')
-        time.sleep(0.1)
         self.BB60C.write(f':INITiate:CONTinuous OFF')
-        time.sleep(0.1)
+        time.sleep(0.2)
         self.BB60C.write(f':CALCulate:MARKer:X {freq}')
-        time.sleep(0.1)
         self.BB60C.write(':CALCulate:MARKer:MAXimum')
-        time.sleep(0.1)
         temp_values = self.BB60C.query_ascii_values(':CALCulate:MARKer:X?')
         freq_max = temp_values[0]
         result.append(freq_max)
@@ -350,17 +343,13 @@ class bb60c_scpi:
     def get_power_in_freq(self, freq=3000000000.0, span=20000000.0, ref=-1):
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
-        time.sleep(0.1)
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        time.sleep(0.1)
         self.BB60C.write(f':CALCulate:MARKer:X {freq}')
-        time.sleep(0.1)
         if ref != -1:
             self.BB60C.write(f':POWer:RLEVel:OFFSet {ref}')
         self.BB60C.write(f':BANDwidth:RESolution:AUTO ON')
-        time.sleep(0.1)
         self.BB60C.write(f':BANDwidth:VIDeo:AUTO ON')
-        time.sleep(0.1)
+        time.sleep(0.2)
         temp_values = self.BB60C.query_ascii_values(':CALCulate:MARKer:X?')
         freq = temp_values[0]
         result.append(freq)
@@ -372,15 +361,11 @@ class bb60c_scpi:
     def get_power_in_freq_rbw_vbw(self, freq=3000000000.0, span=20000000.0, rbw=1e6, vbw=1e4):
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
-        time.sleep(0.1)
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        time.sleep(0.1)
         self.BB60C.write(f':BANDwidth:RESolution {rbw}')
-        time.sleep(0.1)
         self.BB60C.write(f':BANDwidth:VIDeo {vbw}')
-        time.sleep(0.1)
+        time.sleep(0.2)
         self.BB60C.write(f':CALCulate:MARKer:X {freq}')
-        time.sleep(0.1)
         temp_values = self.BB60C.query_ascii_values(':CALCulate:MARKer:X?')
         freq = temp_values[0]
         result.append(freq)
@@ -394,13 +379,10 @@ class bb60c_scpi:
         returns : center freq, ocbw power, occupied bw'''
         result = []
         self.BB60C.write(f':FREQuency:CENTer {freq}')
-        time.sleep(0.1)
         self.BB60C.write(f':FREQuency:SPAN {span}')
-        time.sleep(0.1)
         self.BB60C.write(f':OBWidth:STATe ON')
-        time.sleep(0.1)
         self.BB60C.write(f':OBWidth:PERC 99')
-        time.sleep(0.1)
+        time.sleep(0.2)
         temp_values = self.BB60C.query_ascii_values(':OBWidth:CENTer?')
         freq_center = temp_values[0]
         result.append(freq_center)
@@ -472,7 +454,7 @@ class bb60c_scpi:
 
         if not ("Spike.exe" in (p.name() for p in psutil.process_iter())):
             os.startfile("C:/Program Files/Signal Hound/Spike/Spike.exe")
-            time.sleep(6)
+            time.sleep(5.5)
 
     def close_spike(self):
         import os
@@ -593,19 +575,23 @@ if __name__ == "__main__":
     import usb.core
 
     # find USB devices
-    #dev = usb.core.find(find_all=True)
+    dev = usb.core.find(find_all=True)
     # loop through devices, printing vendor and product ids in decimal and hex
-    #for cfg in dev:
-    #    sys.stdout.write('Decimal VendorID=' + str(cfg.idVendor) + ' & ProductID=' + str(cfg.idProduct) + '\n')
-    #    sys.stdout.write('Hexadecimal VendorID=' + hex(cfg.idVendor) + ' & ProductID=' + hex(cfg.idProduct) + '\n\n')
+    for cfg in dev:
+        sys.stdout.write('Decimal VendorID=' + str(cfg.idVendor) + ' & ProductID=' + str(cfg.idProduct) + '\n')
+        sys.stdout.write('Hexadecimal VendorID=' + hex(cfg.idVendor) + ' & ProductID=' + hex(cfg.idProduct) + '\n\n')
     # import pdb
-    while(1):
-        print('start')
-        mybb60c_api = bb60c_scpi()
-        time.sleep(0.1)
-        mybb60c_api.ref_lvl(-20)
-        mybb60c_api.spi
-        print('end')
+    # while(1):
+    #     mybb60c_api = bb60c_scpi()
+    #     time.sleep(0.1)
+    #     mybb60c_api.ref_lvl(-20)
+    #     # pdb.set_trace()
+    #     time.sleep(0.1)
+    #     mybb60c_api.close_spike()
+    #     time.sleep(0.1)
+    #     mybb60c_api.close_device()
+    #     time.sleep(3)
+    #     mybb60c_api.sys_preset()
     # # mybb60c_api.check_spike()
     # # mybb60c_api.close_spike()
     # # mybb60c_api.read_errors()
