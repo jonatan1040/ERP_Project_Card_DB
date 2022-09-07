@@ -58,7 +58,6 @@ class p1db(allInitDefinitions):
         self.all_tpc = []
         self.status = []
         self.p1db_pout = []
-        self.all_p1db_pwr_results_dict = {}
         # checkWifi()
 
         self.mybb60csa = bb60c_scpi()
@@ -273,8 +272,8 @@ class p1db(allInitDefinitions):
 
                 reset_tester_card()
 
-                from Drivers.test import create_check_sw_hw_pic_regs_class
-                create_check_sw_hw_pic_regs_class()
+                # from Drivers.test import create_check_sw_hw_pic_regs_class
+                # create_check_sw_hw_pic_regs_class()
 
                 # turn on tx
                 self.rcvD.send_receive_order()
@@ -439,35 +438,35 @@ class p1db(allInitDefinitions):
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
                 # pdb.set_trace()
-                p1db = calculate_p1db(self.real_line)
+                self.p1db = calculate_p1db(self.real_line)
                 # pdb.set_trace()
-                self.p1db_freq.append(p1db)
+                self.p1db_freq.append(self.p1db)
                 # pdb.set_trace()
-                self.temp_p1dB.append(all_tpc_temp[-p1db[1] - 1])
+                self.temp_p1dB.append(all_tpc_temp[-self.p1db[1] - 1])
                 # pdb.set_trace()
-                print(f"p1db[0]: {p1db[0]}")
+                print(f"self.p1db[0]: {self.p1db[0]}")
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Failed"])
-                #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
+                #     self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= 45 dBm")
                 #     self.p1dbStat.set("Fail")
                 #     self.p1dbLabel.config(bg="tomato")
                 #     set_has_test_failed(True)
                 # else:
                 #     self.ws5.append(["Expected >= 45 dBm", "Result Passed"])
-                #     self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
+                #     self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
                 #     self.p1dbStat.set("Pass")
                 #     self.p1dbLabel.config(bg="pale green")
                 # self.parameters["cells"][2]["tests"][4]["p1db"]["statusF"] +=
-                # f" p1dB {p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
+                # f" self.p1db {self.p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
                 print(f'get_has_test_failed:{get_has_test_failed()}')
-                self.ws5.append(["p1db pout", p1db[0], "p1db tpc", p1db[1]])
-                im.logger.log(logging.INFO, f"p1db pout {p1db[0]}, p1db tpc {p1db[1]}")
+                self.ws5.append(["p1db pout", self.p1db[0], "p1db tpc", self.p1db[1]])
+                im.logger.log(logging.INFO, f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
                 self.ws5.append([])  # add a blank raw between freq
-                self.p1db_pout.append(p1db[0])
+                self.p1db_pout.append(self.p1db[0])
 
                 xAxis = range(0, self.tpc_table_size)
                 for pwrI in range(len(self.real_line)):
                     pwrList.append(self.real_line[-1-pwrI][0])
-                self.pltC.plotChartWithP(xAxis, pwrList, p1db[1])
+                self.pltC.plotChartWithP(xAxis, pwrList, self.p1db[1])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.refreshPlot()
@@ -607,16 +606,6 @@ class p1db(allInitDefinitions):
                 col_name = self.collection_names[18]
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.p1db_pwr_results_dict)
-                self.all_p1db_pwr_results_dict[f'p1db_pwr_result_for_{freq_i}'] = self.p1db_pwr_results_dict
-                print(f'in forloop self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
-
-            print(f'out forloop self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
-            # # add test results to general_tester_data
-            # myquery = {"_id": get_id_for_db_doc()}
-            # col_name = self.collection_names[14]
-            # mycol = self.mydb[col_name]
-            # newvalues = {"$set": {f'p1db_test_result': self.all_p1db_pwr_results_dict}}
-            # mycol.update_one(myquery, newvalues)
 
             print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")
             print(f"p1db_freq is {self.p1db_freq}")
@@ -638,14 +627,14 @@ class p1db(allInitDefinitions):
             # pdb.set_trace()
             if count_passes < 3:
                 self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
-                self.status.append(f"P = {p1db[0]} freq = {freq_i} is too low, Expected >= 53 dBm")
+                # self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= 53 dBm")
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
                 # pdb.set_trace()
                 set_has_test_failed(True)
             else:
                 self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
-                # self.status.append(f"P = {p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
+                self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
                 self.p1dbStat.set("Pass")
                 self.p1dbLabel.config(bg="pale green")
 
@@ -688,18 +677,17 @@ class p1db(allInitDefinitions):
             # myquery = {"_id": get_id_for_db_doc()}
             # col_name = self.collection_names[14]
             # mycol = self.mydb[col_name]
-            # pdb.set_trace()
-            # newvalues['p1db_test_result'].update({'p1db_result':p1db_dict})
+            # newvalues = {"$set": {'p1db_test_result': {'p1db_result':p1db_dict}}}
             # mycol.update_one(myquery,newvalues)
 
             print('Done p1db !')
             im.logger.log(logging.INFO, 'Done p1db !')
 
         finally:
-            self.p1db_pwr_results_dict['pout_sa'] = {}
-            self.p1db_pwr_results_dict['pout_sa'] = self.freqs_pw_sa_tpc
-            self.p1db_pwr_results_dict['pout_anoki'] = {}
-            self.p1db_pwr_results_dict['pout_anoki'] = self.freqs_pw_ad_tpc
+            # self.p1db_pwr_results_dict['pout_sa'] = {}
+            # self.p1db_pwr_results_dict['pout_sa'] = self.freqs_pw_sa_tpc
+            # self.p1db_pwr_results_dict['pout_anoki'] = {}
+            # self.p1db_pwr_results_dict['pout_anoki'] = self.freqs_pw_ad_tpc
             # self.stop_thread = True
             # t1.join()
             # t2.join()

@@ -54,6 +54,7 @@ class allInitDefinitions():
     ws6 = me.create_new_sheet("Tx Cal")
     ws7 = me.create_new_sheet("EiRP_Rx")
     ws8 = me.create_new_sheet("Rx_Gain_NF")
+    ws10 = me.create_new_sheet("voltage sweep")
     ws9 = me.create_new_sheet("full link")
 
     # tester card
