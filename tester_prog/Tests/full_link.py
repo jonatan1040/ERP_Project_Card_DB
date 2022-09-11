@@ -43,12 +43,17 @@ class full_link(allInitDefinitions):
         self.digital_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_upper_limit"]
         self.digital_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_lower_limit"]
         # self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
+        self.digital_att_calculated = 0
         self.uplink_pass = False
         self.downlink_pass = False
         self.full_linkStatus = full_linkStatus
         self.fullLinkLabl = fullLinkLbl
         self.stop_terminal_thread = False
         self.stop_hub_thread = False
+        self.start_ebno_avg = False
+        self.get_uplink_snr = False
+        self.uplink_snr = 100
+        self.uplink_averaged_ebno = 0
         self.stOrDy = stOrDy
         self.hwVersion = hw_version
 
@@ -144,6 +149,7 @@ class full_link(allInitDefinitions):
             "test_id": self.id_general,
             # "target_EbNo": [],
             "EbNo": [],
+            "avg_EbNo": [],
             "Freq_Offset": [],
             "sync": [],
             "packets_total": [],
@@ -151,6 +157,7 @@ class full_link(allInitDefinitions):
             "droped": [],
             # "HW_att": [],
             "dig_Att": [],
+            "dig_att_calculated": [],
             # "dig_Temp": [],
             # "Rf_Temp": [],
             # "Rf_anoki_tx": [],
@@ -763,6 +770,7 @@ class full_link(allInitDefinitions):
             time.sleep(0.1)
             self.rcvDH.send_receive_order()
             self.rcv_the_packets_hub()
+            # pdb.set_trace()
             print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
@@ -778,49 +786,73 @@ class full_link(allInitDefinitions):
                     f"self.rcvDH.all_strck.modemParamMsg['modemSync']2:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 # self.rcvDH.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
-                while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1.5 or -1.5 > self.rcvDH.all_strck.modemParamMsg[
+                # self.start_ebno_avg = True
+                # self.uplink_averaged_ebno = self.rcv_the_packets_hub()
+                # print(f'self.uplink_averaged_ebno: {self.uplink_averaged_ebno}')
+                # self.start_ebno_avg = False
+                while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvDH.all_strck.modemParamMsg[
                     "modemSnr"]:
                     # pdb.set_trace()
                     if 0 < self.digital_att < 30:  # and times < 6:
                         times += 1
-                        print(
-                            f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                        print(
-                            f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                        print(
-                            f"self.digital_att2: {float(self.digital_att + self.rcvDH.all_strck.modemParamMsg['modemSnr'])}")
-                        print(
-                            f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        print(f"self.digital_att2: {float(self.digital_att + self.rcvDH.all_strck.modemParamMsg['modemSnr'])}")
+                        print(f"self.digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                         print(f"self.digital_att3:{self.digital_att}")
                         self.digital_att += (self.rcvDH.all_strck.modemParamMsg["modemSnr"])/2
+                        print(f'self.uplink_averaged_ebno1:{self.uplink_averaged_ebno}')
                         print(f"self.digital_att4:{self.digital_att}")
                         self.myAtt.set_attenuation(float(self.digital_att))
                     # config_modem_tx()
                     # config_Hub_modem_rx()
                     # pdb.set_trace()
+                    #     self.start_ebno_avg = True
+                    #     self.uplink_averaged_ebno = self.rcv_the_packets_hub()
+                    #     print(f'self.uplink_averaged_ebno: {self.uplink_averaged_ebno}')
+                    #     self.start_ebno_avg = False
+                        self.get_uplink_snr = True
                         self.rcv_the_packets_hub()
+                        self.get_uplink_snr = False
+                        # self.uplink_snr = self.rcvDH.all_strck.modemParamMsg['modemSnr']
+                        # print(f'self.uplink_snr:{self.uplink_snr}')
                     else:
+                        print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']8:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                        # pdb.set_trace()
                         break
             print(f"self.digital_att3: {self.digital_att}")
+            print(f'uplink self.uplink_snr2:{self.uplink_snr}')
+            print(f"uplink self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr2:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             # pdb.set_trace()
-            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1.5 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1.5:
+            if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.uplink_snr < 1:
+                # pdb.set_trace()
+                print(f'self.uplink_snr21:{self.uplink_snr}')
+                print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr21:{ self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                self.start_ebno_avg = True
+                self.uplink_averaged_ebno = self.rcv_the_packets_hub()
+                print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
+                self.start_ebno_avg = False
+                # pdb.set_trace()
+                self.digital_att_calculated = self.digital_att - self.uplink_averaged_ebno
+                print(f'self.digital_att_calculated: {self.digital_att_calculated}')
+                # pdb.set_trace()
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
-                        self.digital_att_lower_limit < self.digital_att < self.digital_att_upper_limit:
+                        self.digital_att_lower_limit < self.digital_att_calculated < self.digital_att_upper_limit:
                     print(f"digital fixed: {self.digital_att}")
-                    print(
-                        f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
+                    print(f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
                     print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     print(f"------------UPLINK ESTABLISHED--------------- "
-                          f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                          f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
-                                                f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                                f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
                     self.uplink_pass = True
                     # pdb.set_trace()
                 print('break2')
                 break
+            # pdb.set_trace()
             # if self.uplink_pass:
             #     print('break3')
             #     break
@@ -1108,7 +1140,6 @@ class full_link(allInitDefinitions):
     #
     def rcv_the_packets_hub(self):
         print(f"rcv_the_packets_hub")
-
         print("receiving hub ...")
         im.logger.log(logging.DEBUG, "receiving hub ...")
         logging.info("receiving hub ...")
@@ -1119,6 +1150,7 @@ class full_link(allInitDefinitions):
         try:
             # self.deb_i = 0
             start = time.time()
+            averaging_ebno_arr = []
             for [data, addr] in self.rcvDH.start_receiving():
                 print(
                     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -1126,15 +1158,29 @@ class full_link(allInitDefinitions):
                     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 print(f"rcv_the_packets_hub data {data} addr {addr}")
                 self.rcvDH.updateFeildsFromInputMsg()
-                # self.update_link_params_T()
-                self.update_link_params_H()
                 # self.update_temp_terminal()
                 # self.update_freq_offset_terminal()
                 # if self.stop_terminal_thread:
+                if self.get_uplink_snr:
+                    self.uplink_snr = self.rcvDH.all_strck.modemParamMsg['modemSnr']
+                    print(f'rcv_the_packets_hub self.uplink_snr:{self.uplink_snr}')
+                    print(
+                        f'rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg["modemSnr"]:{self.rcvDH.all_strck.modemParamMsg["modemSnr"]}')
+                self.update_link_params_H()
+                if self.start_ebno_avg:
+                    print('her1')
+                    averaging_ebno_arr.append(self.rcvDH.all_strck.modemParamMsg['modemSnr'])
                 end = time.time()
                 if end - start > float(20):
+                    print('her2')
                     print(f"start2:{start},end2:{end},end-start2:{end - start}")
                     break
+            if self.start_ebno_avg:
+                print('her3')
+                print(f'averaging_ebno_arr:{averaging_ebno_arr}')
+                print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
+                averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
+                return averaged_ebno
         # try:
         #     self.deb_i = 0
         #     for [data, addr] in self.rcvDH.start_receiving():
@@ -1778,9 +1824,9 @@ class full_link(allInitDefinitions):
             # pdb.set_trace()
             if not self.uplink_pass:
                 print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                      f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']}, EBNO  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                            f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 # print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                 #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 # im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
@@ -1845,7 +1891,8 @@ class full_link(allInitDefinitions):
             #
             # -------------------------db-------------------------------------
             # self.full_link_UL_toHub_dynamic["target_EbNo"].append(self.EbNo2Test)
-            self.full_link_UL_toHub_dynamic["EbNo"].append(float(self.rcvDH.all_strck.modemParamMsg['modemSnr']))
+            self.full_link_UL_toHub_dynamic["EbNo"].append(float(self.uplink_snr))
+            self.full_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.uplink_averaged_ebno))
             self.full_link_UL_toHub_dynamic["Freq_Offset"].append(float((self.rcvDH.all_strck.modemParamMsg[
                 'modemEstFreq'])))  # float((self.rcvDH.all_strck.modemParamMsg['modemEstFreq'] / pow(2, 16)) * 40000)
             self.full_link_UL_toHub_dynamic["sync"].append(float(self.rcvDH.all_strck.modemParamMsg['modemSync']))
@@ -1854,6 +1901,7 @@ class full_link(allInitDefinitions):
             self.full_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
             # self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
             self.full_link_UL_toHub_dynamic["dig_Att"].append(self.digital_att)
+            self.full_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
             # self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
             # self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
