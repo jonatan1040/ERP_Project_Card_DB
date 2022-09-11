@@ -186,13 +186,13 @@ class tcxo_cal(allInitDefinitions):
             # config sa:
             span = 0.2 * 1e6
             expected_freq_in_sa = 3.0
-            self.mybb60csa.freq(expected_freq_in_sa * 1e9)
-            time.sleep(0.3)
-            self.mybb60csa.span(span)
-            time.sleep(0.3)
-            self.mybb60csa.ref_lvl(ref_lvl)
-            time.sleep(0.3)
-            self.mybb60csa.rbw(0.1 * 1e3)
+            # self.mybb60csa.freq(expected_freq_in_sa * 1e9)
+            # time.sleep(0.3)
+            # self.mybb60csa.span(span)
+            # time.sleep(0.3)
+            # self.mybb60csa.ref_lvl(ref_lvl)
+            # time.sleep(0.3)
+            # self.mybb60csa.rbw(0.1 * 1e3)
             # time.sleep(0.1)
             # self.mybb60csa.vbw_auto()
 
@@ -208,7 +208,23 @@ class tcxo_cal(allInitDefinitions):
             im.logger.log(logging.INFO, "configure bb60c sa...V2")
 
             # pdb.set_trace()
-            sa_results = self.get_sa_result()
+            # sa_results = self.get_sa_result()
+            # print(f'spike sa_result:{sa_results}')
+            # pdb.set_trace()
+            # self.mybb60csa.close_spike()
+            # self.mybb60csa.close_device()
+            from bb_series.examples.python.bb60c import bb60c_scpi2
+            bb60c = bb60c_scpi2()
+            bb60c.open_device()
+            bb60c.tcxo_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
+            time.sleep(0.5)
+            bb60c.tcxo_initialize()
+            time.sleep(0.5)
+            sa_results = bb60c.tcxo_peak_search()
+            print(f'tcxo sa_results:{sa_results}')
+            bb60c.close_device()
+            # pdb.set_trace()
+
             print('stop here')
             # pdb.set_trace()
 
@@ -237,8 +253,8 @@ class tcxo_cal(allInitDefinitions):
                 self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
 
-            ref_lvl = sa_results[1] + 25
-            self.mybb60csa.ref_lvl(ref_lvl)
+            # ref_lvl = sa_results[1] + 25
+            # self.mybb60csa.ref_lvl(ref_lvl)
             logging.info(sa_results)
             #time.sleep(180)
             # print(f"sa_results1: {sa_results}")

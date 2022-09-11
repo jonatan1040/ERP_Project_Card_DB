@@ -712,7 +712,7 @@ class eirp_tx(allInitDefinitions):
             print('Done eirp tx test !')
 
         finally:
-            change_tx_state(1)
+            # change_tx_state(1)
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
             print(f"this is the working point: {get_working_point()}")
