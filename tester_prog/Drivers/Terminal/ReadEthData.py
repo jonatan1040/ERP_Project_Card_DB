@@ -424,8 +424,10 @@ class ReceiveData:
             logging.info(self.all_strck.PointAntStruct)
 
         elif self.data[0] == 206:
+            print(f'self.data:{self.data}')
             logging.info(f"dynPointParamMsg length is {len(self.data)}")
             params_var = unpack(self.strFormats["dynPointParamMsg"], self.data)
+            print(f'params_var 206:{params_var}')
             self.all_strck.dynPointParamMsg = {
                 "opcode": params_var[0],  # OPCODE 0xCE
                 "intYaw": params_var[1],

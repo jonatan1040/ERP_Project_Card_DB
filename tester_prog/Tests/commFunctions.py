@@ -158,8 +158,11 @@ def get_product_type():
 
 def set_hw_version(hw_version, isjabil=1):
     global hwVersion
+    print(f"set_hw_version:{hw_version}")
+    print(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
         hwVersion = hw_version.partition('ID')[-1]
+        print(f"set_hw_version2:{hw_version.partition('ID')[-1]}")
     else:
         hwVersion = hw_version
     return hwVersion
@@ -225,10 +228,12 @@ class GetParamsFromTerminal:
         jabil_init = GetJabilXML(unitSerialnum)
         jabil_init.get_data_from_serial_number()
         self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
+        print(f"self.terminal_name:{self.terminal_name}")
 
         print("setting system parameters")
         im.logger.log(logging.INFO, "setting system parameters")
         self.terminal_name_arr = self.terminal_name.split('_')
+        print(f"self.terminal_name_arr:{self.terminal_name_arr}")
         # now that we have he terminal name from jabil lets set all the terminal global params
         set_product_type(self.terminal_name_arr[1])
         set_hw_version(self.terminal_name_arr[2])

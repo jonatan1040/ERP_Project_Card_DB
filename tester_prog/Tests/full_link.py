@@ -1606,21 +1606,21 @@ class full_link(allInitDefinitions):
         # db3.change_mtd2_file(**kwargs)
         #
         # burn mtd2 file to terminal
-        mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            print(f"rebooting terminal after mtd2 burn")
-            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-        except:
-            self.status.append("burn mtd2 failed")
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd2 failed")
+        # mtd_to_burn = "2"
+        # extention_type = get_params_path()["paths"]["mtd2_extention"]
+        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     self.me.saveMtdFile(file_location)
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        #     print(f"rebooting terminal after mtd2 burn")
+        #     im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        # except:
+        #     self.status.append("burn mtd2 failed")
+        #     print("burn mtd2 failed")
+        #     im.logger.log(logging.ERROR, "burn mtd2 failed")
         # reboot after mtd file burn
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")

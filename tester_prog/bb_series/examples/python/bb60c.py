@@ -24,7 +24,7 @@ class bb60c_scpi2(allInitDefinitions):
         # Open device
         self.handle = bb_open_device()["handle"]
 
-    def tcxo_configure(self,center,span,ref_level,rbw=0.1 * 1e3, vbw=0.1 * 1e3,sweep_time=0.001):
+    def tcxo_configure(self,center=3.0 * 1e9,span=0.2 * 1e6,ref_level= -40.0,rbw=0.1 * 1e3, vbw=0.1 * 1e3,sweep_time=0.001):
         # Configure device
         # bb_configure_center_span(self.handle, 3.1 * 1e9, 100 * 1e6)
         # bb_configure_ref_level(self.handle, -20.0)
@@ -78,6 +78,7 @@ class bb60c_scpi2(allInitDefinitions):
     def check(self):
         bbAbort()
         bb_configure_IO(self.handle,BB_PORT1_EXT_REF_IN,)
+
 
 if __name__ == "__main__":
     bb60c = bb60c_scpi2()

@@ -416,7 +416,13 @@ class HiSkyTGui:
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-            GetParamsFromTerminal(self.testerName.get().lower().lower())
+            # GetParamsFromTerminal(self.testerName.get().lower().lower())
+            set_product_type('DKU8')
+            set_hw_version('IDV2')
+            set_static_or_dynamic('DKU8')
+            # get the params file from db
+            set_params_file()
+            set_params_path(self.testerName.get().lower())
         else:
             from Tests.commFunctions import get_params_path
             set_product_type(self.product_type.get())
@@ -474,14 +480,14 @@ class HiSkyTGui:
 
         # pdb.set_trace()
         # ecos check
-        if self.isjabil.get():
-            from ecos.create_and_compare_ecos import CreateJabilEcos
-            from Tests.commFunctions import get_ecos_results
-            # check jabil eco against hisky eco
-            JabilEcos = CreateJabilEcos()
-            JabilEcos.create_jabil_eco_and_compare_with_hisky()
-            ecos_results = get_ecos_results()
-            print(f'ecos_results:{ecos_results}')
+        # if self.isjabil.get():
+        #     from ecos.create_and_compare_ecos import CreateJabilEcos
+        #     from Tests.commFunctions import get_ecos_results
+        #     # check jabil eco against hisky eco
+        #     JabilEcos = CreateJabilEcos()
+        #     JabilEcos.create_jabil_eco_and_compare_with_hisky()
+        #     ecos_results = get_ecos_results()
+        #     print(f'ecos_results:{ecos_results}')
             # pdb.set_trace()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2

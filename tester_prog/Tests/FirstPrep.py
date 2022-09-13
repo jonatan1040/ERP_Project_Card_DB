@@ -69,8 +69,9 @@ class firstPrep(allInitDefinitions):
                 if self.stop_thread:
                     break
         except struct.error:
-            tkinter.messagebox.showerror(title="Automation",
-                                         message="wrong version in SD card ! stop and start again.")
+            im.logger.log(logging.INFO, "wrong version in SD card ! stop and start again.")
+            # tkinter.messagebox.showerror(title="Automation",
+            #                              message="wrong version in SD card ! stop and start again.")
 
     def updatePicRegs(self):
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:  # sw
@@ -733,20 +734,20 @@ class firstPrep(allInitDefinitions):
                   "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
         db3.change_mtd2_file(**kwargs)
 
-        # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            self.status.append("burn mtd2 failed")
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
+        # # burn mtd2 file to terminal
+        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     self.me.saveMtdFile(file_location)
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        #     print('mtd2 was changed and burn to terminal')
+        #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        # except:
+        #     self.status.append("burn mtd2 failed")
+        #     print("burn mtd2 failed")
+        #     im.logger.log(logging.ERROR, "burn mtd1 failed")
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)

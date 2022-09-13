@@ -35,7 +35,9 @@ class tcxo_cal(allInitDefinitions):
 
         self.unit_Freq = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
         self.rx_freq_max_limit = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
-        self.mybb60csa = bb60c_scpi()
+        # self.mybb60csa = bb60c_scpi()
+        from bb_series.examples.python.bb60c import bb60c_scpi2
+        self.bb60c = bb60c_scpi2()
         super().__init__()
 
     def rcv_the_packets(self):
@@ -184,7 +186,7 @@ class tcxo_cal(allInitDefinitions):
 
             ref_lvl = -40.0
             # config sa:
-            span = 0.2 * 1e6
+            span = 0.2 * 1e3
             expected_freq_in_sa = 3.0
             # self.mybb60csa.freq(expected_freq_in_sa * 1e9)
             # time.sleep(0.3)
@@ -213,16 +215,14 @@ class tcxo_cal(allInitDefinitions):
             # pdb.set_trace()
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
-            from bb_series.examples.python.bb60c import bb60c_scpi2
-            bb60c = bb60c_scpi2()
-            bb60c.open_device()
-            bb60c.tcxo_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
+            self.bb60c.open_device()
+            self.bb60c.tcxo_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
             time.sleep(0.5)
-            bb60c.tcxo_initialize()
+            self.bb60c.tcxo_initialize()
             time.sleep(0.5)
-            sa_results = bb60c.tcxo_peak_search()
+            sa_results = self.bb60c.tcxo_peak_search()
             print(f'tcxo sa_results:{sa_results}')
-            bb60c.close_device()
+            self.bb60c.close_device()
             # pdb.set_trace()
 
             print('stop here')
@@ -290,21 +290,21 @@ class tcxo_cal(allInitDefinitions):
             kwargs = {"dac_val": val2Dac,"rx_freq_offset": rx_freq_offset,"tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
-            # burn mtd2 file to terminal
-            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            try:
-                self.me.saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-                print('mtd2 was changed and burn to terminal')
-                im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-            except:
-                self.status.append("burn mtd2 failed")
-                print("burn mtd2 failed")
-                im.logger.log(logging.ERROR, "burn mtd1 failed")
+            # # burn mtd2 file to terminal
+            # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            # file_name = str(file_name).replace('{num}', mtd_to_burn)
+            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            # try:
+            #     self.me.saveMtdFile(file_location)
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     print('mtd2 was changed and burn to terminal')
+            #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+            # except:
+            #     self.status.append("burn mtd2 failed")
+            #     print("burn mtd2 failed")
+            #     im.logger.log(logging.ERROR, "burn mtd1 failed")
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)
@@ -326,8 +326,8 @@ class tcxo_cal(allInitDefinitions):
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
             im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - start_time}")
             self.ws3.append(["end time", datetime.now()])
-            self.mybb60csa.close_spike()
-            self.mybb60csa.close_device()
+            # self.mybb60csa.close_spike()
+            # self.mybb60csa.close_device()
             # save results to excel
             print("saving to excel...")
             im.logger.log(logging.INFO, "saving to excel...")

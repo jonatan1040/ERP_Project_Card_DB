@@ -36,7 +36,9 @@ class eirp_tx(allInitDefinitions):
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
-        self.mybb60csa = bb60c_scpi()
+        # self.mybb60csa = bb60c_scpi()
+        from bb_series.examples.python.bb60c import bb60c_scpi2
+        self.bb60c = bb60c_scpi2()
         self.got_first_working_point = True
 
         self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
@@ -90,67 +92,67 @@ class eirp_tx(allInitDefinitions):
             self.mybb60csa.recover()
             self.get_sa_result()
 
-    def check_pointing(self):
-        # checkWifi()
-        self.isEirp = False
-        freqList = self.freq_s
-        if self.prodType == "Ka":
-            self.freq_s = [29000]
-        elif self.prodType == "Ku":
-            self.freq_s = [14000]
-        print(f"freqList: {freqList}")
-        print(f"self.freq_s: {self.freq_s}")
-        self.ws4.append(["antenna Pointing Test:"])
-        self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horezital_shift", "Pwr[dBm]"])
-        pointsToTest = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
-        print(f"pointsToTest :{pointsToTest}")
-        if self.prodType == "Ka":
-            pntFreq = 29000
-        elif self.prodType == "Ku":
-            pntFreq = 14000
-        print(f"pntFreq: {pntFreq}")
-        dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=0, horShift=0)
-        self.my_eng.get_to_home()
-        self.my_eng.change_engine_type()
-        self.my_eng.get_to_home()
-        self.my_eng.engineType = "azimuth"  # x Axis
-
-        # reference
-        resultZero = self.get_sa_result()
-        self.ws4.append(["resultZero", 0, 0, 0, 0, float(resultZero[1])])
-        # db
-        self.eirp_dict_dynamic_shift["result_zero"] = [0, 0, 0, 0, float(resultZero[1])]
-        print(f"resultZero: {resultZero}")
-        # pdb.set_trace()
-        for pnt in pointsToTest:
-            print(f"pnt[0]: {pnt[0]}")
-            print(f"pnt[1]: {pnt[1]}")
-            dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=pnt[0], horShift=-1 * pnt[1])
-            self.angle_y = pnt[1]
-            time.sleep(0.5)
-            self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horizontal_shift"])
-            self.ws4.append(["", pnt[0], pnt[1], pnt[0], -1 * pnt[1]])
-
-            # db
-            self.eirp_dict_dynamic_shift["shift_params"] = [pnt[0], pnt[1], pnt[0], -1 * pnt[1]]
-
-            # ----------------------------------------------------------------------------------
-            # ---------------------------------- EIRP TEST -------------------------------------
-            # ----------------------------------------------------------------------------------
-            self.eirp_tx(f"angle [{pnt[0]} , {pnt[1]}]", pnt)
-            # ----------------------------------------------------------------------------------
-            # ----------------------------------------------------------------------------------
-
-            time.sleep(0.5)
-        self.my_eng.get_to_home()
-
-        self.freq_s = freqList
-        self.mybb60csa.ref_lvl(0)
-        # dynamic_antenna()
-        # send engine home:
-        # self.my_eng.get_to_home()
-        self.my_eng.change_engine_type()
-        self.my_eng.get_to_home()
+    # def check_pointing(self):
+    #     # checkWifi()
+    #     self.isEirp = False
+    #     freqList = self.freq_s
+    #     if self.prodType == "Ka":
+    #         self.freq_s = [29000]
+    #     elif self.prodType == "Ku":
+    #         self.freq_s = [14000]
+    #     print(f"freqList: {freqList}")
+    #     print(f"self.freq_s: {self.freq_s}")
+    #     self.ws4.append(["antenna Pointing Test:"])
+    #     self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horezital_shift", "Pwr[dBm]"])
+    #     pointsToTest = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["pointing_angle"]
+    #     print(f"pointsToTest :{pointsToTest}")
+    #     if self.prodType == "Ka":
+    #         pntFreq = 29000
+    #     elif self.prodType == "Ku":
+    #         pntFreq = 14000
+    #     print(f"pntFreq: {pntFreq}")
+    #     dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=0, horShift=0)
+    #     self.my_eng.get_to_home()
+    #     self.my_eng.change_engine_type()
+    #     self.my_eng.get_to_home()
+    #     self.my_eng.engineType = "azimuth"  # x Axis
+    #
+    #     # reference
+    #     resultZero = self.get_sa_result()
+    #     self.ws4.append(["resultZero", 0, 0, 0, 0, float(resultZero[1])])
+    #     # db
+    #     self.eirp_dict_dynamic_shift["result_zero"] = [0, 0, 0, 0, float(resultZero[1])]
+    #     print(f"resultZero: {resultZero}")
+    #     # pdb.set_trace()
+    #     for pnt in pointsToTest:
+    #         print(f"pnt[0]: {pnt[0]}")
+    #         print(f"pnt[1]: {pnt[1]}")
+    #         dynamic_antenna(rxtx=4, leftright=1, freq=pntFreq, verShift=pnt[0], horShift=-1 * pnt[1])
+    #         self.angle_y = pnt[1]
+    #         time.sleep(0.5)
+    #         self.ws4.append(["", "x_engine", "y_engine", "vertical_shift", "horizontal_shift"])
+    #         self.ws4.append(["", pnt[0], pnt[1], pnt[0], -1 * pnt[1]])
+    #
+    #         # db
+    #         self.eirp_dict_dynamic_shift["shift_params"] = [pnt[0], pnt[1], pnt[0], -1 * pnt[1]]
+    #
+    #         # ----------------------------------------------------------------------------------
+    #         # ---------------------------------- EIRP TEST -------------------------------------
+    #         # ----------------------------------------------------------------------------------
+    #         self.eirp_tx(f"angle [{pnt[0]} , {pnt[1]}]", pnt)
+    #         # ----------------------------------------------------------------------------------
+    #         # ----------------------------------------------------------------------------------
+    #
+    #         time.sleep(0.5)
+    #     self.my_eng.get_to_home()
+    #
+    #     self.freq_s = freqList
+    #     self.mybb60csa.ref_lvl(0)
+    #     # dynamic_antenna()
+    #     # send engine home:
+    #     # self.my_eng.get_to_home()
+    #     self.my_eng.change_engine_type()
+    #     self.my_eng.get_to_home()
 
     def eirp_tx(self, pntAng=None):
         pntAng = [0, 0] if pntAng is None else pntAng
@@ -188,10 +190,10 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.get_to_home()
         self.my_eng.engineType = "azimuth"  # x Axis
 
-        self.mybb60csa.rbw(8 * 1e6)
-        self.mybb60csa.vbw(8 * 1e6)
-        self.mybb60csa.span(50.0 * 1e6)
-        self.mybb60csa.ref_lvl(-10.0)
+        # self.mybb60csa.rbw(8 * 1e6)
+        # self.mybb60csa.vbw(8 * 1e6)
+        # self.mybb60csa.span(50.0 * 1e6)
+        # self.mybb60csa.ref_lvl(-10.0)
 
         # db
         # if pltType == "main":
@@ -220,7 +222,7 @@ class eirp_tx(allInitDefinitions):
             self.all_strck.Lmx2592FreqMsg["val"] = freq_i
             self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
             time.sleep(1)
-            self.mybb60csa.freq(3000 * 1e6)
+            # self.mybb60csa.freq(3000 * 1e6)
 
             # Read from sa
             print("config tester card ...")
@@ -254,6 +256,7 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.change_engine_type()
             # change unit angle between -30 to +30:
 
+            ref_lvl = -10.0
             # this for loop is for the x axis
             for ang in xyAxis:
                 time.sleep(3)
@@ -265,11 +268,29 @@ class eirp_tx(allInitDefinitions):
                 print("Read from sa...")
                 im.logger.log(logging.INFO, "Read from sa...")
 
-                result = self.get_sa_result()
+                self.bb60c.open_device()
+                self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
+                time.sleep(0.5)
+                self.bb60c.tcxo_initialize()
+                time.sleep(0.5)
+                result = self.bb60c.tcxo_peak_search()
+                print(f'eirp result:{result}')
+                self.bb60c.close_device()
+
+                # result = self.get_sa_result()
                 while result[1] == 0:
-                    result = self.get_sa_result()
+                    # result = self.get_sa_result()
+                    self.bb60c.open_device()
+                    self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
+                    time.sleep(0.5)
+                    self.bb60c.tcxo_initialize()
+                    time.sleep(0.5)
+                    result = self.bb60c.tcxo_peak_search()
+                    print(f'eirp result:{result}')
+                    self.bb60c.close_device()
                     time.sleep(5)
-                self.mybb60csa.ref_lvl(result[1] + 18)
+                # self.mybb60csa.ref_lvl(result[1] + 18)
+                ref_lvl = result[1] + 18
 
                 pwrList.append(result[1])
                 # self.angle_x_arr = []
@@ -294,7 +315,7 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
                 self.eirp_dict_dynamic_shift["pout"].append(int(float(result[1])))
 
-            self.mybb60csa.ref_lvl(0)
+            # self.mybb60csa.ref_lvl(0)
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
             print(f"xyAxis: {xyAxis}")
             print(f"pwrList: {pwrList}")
@@ -329,6 +350,7 @@ class eirp_tx(allInitDefinitions):
                 xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
             # this for loop is for the y axis
+            ref_lvl = 0
             for ang in xyAxis:
                 time.sleep(3)
                 print(f"changing angle...{ang}")
@@ -339,12 +361,30 @@ class eirp_tx(allInitDefinitions):
                 print("Read from sa...")
                 im.logger.log(logging.INFO, "Read from sa...")
 
-                result = self.get_sa_result()
+                # result = self.get_sa_result()
+                self.bb60c.open_device()
+                self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
+                time.sleep(0.5)
+                self.bb60c.tcxo_initialize()
+                time.sleep(0.5)
+                result = self.bb60c.tcxo_peak_search()
+                print(f'eirp result:{result}')
+                self.bb60c.close_device()
 
                 while result[1] == 0:
-                    result = self.get_sa_result()
+                    # result = self.get_sa_result()
+                    self.bb60c.open_device()
+                    self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
+                    time.sleep(0.5)
+                    self.bb60c.tcxo_initialize()
+                    time.sleep(0.5)
+                    result = self.bb60c.tcxo_peak_search()
+                    print(f'eirp result:{result}')
+                    self.bb60c.close_device()
                     time.sleep(5)
-                self.mybb60csa.ref_lvl(result[1] + 18)
+                # self.mybb60csa.ref_lvl(result[1] + 18)
+                ref_lvl = result[1] + 18
+
                 if freq_i == borst_freq:
                     if result[1] > borst_y:
                         borst_y = result[1]
@@ -370,7 +410,7 @@ class eirp_tx(allInitDefinitions):
                 # self.eirp_dict_dynamic_shift["y"].append(int(ang))
                 # self.eirp_dict_dynamic_shift["pout"].append(int(float(result[1])))
 
-            self.mybb60csa.ref_lvl(0)
+            # self.mybb60csa.ref_lvl(0)
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {borst_y}")
             borst_y = xyAxis[pwrList.index(max(pwrList))]
             print(f"xyAxis: {xyAxis}")
@@ -531,9 +571,11 @@ class eirp_tx(allInitDefinitions):
         self.rcvD.send_receive_order()
         poly_and_enable_status(self.rcvD)
         # pdb.set_trace()
-        turn_search_mode()
+        # turn_search_mode()
+        # pdb.set_trace()
         from Drivers.test import create_check_sw_hw_pic_regs_class
         create_check_sw_hw_pic_regs_class()
+        turn_search_mode()
         # pdb.set_trace()
         config_modem_tx()
         config_modem_rx()
@@ -568,7 +610,16 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.change_engine_type()
             self.my_eng.rotate_absolute(str(self.angle_y))
             # pdb.set_trace()
-            result = self.get_sa_result()
+            # result = self.get_sa_result()
+            ref_lvl = 0
+            self.bb60c.open_device()
+            self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
+            time.sleep(0.5)
+            self.bb60c.tcxo_initialize()
+            time.sleep(0.5)
+            result = self.bb60c.tcxo_peak_search()
+            print(f'eirp result:{result}')
+            self.bb60c.close_device()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             print(f'self.angle_x_arr:{self.angle_x_arr}')
             print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
@@ -713,8 +764,8 @@ class eirp_tx(allInitDefinitions):
 
         finally:
             # change_tx_state(1)
-            self.mybb60csa.close_spike()
-            self.mybb60csa.close_device()
+            # self.mybb60csa.close_spike()
+            # self.mybb60csa.close_device()
             print(f"this is the working point: {get_working_point()}")
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "saving excel and params json.")

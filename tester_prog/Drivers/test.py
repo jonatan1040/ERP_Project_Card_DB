@@ -146,15 +146,21 @@ class CheckSwHwPicRegs(allInitDefinitions):
                 self.rcvD.updateFeildsFromInputMsg()
                 self.update_pic_regs()
                 end_timer = time.time()
+                print(f"end_timer:{end_timer}")
+                print(f"start_timer:{start_timer}")
                 print(f"end_timer - start_timer:{end_timer - start_timer}")
                 print(f"type end_timer - start_timer:{type(end_timer - start_timer)}")
+                print(f'self.pic_reg_1:{self.pic_reg_1}')
                 if end_timer - start_timer > 10 or self.pic_reg_1 == 3:
+                    print(f'self.pic_reg_12:{self.pic_reg_1}')
+                    print(f"STOPED")
                     self.stop_thread = True
                 if self.stop_thread:
                     break
         except:
-            tkinter.messagebox.showerror(title="Automation",
-                                         message="wrong version in SD card ! stop and start again.")
+            im.logger.log(logging.WARNING, "wrong version in SD card ! stop and start again")
+            # tkinter.messagebox.showerror(title="Automation",
+            #                              message="wrong version in SD card ! stop and start again.")
 
     def update_pic_regs(self):
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # hw

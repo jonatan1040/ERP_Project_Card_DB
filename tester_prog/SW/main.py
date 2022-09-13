@@ -1,5 +1,6 @@
 import logging
 import binascii
+import pdb
 import time
 import threading
 import math
@@ -123,16 +124,18 @@ def burn_sw_version():
     while Target_state.SWU_INIT != target.target_state:
         try:
             from Tests.commFunctions import turn_ps_on
-            turn_ps_on(0)
-            time.sleep(0.1)
-            turn_ps_on()
-            time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
-            print('3')
+            # turn_ps_on(0)
+            # time.sleep(0.1)
+            # turn_ps_on()
+            # time.sleep(18)
+            # pdb.set_trace()
+            # from Drivers.test import create_check_sw_hw_pic_regs_class
+            # create_check_sw_hw_pic_regs_class()
+            print('3.')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
                                                              'tester')
+            print(f'packed_data:{packed_data}')
             logging.info(f'Uses2           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)

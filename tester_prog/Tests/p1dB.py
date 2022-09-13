@@ -60,7 +60,9 @@ class p1db(allInitDefinitions):
         self.p1db_pout = []
         # checkWifi()
 
-        self.mybb60csa = bb60c_scpi()
+        # self.mybb60csa = bb60c_scpi()
+        from bb_series.examples.python.bb60c import bb60c_scpi2
+        self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
         self.working_point = get_working_point()
         print(f"self.working_point p1db: {self.working_point}")
@@ -289,16 +291,16 @@ class p1db(allInitDefinitions):
                 logging.info("turning Tx on...")
 
 
-                ref_lvl = -20.0
-                self.mybb60csa.span(50 * 1e6)
-                time.sleep(0.1)
-                self.mybb60csa.rbw(3 * 1e6)
-                time.sleep(0.1)
-                self.mybb60csa.vbw(3 * 1e4)
-                time.sleep(0.1)
-                self.mybb60csa.ref_lvl(ref_lvl)
-                time.sleep(0.1)
-                self.mybb60csa.freq(3 * 1e9)
+                # ref_lvl = -20.0
+                # self.mybb60csa.span(50 * 1e6)
+                # time.sleep(0.1)
+                # self.mybb60csa.rbw(3 * 1e6)
+                # time.sleep(0.1)
+                # self.mybb60csa.vbw(3 * 1e4)
+                # time.sleep(0.1)
+                # self.mybb60csa.ref_lvl(ref_lvl)
+                # time.sleep(0.1)
+                # self.mybb60csa.freq(3 * 1e9)
 
                 turn_tpc_calib(0)
                 time.sleep(0.1)
@@ -370,13 +372,30 @@ class p1db(allInitDefinitions):
                     logging.info(f"tpc is {tpc_num}")
                     # change_tx_state(2)
                     set_TPC(tpc_num)
+                    self.bb60c.open_device()
+                    self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, -20.0, 3 * 1e6, 3 * 1e4)
+                    time.sleep(0.5)
+                    self.bb60c.tcxo_initialize()
+                    time.sleep(0.5)
+                    # self.result = self.bb60c.tcxo_peak_search()
+                    print(f'p1db self.result:{self.result}')
+                    self.bb60c.close_device()
                     if tpc_num == self.tpc_table_size - 1:
                         im.logger.log(logging.INFO, "waiting for good reference level...")
-                        self.mybb60csa.ref_lvl(-50.0)
+                        self.bb60c.open_device()
+                        self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, -50.0,3 * 1e6,3 * 1e4)
                         time.sleep(0.5)
-                        self.result = self.get_result_from_sa()
-                        ref_lvl = self.result[1] + 20
-                        self.mybb60csa.ref_lvl(ref_lvl)
+                        self.bb60c.tcxo_initialize()
+                        time.sleep(0.5)
+                        self.result = self.bb60c.tcxo_peak_search()
+                        print(f'p1db self.result:{self.result}')
+                        self.bb60c.close_device()
+
+                        # self.mybb60csa.ref_lvl(-50.0)
+                        # time.sleep(0.5)
+                        # self.result = self.get_result_from_sa()
+                        # ref_lvl = self.result[1] + 20
+                        # self.mybb60csa.ref_lvl(ref_lvl)
                         time.sleep(1)
                     # self.rfDet = [0, 0]
                     im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
@@ -407,10 +426,18 @@ class p1db(allInitDefinitions):
                     # measure Pout:
                     logging.info("Read from sa...")
                     im.logger.log(logging.INFO, "Read from sa...")
-                    ref_lvl = self.result[1] + 20
-                    self.mybb60csa.ref_lvl(round(ref_lvl))
+                    # ref_lvl = self.result[1] + 20
+                    # self.mybb60csa.ref_lvl(round(ref_lvl))
+                    self.bb60c.open_device()
+                    self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, self.result[1] + 20, 3 * 1e6, 3 * 1e4)
+                    time.sleep(0.5)
+                    self.bb60c.tcxo_initialize()
+                    time.sleep(0.5)
+                    self.result = self.bb60c.tcxo_peak_search()
+                    print(f'p1db self.result:{self.result}')
+                    self.bb60c.close_device()
                     time.sleep(0.1)
-                    self.result = self.get_result_from_sa()
+                    # self.result = self.get_result_from_sa()
                     all_tpc_temp.append(self.temp[2])
                     # if self.stOrDy == 1:
                     #     pwrDalist.append(self.rf_det)
@@ -434,6 +461,7 @@ class p1db(allInitDefinitions):
                 self.stop_thread = True
                 t4.join()
                 t5.join()
+                print(f"self.real_line1:{self.real_line}")
 
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
@@ -714,21 +742,21 @@ class p1db(allInitDefinitions):
                          ,"freqs_pw_sa": self.freqs_pw_sa_tpc, "freqs_pw_ad":self.freqs_pw_ad_tpc} #"freqs_pw_ad":self.freqs_pw_ad_tpc
             db3.change_mtd2_file(**kwargs)
 
-            # burn mtd2 file to terminal
-            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            try:
-                self.me.saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-                print(f"rebooting terminal after mtd2 burn")
-                im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-            except:
-                self.status.append("burn mtd2 failed")
-                print("burn mtd2 failed")
-                im.logger.log(logging.ERROR, "burn mtd2 failed")
+            # # burn mtd2 file to terminal
+            # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            # file_name = str(file_name).replace('{num}', mtd_to_burn)
+            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            # try:
+            #     self.me.saveMtdFile(file_location)
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     print(f"rebooting terminal after mtd2 burn")
+            #     im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            # except:
+            #     self.status.append("burn mtd2 failed")
+            #     print("burn mtd2 failed")
+            #     im.logger.log(logging.ERROR, "burn mtd2 failed")
             turn_ps_on(0)
             time.sleep(0.1)
             turn_ps_on()
@@ -751,8 +779,8 @@ class p1db(allInitDefinitions):
             self.ws5.append(["during of the test", datetime.now() - start_time])
             self.myAtt.set_attenuation(50.0)
             change_tx_state(1)
-            self.mybb60csa.close_spike()
-            self.mybb60csa.close_device()
+            # self.mybb60csa.close_spike()
+            # self.mybb60csa.close_device()
 
             im.logger.log(logging.INFO, "saving tpc json, params json and excel.")
 
