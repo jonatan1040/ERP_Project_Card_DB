@@ -295,7 +295,7 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=2)
     time.sleep(0.5)
     ctrl_relay(chNum=1, openOclose=1)
-    time.sleep(60)
+    time.sleep(120)
     print(f'reset to hub...')
 
 
@@ -971,71 +971,88 @@ def read_q():
 
 
 def calculate_p1db(real_line):
-    global productType
-    p1db = []  # point, value
-    p1dbp = 100
-    p1 = p2 = 0
+    p1db = [0,0]
     delta = []
-    ther = 0
-    ther_slope = 4
-    p1db_index = 0
-    ther_line = []  # theoretical line
-    tpc_tbl_sz = len(real_line) - 1
-    # if productType == "Ku":
-    #     tpc_tbl_sz = len(all_strcks.iCD.TPC_VEC_KU)
-    # else:
-    #     tpc_tbl_sz = 50 - 1  # len(all_strcks.iCD.TPC_VEC)
-
-    # produce the delta array between tpc points:
-    for pout, a in real_line:
-        p2 = p1
-        p1 = pout
-        delta.append(p2 - p1)
-
-    print(f"delta is {delta}")
-
-    for a in range(2, tpc_tbl_sz):
-        if (abs(delta[a]) > 0.9) and (abs(delta[a + 1]) > 0.9):
-            ther = a
+    previous_real_line_point = [0,0]
+    for pout, tpc in real_line[::-1]:
+        if tpc >= 1:
+            pout_deltas = pout - previous_real_line_point[0]
+            delta.append([pout_deltas,pout,tpc])
+        previous_real_line_point = [pout, tpc]
+    print(f'delta:{delta}')
+    for pout_delta, pout1,tpc1 in delta:
+        if abs(pout_delta) >= 0.4:
+            p1db[0] = real_line[::-1][tpc1-1][0]
+            p1db[1] = real_line[::-1][tpc1-1][1]
+            print(f'pout_delta:{pout_delta},pout1:{pout1},tpc1:{tpc1}')
             break
+    print(f'p1db:{p1db}')
 
-    # creating the linear theoretical line
-    for b in range(tpc_tbl_sz):
-        ther_line.append(real_line[ther][0] - (ther + ther_slope - b))
+    # global productType
+    # p1db = []  # point, value
+    # p1dbp = 100
+    # p1 = p2 = 0
+    # delta = []
+    # ther = 0
+    # ther_slope = 4
+    # p1db_index = 0
+    # ther_line = []  # theoretical line
+    # tpc_tbl_sz = len(real_line) - 1
+    # # if productType == "Ku":
+    # #     tpc_tbl_sz = len(all_strcks.iCD.TPC_VEC_KU)
+    # # else:
+    # #     tpc_tbl_sz = 50 - 1  # len(all_strcks.iCD.TPC_VEC)
+    #
+    # # produce the delta array between tpc points:
+    # for pout, a in real_line:
+    #     p2 = p1
+    #     p1 = pout
+    #     delta.append(p2 - p1)
+    #
+    # print(f"delta is {delta}")
+    #
+    # for a in range(2, tpc_tbl_sz):
+    #     if (abs(delta[a]) > 0.9) and (abs(delta[a + 1]) > 0.9):
+    #         ther = a
+    #         break
+    #
+    # # creating the linear theoretical line
+    # for b in range(tpc_tbl_sz):
+    #     ther_line.append(real_line[ther][0] - (ther + ther_slope - b))
+    #
+    # min_d_abs = []
+    # min_d = []
+    # for c in range(tpc_tbl_sz):
+    #     min_d_abs.append(abs(ther_line[c] - real_line[c][0]))
+    #     min_d.append(ther_line[c] - real_line[c][0])
+    #
+    # # find min value place in the array:
+    # minmind = min(min_d_abs)
+    # minmind_index = min_d_abs.index(minmind)
+    # zero_crossings = np.where(np.diff(np.sign(min_d)))[0]
+    #
+    # while (min_d_abs[minmind_index + 1] > 0.9 and min_d_abs[minmind_index + 1] < 1.4) or minmind_index < zero_crossings[
+    #     -1] - 3:
+    #     min_d_abs[minmind_index] = 100
+    #     min_d[minmind_index] = 100
+    #     minmind = min(min_d_abs)
+    #     minmind_index = min_d_abs.index(minmind)
+    #
+    # # looking in the real line where p1db is:
+    # print("-----------looking in the real line where p1db is--------------------")
+    # p1db_index = minmind_index
+    # while abs(delta[p1db_index]) < 0.5:
+    #     print(f"delta[p1db_index] is {delta[p1db_index]} with index {p1db_index}")
+    #     p1db_index -= 1
+    #
+    # for r in range(p1db_index, len(delta)):
+    #     if abs(delta[r]) > 0.5:
+    #         print(f"---------------abs(delta[r]) {abs(delta[r])} > 0.5,"
+    #               f" p1db_index_optional is {r}------ p1db_index is {p1db_index}")
+    #         p1db_index = r
 
-    min_d_abs = []
-    min_d = []
-    for c in range(tpc_tbl_sz):
-        min_d_abs.append(abs(ther_line[c] - real_line[c][0]))
-        min_d.append(ther_line[c] - real_line[c][0])
-
-    # find min value place in the array:
-    minmind = min(min_d_abs)
-    minmind_index = min_d_abs.index(minmind)
-    zero_crossings = np.where(np.diff(np.sign(min_d)))[0]
-
-    while (min_d_abs[minmind_index + 1] > 0.9 and min_d_abs[minmind_index + 1] < 1.4) or minmind_index < zero_crossings[
-        -1] - 3:
-        min_d_abs[minmind_index] = 100
-        min_d[minmind_index] = 100
-        minmind = min(min_d_abs)
-        minmind_index = min_d_abs.index(minmind)
-
-    # looking in the real line where p1db is:
-    print("-----------looking in the real line where p1db is--------------------")
-    p1db_index = minmind_index
-    while abs(delta[p1db_index]) < 0.5:
-        print(f"delta[p1db_index] is {delta[p1db_index]} with index {p1db_index}")
-        p1db_index -= 1
-
-    for r in range(p1db_index, len(delta)):
-        if abs(delta[r]) > 0.5:
-            print(f"---------------abs(delta[r]) {abs(delta[r])} > 0.5,"
-                  f" p1db_index_optional is {r}------ p1db_index is {p1db_index}")
-            p1db_index = r
-
-    p1db.append(real_line[p1db_index][0])  # power
-    p1db.append(real_line[p1db_index][1])  # tpc_num
+    # p1db.append(real_line[p1db_index][0])  # power
+    # p1db.append(real_line[p1db_index][1])  # tpc_num
 
     print(f"found p1db {p1db}")
     return p1db
@@ -1338,7 +1355,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 
 if __name__ == '__main__':
     turn_ps_on(0)
-    turn_ps_on()
+    # turn_ps_on()
     # turn_ps_output_on()
     # checkWifi()
     # set_sdm()
@@ -1349,7 +1366,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
-    # reset_hub_card()
+    #reset_hub_card()
     # reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)

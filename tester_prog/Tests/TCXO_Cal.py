@@ -71,6 +71,8 @@ class tcxo_cal(allInitDefinitions):
         print('enter config uut')
         turn_tpc_calib(0)
         turn_lo_calib(0)
+        from Tests.commFunctions import set_TPC
+        set_TPC(11)
 
         # open_Tx_pic()
         change_tx_state(2)
@@ -186,7 +188,7 @@ class tcxo_cal(allInitDefinitions):
 
             ref_lvl = -40.0
             # config sa:
-            span = 0.2 * 1e3
+            span = 0.2 * 1e6
             expected_freq_in_sa = 3.0
             # self.mybb60csa.freq(expected_freq_in_sa * 1e9)
             # time.sleep(0.3)
@@ -209,19 +211,21 @@ class tcxo_cal(allInitDefinitions):
             print("configure bb60c sa...V2")
             im.logger.log(logging.INFO, "configure bb60c sa...V2")
 
-            # pdb.set_trace()
+
             # sa_results = self.get_sa_result()
             # print(f'spike sa_result:{sa_results}')
             # pdb.set_trace()
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             self.bb60c.open_device()
-            self.bb60c.tcxo_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
+            self.bb60c.device_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
+            # pdb.set_trace()
             time.sleep(0.5)
-            self.bb60c.tcxo_initialize()
+            # self.bb60c.device_initialize()
             time.sleep(0.5)
-            sa_results = self.bb60c.tcxo_peak_search()
+            sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
+            self.bb60c.plot(f'TCXO pout for freq {self.unit_Freq}')
             self.bb60c.close_device()
             # pdb.set_trace()
 
@@ -235,7 +239,7 @@ class tcxo_cal(allInitDefinitions):
             else:
                 print('can not ping')
             print(f"sa_results: {sa_results}")
-            if sa_results[1] < -80:
+            if sa_results[1] < -100:
                 # reset_tester_card()
                 # time.sleep(3)
                 # self.rcvD.send_receive_order()
@@ -290,21 +294,21 @@ class tcxo_cal(allInitDefinitions):
             kwargs = {"dac_val": val2Dac,"rx_freq_offset": rx_freq_offset,"tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
-            # # burn mtd2 file to terminal
-            # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            # file_name = str(file_name).replace('{num}', mtd_to_burn)
-            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            # try:
-            #     self.me.saveMtdFile(file_location)
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            #     print('mtd2 was changed and burn to terminal')
-            #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-            # except:
-            #     self.status.append("burn mtd2 failed")
-            #     print("burn mtd2 failed")
-            #     im.logger.log(logging.ERROR, "burn mtd1 failed")
+            # burn mtd2 file to terminal
+            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            try:
+                self.me.saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                print('mtd2 was changed and burn to terminal')
+                im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                im.logger.log(logging.ERROR, "burn mtd1 failed")
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)

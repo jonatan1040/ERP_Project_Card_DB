@@ -14,9 +14,12 @@ def sweep():
     handle = bb_open_device()["handle"]
 
     # Configure device
-    bb_configure_center_span(handle, 3.1 * 1e9, 100 * 1e6)
-    bb_configure_ref_level(handle, -20.0)
-    bb_configure_sweep_coupling(handle, 30 * 1e3, 30 * 1e3, 0.001, BB_RBW_SHAPE_FLATTOP, BB_NO_SPUR_REJECT)
+    bb_configure_center_span(handle, 3.0 * 1e9, 0.2 * 1e3)
+    bb_configure_ref_level(handle, -40.0)
+    bb_configure_sweep_coupling(handle, 0.1 * 1e3, 0.1 * 1e3,0.001, BB_RBW_SHAPE_FLATTOP, BB_NO_SPUR_REJECT)
+    # bb_configure_center_span(handle, 3.1 * 1e9, 100 * 1e6)
+    # bb_configure_ref_level(handle, -20.0)
+    # bb_configure_sweep_coupling(handle, 30 * 1e3, 30 * 1e3, 0.001, BB_RBW_SHAPE_FLATTOP, BB_NO_SPUR_REJECT)
 
 
     # bb_configure_gain_atten(handle, BB_AUTO_GAIN, BB_AUTO_ATTEN)
@@ -46,7 +49,7 @@ def sweep():
 
     # Plot
     freqs = [start + i * bin_size for i in range(trace_len)]
-    print(f'freqs:{freqs}')
+    # print(f'freqs:{freqs}')
     print(f'freq:{freqs[max_trace_index[0]]}')
     plt.plot(freqs, trace_max)
     plt.show()

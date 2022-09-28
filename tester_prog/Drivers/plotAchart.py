@@ -14,7 +14,7 @@ class pltAchart():
     # formats of diffrent date and time to determine the Excel file name:
     my_date = datetime.now().date()
     t = time.localtime()
-    current_time = time.strftime("%H_%M_%S", t)
+    test_time = time.strftime("%H_%M_%S", t)
 
     def plotChart(self, xVals, yVals):
         self.x_vals = xVals
@@ -45,8 +45,9 @@ class pltAchart():
         # self.mkDir(unitPath)
         # snPlotPath = pathlib.Path(filename,'plots')
         # self.mkDir(snPlotPath)
+        current_time = time.strftime("%H_%M_%S", time.localtime())
 
-        self._NewFileName = f'{filename}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}_{self.current_time}.jpeg'
+        self._NewFileName = f'{filename}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}__{self.test_time}__{current_time}.jpeg'
         savefig(self._NewFileName)
 
     def refreshPlot(self):

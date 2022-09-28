@@ -37,6 +37,7 @@ class p1db(allInitDefinitions):
         self.prodType = get_product_type()
         self.parameters = get_params_file()
         self.anokipwr=[]
+        self.all_p1db_pwr_results_dict = {}
 
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
         # self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
@@ -64,7 +65,7 @@ class p1db(allInitDefinitions):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point()
+        self.working_point = get_working_point() #[0,0]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
 
@@ -223,7 +224,7 @@ class p1db(allInitDefinitions):
                 self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
-            time.sleep(5)
+            time.sleep(2)
 
     def activate(self, id_general):
         self.p1dbStat.set("Execution")
@@ -264,6 +265,7 @@ class p1db(allInitDefinitions):
         freq_pw_sa = {}
         freq_pw_ad = {}
 
+        # self.bb60c.open_device()
         try:
             for freq_i in self.freq_s:
                 # reboot terminal befor start
@@ -311,15 +313,16 @@ class p1db(allInitDefinitions):
                 set_TPC(30)
                 time.sleep(0.1)
 
-                self.stop_thread = False
-                t4 = threading.Thread(target=self.rcv_the_packets)
-                t4.start()
-                t5 = threading.Thread(target=self.send_packets)
-                t5.start()
+                # self.stop_thread = False
+                # t4 = threading.Thread(target=self.rcv_the_packets)
+                # t4.start()
+                # t5 = threading.Thread(target=self.send_packets)
+                # t5.start()
 
                 # calib to default -> off
 
                 cal = find_calib(freq_i)
+
                 reset_tester_card()
 
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
@@ -366,37 +369,42 @@ class p1db(allInitDefinitions):
                 self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
                 if self.prodType == "Ku":
                     self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
+                # pdb.set_trace()
+                ref_lvl = -70.0
                 for tpc_num in range(self.tpc_table_size - 1, -1, -1):
                     print(f"tpc is {tpc_num}")
                     im.logger.log(logging.INFO, f"tpc is {tpc_num}")
                     logging.info(f"tpc is {tpc_num}")
                     # change_tx_state(2)
                     set_TPC(tpc_num)
+                    time.sleep(0.1)
                     self.bb60c.open_device()
-                    self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, -20.0, 3 * 1e6, 3 * 1e4)
-                    time.sleep(0.5)
-                    self.bb60c.tcxo_initialize()
-                    time.sleep(0.5)
-                    # self.result = self.bb60c.tcxo_peak_search()
+                    self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                    #time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    time.sleep(0.1)
+                    self.result = self.bb60c.peak_search()
                     print(f'p1db self.result:{self.result}')
+                    print(f'tpc is :{tpc_num}')
                     self.bb60c.close_device()
-                    if tpc_num == self.tpc_table_size - 1:
-                        im.logger.log(logging.INFO, "waiting for good reference level...")
-                        self.bb60c.open_device()
-                        self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, -50.0,3 * 1e6,3 * 1e4)
-                        time.sleep(0.5)
-                        self.bb60c.tcxo_initialize()
-                        time.sleep(0.5)
-                        self.result = self.bb60c.tcxo_peak_search()
-                        print(f'p1db self.result:{self.result}')
-                        self.bb60c.close_device()
+                    # pdb.set_trace()
+                    # if tpc_num == self.tpc_table_size - 1:
+                        # im.logger.log(logging.INFO, "waiting for good reference level...")
+                        # self.bb60c.open_device()
+                        # self.bb60c.device_configure(3 * 1e9, 50 * 1e6, -50.0,3 * 1e6,3 * 1e4)
+                        # time.sleep(0.1)
+                        # self.bb60c.device_initialize()
+                        # time.sleep(0.1)
+                        # self.result = self.bb60c.peak_search()
+                        # print(f'p1db self.result:{self.result}')
+                        # self.bb60c.close_device()
 
                         # self.mybb60csa.ref_lvl(-50.0)
                         # time.sleep(0.5)
                         # self.result = self.get_result_from_sa()
                         # ref_lvl = self.result[1] + 20
                         # self.mybb60csa.ref_lvl(ref_lvl)
-                        time.sleep(1)
+                        # time.sleep(1)
                     # self.rfDet = [0, 0]
                     im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
                     # self.rf_det = 0.222
@@ -426,47 +434,53 @@ class p1db(allInitDefinitions):
                     # measure Pout:
                     logging.info("Read from sa...")
                     im.logger.log(logging.INFO, "Read from sa...")
-                    # ref_lvl = self.result[1] + 20
+                    ref_lvl = self.result[1] + 10
+                    print(f'ref_lvl is:{ref_lvl}')
                     # self.mybb60csa.ref_lvl(round(ref_lvl))
-                    self.bb60c.open_device()
-                    self.bb60c.tcxo_configure(3 * 1e9, 50 * 1e6, self.result[1] + 20, 3 * 1e6, 3 * 1e4)
-                    time.sleep(0.5)
-                    self.bb60c.tcxo_initialize()
-                    time.sleep(0.5)
-                    self.result = self.bb60c.tcxo_peak_search()
-                    print(f'p1db self.result:{self.result}')
-                    self.bb60c.close_device()
-                    time.sleep(0.1)
+                    # self.bb60c.open_device()
+                    # self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                    # time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.5)
+                    # self.result = self.bb60c.peak_search()
+                    # print(f'p1db self.result:{self.result}')
+                    # self.bb60c.close_device()
+                    # time.sleep(0.1)
                     # self.result = self.get_result_from_sa()
                     all_tpc_temp.append(self.temp[2])
                     # if self.stOrDy == 1:
                     #     pwrDalist.append(self.rf_det)
                     # else:
-                    pwrDalist.append(self.rfDet[0])
-                    self.anokipwr.append(self.rfDet[:-1][0])
+                    # pwrDalist.append(self.rfDet[0])
+                    # self.anokipwr.append(self.rfDet[:-1][0])
+                    pwrDalist.append(0)
+                    self.anokipwr.append(0)
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
                         # time.sleep(3)
                     # time.sleep(2) # wait for no change in rf detector
+                    print(f'cal:{cal}')
+                    print(f'self.result[1]21:{self.result[1]}')
                     self.ws5.append([self.angle_x, self.angle_y, float(freq_i * 1e6), float(self.result[0]),
                                      float(tpc_num), float(self.result[1] + cal), float(self.temp[0]),
                                      float(self.temp[1]), float(self.temp[2]),
-                                     float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det ] )
+                                     float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det])
                     self.real_line.append([float(self.result[1] + cal), tpc_num])
                     print(f"self.real_line:{self.real_line}")
                     print(f"self.real_line[-1][0]:{self.real_line[-1][0]}")
                     if tpc_num == 0:
                         self.p1db_sat.append(self.real_line[-1][0])
                         print(f'self.p1db_sat:{self.p1db_sat}')
-                self.stop_thread = True
-                t4.join()
-                t5.join()
+                # self.stop_thread = True
+                # t4.join()
+                # t5.join()
                 print(f"self.real_line1:{self.real_line}")
 
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
                 # pdb.set_trace()
                 self.p1db = calculate_p1db(self.real_line)
+                print(f'pdb_point_is:{self.p1db}')
                 # pdb.set_trace()
                 self.p1db_freq.append(self.p1db)
                 # pdb.set_trace()
@@ -488,6 +502,7 @@ class p1db(allInitDefinitions):
                 print(f'get_has_test_failed:{get_has_test_failed()}')
                 self.ws5.append(["p1db pout", self.p1db[0], "p1db tpc", self.p1db[1]])
                 im.logger.log(logging.INFO, f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
+                print( f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
                 self.ws5.append([])  # add a blank raw between freq
                 self.p1db_pout.append(self.p1db[0])
 
@@ -634,7 +649,10 @@ class p1db(allInitDefinitions):
                 col_name = self.collection_names[18]
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.p1db_pwr_results_dict)
+                self.all_p1db_pwr_results_dict[f'{freq_i}'] = self.p1db_pwr_results_dict
 
+            print(f'self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
+            print(f'self.p1db_pwr_results_dict:{self.p1db_pwr_results_dict}')
             print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")
             print(f"p1db_freq is {self.p1db_freq}")
             im.logger.log(logging.INFO, f"p1db_freq is {self.p1db_freq}")
@@ -646,23 +664,24 @@ class p1db(allInitDefinitions):
             print(f"self.freqs_pw_ad_tpc_for_db: {self.freqs_pw_ad_tpc_for_db}")
 
             # pdb.set_trace()
+            # self.p1db_pout = self.p1db_freq
             count_passes = 0
-            for p1db_res in self.p1db_freq:
-                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['power_limit']:
+            for index,p1db_res in enumerate(self.p1db_freq):
+                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['sat_result_limit'] and self.p1db_sat[index] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['pout_in_wp_result_limit']:
                     count_passes += 1
 
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
             if count_passes < 3:
                 self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
-                # self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= 53 dBm")
+                self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= sat {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']} and pout_in_wp_result_limit:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} dBm")
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
                 # pdb.set_trace()
                 set_has_test_failed(True)
             else:
                 self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
-                self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
+                # self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
                 self.p1dbStat.set("Pass")
                 self.p1dbLabel.config(bg="pale green")
 
@@ -701,12 +720,12 @@ class p1db(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(p1db_dict)
 
-            # # add test results to general_tester_data
-            # myquery = {"_id": get_id_for_db_doc()}
-            # col_name = self.collection_names[14]
-            # mycol = self.mydb[col_name]
-            # newvalues = {"$set": {'p1db_test_result': {'p1db_result':p1db_dict}}}
-            # mycol.update_one(myquery,newvalues)
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.mydb[col_name]
+            newvalues = {"$set": {'p1db_test_result': {'p1db_results':p1db_dict,'p1db_pwr_results':self.p1db_pwr_results_dict}}}
+            mycol.update_one(myquery,newvalues)
 
             print('Done p1db !')
             im.logger.log(logging.INFO, 'Done p1db !')
@@ -742,21 +761,21 @@ class p1db(allInitDefinitions):
                          ,"freqs_pw_sa": self.freqs_pw_sa_tpc, "freqs_pw_ad":self.freqs_pw_ad_tpc} #"freqs_pw_ad":self.freqs_pw_ad_tpc
             db3.change_mtd2_file(**kwargs)
 
-            # # burn mtd2 file to terminal
-            # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-            # file_name = str(file_name).replace('{num}', mtd_to_burn)
-            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-            # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            # try:
-            #     self.me.saveMtdFile(file_location)
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            #     print(f"rebooting terminal after mtd2 burn")
-            #     im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-            # except:
-            #     self.status.append("burn mtd2 failed")
-            #     print("burn mtd2 failed")
-            #     im.logger.log(logging.ERROR, "burn mtd2 failed")
+            # burn mtd2 file to terminal
+            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            try:
+                self.me.saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                print(f"rebooting terminal after mtd2 burn")
+                im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                im.logger.log(logging.ERROR, "burn mtd2 failed")
             turn_ps_on(0)
             time.sleep(0.1)
             turn_ps_on()
@@ -779,6 +798,7 @@ class p1db(allInitDefinitions):
             self.ws5.append(["during of the test", datetime.now() - start_time])
             self.myAtt.set_attenuation(50.0)
             change_tx_state(1)
+            # self.bb60c.close_device()
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
 

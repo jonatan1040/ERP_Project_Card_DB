@@ -255,10 +255,10 @@ class MyStepEngine():
 
 
 def main():
-    my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
+    my_eng = MyStepEngine("elevation")  # azimuth, elevation need to have 5 degrees up
     my_eng.check_communication()
-    # my_eng.set_speed("0")
-    my_eng.rotate_absolute("20")
+    # my_eng.set_speed("-6")
+    my_eng.rotate_absolute("-6")
     time.sleep(1)
     # my_eng.rotate_absolute("50")
     # my_eng.change_engine_type()

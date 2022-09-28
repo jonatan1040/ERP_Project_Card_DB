@@ -495,7 +495,7 @@ class all_tests():
         self.tests_failed = []
         self.tests_passed = []
         myquery = {"_id": self.last_id_in_col.get()}
-        newvalues = {"tests_status":{}}
+        newvalues = {"tests_status": {}}
         # pdb.set_trace()
 
         if firstprepStatus.get().lower() == "fail":
@@ -614,7 +614,6 @@ class all_tests():
         self.mycol1.update_one(myquery, newvalues)
         # pdb.set_trace()
 
-
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
             passFailGen.set("Fail")
@@ -677,18 +676,18 @@ class all_tests():
                 kwargs = {"mac_address": mac_address}
                 db3.change_mtd2_file(**kwargs)
 
-                # # burn mtd2 file to terminal
-                # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-                # file_name = str(file_name).replace('{num}', mtd_to_burn)
-                # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-                # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                # try:
-                #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-                #     print('mtd2 was changed and burn to terminal')
-                #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-                # except:
-                #     print("burn mtd2 failed")
-                #     im.logger.log(logging.ERROR, "burn mtd1 failed")
+                # burn mtd2 file to terminal
+                file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                try:
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                    print('mtd2 was changed and burn to terminal')
+                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+                except:
+                    print("burn mtd2 failed")
+                    im.logger.log(logging.ERROR, "burn mtd1 failed")
 
                 # reboot after mtd file burn
                 print(f"rebooting terminal after mtd0 and mtd1 burn")
@@ -697,8 +696,8 @@ class all_tests():
                 time.sleep(1)
                 turn_ps_on()
                 time.sleep(18)
-                from Drivers.test import create_check_sw_hw_pic_regs_class
-                create_check_sw_hw_pic_regs_class()
+                # from Drivers.test import create_check_sw_hw_pic_regs_class
+                # create_check_sw_hw_pic_regs_class()
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"Final_test_result": self.general_result}}
