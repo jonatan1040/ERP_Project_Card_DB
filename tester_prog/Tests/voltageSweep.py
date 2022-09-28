@@ -25,6 +25,12 @@ class VoltageSweepTest(allInitDefinitions):
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
 
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # from Tests.commFunctions import turn_ps_on
+        # turn_ps_on(0)
+        # time.sleep(3)
+        # create_check_sw_hw_pic_regs_class()
+
         im.logger.log(logging.INFO, "starting voltage sweep test...")
         # self.my_ps.send_cmd(f"VSET3:0")
         # self.my_ps.send_cmd(f"VSET4:0")
@@ -108,6 +114,14 @@ class VoltageSweepTest(allInitDefinitions):
         col_name = self.collection_names[30]
         mycol = self.mydb[col_name]
         mycol.insert_one(voltage_sweep_dict)
+
+        # add test results to general_tester_data
+        from Tests.commFunctions import get_id_for_db_doc
+        myquery = {"_id": get_id_for_db_doc()}
+        col_name = self.collection_names[14]
+        mycol = self.mydb[col_name]
+        newvalues = {"$set": {'voltage_sweep_test_result': voltage_sweep_dict}}
+        mycol.update_one(myquery, newvalues)
 
         print(f'Done Voltage Sweep Test At {datetime.now()}!')
         im.logger.log(logging.INFO, f'Done Voltage Sweep Test At {datetime.now()}!')

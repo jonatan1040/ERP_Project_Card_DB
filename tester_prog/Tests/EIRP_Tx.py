@@ -11,7 +11,7 @@ import json
 import pdb
 from scipy.signal import find_peaks
 import numpy as np
-import matplotlib.pyplot as plt
+# import matplotlib.pyplot as plt
 
 
 class eirp_tx(allInitDefinitions):
@@ -47,6 +47,7 @@ class eirp_tx(allInitDefinitions):
         self.eirptxLbl = eirpTxLbl
         self.id_general = idGeneral
         self.status = []
+        self.eirp_dict_dynamic_without_shift = {}
         self.hw_version = hwVer  # "V1" or "V2"
         # db
         self.eirp_dict_dynamic_shift = {
@@ -190,8 +191,8 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.get_to_home()
         self.my_eng.engineType = "azimuth"  # x Axis
 
-        # self.mybb60csa.rbw(8 * 1e6)
-        # self.mybb60csa.vbw(8 * 1e6)
+        # self.mybb60csa.rbw(10 * 1e6)
+        # self.mybb60csa.vbw(10 * 1e6)
         # self.mybb60csa.span(50.0 * 1e6)
         # self.mybb60csa.ref_lvl(-10.0)
 
@@ -268,27 +269,27 @@ class eirp_tx(allInitDefinitions):
                 print("Read from sa...")
                 im.logger.log(logging.INFO, "Read from sa...")
 
-                self.bb60c.open_device()
-                self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
-                time.sleep(0.5)
-                self.bb60c.tcxo_initialize()
-                time.sleep(0.5)
-                result = self.bb60c.tcxo_peak_search()
+                # self.bb60c.open_device()
+                self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                time.sleep(0.1)
+                # self.bb60c.device_initialize()
+                time.sleep(0.1)
+                result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
-                self.bb60c.close_device()
+                # self.bb60c.close_device()
 
                 # result = self.get_sa_result()
                 while result[1] == 0:
                     # result = self.get_sa_result()
-                    self.bb60c.open_device()
-                    self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
-                    time.sleep(0.5)
-                    self.bb60c.tcxo_initialize()
-                    time.sleep(0.5)
-                    result = self.bb60c.tcxo_peak_search()
+                    # self.bb60c.open_device()
+                    self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                    time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    time.sleep(0.1)
+                    result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
-                    self.bb60c.close_device()
-                    time.sleep(5)
+                    # self.bb60c.close_device()
+                    time.sleep(0.1)
                 # self.mybb60csa.ref_lvl(result[1] + 18)
                 ref_lvl = result[1] + 18
 
@@ -362,26 +363,26 @@ class eirp_tx(allInitDefinitions):
                 im.logger.log(logging.INFO, "Read from sa...")
 
                 # result = self.get_sa_result()
-                self.bb60c.open_device()
-                self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
-                time.sleep(0.5)
-                self.bb60c.tcxo_initialize()
-                time.sleep(0.5)
-                result = self.bb60c.tcxo_peak_search()
+                # self.bb60c.open_device()
+                self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                time.sleep(0.1)
+                # self.bb60c.device_initialize()
+                time.sleep(0.1)
+                result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
-                self.bb60c.close_device()
+                # self.bb60c.close_device()
 
                 while result[1] == 0:
                     # result = self.get_sa_result()
-                    self.bb60c.open_device()
-                    self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
-                    time.sleep(0.5)
-                    self.bb60c.tcxo_initialize()
-                    time.sleep(0.5)
-                    result = self.bb60c.tcxo_peak_search()
+                    # self.bb60c.open_device()
+                    self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                    time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    time.sleep(0.1)
+                    result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
-                    self.bb60c.close_device()
-                    time.sleep(5)
+                    # self.bb60c.close_device()
+                    time.sleep(0.1)
                 # self.mybb60csa.ref_lvl(result[1] + 18)
                 ref_lvl = result[1] + 18
 
@@ -412,6 +413,7 @@ class eirp_tx(allInitDefinitions):
 
             # self.mybb60csa.ref_lvl(0)
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {borst_y}")
+            # pwrList[0] = pwrList[1]-1
             borst_y = xyAxis[pwrList.index(max(pwrList))]
             print(f"xyAxis: {xyAxis}")
             print(f"pwrList: {pwrList}")
@@ -530,16 +532,16 @@ class eirp_tx(allInitDefinitions):
             right_side_min = min(pwrList2)
             print(f"right_side_min:{right_side_min}")
 
-            left_lobe_max = max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)])
-            right_lobe_max = max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)])
+            left_lobe_max = float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))
+            right_lobe_max = float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))
             main_lobe_max = self.angle_x_arr[self.pw_x]
 
             print(f"left_lobe_max: {left_lobe_max}")
             print(f"right_lobe_max: {right_lobe_max}")
             print(f"main_lobe_max: {main_lobe_max}")
 
-            self.main_to_left_lobe = main_lobe_max - left_lobe_max
-            self.main_to_right_lobe = main_lobe_max - right_lobe_max
+            self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
+            self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
 
             print(f"main_to_left_lobe: {self.main_to_left_lobe}")
             print(f"main_to_right_lobe: {self.main_to_right_lobe}")
@@ -582,6 +584,7 @@ class eirp_tx(allInitDefinitions):
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
+        self.bb60c.open_device()
 
         try:
             # if stOrDy != 1:
@@ -611,15 +614,16 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.rotate_absolute(str(self.angle_y))
             # pdb.set_trace()
             # result = self.get_sa_result()
-            ref_lvl = 0
-            self.bb60c.open_device()
-            self.bb60c.tcxo_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 8 * 1e6, 8 * 1e6)
-            time.sleep(0.5)
-            self.bb60c.tcxo_initialize()
-            time.sleep(0.5)
-            result = self.bb60c.tcxo_peak_search()
+            ref_lvl = -10.0
+            # self.bb60c.open_device()
+            self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+            time.sleep(0.1)
+            # self.bb60c.device_initialize()
+            time.sleep(0.1)
+            result = self.bb60c.peak_search()
             print(f'eirp result:{result}')
-            self.bb60c.close_device()
+            # pdb.set_trace()
+            # self.bb60c.close_device()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             print(f'self.angle_x_arr:{self.angle_x_arr}')
             print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
@@ -644,21 +648,22 @@ class eirp_tx(allInitDefinitions):
             self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
 
             # self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
-            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = self.main_to_left_lobe
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
 
             # self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
-            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = self.main_to_right_lobe
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
             # pdb.set_trace()
 
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[28]
             # mycol = self.mydb[col_name]
             # mycol.insert_one(self.eirp_tx_dict_main)
+            # pdb.set_trace()
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
             mycol = self.mydb[col_name]
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
-            # pdb.set_trace()
+            self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
@@ -690,10 +695,10 @@ class eirp_tx(allInitDefinitions):
             self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
 
             # self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
-            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = self.main_to_left_lobe
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
 
             # self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
-            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = self.main_to_right_lobe
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
@@ -713,7 +718,7 @@ class eirp_tx(allInitDefinitions):
 
             # if stOrDy != 1:
             #     self.check_pointing()
-
+            self.bb60c.close_device()
             self.ws4.append(["", "The test result is:"])
             print(f"self.status:{self.status}")
             if len(self.status) > 0:
@@ -759,6 +764,15 @@ class eirp_tx(allInitDefinitions):
             mycol.insert_one(eirp_tx_general_dict)
             # pdb.set_trace()
 
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.mydb[col_name]
+            newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
+                                                          'vershift0': self.eirp_dict_dynamic_without_shift,
+                                                          'vershift-10': self.eirp_dict_dynamic_shift}}}
+            mycol.update_one(myquery, newvalues)
+
             im.logger.log(logging.INFO, "Done eirp tx test !")
             print('Done eirp tx test !')
 
@@ -776,6 +790,6 @@ class eirp_tx(allInitDefinitions):
             # sn = get_serial_number()
             # with open(f'{get_unit_path(sn).as_posix()}', 'w') as json_file:
             #     json.dump(self.parameters, json_file, indent=4)
-            # pdb.set_trace()
             print(f'Done Eirp TX Test At {datetime.now()}!')
             im.logger.log(logging.INFO, f'Done Eirp TX Test At {datetime.now()}!')
+            # pdb.set_trace()

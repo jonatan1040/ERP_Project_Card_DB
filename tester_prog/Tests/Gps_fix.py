@@ -212,6 +212,13 @@ class gpsfix(allInitDefinitions):
             mycol = self.mydb[col_name]
             mycol.insert_one(gps_status_dict)
 
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.mydb[col_name]
+            newvalues = {"$set": {'gps_test_result': gps_status_dict}}
+            mycol.update_one(myquery, newvalues)
+
             print('Done gps fix test !')
 
         finally:

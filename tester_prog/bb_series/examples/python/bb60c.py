@@ -24,7 +24,7 @@ class bb60c_scpi2(allInitDefinitions):
         # Open device
         self.handle = bb_open_device()["handle"]
 
-    def tcxo_configure(self,center=3.0 * 1e9,span=0.2 * 1e6,ref_level= -40.0,rbw=0.1 * 1e3, vbw=0.1 * 1e3,sweep_time=0.001):
+    def device_configure(self,center=3.0 * 1e9,span=0.2 * 1e6,ref_level= -40.0,rbw=0.1 * 1e3, vbw=0.1 * 1e3,sweep_time=0.01):
         # Configure device
         # bb_configure_center_span(self.handle, 3.1 * 1e9, 100 * 1e6)
         # bb_configure_ref_level(self.handle, -20.0)
@@ -36,9 +36,11 @@ class bb60c_scpi2(allInitDefinitions):
         print(f':sweep_time{sweep_time}')
         bb_configure_center_span(self.handle, center, span)
         bb_configure_ref_level(self.handle, ref_level)
+        bb_configure_acquisition(self.handle,BB_AVERAGE,BB_LOG_SCALE)
         bb_configure_sweep_coupling(self.handle, rbw, vbw, sweep_time, BB_RBW_SHAPE_FLATTOP, BB_NO_SPUR_REJECT)
+        self.device_initialize()
 
-    def tcxo_initialize(self):
+    def device_initialize(self):
         # Initialize
         bb_initiate(self.handle, BB_SWEEPING, 0)
         self.query = bb_query_trace_info(self.handle)
@@ -47,10 +49,11 @@ class bb60c_scpi2(allInitDefinitions):
         self.start = self.query["start"]
         self.bin_size = self.query["bin_size"]
 
-    def tcxo_peak_search(self):
+    def peak_search(self):
         # Get sweep
         self.trace_max = bb_fetch_trace_32f(self.handle, self.trace_len)["trace_max"]
-        print(f'trace_max:{self.trace_max}')
+        print(f'pout from sa:{self.trace_max}')
+        print(f'len(self.trace_max):{len(self.trace_max)}')
         for i in range(len(self.trace_max)):
             if self.trace_max[i] == max(self.trace_max):
                 self.max_trace_index = i
@@ -59,16 +62,17 @@ class bb60c_scpi2(allInitDefinitions):
         print(f'self.trace_max2:{max(self.trace_max)}')
         self.freqs = [self.start + i * self.bin_size for i in range(self.trace_len)]
         # print(f'self.freqs:{self.freqs}')
-        print(f'freq:{self.freqs[self.max_trace_index]}')
-        self.plot(self.freqs,self.trace_max)
+        print(f'freq from sa:{self.freqs[self.max_trace_index]}')
+        # self.plot(self.freqs,self.trace_max)
         return [self.freqs[self.max_trace_index],max(self.trace_max)]
 
-    def plot(self,xAxis,yAxis):
+    def plot(self,name):
         # Plot
-        self.pltC.plotChart(xAxis, yAxis)
-        self.pltC.saveTheChart(f"TCXO FROM API")
+        self.pltC.plotChart(self.freqs,self.trace_max)
+        self.pltC.saveTheChart(name)
         self.pltC.refreshPlot()
         # plt.plot(self.freqs, self.trace_max)
+        # plt.savefig(name)
         # plt.show()
 
     def close_device(self):
@@ -77,14 +81,25 @@ class bb60c_scpi2(allInitDefinitions):
 
     def check(self):
         bbAbort()
-        bb_configure_IO(self.handle,BB_PORT1_EXT_REF_IN,)
+        bb_configure_IO(self.handle,BB_PORT1_EXT_REF_IN,BB_PORT2_OUT_LOGIC_LOW)
 
 
 if __name__ == "__main__":
+    # no need to do commands together except after configure must use initilize
+    # 10 Mhz operation
     bb60c = bb60c_scpi2()
     bb60c.open_device()
-    bb60c.tcxo_configure()
-    bb60c.tcxo_initialize()
-    bb60c.tcxo_peak_search()
-    bb60c.plot()
+    i=5
+    while(i<10):
+        bb60c.device_configure(center=3.0 * 1e9,span=200 * 1e6,ref_level=float(-70.0+i),rbw=10 * 1e6, vbw=10 * 1e6,sweep_time=0.01)
+        bb60c.peak_search()
+        bb60c.plot(f'{i}')
+        i+=1
+    # bb60c.close_device()
+    # bb60c.open_device()
+    # bb60c.check()
+    # bb60c.device_configure()
+    # bb60c.peak_search()
+    # bb60c.plot('with 10Mhz')
     bb60c.close_device()
+    print('done')
