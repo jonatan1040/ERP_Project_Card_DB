@@ -23,6 +23,7 @@ import json
 
 class HiSkyTGui:
     def __init__(self):
+        self.tester_params = []
         self.var_holder = {}
         self.win = tk.Tk()
         # self.win.geometry('500x500')
@@ -51,9 +52,9 @@ class HiSkyTGui:
             all_params_docs.append(dict(item))
             print(f'all_params_docs:{all_params_docs}')
         for item in all_params_docs:
-            tester_params = item['cells'][0]['general_parameters']['tester_params']
-            print(f"tester_params:{tester_params}")
-            for item2 in tester_params:
+            self.tester_params = item['cells'][0]['general_parameters']['tester_params']
+            print(f"tester_params:{self.tester_params}")
+            for item2 in self.tester_params:
                 self.tester_names.append(item2['name'])
         print(f'self.tester_names:{self.tester_names}')
 
@@ -393,15 +394,14 @@ class HiSkyTGui:
     def set_tester_config(self):
         self.Choose_all.set(0)
         self.select_all_tests()
-        count = 0
+        testers_selected=[]
         for i in range(len(self.var_holder)):
-            count += 1
-            print(f'count:{count}')
-            # print(self.var_holder[f'tester_name_var_key{i}'].get())
-            # if self.var_holder[f'tester_name_var_key{i}'].get() == 1 and count<2:
-            #     count += 1
-            #     print(f'count1:{count}')
-            #     print(self.var_holder[f'tester_name_var_key{i}'])
+            print(self.var_holder[f'tester_name_var_key{i}'].get())
+            if self.var_holder[f'tester_name_var_key{i}'].get() == 1:
+                testers_selected.append(self.var_holder[f'tester_name_var_key{i}'])
+        print(f'testers_selected{testers_selected}')
+        #if len(testers_selected) == 1:
+            #for item in self.tester_params['tester_config']:
 
     def select_all_tests(self):
         if self.Choose_all.get():
