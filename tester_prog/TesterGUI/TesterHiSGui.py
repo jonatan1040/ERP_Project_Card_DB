@@ -416,10 +416,10 @@ class HiSkyTGui:
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
-            # GetParamsFromTerminal(self.testerName.get().lower().lower())
-            set_product_type('DKU8')
-            set_hw_version('IDV2')
-            set_static_or_dynamic('DKU8')
+            GetParamsFromTerminal(self.testerName.get().lower().lower())
+            # set_product_type('DKU8')
+            # set_hw_version('IDV2')
+            # set_static_or_dynamic('DKU8')
             # get the params file from db
             set_params_file()
             set_params_path(self.testerName.get().lower())
