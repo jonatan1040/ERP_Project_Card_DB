@@ -8,7 +8,6 @@ import numpy
 
 bblib = CDLL("C:\\Users\\3265883\\Desktop\\jonatan\\latest project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll")
 
-
 # ---------------------------------- Constants -----------------------------------
 
 BB_TRUE = 1

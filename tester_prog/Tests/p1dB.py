@@ -313,11 +313,11 @@ class p1db(allInitDefinitions):
                 set_TPC(30)
                 time.sleep(0.1)
 
-                # self.stop_thread = False
-                # t4 = threading.Thread(target=self.rcv_the_packets)
-                # t4.start()
-                # t5 = threading.Thread(target=self.send_packets)
-                # t5.start()
+                self.stop_thread = False
+                t4 = threading.Thread(target=self.rcv_the_packets)
+                t4.start()
+                t5 = threading.Thread(target=self.send_packets)
+                t5.start()
 
                 # calib to default -> off
 
@@ -451,10 +451,11 @@ class p1db(allInitDefinitions):
                     # if self.stOrDy == 1:
                     #     pwrDalist.append(self.rf_det)
                     # else:
-                    # pwrDalist.append(self.rfDet[0])
-                    # self.anokipwr.append(self.rfDet[:-1][0])
-                    pwrDalist.append(0)
-                    self.anokipwr.append(0)
+                    pwrDalist.append(self.rfDet[0])
+                    self.anokipwr.append(self.rfDet[:-1][0])
+                    # pwrDalist.append(0)
+                    # self.anokipwr.append(0)
+                    print(f'self.rfDet:{self.rfDet}')
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
                         # time.sleep(3)
@@ -471,9 +472,9 @@ class p1db(allInitDefinitions):
                     if tpc_num == 0:
                         self.p1db_sat.append(self.real_line[-1][0])
                         print(f'self.p1db_sat:{self.p1db_sat}')
-                # self.stop_thread = True
-                # t4.join()
-                # t5.join()
+                self.stop_thread = True
+                t4.join()
+                t5.join()
                 print(f"self.real_line1:{self.real_line}")
 
                 # pdb.set_trace()

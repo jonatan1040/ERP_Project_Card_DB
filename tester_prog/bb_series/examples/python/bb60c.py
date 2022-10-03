@@ -89,8 +89,8 @@ if __name__ == "__main__":
     # 10 Mhz operation
     bb60c = bb60c_scpi2()
     bb60c.open_device()
-    i=5
-    while(i<10):
+    i=0
+    while(i<1):
         bb60c.device_configure(center=3.0 * 1e9,span=200 * 1e6,ref_level=float(-70.0+i),rbw=10 * 1e6, vbw=10 * 1e6,sweep_time=0.01)
         bb60c.peak_search()
         bb60c.plot(f'{i}')
