@@ -2,12 +2,13 @@
 
 # Copyright (c) 2022 Signal Hound
 # For licensing information, please see the API license in the software_licenses folder
-
+import pdb
 from ctypes import *
 import numpy
+import pathlib
+from Tests.commFunctions import get_base_dir
 
-bblib = CDLL("C:\\Users\\3265883\\Desktop\\jonatan\\latest project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll")
-
+bblib = CDLL(pathlib.Path(get_base_dir(),r"tester_prog\bb_series\lib\win\x64\bb_api.dll"))
 # ---------------------------------- Constants -----------------------------------
 
 BB_TRUE = 1
