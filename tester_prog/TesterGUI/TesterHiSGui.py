@@ -23,6 +23,7 @@ import json
 
 class HiSkyTGui:
     def __init__(self):
+        self.tester_selected = []
         self.tester_params = []
         self.var_holder = {}
         self.win = tk.Tk()
@@ -36,6 +37,7 @@ class HiSkyTGui:
         self.tester_names = []
         self.get_tester_list_from_db()
         self.create_widgets()
+        self.tester_selected_name = ''
 
     def get_tester_list_from_db(self):
         MONGO_DB_PASSWORD = "MG841752!"
@@ -122,15 +124,15 @@ class HiSkyTGui:
             print(f'i:{i}')
             print(f'type(i):{type(i)}')
             # h=i
-            self.var_holder[f'tester_name_var_key{i}'] = tk.IntVar()
+            self.var_holder[f'{tester_name}'] = tk.IntVar()
             Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name,
-                                              variable=self.var_holder[f'tester_name_var_key{i}'],
+                                              variable=self.var_holder[f'{tester_name}'],
                                               command=self.set_tester_config)
             Choose_all1check.deselect()
             # Choose_all1check.configure(state='disabled')
             Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
-            print(f"self.var_holder[f'tester_name_var_key{i}']:{self.var_holder[f'tester_name_var_key{i}']}")
-        print(f"self.var_holder:{self.var_holder}")
+            print(f"self.var_holder[f'{tester_name}']2222:{self.var_holder[f'{tester_name}']}")
+        print(f"self.var_holder3333:{self.var_holder}")
 
         # ---------unit serial number entry
         self.sn_lbl = ttk.Label(self.type_frame, text="Unit Serial Number: ", font=("Tahoma", 12))
@@ -159,9 +161,9 @@ class HiSkyTGui:
         self.isjabil = tk.IntVar()
         isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
                                       , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
-        # isjabilcheck.deselect()
-        isjabilcheck.select()
-        # isjabilcheck.configure(state='disabled')
+        isjabilcheck.deselect()
+        # isjabilcheck.select()
+        isjabilcheck.configure(state='disabled')
         isjabilcheck.grid(column=2, row=0, sticky=tk.W)
 
         ttk.Label(self.testsFrame, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
@@ -394,14 +396,47 @@ class HiSkyTGui:
     def set_tester_config(self):
         self.Choose_all.set(0)
         self.select_all_tests()
-        testers_selected=[]
-        for i in range(len(self.var_holder)):
-            print(self.var_holder[f'tester_name_var_key{i}'].get())
-            if self.var_holder[f'tester_name_var_key{i}'].get() == 1:
-                testers_selected.append(self.var_holder[f'tester_name_var_key{i}'])
-        print(f'testers_selected{testers_selected}')
-        #if len(testers_selected) == 1:
-            #for item in self.tester_params['tester_config']:
+        self.tester_selected = []
+        real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep, 'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
+             'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF, 'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'full_link': self.Full_link}
+        print(f"self.var_holder4444:{self.var_holder}")
+        for k, v in self.var_holder.items():
+            print(f'k:{k},v:{v}')
+            print(f"self.var_holder[f'tester_name_var_key']111:{v.get()}")
+            if v.get() == 1:
+                self.tester_selected.append({k: v})
+                print(f'self.tester_selected{self.tester_selected}')
+        # if len(testers_selected) == 1:
+        # for item in self.tester_params['tester_config']:
+        if len(self.tester_selected) == 1:
+            print(f'self.tester_selected:{self.tester_selected}')
+            for k, v in enumerate(self.tester_selected[0]):
+                self.tester_selected_name = v
+            # if self.tester_params['name']==self.tester_selected[0]:
+            for tests_config in self.tester_params:
+                if tests_config['name'] == self.tester_selected_name:
+                    print(f"tests_config['tester_config']:{tests_config['tester_config']}")
+                    for k, v in tests_config['tester_config'].items():
+                        print(f'k:{k},v:{v}')
+                        for k1, v1 in real_tests_var.items():
+                            if k == k1:
+                                # print(f'inside k:{k},inside v:{v}')
+                                print(f'k1:{k1},v1:{v1}')
+                                real_tests_var[k1].set(v)
+                                # pdb.set_trace()
+            print(f'real_tests_var:{real_tests_var}')
+            self.toggle_input_fields_chbxs()
+            # pdb.set_trace()
+        else:
+            for k, v in self.var_holder.items():
+                self.var_holder[f'{k}'].set(0)
+            self.Choose_all.set(0)
+            self.select_all_tests()
+            self.isjabil.set(1)
+            self.toggle_input_fields_chbxs()
+            self.isjabil.set(0)
+            tkinter.messagebox.showwarning(title="Automation", message="choose one tester name")
+            return
 
     def select_all_tests(self):
         if self.Choose_all.get():
@@ -466,22 +501,27 @@ class HiSkyTGui:
 
         # self.start_test.configure(state='disabled')
 
-        selected_tester = []
-        for i, v in enumerate(self.tester_names):
-            # print(f"i,v:{v},{self.var_holder[f'tester_name_var_key{i}'].get()}")
-            print(f"value:{self.var_holder[f'tester_name_var_key{i}'].get()} and tester name is : {v}")
-            if self.var_holder[f'tester_name_var_key{i}'].get() == 1:
-                print(f'v:{v}')
-                selected_tester.append(v)
-        if len(selected_tester) == 1:
+        # selected_tester = []
+        # for i, v in enumerate(self.tester_names):
+        #     # print(f"i,v:{v},{self.var_holder[f'tester_name_var_key{i}'].get()}")
+        #     print(f"value:{self.var_holder[f'tester_name_var_key{i}'].get()} and tester name is : {v}")
+        #     if self.var_holder[f'tester_name_var_key{i}'].get() == 1:
+        #         print(f'v:{v}')
+        #         selected_tester.append(v)
+        # if len(selected_tester) == 1:
+        #     # ---------Tester name entry
+        #     self.testerName = tk.StringVar(value=selected_tester[0])
+        #     self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
+        #                                      textvariable=self.testerName)
+        #     print(f'self.testerName:{self.testerName}')
+        if len(self.tester_selected) == 1:
             # ---------Tester name entry
-            self.testerName = tk.StringVar(value=selected_tester[0])
+            keys = [k for k, v in self.tester_selected[0].items()][0]
+            print(f'keys:{keys}')
+            self.testerName = tk.StringVar(value=keys)
             self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                              textvariable=self.testerName)
             print(f'self.testerName:{self.testerName}')
-        else:
-            tkinter.messagebox.showwarning(title="Automation", message="choose one tester name")
-            return
 
         # get params from db
         JabilEcos = ''
