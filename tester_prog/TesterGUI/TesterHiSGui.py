@@ -424,6 +424,7 @@ class HiSkyTGui:
                                 print(f'k1:{k1},v1:{v1}')
                                 real_tests_var[k1].set(v)
                                 # pdb.set_trace()
+                    self.start_test.configure(state='active')  # Enable the button.
             print(f'real_tests_var:{real_tests_var}')
             self.toggle_input_fields_chbxs()
             # pdb.set_trace()
@@ -435,6 +436,7 @@ class HiSkyTGui:
             self.isjabil.set(1)
             self.toggle_input_fields_chbxs()
             self.isjabil.set(0)
+            self.start_test.configure(state='disabled')  # Enable the button.
             tkinter.messagebox.showwarning(title="Automation", message="choose one tester name")
             return
 
@@ -479,6 +481,7 @@ class HiSkyTGui:
         self.start_test.grid(column=1, row=self.prodtabRowI, ipady=5, ipadx=5,
                              padx=5, pady=5, sticky=tk.W)
         self.start_test.image = tImg1
+        self.start_test.configure(state='disabled')
 
         # ---------------------- stop the test btn ---------------------
         stopImg = tk.PhotoImage(
@@ -498,7 +501,6 @@ class HiSkyTGui:
         from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
             set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on
         set_serial_number(self.unitSnumber.get())
-
         # self.start_test.configure(state='disabled')
 
         # selected_tester = []
@@ -514,14 +516,14 @@ class HiSkyTGui:
         #     self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
         #                                      textvariable=self.testerName)
         #     print(f'self.testerName:{self.testerName}')
-        if len(self.tester_selected) == 1:
+        # if len(self.tester_selected_name) == 1:
             # ---------Tester name entry
-            keys = [k for k, v in self.tester_selected[0].items()][0]
-            print(f'keys:{keys}')
-            self.testerName = tk.StringVar(value=keys)
-            self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
+            # keys = [k for k, v in self.tester_selected[0].items()][0]
+        print(f'keys:{self.tester_selected_name}')
+        self.testerName = tk.StringVar(value=self.tester_selected_name)
+        self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                              textvariable=self.testerName)
-            print(f'self.testerName:{self.testerName}')
+        print(f'self.testerName:{self.testerName}')
 
         # get params from db
         JabilEcos = ''
