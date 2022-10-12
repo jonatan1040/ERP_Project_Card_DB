@@ -366,9 +366,9 @@ class p1db(allInitDefinitions):
                 self.real_line.clear()
                 self.anokipwr = []
                 # The start TPC will be from minimum Pout
-                self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
-                if self.prodType == "Ku":
-                    self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
+                # self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
+                # if self.prodType == "Ku":
+                self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
                 # pdb.set_trace()
                 ref_lvl = -70.0
                 for tpc_num in range(self.tpc_table_size - 1, -1, -1):
