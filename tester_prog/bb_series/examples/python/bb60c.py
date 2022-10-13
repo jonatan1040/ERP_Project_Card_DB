@@ -6,7 +6,8 @@
 from Tests.all_init import allInitDefinitions
 from bbdevice.bb_api import *
 import matplotlib.pyplot as plt
-import seaborn as sns; sns.set() # styling
+import seaborn as sns
+sns.set() # styling
 
 
 class bb60c_scpi2(allInitDefinitions):
