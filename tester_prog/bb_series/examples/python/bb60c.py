@@ -5,7 +5,7 @@
 # and bin_size values returned after configuring the device.
 from Tests.all_init import allInitDefinitions
 import matplotlib.pyplot as plt
-import seaborn as sns;
+import seaborn as sns
 
 from bb_series.examples.python.bbdevice import bb_api
 
