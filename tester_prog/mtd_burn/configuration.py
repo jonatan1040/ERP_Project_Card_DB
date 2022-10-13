@@ -6,7 +6,7 @@ from mtd_burn.icd_gui import IcdGui_Req_filetype
 class Configuration:
     def __init__(self,download_file_type, download_sw_file):
         try:
-            self.target_ip_addr = get_params_path()['ips']['unit_ip']
+            self.target_ip_addr = '192.168.1.5' # get_params_path()['ips']['unit_ip']
         except Exception as e:
             raise Exception(f'Cant find target_ip_addr {e}')
         try:

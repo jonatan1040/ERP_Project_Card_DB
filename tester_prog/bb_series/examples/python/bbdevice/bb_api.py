@@ -8,9 +8,14 @@ import numpy
 import pathlib
 from Tests.commFunctions import get_base_dir
 
-bblib = CDLL(pathlib.Path(get_base_dir(),r"tester_prog\bb_series\lib\win\x64\bb_api.dll"))
+print(f'get_base_dir():{get_base_dir()}')
+pdb.set_trace()
+bblib = CDLL(pathlib.Path(get_base_dir(),r"tester_prog\bb_series\examples\python\bbdevice\bb_api.dll").as_posix())
+pdb.set_trace()
+# bblib = CDLL(pathlib.Path(get_base_dir(),r"tester_prog\bb_series\lib\win\x64\bb_api.dll"))
 # ---------------------------------- Constants -----------------------------------
-
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\examples\python\bbdevice\bb_api.dll
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\TesterGUI\tester_prog\bb_series\lib\win\x64\bb_api.dll
 BB_TRUE = 1
 BB_FALSE = 0
 

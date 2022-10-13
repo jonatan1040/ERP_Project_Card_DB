@@ -124,7 +124,6 @@ class tcxo_cal(allInitDefinitions):
             self.mybb60csa.recover()
             self.get_sa_result()
 
-
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
 
@@ -151,9 +150,9 @@ class tcxo_cal(allInitDefinitions):
         # self.sdm.send_the_message("polygon_update_search", self.sdm.all_strck.polygozn_update_search)
         # time.sleep(2)
         # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
-        #print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
+        # print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
         poly_and_enable_status(self.rcvD)
-        turn_search_mode() #1Xd1
+        turn_search_mode()  # 1Xd1
         # pdb.set_trace()
         config_modem_tx()
 
@@ -211,14 +210,13 @@ class tcxo_cal(allInitDefinitions):
             print("configure bb60c sa...V2")
             im.logger.log(logging.INFO, "configure bb60c sa...V2")
 
-
             # sa_results = self.get_sa_result()
             # print(f'spike sa_result:{sa_results}')
             # pdb.set_trace()
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             self.bb60c.open_device()
-            self.bb60c.device_configure(expected_freq_in_sa * 1e9,span,ref_lvl)
+            self.bb60c.device_configure(expected_freq_in_sa * 1e9, span, ref_lvl)
             # pdb.set_trace()
             time.sleep(0.5)
             # self.bb60c.device_initialize()
@@ -256,11 +254,10 @@ class tcxo_cal(allInitDefinitions):
                                                message="TCXO - sa result is under -80 please check system")
                 self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
-
             # ref_lvl = sa_results[1] + 25
             # self.mybb60csa.ref_lvl(ref_lvl)
             logging.info(sa_results)
-            #time.sleep(180)
+            # time.sleep(180)
             # print(f"sa_results1: {sa_results}")
             print(f"sa_results[0]: {sa_results[0]}")
             print(f"expected_freq_in_sa: {expected_freq_in_sa}")
@@ -270,8 +267,8 @@ class tcxo_cal(allInitDefinitions):
             default_rx = 11086.273e6
             # crystal_freq = 40e6
             # pdb.set_trace()
-            rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
-            if abs(rx_freq_offset)>self.rx_freq_max_limit:
+            rx_freq_offset = round(float(expected_freq_in_sa * 1e9 - (sa_results[0])), 2)
+            if abs(rx_freq_offset) > self.rx_freq_max_limit:
                 self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then 20K')
             print(f"rx_freq_offset: {rx_freq_offset}")
             val2Dac = 0
@@ -291,7 +288,7 @@ class tcxo_cal(allInitDefinitions):
             mtd_to_burn = "2"
             extention_type = get_params_path()["paths"]["mtd2_extention"]
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"dac_val": val2Dac,"rx_freq_offset": rx_freq_offset,"tx_offset_invert": tx_offset_invert}
+            kwargs = {"dac_val": val2Dac, "rx_freq_offset": rx_freq_offset, "tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
             # burn mtd2 file to terminal
@@ -394,8 +391,8 @@ class tcxo_cal(allInitDefinitions):
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
             mycol = self.mydb[col_name]
-            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result':tcxo_cal_dict}}}
-            mycol.update_one(myquery,newvalues)
+            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': tcxo_cal_dict}}}
+            mycol.update_one(myquery, newvalues)
 
             # self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"] = val2Dac
             im.logger.log(logging.INFO, "saving to parameters json...")
