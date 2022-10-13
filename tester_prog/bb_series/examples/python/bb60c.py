@@ -4,9 +4,11 @@
 # plots the sweep. The x-axis frequency is derived from the start_freq
 # and bin_size values returned after configuring the device.
 from Tests.all_init import allInitDefinitions
-from bbdevice.bb_api import *
 import matplotlib.pyplot as plt
 import seaborn as sns
+
+from bb_series.examples.python.bbdevice import bb_api
+
 sns.set() # styling
 
 
@@ -23,7 +25,7 @@ class bb60c_scpi2(allInitDefinitions):
 
     def open_device(self):
         # Open device
-        self.handle = bb_open_device()["handle"]
+        self.handle = bb_api.bb_open_device()["handle"]
 
     def device_configure(self,center=3.0 * 1e9,span=0.2 * 1e6,ref_level= -40.0,rbw=0.1 * 1e3, vbw=0.1 * 1e3,sweep_time=0.01):
         # Configure device
@@ -35,16 +37,16 @@ class bb60c_scpi2(allInitDefinitions):
         print(f':rbw{rbw}')
         print(f':vbw{vbw}')
         print(f':sweep_time{sweep_time}')
-        bb_configure_center_span(self.handle, center, span)
-        bb_configure_ref_level(self.handle, ref_level)
-        bb_configure_acquisition(self.handle,BB_AVERAGE,BB_LOG_SCALE)
-        bb_configure_sweep_coupling(self.handle, rbw, vbw, sweep_time, BB_RBW_SHAPE_FLATTOP, BB_NO_SPUR_REJECT)
+        bb_api.bb_configure_center_span(self.handle, center, span)
+        bb_api.bb_configure_ref_level(self.handle, ref_level)
+        bb_api.bb_configure_acquisition(self.handle,bb_api.BB_AVERAGE,bb_api.BB_LOG_SCALE)
+        bb_api.bb_configure_sweep_coupling(self.handle, rbw, vbw, sweep_time, bb_api.BB_RBW_SHAPE_FLATTOP, bb_api.BB_NO_SPUR_REJECT)
         self.device_initialize()
 
     def device_initialize(self):
         # Initialize
-        bb_initiate(self.handle, BB_SWEEPING, 0)
-        self.query = bb_query_trace_info(self.handle)
+        bb_api.bb_initiate(self.handle, bb_api.BB_SWEEPING, 0)
+        self.query = bb_api.bb_query_trace_info(self.handle)
         print(f'query:{self.query}')
         self.trace_len = self.query["trace_len"]
         self.start = self.query["start"]
@@ -52,7 +54,7 @@ class bb60c_scpi2(allInitDefinitions):
 
     def peak_search(self):
         # Get sweep
-        self.trace_max = bb_fetch_trace_32f(self.handle, self.trace_len)["trace_max"]
+        self.trace_max = bb_api.bb_fetch_trace_32f(self.handle, self.trace_len)["trace_max"]
         print(f'pout from sa:{self.trace_max}')
         print(f'len(self.trace_max):{len(self.trace_max)}')
         for i in range(len(self.trace_max)):
@@ -78,11 +80,11 @@ class bb60c_scpi2(allInitDefinitions):
 
     def close_device(self):
         # Device no longer needed, close it
-        bb_close_device(self.handle)
+        bb_api.bb_close_device(self.handle)
 
     def check(self):
-        bbAbort()
-        bb_configure_IO(self.handle,BB_PORT1_EXT_REF_IN,BB_PORT2_OUT_LOGIC_LOW)
+        bb_api.bbAbort()
+        bb_api.bb_configure_IO(self.handle,bb_api.BB_PORT1_EXT_REF_IN,bb_api.BB_PORT2_OUT_LOGIC_LOW)
 
 
 if __name__ == "__main__":
