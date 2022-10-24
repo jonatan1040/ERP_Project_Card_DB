@@ -15,6 +15,7 @@ import json
 import threading
 import pdb
 
+
 class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version):
         self.unitSnum = unitSnum.get()
@@ -31,12 +32,13 @@ class p1db(allInitDefinitions):
         # check_if_exist(self.unitSnum)
         self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
-        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent, self.file_name + get_params_path()['paths']['mtd2_extention'])
+        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
+                                 self.file_name + get_params_path()['paths']['mtd2_extention'])
         # with open(self.file) as f:
         #     self.tpc_data = json.load(f)
         self.prodType = get_product_type()
         self.parameters = get_params_file()
-        self.anokipwr=[]
+        self.anokipwr = []
         self.all_p1db_pwr_results_dict = {}
 
         self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
@@ -50,7 +52,7 @@ class p1db(allInitDefinitions):
         self.theor_line = []
         self.p1db_freq = []
         self.temp_p1dB = []
-        self.temp = [0, 0, 0]
+        self.temp = 0
         self.rfDet = [0, 0]
         self.rf_det = 0
         self.rfTemp = 0
@@ -65,30 +67,34 @@ class p1db(allInitDefinitions):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point() #[0,0]
+        self.working_point = get_working_point()  # [0,0]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
 
         super().__init__()
 
     def rcv_the_packets(self):
+        start = time.time()
+        stop_seconds = 2
         for [data, addr] in self.rcvD.start_receiving():
             self.rcvD.updateFeildsFromInputMsg()
-            self.update_temp()
+            # self.update_temp()
+            if time.time() - start >= stop_seconds:
+                self.stop_thread = True
             if self.stop_thread:
                 break
 
     def update_temp(self):
         if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8 \
-                and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rf_det\
+                and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rf_det \
                 and self.rcvD.all_strck.PICReadWriteMsg["data"] != 2155 \
                 and self.rcvD.all_strck.PICReadWriteMsg["data"] != 0:
             self.rfTemp = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
         self.temp = [
-            self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15 ,
+            self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15,
             self.rcvD.all_strck.batParamRep["digTemp"],
-                     self.rfTemp
+            self.rfTemp
         ]
         # for dynamic:
         if self.stOrDy == 2 or self.stOrDy == 3:
@@ -98,8 +104,10 @@ class p1db(allInitDefinitions):
                     self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
                 ]
             print(f"self.rfDet:{self.rfDet}")
-            print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
-            print(f"self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki'']:{self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki']}")
+            print(
+                f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
+            print(
+                f"self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki'']:{self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki']}")
         # for static only:
         # elif self.stOrDy == 1:
         #     if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 7 and self.rcvD.all_strck.PICReadWriteMsg["data"] != self.rfTemp:
@@ -174,15 +182,15 @@ class p1db(allInitDefinitions):
         tpcParamsToMB.append(tempArr[6])
         tpcParamsToMB.append(tempArr[7])
         tpcParamsToMB.append(tempArr[8])
-        tpcParamsToMB.append(self.freqList[0]/1000)
-        tpcParamsToMB.append(self.freqList[1]/1000)
-        tpcParamsToMB.append(self.freqList[2]/1000)
-        tpcParamsToMB.append(self.freqList[3]/1000)
-        tpcParamsToMB.append(self.freqList[4]/1000)
-        tpcParamsToMB.append(self.freqList[5]/1000)
-        tpcParamsToMB.append(self.freqList[6]/1000)
-        tpcParamsToMB.append(self.freqList[7]/1000)
-        tpcParamsToMB.append(self.freqList[8]/1000)
+        tpcParamsToMB.append(self.freqList[0] / 1000)
+        tpcParamsToMB.append(self.freqList[1] / 1000)
+        tpcParamsToMB.append(self.freqList[2] / 1000)
+        tpcParamsToMB.append(self.freqList[3] / 1000)
+        tpcParamsToMB.append(self.freqList[4] / 1000)
+        tpcParamsToMB.append(self.freqList[5] / 1000)
+        tpcParamsToMB.append(self.freqList[6] / 1000)
+        tpcParamsToMB.append(self.freqList[7] / 1000)
+        tpcParamsToMB.append(self.freqList[8] / 1000)
         tpcParamsToMB.append(self.slope)
         print(f"tpcParamsToMB from p1dB is {tpcParamsToMB}")
         set_tpc_to_MB(tpcParamsToMB)
@@ -231,13 +239,11 @@ class p1db(allInitDefinitions):
         self.p1dbLabel.config(bg="gold2")
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(),get_params_path()['paths']['p1db'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['p1db'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
-        filename.parent.mkdir(exist_ok=True,parents=True)
+        filename.parent.mkdir(exist_ok=True, parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
-
-
 
         # move the engine to the working point x,y
         print(f"self.working_point: {self.working_point}")
@@ -245,7 +251,6 @@ class p1db(allInitDefinitions):
         self.my_eng.change_engine_type()
         self.my_eng.rotate_absolute(str(self.working_point[1]))
         self.my_eng.change_engine_type()
-
 
         logging.info("configuring the excel...")
         self.ws5.append(["X", "Y", "uut Freq(GHz)", "freq sa", "TPC value",
@@ -256,6 +261,11 @@ class p1db(allInitDefinitions):
         logging.info(f"starts at {start_time}")
         print(start_time)
 
+        # self.stop_thread = False
+        # t4 = threading.Thread(target=self.rcv_the_packets)
+        # t4.start()
+        # t5 = threading.Thread(target=self.send_packets)
+        # t5.start()
 
         all_tpc_temp = []
         pwrList = []
@@ -283,6 +293,8 @@ class p1db(allInitDefinitions):
                 self.rcvD.send_receive_order()
                 time.sleep(0.1)
                 poly_and_enable_status(self.rcvD)
+                from Drivers.test import create_check_sw_hw_pic_regs_class
+                create_check_sw_hw_pic_regs_class()
                 time.sleep(0.1)
                 turn_search_mode()
                 time.sleep(0.1)
@@ -291,7 +303,6 @@ class p1db(allInitDefinitions):
                 config_modem_rx()
                 time.sleep(0.1)
                 logging.info("turning Tx on...")
-
 
                 # ref_lvl = -20.0
                 # self.mybb60csa.span(50 * 1e6)
@@ -380,33 +391,33 @@ class p1db(allInitDefinitions):
                     time.sleep(0.1)
                     self.bb60c.open_device()
                     self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
-                    #time.sleep(0.1)
+                    # time.sleep(0.1)
                     # self.bb60c.device_initialize()
                     time.sleep(0.1)
                     self.result = self.bb60c.peak_search()
                     print(f'p1db self.result:{self.result}')
                     print(f'tpc is :{tpc_num}')
                     self.bb60c.close_device()
+                    print(f'tpc_num:{tpc_num},sa result:{self.result}')
                     # pdb.set_trace()
                     # if tpc_num == self.tpc_table_size - 1:
-                        # im.logger.log(logging.INFO, "waiting for good reference level...")
-                        # self.bb60c.open_device()
-                        # self.bb60c.device_configure(3 * 1e9, 50 * 1e6, -50.0,3 * 1e6,3 * 1e4)
-                        # time.sleep(0.1)
-                        # self.bb60c.device_initialize()
-                        # time.sleep(0.1)
-                        # self.result = self.bb60c.peak_search()
-                        # print(f'p1db self.result:{self.result}')
-                        # self.bb60c.close_device()
+                    # im.logger.log(logging.INFO, "waiting for good reference level...")
+                    # self.bb60c.open_device()
+                    # self.bb60c.device_configure(3 * 1e9, 50 * 1e6, -50.0,3 * 1e6,3 * 1e4)
+                    # time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.1)
+                    # self.result = self.bb60c.peak_search()
+                    # print(f'p1db self.result:{self.result}')
+                    # self.bb60c.close_device()
 
-                        # self.mybb60csa.ref_lvl(-50.0)
-                        # time.sleep(0.5)
-                        # self.result = self.get_result_from_sa()
-                        # ref_lvl = self.result[1] + 20
-                        # self.mybb60csa.ref_lvl(ref_lvl)
-                        # time.sleep(1)
-                    # self.rfDet = [0, 0]
-                    im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
+                    # self.mybb60csa.ref_lvl(-50.0)
+                    # time.sleep(0.5)
+                    # self.result = self.get_result_from_sa()
+                    # ref_lvl = self.result[1] + 20
+                    # self.mybb60csa.ref_lvl(ref_lvl)
+                    # time.sleep(1)
+                    self.rfDet = [0, 0]
                     # self.rf_det = 0.222
                     # rfDet_index = 0
 
@@ -447,7 +458,40 @@ class p1db(allInitDefinitions):
                     # self.bb60c.close_device()
                     # time.sleep(0.1)
                     # self.result = self.get_result_from_sa()
-                    all_tpc_temp.append(self.temp[2])
+
+                    # send read message to rf temp
+                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                    self.all_strck.PICReadWriteMsg["addr"] = 8
+                    self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                    time.sleep(0.1)
+
+                    # send read message to rf detector
+                    # self.all_strck.dynamicAnokiPwr["dynamicAntType"] = 4
+                    # self.rcvD.send_the_message("dynamicAnokiPwr", self.all_strck.dynamicAnokiPwr)
+                    # time.sleep(0.1)
+                    # self.all_strck.dynamicAnokiTemp["dynamicAntType"] = 4
+                    # self.rcvD.send_the_message("dynamicAnokiTemp", self.all_strck.dynamicAnokiTemp)
+
+                    self.stop_thread = False
+                    self.rcv_the_packets()
+                    self.temp = self.rcvD.all_strck.PICReadWriteMsg["data"]
+                    print(f'self.temp:{self.temp}')
+                    print(f'self.rcvD.all_strck.PICReadWriteMsg["data"]:{self.rcvD.all_strck.PICReadWriteMsg["data"]}')
+
+                    # self.rfDet = \
+                    #     [
+                    #         self.rcvD.all_strck.dynamicAnokiPwr["pwrAnokiAvg"],
+                    #         self.rcvD.all_strck.dynamicAnokiTemp["tempAnoki"]
+                    #     ]
+                    # print(f"self.rfDet:{self.rfDet}")
+                    # print(
+                    #     f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
+                    # print(
+                    #     f"self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki'']:{self.rcvD.all_strck.dynamicAnokiTemp['tempAnoki']}")
+                    # print(f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
+                    im.logger.log(logging.INFO, f"self.rfDet is: {self.rfDet} in tpc {tpc_num}")
+
+                    all_tpc_temp.append(self.temp)
                     # if self.stOrDy == 1:
                     #     pwrDalist.append(self.rf_det)
                     # else:
@@ -455,16 +499,15 @@ class p1db(allInitDefinitions):
                     # self.anokipwr.append(self.rfDet[:-1][0])
                     pwrDalist.append(0)
                     self.anokipwr.append(0)
-                    print(f'self.rfDet:{self.rfDet}')
+                    print(f'self.rfDet11:{self.rfDet}')
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
-                        # time.sleep(3)
+                    # time.sleep(3)
                     # time.sleep(2) # wait for no change in rf detector
                     print(f'cal:{cal}')
                     print(f'self.result[1]21:{self.result[1]}')
                     self.ws5.append([self.angle_x, self.angle_y, float(freq_i * 1e6), float(self.result[0]),
-                                     float(tpc_num), float(self.result[1] + cal), float(self.temp[0]),
-                                     float(self.temp[1]), float(self.temp[2]),
+                                     float(tpc_num), float(self.result[1] + cal), float(self.temp),
                                      float(self.rfDet[0]), float(self.rfDet[1]), self.rf_det])
                     self.real_line.append([float(self.result[1] + cal), tpc_num])
                     print(f"self.real_line:{self.real_line}")
@@ -476,7 +519,6 @@ class p1db(allInitDefinitions):
                 # t4.join()
                 # t5.join()
                 print(f"self.real_line1:{self.real_line}")
-
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "Calculating p1dB point...")
                 # pdb.set_trace()
@@ -485,6 +527,9 @@ class p1db(allInitDefinitions):
                 # pdb.set_trace()
                 self.p1db_freq.append(self.p1db)
                 # pdb.set_trace()
+                print(f"all_tpc_temp: {all_tpc_temp}")
+                print(f"self.p1db: {self.p1db}")
+                print(f"all_tpc_temp[-self.p1db[1] - 1]: {all_tpc_temp[-self.p1db[1] - 1]}")
                 self.temp_p1dB.append(all_tpc_temp[-self.p1db[1] - 1])
                 # pdb.set_trace()
                 print(f"self.p1db[0]: {self.p1db[0]}")
@@ -503,13 +548,13 @@ class p1db(allInitDefinitions):
                 print(f'get_has_test_failed:{get_has_test_failed()}')
                 self.ws5.append(["p1db pout", self.p1db[0], "p1db tpc", self.p1db[1]])
                 im.logger.log(logging.INFO, f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
-                print( f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
+                print(f"p1db pout {self.p1db[0]}, p1db tpc {self.p1db[1]}")
                 self.ws5.append([])  # add a blank raw between freq
                 self.p1db_pout.append(self.p1db[0])
 
                 xAxis = range(0, self.tpc_table_size)
                 for pwrI in range(len(self.real_line)):
-                    pwrList.append(self.real_line[-1-pwrI][0])
+                    pwrList.append(self.real_line[-1 - pwrI][0])
                 self.pltC.plotChartWithP(xAxis, pwrList, self.p1db[1])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
@@ -519,7 +564,7 @@ class p1db(allInitDefinitions):
                 pwrDeltalist.append(round(pwrList[0], 2))
                 for pwrI in range(1, len(pwrList)):
                     pwrDeltalist.append(round(pwrList[pwrI - 1] - pwrList[pwrI], 2))
-                freq_pw_sa[str(freq_i/1000)] = pwrDeltalist.copy()
+                freq_pw_sa[str(freq_i / 1000)] = pwrDeltalist.copy()
                 pwrDaDeltalist.append(pwrDalist[-1])
                 for pwrI in range(1, len(pwrDalist)):
                     pwrDaDeltalist.append(round(pwrDalist[-1 - pwrI] - pwrDalist[-1 - pwrI + 1], 2))
@@ -529,7 +574,7 @@ class p1db(allInitDefinitions):
                 pwrDalist.clear()
                 pwrDaDeltalist.clear()
 
-                #db
+                # db
 
                 tpc_val = []
                 pout_sa = []
@@ -575,7 +620,8 @@ class p1db(allInitDefinitions):
                 print(f"{self.freqs_pw_sa_tpc[str('{:.2f}'.format(freq_i / 1000))]}")
                 print(f"self.anokipwr: {self.anokipwr}")
                 print(f"len(self.anokipwr): {len(self.anokipwr)}")
-                print(f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
+                print(
+                    f"self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']:{self.rcvD.all_strck.dynamicAnokiPwr['pwrAnokiAvg']}")
                 # pdb.set_trace()
 
                 # anokipwr = self.anokipwr
@@ -596,7 +642,7 @@ class p1db(allInitDefinitions):
                 anokipwr_avg_tpc = []
                 anokipwr_reversed = self.anokipwr[::-1]
                 print(f"anokipwr_reversed: {anokipwr_reversed}")
-                for i, v in enumerate(anokipwr_reversed): #anokipwr
+                for i, v in enumerate(anokipwr_reversed):  # anokipwr
                     # v = float("{:.2f}".format(float(v)))
                     res = v
                     if i >= 1:
@@ -621,13 +667,17 @@ class p1db(allInitDefinitions):
 
                 self.freqs_pw_sa_tpc_for_db = self.pout_sa_reversed2
                 self.freqs_pw_sa_tpc_keys_list = [key for key, val in self.freqs_pw_sa_tpc_for_db.items() if '.' in key]
-                self.freqs_pw_sa_tpc_keys_list = [str(int(float(element) * 1000)) for element in self.freqs_pw_sa_tpc_keys_list]
-                self.freqs_pw_sa_tpc_for_db = dict(zip(self.freqs_pw_sa_tpc_keys_list, list(self.freqs_pw_sa_tpc_for_db.values())))
+                self.freqs_pw_sa_tpc_keys_list = [str(int(float(element) * 1000)) for element in
+                                                  self.freqs_pw_sa_tpc_keys_list]
+                self.freqs_pw_sa_tpc_for_db = dict(
+                    zip(self.freqs_pw_sa_tpc_keys_list, list(self.freqs_pw_sa_tpc_for_db.values())))
 
                 self.freqs_pw_ad_tpc_for_db = self.pout_ad_reversed2
                 self.freqs_pw_ad_tpc_keys_list = [key for key, val in self.freqs_pw_ad_tpc_for_db.items() if '.' in key]
-                self.freqs_pw_ad_tpc_keys_list = [str(int(float(element) * 1000)) for element in self.freqs_pw_ad_tpc_keys_list]
-                self.freqs_pw_ad_tpc_for_db = dict(zip(self.freqs_pw_ad_tpc_keys_list, list(self.freqs_pw_ad_tpc_for_db.values())))
+                self.freqs_pw_ad_tpc_keys_list = [str(int(float(element) * 1000)) for element in
+                                                  self.freqs_pw_ad_tpc_keys_list]
+                self.freqs_pw_ad_tpc_for_db = dict(
+                    zip(self.freqs_pw_ad_tpc_keys_list, list(self.freqs_pw_ad_tpc_for_db.values())))
 
                 print(f"self.freqs_pw_sa_tpc_for_db:{self.freqs_pw_sa_tpc_for_db}")
                 print(f"self.freqs_pw_ad_tpc2:{self.freqs_pw_ad_tpc}")
@@ -641,8 +691,8 @@ class p1db(allInitDefinitions):
                     "test_id": id_general,
                     "frequency": freq_i,
                     "tpc_values": tpc_val[::-1],
-                    "pout_sa": self.freqs_pw_sa_tpc_for_db, #self.freqs_pw_sa,
-                    "pout_anoki": self.freqs_pw_ad_tpc_for_db, #self.freqs_pw_ad
+                    "pout_sa": self.freqs_pw_sa_tpc_for_db,  # self.freqs_pw_sa,
+                    "pout_anoki": self.freqs_pw_ad_tpc_for_db,  # self.freqs_pw_ad
                 }
                 print(f"self.p1db_pwr_results_dict for {freq_i} freq_i: {self.p1db_pwr_results_dict}")
                 # pdb.set_trace()
@@ -651,6 +701,10 @@ class p1db(allInitDefinitions):
                 mycol = self.mydb[col_name]
                 mycol.insert_one(self.p1db_pwr_results_dict)
                 self.all_p1db_pwr_results_dict[f'{freq_i}'] = self.p1db_pwr_results_dict
+
+            # self.stop_thread = True
+            # t4.join()
+            # t5.join()
 
             print(f'self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
             print(f'self.p1db_pwr_results_dict:{self.p1db_pwr_results_dict}')
@@ -667,15 +721,22 @@ class p1db(allInitDefinitions):
             # pdb.set_trace()
             # self.p1db_pout = self.p1db_freq
             count_passes = 0
-            for index,p1db_res in enumerate(self.p1db_freq):
-                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['sat_result_limit'] and self.p1db_sat[index] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['pout_in_wp_result_limit']:
+            for index, p1db_res in enumerate(self.p1db_freq):
+                print(f'p1db_res[0]:{p1db_res[0]}')
+                print(f"get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']}")
+                print(f'self.p1db_sat[index]:{self.p1db_sat[index]}')
+                print(f"get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']:{get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']}")
+                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
+                        self.p1db_sat[index] >= get_params_file()["cells"][2]["tests"][4]["p1db"][
+                    'sat_result_limit']:
                     count_passes += 1
 
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
             if count_passes < 3:
                 self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
-                self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= sat {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']} and pout_in_wp_result_limit:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} dBm")
+                self.status.append(
+                    f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= sat {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']} and pout_in_wp_result_limit:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} dBm")
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
                 # pdb.set_trace()
@@ -699,7 +760,7 @@ class p1db(allInitDefinitions):
             print(f"self.p1db_pout:{self.p1db_pout}")
             print(f"self.temp_p1dB:{self.temp_p1dB}")
 
-            #db
+            # db
             p1db_dict = {
                 "location": get_params_path()['location'],
                 "SN": get_serial_number(),
@@ -725,8 +786,9 @@ class p1db(allInitDefinitions):
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
             mycol = self.mydb[col_name]
-            newvalues = {"$set": {'p1db_test_result': {'p1db_results':p1db_dict,'p1db_pwr_results':self.p1db_pwr_results_dict}}}
-            mycol.update_one(myquery,newvalues)
+            newvalues = {"$set": {
+                'p1db_test_result': {'p1db_results': p1db_dict, 'p1db_pwr_results': self.p1db_pwr_results_dict}}}
+            mycol.update_one(myquery, newvalues)
 
             print('Done p1db !')
             im.logger.log(logging.INFO, 'Done p1db !')
@@ -757,9 +819,10 @@ class p1db(allInitDefinitions):
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             db3.upload_mtd_file_to_mongo()
             db3.download_mtd_file_to_mongo()
-            kwargs = {"total_tpc": self.tpc_table_size,"total_temps": 1,"total_freqs": len(self.freq_s)
-                         ,"tpc_num_p1db": self.all_tpc,"temp_p1db": self.temp_p1dB
-                         ,"freqs_pw_sa": self.freqs_pw_sa_tpc, "freqs_pw_ad":self.freqs_pw_ad_tpc} #"freqs_pw_ad":self.freqs_pw_ad_tpc
+            kwargs = {"total_tpc": self.tpc_table_size, "total_temps": 1, "total_freqs": len(self.freq_s)
+                , "tpc_num_p1db": self.all_tpc, "temp_p1db": self.temp_p1dB
+                , "freqs_pw_sa": self.freqs_pw_sa_tpc,
+                      "freqs_pw_ad": self.freqs_pw_ad_tpc}  # "freqs_pw_ad":self.freqs_pw_ad_tpc
             db3.change_mtd2_file(**kwargs)
 
             # burn mtd2 file to terminal
@@ -807,7 +870,6 @@ class p1db(allInitDefinitions):
 
             # save tpc file to mtd_burn\download:
             # save_json(self.tpc_data, self.file)
-
 
             # save tpc file to TesterResults folder for log observation
             # save_json(self.tpc_data, f'{get_unit_path(self.unitSnum)}/tpc.json')

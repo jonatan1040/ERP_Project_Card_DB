@@ -1,6 +1,9 @@
 import json
 import logging
+import pathlib
 import time
+
+import matplotlib.pyplot as plt
 
 from Drivers.mac_add_assign import mac_management
 # from Drivers.testerCardDriver import TestCard
@@ -54,7 +57,7 @@ class full_link(allInitDefinitions):
         self.get_uplink_snr = False
         self.sample_uplink_snr = False
         self.uplink_snr = 100
-        self.uplink_averaged_ebno = 0
+        self.uplink_averaged_ebno = 100
         self.stOrDy = stOrDy
         self.hwVersion = hw_version
         self.downlink_snr = 100
@@ -605,6 +608,7 @@ class full_link(allInitDefinitions):
                 times = 0
                 while self.terminal_sync_data['modemSnr'] > 1 or -1 > self.terminal_sync_data[
                     'modemSnr']:  # and times < 6:
+                # while 0<self.terminal_sync_data['modemSnr']<1 :
                     times += 1
                     print(f"got you: {self.terminal_sync_data['modemSync']}")
                     print(f"got you2: {self.terminal_sync_data['modemSnr']}")
@@ -633,10 +637,11 @@ class full_link(allInitDefinitions):
             print(f"hub att4: {self.hub_att}")
             # pdb.set_trace()
             if self.terminal_sync_data['modemSync'] == 1 and -1 < self.downlink_snr < 1:
+            # if self.terminal_sync_data['modemSync'] == 1 and 0 < self.downlink_snr < 1:
                 self.start_ebno_avg = True
                 self.terminal_sync_data = self.get_terminal_packets.get_packets(timer=40,get_downlink_snr=self.get_downlink_snr,start_ebno_avg=self.start_ebno_avg)
                 self.downlink_averaged_ebno = self.terminal_sync_data['avg_ebno']
-                print(f'self.uplink_averaged_ebno2: {self.downlink_averaged_ebno}')
+                print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 self.start_ebno_avg = False
                 # pdb.set_trace()
                 self.hub_att_calculated = self.hub_att - self.downlink_averaged_ebno
@@ -776,7 +781,7 @@ class full_link(allInitDefinitions):
         # 
         # self.create_uplink_ku()
 
-        for digital_att in range(30, 0, -10):
+        for digital_att in range(30, -10, -10):
             # self.stop_terminal_thread = False
             print(f"digital_att: {digital_att}")
             print(
@@ -790,7 +795,7 @@ class full_link(allInitDefinitions):
             time.sleep(0.1)
             self.rcvDH.send_receive_order()
             # self.sample_uplink_snr = True
-            self.rcv_the_packets_hub()
+            self.rcv_the_packets_hub(20)
             # self.sample_uplink_snr = False
             # pdb.set_trace()
             print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -818,9 +823,10 @@ class full_link(allInitDefinitions):
                 # print(f'self.uplink_snr_sampls: {self.uplink_snr_sampls}')
                 while self.rcvDH.all_strck.modemParamMsg["modemSnr"] > 1 or -1 > self.rcvDH.all_strck.modemParamMsg[
                     "modemSnr"]:
+                # while 0 < self.rcvDH.all_strck.modemParamMsg["modemSnr"] < 1:
                     #or len(np.sort(uplink_snr_sampl[uplink_snr_sampl >= 1]).tolist()) > int(0.2 * len(uplink_snr_sampl.tolist())):
                     # pdb.set_trace()
-                    if 0 < digital_att < 30:  # and times < 6:
+                    if 0 <= digital_att <= 30:  # and times < 6:
                         times += 1
                         print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                         print(f"digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
@@ -828,7 +834,10 @@ class full_link(allInitDefinitions):
                         print(f"digital_att2 + self.rcvDH.all_strck.modemParamMsg['modemSnr']3:{digital_att, self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                         print(f"digital_att3:{digital_att}")
                         digital_att += (self.rcvDH.all_strck.modemParamMsg["modemSnr"])/2
-                        print(f'self.uplink_averaged_ebno1:{self.uplink_averaged_ebno}')
+                        self.start_ebno_avg = True
+                        self.uplink_averaged_ebno = self.rcv_the_packets_hub(20)
+                        print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
+                        self.start_ebno_avg = False
                         print(f"digital_att4:{digital_att}")
                         self.myAtt.set_attenuation(float(digital_att))
                     # config_modem_tx()
@@ -841,7 +850,7 @@ class full_link(allInitDefinitions):
                     #     self.sample_uplink_snr = True
                         self.get_uplink_snr = True
                         print(f'self.get_uplink_snr555:{self.get_uplink_snr}')
-                        self.rcv_the_packets_hub()
+                        self.rcv_the_packets_hub(10)
                         # self.sample_uplink_snr = False
                         self.get_uplink_snr = False
                         # pdb.set_trace()
@@ -857,20 +866,86 @@ class full_link(allInitDefinitions):
             print(f"uplink self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr2:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             self.uplink_snr = self.rcvDH.all_strck.modemParamMsg['modemSnr']
             print(f'uplink self.uplink_snr3:{self.uplink_snr}')
-            self.digit_att = digital_att
+            self.myAtt.reconnect()
+            digital_att = self.myAtt.get_att()
+            digital_att = float(digital_att)
+            print(f"digital_att222:{digital_att}")
+            print(f"digital_att222:{type(digital_att)}")
             # pdb.set_trace()
+            self.digit_att = digital_att
+            print(f"self.digit_att2: {self.digit_att}")
+            # pdb.set_trace()
+            if digital_att == 0 or self.uplink_averaged_ebno == 0:
+                print('tell jonatan about the issue he needs to see it live')
+                pdb.set_trace()
             if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.uplink_snr < 1:
+                # att = []
+                # snr = []
+                # self.start_ebno_avg = True
+                # self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
+                # print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
+                # self.start_ebno_avg = False
+                # # pdb.set_trace()
+                # while self.uplink_averaged_ebno >= -2:
+                #     self.myAtt.reconnect()
+                #     self.myAtt.get_att()
+                #     digital_att = self.myAtt.get_att()
+                #     digital_att = float(digital_att)
+                #     self.digit_att = digital_att
+                #     self.myAtt.set_attenuation(digital_att + 0.25)
+                #     self.start_ebno_avg = True
+                #     self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
+                #     print(f'digital_att22: {digital_att+0.25}')
+                #     print(f'self.uplink_averaged_ebno22: {self.uplink_averaged_ebno}')
+                #     self.start_ebno_avg = False
+                #     # pdb.set_trace()
+                #     if self.uplink_averaged_ebno <= -2:
+                #         att.append(self.digit_att)
+                #         snr.append(self.uplink_averaged_ebno)
+                #         previous_snr = self.uplink_averaged_ebno
+                #         # pdb.set_trace()
+                #         while self.uplink_averaged_ebno <= 4:
+                #             # pdb.set_trace()
+                #             self.myAtt.reconnect()
+                #             digital_att = self.myAtt.get_att()
+                #             digital_att = float(digital_att)
+                #             self.digit_att = digital_att
+                #             self.myAtt.set_attenuation(digital_att - 0.25)
+                #             print(f'digital_att222:{digital_att}')
+                #             self.start_ebno_avg = True
+                #             self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
+                #             print(f'self.uplink_averaged_ebno222: {self.uplink_averaged_ebno}')
+                #             self.start_ebno_avg = False
+                #             # pdb.set_trace()
+                #             if int(previous_snr)+1 == int(self.uplink_averaged_ebno):
+                #                 att.append(self.digit_att)
+                #                 snr.append(self.uplink_averaged_ebno)
+                #                 previous_snr = self.uplink_averaged_ebno
+                #                 # pdb.set_trace()
+                #                 print(f'att in:{att}')
+                #                 print(f'snr in:{snr}')
+                #         print(f'att out:{att}')
+                #         print(f'snr out:{snr}')
+                #     break
+
+
                 # pdb.set_trace()
                 print(f'self.uplink_snr21:{self.uplink_snr}')
-                print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr21:{ self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr21:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                 self.start_ebno_avg = True
-                self.uplink_averaged_ebno = self.rcv_the_packets_hub()
+                self.uplink_averaged_ebno = self.rcv_the_packets_hub(20)
                 print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
                 self.start_ebno_avg = False
+                if self.uplink_averaged_ebno == 0:
+                    print('tell jonatan about the issue he needs to see it live')
+                    pdb.set_trace()
                 # pdb.set_trace()
                 self.digital_att_calculated = digital_att - self.uplink_averaged_ebno
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
+                if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:
+                    print('tell jonatan about the issue he needs to see it live')
+                    pdb.set_trace()
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
@@ -895,6 +970,7 @@ class full_link(allInitDefinitions):
                 f"self.rcvDH.all_strck.modemParamMsg['modemEstFreq']:{self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}")
             print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
             print(f"digital_att1: {digital_att}")
+            print(f"self.digit_att2: {self.digit_att}")
 
     #     self.config_hub()
     #     self.config_tester_card_uplink()
@@ -1173,7 +1249,7 @@ class full_link(allInitDefinitions):
     #             if self.stop_terminal_thread:
     #                 break
     #
-    def rcv_the_packets_hub(self):
+    def rcv_the_packets_hub(self,timer=20):
         print(f"rcv_the_packets_hub")
         print("receiving hub ...")
         im.logger.log(logging.DEBUG, "receiving hub ...")
@@ -1187,37 +1263,37 @@ class full_link(allInitDefinitions):
             start = time.time()
             averaging_ebno_arr = []
             for [data, addr] in self.rcvDH.start_receiving():
-                print(
-                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                print(
-                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
-                print(f"rcv_the_packets_hub data {data} addr {addr}")
+                # print(
+                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                # print(
+                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
+                # print(f"rcv_the_packets_hub data {data} addr {addr}")
                 self.rcvDH.updateFeildsFromInputMsg()
                 # self.update_temp_terminal()
                 # self.update_freq_offset_terminal()
                 # if self.stop_terminal_thread:
                 if self.get_uplink_snr:
                     self.uplink_snr = self.rcvDH.all_strck.modemParamMsg['modemSnr']
-                    print(f'rcv_the_packets_hub self.uplink_snr:{self.uplink_snr}')
-                    print(
-                        f'rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg["modemSnr"]:{self.rcvDH.all_strck.modemParamMsg["modemSnr"]}')
+                    # print(f'rcv_the_packets_hub self.uplink_snr:{self.uplink_snr}')
+                    # print(
+                    #     f'rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg["modemSnr"]:{self.rcvDH.all_strck.modemParamMsg["modemSnr"]}')
                 self.update_link_params_H()
                 # if self.sample_uplink_snr:
                 #     print('her0.5')
                 #     if len(self.uplink_snr_sampls) < 50:
                 #         self.uplink_snr_sampls.append(self.rcvDH.all_strck.modemParamMsg['modemSnr'])
                 if self.start_ebno_avg:
-                    print('her1')
+                    # print('her1')
                     averaging_ebno_arr.append(self.rcvDH.all_strck.modemParamMsg['modemSnr'])
                 end = time.time()
-                if end - start > float(20):
-                    print('her2')
+                if end - start > float(timer):
+                    # print('her2')
                     print(f"start2:{start},end2:{end},end-start2:{end - start}")
                     break
             if self.start_ebno_avg:
                 print('her3')
-                print(f'averaging_ebno_arr:{averaging_ebno_arr}')
-                print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
+                # print(f'averaging_ebno_arr:{averaging_ebno_arr}')
+                # print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
                 averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
                 return averaged_ebno
         # try:
@@ -2004,7 +2080,7 @@ class full_link(allInitDefinitions):
 
             col_name = self.collection_names[11]
             mycol = self.mydb[col_name]
-            print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
+            # print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
             mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
 
             im.logger.log(logging.INFO, "saving full_link_UL_toHub_dynamic to DB...")
@@ -2020,6 +2096,54 @@ class full_link(allInitDefinitions):
             mycol = self.mydb[col_name]
             newvalues = {"$set": {'fulllink_test_result': {'downlink_results':self.full_link_DL_toTerminal_dynamic,'uplink results':self.full_link_UL_toHub_dynamic}}}
             mycol.update_one(myquery, newvalues)
+
+
+            snr = []
+            att = []
+            self.myAtt.reconnect()
+            self.myAtt.set_attenuation(16)
+            digital_att = self.myAtt.get_att()
+            digital_att = float(digital_att)
+            self.digit_att = digital_att
+            for x in range(15):
+                self.start_ebno_avg = True
+                self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
+                # print(f'self.uplink_averaged_ebno222: {self.uplink_averaged_ebno}')
+                self.start_ebno_avg = False
+                snr.append(self.uplink_averaged_ebno)
+                att.append(digital_att)
+                digital_att = digital_att - 1
+                # print(f'digital_att:{digital_att}')
+                self.digit_att = digital_att
+                self.myAtt.set_attenuation(digital_att)
+            # print(f'snr:{snr}')
+            # print(f'att:{att}')
+
+            fig, ax = plt.subplots(figsize=(len(att), len(snr)))
+            plt.xlabel("ATT", size=12)
+            plt.ylabel("SNR", size=12)
+            # plt.title("Learning more about pyplot with random numbers chart", size=15)
+            for index in range(len(att)):
+                ax.text(att[index], snr[index], snr[index], size=len(att))
+            plt.xticks(att, size=len(att))
+            plt.yticks(snr, size=len(snr))
+            plt.grid()
+            # pdb.set_trace()
+            # plt.plot(att, snr)
+            # plt.show()
+            # from Tests.commFunctions import get_params_path, get_base_dir, get_serial_number
+            # if main unit directory doesn't exist
+            dt = datetime.now().strftime('%d-%m-%Y')
+            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
+            filename = str(filename).replace('{sn}', get_serial_number())
+            filename = str(filename).replace('{dt}', dt)
+            filename = pathlib.Path(filename)
+            filename.mkdir(exist_ok=True, parents=True)
+            # plt.savefig(filename)
+            self.pltC.plotChart(att, snr)
+            self.pltC.saveTheChart('att_to_snr_check')
+            self.pltC.refreshPlot()
+
 
             # if self.full_linkStatus.get() == 'Pass':
             #     mac_obj = mac_management()

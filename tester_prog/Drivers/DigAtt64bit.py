@@ -18,21 +18,21 @@ class DigAtt64:
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                     message="RUDAT digital attenuator is disconnected. please connect and press yes.")
             if ans:
-                self.reconnect()
+                self.__init__()
             else:
                 ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                         message="RUDAT digital attenuator is disconnected. please connect and press yes.")
-                self.reconnect()
+                self.__init__()
         except:
             print("RUDAT digital attenuator is disconnected. please connect and press yes.")
             im.logger.log(logging.INFO, "RUDAT digital attenuator is disconnected. please connect and press yes.")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="RUDAT digital attenuator is disconnected. please connect and press yes.")
             if ans:
-                self.reconnect()
+                self.__init__()
             else:
                 ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                         message="RUDAT digital attenuator is disconnected. please connect and press yes.")
-                self.reconnect()
+                self.__init__()
 
         sn = self.read_sn()
 
@@ -46,11 +46,11 @@ class DigAtt64:
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                     message="RUDAT digital attenuator is disconnected. please connect and press yes.")
             if ans:
-                self.reconnect()
+                self.__init__()
             else:
                 ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                         message="RUDAT digital attenuator is disconnected. please connect and press yes.")
-                self.reconnect()
+                self.__init__()
 
     def read_sn(self):
         s1 = self.U1.ReadSN()
@@ -85,8 +85,13 @@ if __name__ == "__main__":
     print(f"sn is: {myAtt.read_sn()}")
     print(f"att value is: {myAtt.get_att()} with type {type(myAtt.get_att())}")
     print(f"model is: {myAtt.read_model()}")
-    at = random.uniform(10.5, 60)
-    myAtt.set_attenuation(at)
-    print(f"att value is: {myAtt.get_att()}")
+    # at = random.uniform(10.5, 60)
+    # print(f"at: {at}")
+    myAtt.set_attenuation(15)
+    # myAtt.get_att()
+    # myAtt.reconnect()
+    a=float(myAtt.get_att())
+    print(f"att value is: {a}")
+    print(f"att type is: {type(a)}")
     print('Done')
 
