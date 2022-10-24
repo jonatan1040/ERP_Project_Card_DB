@@ -1354,7 +1354,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
-    turn_ps_on(0)
+    # turn_ps_on(0)
     # turn_ps_on()
     # turn_ps_output_on()
     # checkWifi()
@@ -1367,7 +1367,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     #reset_hub_card()
-    # reset_tester_card()
+    reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
     # poly_and_enable_status(self.rcvD)

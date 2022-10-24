@@ -124,7 +124,6 @@ class tcxo_cal(allInitDefinitions):
             self.mybb60csa.recover()
             self.get_sa_result()
 
-
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
 
