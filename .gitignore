@@ -84,7 +84,7 @@ docs/_build/
 tester_prog/docs
 tester_prog/bbdevice
 tester_prog/build
-tester_prog/example
+tester_prog/examples
 # PyBuilder
 .pybuilder/
 target/
