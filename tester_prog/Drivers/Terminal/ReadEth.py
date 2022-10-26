@@ -12,6 +12,7 @@ class ReceiveHubData:
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
+        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 100)
         self.sock.settimeout(5)
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
