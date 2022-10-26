@@ -1,1 +1,0 @@
-<p>admin123</p><s>29200100000086</s><b>000000000000</b><v>0</v><udprx>8080</udprx><udptx>8080</udptx><i>0</i><gpslat>41.0306</gpslat><gpslong>14.2987</gpslong><gpsalt>0</gpsalt><fms>10</fms><fms-gpspeed>0</fms-gpspeed>

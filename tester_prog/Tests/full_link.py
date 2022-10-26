@@ -644,7 +644,7 @@ class full_link(allInitDefinitions):
                 print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 self.start_ebno_avg = False
                 # pdb.set_trace()
-                self.hub_att_calculated = self.hub_att - self.downlink_averaged_ebno
+                self.hub_att_calculated = self.hub_att + self.downlink_averaged_ebno
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
 
                 if abs(self.terminal_sync_data['rx_freq_offset']) < self.downlink_rx_freq_offset_limit and \
@@ -875,9 +875,9 @@ class full_link(allInitDefinitions):
             self.digit_att = digital_att
             print(f"self.digit_att2: {self.digit_att}")
             # pdb.set_trace()
-            if digital_att == 0 or self.uplink_averaged_ebno == 0:
-                print('tell jonatan about the issue he needs to see it live')
-                pdb.set_trace()
+            # if digital_att == 0 or self.uplink_averaged_ebno == 0:
+            #     print('tell jonatan about the issue he needs to see it live')
+            #     pdb.set_trace()
             if self.rcvDH.all_strck.modemParamMsg['modemSync'] == 1 and -1 < self.uplink_snr < 1:
                 # att = []
                 # snr = []
@@ -936,16 +936,16 @@ class full_link(allInitDefinitions):
                 self.uplink_averaged_ebno = self.rcv_the_packets_hub(20)
                 print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
                 self.start_ebno_avg = False
-                if self.uplink_averaged_ebno == 0:
-                    print('tell jonatan about the issue he needs to see it live')
-                    pdb.set_trace()
+                # if self.uplink_averaged_ebno == 0:
+                #     print('tell jonatan about the issue he needs to see it live')
+                #     pdb.set_trace()
                 # pdb.set_trace()
-                self.digital_att_calculated = digital_att - self.uplink_averaged_ebno
+                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
-                if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:
-                    print('tell jonatan about the issue he needs to see it live')
-                    pdb.set_trace()
+                # if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:
+                #     print('tell jonatan about the issue he needs to see it live')
+                #     pdb.set_trace()
                 if abs(self.rcvDH.all_strck.modemParamMsg['modemEstFreq']) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
