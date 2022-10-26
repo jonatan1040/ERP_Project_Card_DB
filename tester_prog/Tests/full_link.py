@@ -2097,52 +2097,52 @@ class full_link(allInitDefinitions):
             newvalues = {"$set": {'fulllink_test_result': {'downlink_results':self.full_link_DL_toTerminal_dynamic,'uplink results':self.full_link_UL_toHub_dynamic}}}
             mycol.update_one(myquery, newvalues)
 
-
-            snr = []
-            att = []
-            self.myAtt.reconnect()
-            self.myAtt.set_attenuation(16)
-            digital_att = self.myAtt.get_att()
-            digital_att = float(digital_att)
-            self.digit_att = digital_att
-            for x in range(15):
-                self.start_ebno_avg = True
-                self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
-                # print(f'self.uplink_averaged_ebno222: {self.uplink_averaged_ebno}')
-                self.start_ebno_avg = False
-                snr.append(self.uplink_averaged_ebno)
-                att.append(digital_att)
-                digital_att = digital_att - 1
-                # print(f'digital_att:{digital_att}')
-                self.digit_att = digital_att
-                self.myAtt.set_attenuation(digital_att)
-            # print(f'snr:{snr}')
-            # print(f'att:{att}')
-
-            fig, ax = plt.subplots(figsize=(len(att), len(snr)))
-            plt.xlabel("ATT", size=12)
-            plt.ylabel("SNR", size=12)
-            # plt.title("Learning more about pyplot with random numbers chart", size=15)
-            for index in range(len(att)):
-                ax.text(att[index], snr[index], snr[index], size=len(att))
-            plt.xticks(att, size=len(att))
-            plt.yticks(snr, size=len(snr))
-            plt.grid()
-            # pdb.set_trace()
-            # plt.plot(att, snr)
-            # plt.show()
-            # from Tests.commFunctions import get_params_path, get_base_dir, get_serial_number
-            # if main unit directory doesn't exist
-            dt = datetime.now().strftime('%d-%m-%Y')
-            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
-            filename = str(filename).replace('{sn}', get_serial_number())
-            filename = str(filename).replace('{dt}', dt)
-            filename = pathlib.Path(filename)
-            filename.mkdir(exist_ok=True, parents=True)
-            # plt.savefig(filename)
-            self.pltC.plotChart(att, snr)
-            self.pltC.saveTheChart('att_to_snr_check')
-            self.pltC.refreshPlot()
+            # att to snr values
+            # snr = []
+            # att = []
+            # self.myAtt.reconnect()
+            # self.myAtt.set_attenuation(16)
+            # digital_att = self.myAtt.get_att()
+            # digital_att = float(digital_att)
+            # self.digit_att = digital_att
+            # for x in range(15):
+            #     self.start_ebno_avg = True
+            #     self.uplink_averaged_ebno = self.rcv_the_packets_hub(10)
+            #     # print(f'self.uplink_averaged_ebno222: {self.uplink_averaged_ebno}')
+            #     self.start_ebno_avg = False
+            #     snr.append(self.uplink_averaged_ebno)
+            #     att.append(digital_att)
+            #     digital_att = digital_att - 1
+            #     # print(f'digital_att:{digital_att}')
+            #     self.digit_att = digital_att
+            #     self.myAtt.set_attenuation(digital_att)
+            # # print(f'snr:{snr}')
+            # # print(f'att:{att}')
+            #
+            # fig, ax = plt.subplots(figsize=(len(att), len(snr)))
+            # plt.xlabel("ATT", size=12)
+            # plt.ylabel("SNR", size=12)
+            # # plt.title("Learning more about pyplot with random numbers chart", size=15)
+            # for index in range(len(att)):
+            #     ax.text(att[index], snr[index], snr[index], size=len(att))
+            # plt.xticks(att, size=len(att))
+            # plt.yticks(snr, size=len(snr))
+            # plt.grid()
+            # # pdb.set_trace()
+            # # plt.plot(att, snr)
+            # # plt.show()
+            # # from Tests.commFunctions import get_params_path, get_base_dir, get_serial_number
+            # # if main unit directory doesn't exist
+            # dt = datetime.now().strftime('%d-%m-%Y')
+            # filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
+            # filename = str(filename).replace('{sn}', get_serial_number())
+            # filename = str(filename).replace('{dt}', dt)
+            # filename = pathlib.Path(filename)
+            # filename.mkdir(exist_ok=True, parents=True)
+            # # plt.savefig(filename)
+            # self.pltC.plotChart(att, snr)
+            # self.pltC.saveTheChart('att_to_snr_check')
+            # self.pltC.refreshPlot()
 
 
             # if self.full_linkStatus.get() == 'Pass':
