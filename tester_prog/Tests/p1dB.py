@@ -730,13 +730,13 @@ class p1db(allInitDefinitions):
                         self.p1db_sat[index] >= get_params_file()["cells"][2]["tests"][4]["p1db"][
                     'sat_result_limit']:
                     count_passes += 1
+                else:
+                    self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= sat {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']} and pout_in_wp_result_limit:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} dBm")
 
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
             if count_passes < 3:
                 self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
-                self.status.append(
-                    f"P = {self.p1db[0]} freq = {freq_i} is too low, Expected >= sat {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']} and pout_in_wp_result_limit:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} dBm")
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
                 # pdb.set_trace()
