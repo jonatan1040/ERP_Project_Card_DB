@@ -637,7 +637,7 @@ class eirp_tx(allInitDefinitions):
             # check that the working point azimute is correct and in limit
             if abs(self.angle_x) > self.vershift_limit_from_zero:
                 self.status.append(
-                    f'engine azimute max power point is in abs{self.angle_x},vershift is 0, the point is not in vershift limit range which means error in vershift')
+                    f'engine azimute max power point is in {self.angle_x,self.angle_y},vershift is 0, the point is not in vershift limit range which means error in vershift')
 
             # pdb.set_trace()
             # pdb.set_trace()
