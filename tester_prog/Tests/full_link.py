@@ -54,6 +54,7 @@ class full_link(allInitDefinitions):
         self.stop_terminal_thread = False
         self.stop_hub_thread = False
         self.start_ebno_avg = False
+        self.start_packet_info = False
         self.get_uplink_snr = False
         self.sample_uplink_snr = False
         self.uplink_snr = 100
@@ -933,8 +934,10 @@ class full_link(allInitDefinitions):
                 print(f'self.uplink_snr21:{self.uplink_snr}')
                 print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr21:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                 self.start_ebno_avg = True
+                self.start_packet_info = True
                 self.uplink_averaged_ebno = self.rcv_the_packets_hub(20)
                 print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
+                self.start_packet_info = False
                 self.start_ebno_avg = False
                 # if self.uplink_averaged_ebno == 0:
                 #     print('tell jonatan about the issue he needs to see it live')
@@ -1277,7 +1280,8 @@ class full_link(allInitDefinitions):
                     # print(f'rcv_the_packets_hub self.uplink_snr:{self.uplink_snr}')
                     # print(
                     #     f'rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg["modemSnr"]:{self.rcvDH.all_strck.modemParamMsg["modemSnr"]}')
-                self.update_link_params_H()
+                if self.start_packet_info:
+                    self.update_link_params_H()
                 # if self.sample_uplink_snr:
                 #     print('her0.5')
                 #     if len(self.uplink_snr_sampls) < 50:
