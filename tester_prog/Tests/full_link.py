@@ -671,8 +671,7 @@ class full_link(allInitDefinitions):
             # if self.downlink_pass:
             #     print('break2')
             #     break
-
-        # pdb.set_trace()
+        pdb.set_trace()
 
         # elif self.rcvDH.all_strck.modemParamMsg['modemSync'] == 0 or not -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1 and self.times<3:
         #     print(f"retries downlink {3 -self.times} more times")
@@ -965,7 +964,7 @@ class full_link(allInitDefinitions):
                     # pdb.set_trace()
                 print('break2')
                 break
-            # pdb.set_trace()
+            pdb.set_trace()
             # if self.uplink_pass:
             #     print('break3')
             #     break
@@ -1266,10 +1265,10 @@ class full_link(allInitDefinitions):
             start = time.time()
             averaging_ebno_arr = []
             for [data, addr] in self.rcvDH.start_receiving():
-                # print(
-                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                # print(
-                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
+                print(
+                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                print(
+                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 # print(f"rcv_the_packets_hub data {data} addr {addr}")
                 self.rcvDH.updateFeildsFromInputMsg()
                 # self.update_temp_terminal()
