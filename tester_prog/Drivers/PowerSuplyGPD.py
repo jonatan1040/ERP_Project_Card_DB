@@ -25,9 +25,9 @@ class PowerSuplyGPD:
     def __init__(self):
         from Tests.commFunctions import get_params_path
         try:
-            self.ser = serial.Serial(get_params_path()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial(get_params_path()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM3', baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
-            # self.ser = serial.Serial('COM4', baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM4', baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
             tkinter.messagebox.showwarning(title="Automation Power Supply",
@@ -115,7 +115,7 @@ def test_voltage():
     my_ps.send_cmd(f"VSET1:25")
     # my_ps.send_cmd("OUT1")
     time.sleep(1)
-    for v in range(10, 33):
+    for v in range(12, 24):
         my_ps.send_cmd(f"VSET1:{v}")
         time.sleep(2.5)
         my_ps.send_cmd("VOUT1?")
@@ -143,12 +143,28 @@ def turn_ps_output_on():
 
 
 if __name__ == "__main__":
+    gpd=PowerSuplyGPD()
+    gpd.send_cmd(f"VSET1:15")
+    # gpd.send_cmd(f"VSET2:15")
+    gpd.send_cmd("OUT1")
+    gpd.send_cmd(f"VSET1:{12}")
+    gpd.send_cmd("VOUT1?")
+    ans = gpd.read_data()
+    print(f'ans is:{ans}')
+    time.sleep(0.5)
+    gpd.send_cmd("IOUT1?")
+    ans1 = gpd.read_data()
+    print(f'ans1:{ans1}')
+    gpd.send_cmd("IOUT2?")
+    ans2 = gpd.read_data()
+    print(f'ans2:{ans2}')
+    gpd.close()
     # test_control()
     # test_voltage()
     # check_status()
     # sum_ch_i()
     # check_status()
-    turn_ps_output_on()
+    # turn_ps_output_on()
     # from Tests.commFunctions import turn_ps_on
     # turn_ps_on(0)
     print("Done")

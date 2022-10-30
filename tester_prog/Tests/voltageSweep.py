@@ -24,7 +24,7 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
-
+        pdb.set_trace()
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # from Tests.commFunctions import turn_ps_on
         # turn_ps_on(0)
@@ -50,8 +50,10 @@ class VoltageSweepTest(allInitDefinitions):
                 time.sleep(0.5)
                 self.my_ps.send_cmd("IOUT1?")
                 ans1 = self.my_ps.read_data()
+                print(f'ans1:{ans1}')
                 self.my_ps.send_cmd("IOUT2?")
                 ans2 = self.my_ps.read_data()
+                print(f'ans2:{ans2}')
                 current_res = float(ans1[:-1]) + float(ans2[:-1])
             except ValueError as valerr:
                 tkinter.messagebox.showwarning(title="Automation power supply",
@@ -80,6 +82,7 @@ class VoltageSweepTest(allInitDefinitions):
                 self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
         print(f'voltages are {self.voltages}')
         print(f'currents are {self.currents}')
+        # pdb.set_trace()
         # self.ws10.append([])
         # self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
         # for i in range(len(self.voltages)):
