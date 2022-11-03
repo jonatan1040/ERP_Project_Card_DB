@@ -18,10 +18,6 @@ class Configuration:
             self.download_sw_file = self.config.get('release_params','sw_app_file')
         except Exception as e:
             raise Exception(f'Cant find sw_app_file in {config_file}')
-        try:
-            self.app_name = self.config.get('general_params','app_name')
-        except Exception as e:
-            raise Exception(f'Cant find app name in {config_file}')
 
         print(self.target_ip_addr)
         print(self.download_sw_file)
@@ -34,4 +30,8 @@ if __name__ == '__main__':
         conf = Configuration('sw_download.ini')
     except Exception as e:
         print(e)
+
+
+
+
 
