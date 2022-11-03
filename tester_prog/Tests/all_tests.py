@@ -882,14 +882,14 @@ class all_tests():
         if get_serial_number() in get_params_path()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
                                message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
                                mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n"
                                             f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
             elif self.general_result.lower() == 'fail':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
                                message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
                                mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
