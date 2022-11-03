@@ -46,7 +46,7 @@ class firstPrep(allInitDefinitions):
         self.temp_rais_test = "fail"
 
         self.parameters = get_params_file()
-        self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
+        # self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
         self.ambiant_temp_low = get_params_path()["ambaint_temp"][0]
         self.ambiant_temp_high = get_params_path()["ambaint_temp"][1]
         super().__init__()
@@ -674,9 +674,9 @@ class firstPrep(allInitDefinitions):
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
             if get_params_path()['paths']['sw_version'] != self.sw_version:
-                self.status.append(f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
-                print(f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
-                im.logger.log(logging.ERROR, f"sw version is not match to db,current sw version in terminal is: {self.sw_version}")
+                self.status.append(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
+                print(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
+                im.logger.log(logging.ERROR, f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
             else:
                 print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
                 im.logger.log(logging.ERROR,

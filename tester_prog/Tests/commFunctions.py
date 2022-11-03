@@ -1148,25 +1148,25 @@ def turn_search_mode(stat=1):
     time.sleep(0.8)
 
 
-def find_tpc(freq=29000):
-    # with open(f'{params_file_paths}') as pf:
-    parameters = params_file
-
-    # dictionary of freq and calib:
-    if p1db_tpc_result_for_tx_cal != []:
-        tpc_results = p1db_tpc_result_for_tx_cal
-    else:
-        tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
-    tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
-
-    if freq / 1000 in tpc_freqs_checked:
-        for freqc in tpc_freqs_checked:
-            if freq / 1000 == freqc:
-                return tpc_results[tpc_freqs_checked.index(freqc)]
-    else:
-        print(f"freq {freq} couldn't find tpc result.")
-        im.logger.log(logging.INFO, f"freq {freq} couldn't find tpc result.")
-        return tpc_results[-1]  # must return something
+# def find_tpc(freq=29000):
+#     # with open(f'{params_file_paths}') as pf:
+#     parameters = params_file
+#
+#     # dictionary of freq and calib:
+#     if p1db_tpc_result_for_tx_cal != []:
+#         tpc_results = p1db_tpc_result_for_tx_cal
+#     else:
+#         tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
+#     tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
+#
+#     if freq / 1000 in tpc_freqs_checked:
+#         for freqc in tpc_freqs_checked:
+#             if freq / 1000 == freqc:
+#                 return tpc_results[tpc_freqs_checked.index(freqc)]
+#     else:
+#         print(f"freq {freq} couldn't find tpc result.")
+#         im.logger.log(logging.INFO, f"freq {freq} couldn't find tpc result.")
+#         return tpc_results[-1]  # must return something
 
 
 def dynamic_antenna(rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):

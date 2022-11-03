@@ -62,7 +62,7 @@ class TxCalib(allInitDefinitions):
 
         poly_and_enable_status(self.rcvD)
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TxCal_LO_CWgap'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)

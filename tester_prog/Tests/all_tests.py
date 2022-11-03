@@ -230,11 +230,11 @@ class all_tests():
                   mail_content=None):
         import smtplib
         from email.mime.text import MIMEText
-        from Tests.commFunctions import get_serial_number
-        if message_subject is None:
-            message_subject = f'Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.'
-        if mail_content is None:
-            mail_content = f"""Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to this message via e - mail.This address is automated, unattended, and cannot help with questions or requests. """
+        # from Tests.commFunctions import get_serial_number
+        # if message_subject is None:
+        #     message_subject = f'Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.'
+        # if mail_content is None:
+        #     mail_content = f"""Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to this message via e - mail.This address is automated, unattended, and cannot help with questions or requests. """
         message = MIMEText(mail_content)
         message['From'] = sender_address
         message['To'] = ", ".join(receiver_address)
@@ -800,15 +800,15 @@ class all_tests():
         time.sleep(18)
 
         # GOLDEN UNIT CHECK
-        # golden_unit_comaper_result = []
-        # from Tests.commFunctions import get_serial_number
-        #
-        # # collection_names[0]
+        golden_unit_comaper_result = []
+        from Tests.commFunctions import get_serial_number
+
+        # collection_names[0]
         # ambient_temp_specified_id_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number(),'_id': 233})
         # ambient_temp_last_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
         # objects_keys_list = ['average_ambient_temp']
         # golden_unit_comaper_result.append(self.compare_docs(specific_doc=ambient_temp_specified_id_doc, last_doc=ambient_temp_last_doc, objects_keys_list=objects_keys_list))
-        #
+
         # # collection_names[32]
         # sw_version_specified_id_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number(),'_id': 365})
         # sw_version_last_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
@@ -878,18 +878,22 @@ class all_tests():
         #     print(f'x1 is: {x1}')
         # pdb.set_trace()
         #
-        # from Tests.commFunctions import get_serial_number, get_params_path
-        # if get_serial_number() in get_params_path()['golden_units']:  # and isjabil == 1:
-        #     if self.general_result.lower() == 'pass':
-        #         self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-        #                        receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
-        #                        message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
-        #                        mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the
-        #                        maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to
-        #                        this message via e - mail.This address is automated, unattended, and cannot help with
-        #                        questions or requests. """)
-        #     elif self.general_result.lower() == 'fail':
-        #         self.send_mail()
+        from Tests.commFunctions import get_serial_number, get_params_path
+        if get_serial_number() in get_params_path()['golden_units'] and isjabil == 1:
+            if self.general_result.lower() == 'pass':
+                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+                               mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n"
+                                            f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                            f"unattended, and cannot help with questions or requests.")
+            elif self.general_result.lower() == 'fail':
+                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
+                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
+                               mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
+                                            f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
+                                            f"unattended, and cannot help with questions or requests.")
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")

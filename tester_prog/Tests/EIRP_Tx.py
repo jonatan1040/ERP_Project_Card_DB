@@ -336,8 +336,8 @@ class eirp_tx(allInitDefinitions):
             print(f"{type(borst_freq)}")
             print(f"{type(freq_i)}")
             print(f"{type(self.isEirp)}")
-            if freq_i == borst_freq and self.isEirp:
-                self.parameters["cells"][3]["general_results"]["boresight_tx"]["x_azimuth"] = str(borst_x)
+            # if freq_i == borst_freq and self.isEirp:
+            #     self.parameters["cells"][3]["general_results"]["boresight_tx"]["x_azimuth"] = str(borst_x)
 
             pwrList.clear()
             self.my_eng.get_to_home()
@@ -430,8 +430,8 @@ class eirp_tx(allInitDefinitions):
             if self.hw_version == "V2":
                 xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
-            if freq_i == borst_freq and self.isEirp:
-                self.parameters["cells"][3]["general_results"]["boresight_tx"]["y_elevation"] = str(borst_y)
+            # if freq_i == borst_freq and self.isEirp:
+            #     self.parameters["cells"][3]["general_results"]["boresight_tx"]["y_elevation"] = str(borst_y)
 
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
@@ -498,7 +498,7 @@ class eirp_tx(allInitDefinitions):
             print(f"self.bw_angle_max: {self.bw_angle_max}")
             print(f"self.bw_angle_min: {self.bw_angle_min}")
             if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
-                self.status.append('bw angle is not in range configured in DB')
+                self.status.append(f'bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}')
         else:
             print("can not find peaks of lobe width, please close gui and rerun tests")
             im.logger.log(logging.ERROR, "can not find peaks of lobe width, please close gui and rerun tests")
@@ -548,8 +548,8 @@ class eirp_tx(allInitDefinitions):
 
             print(f"self.side_lobes_delta: {self.side_lobes_delta}")
             if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-                self.status.append('side lobes are bigger then side_lobes_delta configured in DB/'
-                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe} and side_lobes_delta is:{self.side_lobes_delta}')
+                self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
+                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
         else:
             print("can not find peaks of side lobs, please close gui and rerun tests")
             im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
@@ -630,15 +630,12 @@ class eirp_tx(allInitDefinitions):
             print(f'self.pw_x:{self.pw_x}')
             print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
             if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
-                self.status.append(
-                    'peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
+                self.status.append(f'the 1st sweep pout peak result is {abs(result[1])} and the pout peak at working point is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
             print(f"self.angle_x_arr: {self.angle_x_arr}")
 
             # check that the working point azimute is correct and in limit
             if abs(self.angle_x) > self.vershift_limit_from_zero:
-                self.status.append(
-                    f'engine azimute max power point is in {self.angle_x,self.angle_y},vershift is 0, the point is not in vershift limit range which means error in vershift')
-
+                self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not centered with tester antena')
             # pdb.set_trace()
             # pdb.set_trace()
             self.lobe_width()
@@ -707,8 +704,7 @@ class eirp_tx(allInitDefinitions):
             # pdb.set_trace()
 
             if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
-                self.status.append(
-                    f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(-10 + self.angle_x_vershift0 - self.angle_x)} which is not in range {self.vershift_limit_zero_to_minus_ten}')
+                self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
 
             # if abs(abs(self.angle_x_vershift0)-abs(self.angle_x)) > self.vershift_limit_zero_to_minus_ten:
             #     self.status.append(f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(abs(self.angle_x_vershift0)-abs(self.angle_x))} which is not in range {self.vershift_limit_zero_to_minus_ten}')

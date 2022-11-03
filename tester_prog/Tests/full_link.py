@@ -32,9 +32,9 @@ class full_link(allInitDefinitions):
         self.modemSync_count = 0,
         print(f"start full_link")
         self.prodType = product_type
-        self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
-        self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
-        self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
+        self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"][0]
+        self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"][0]
+        # self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
         self.droped_crc_precentage_from_total = get_params_file()["cells"][2]["tests"][8]["full_link"][
             "droped_crc_precentage_from_total"]
         self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
@@ -63,7 +63,8 @@ class full_link(allInitDefinitions):
         self.hwVersion = hw_version
         self.downlink_snr = 100
         self.downlink_averaged_ebno = 0
-
+        self.uplink_status = []
+        self.downlink_status = []
 
         # self.uplink_snr_sampls = []
         self.terminal_is_synced = 0
@@ -87,8 +88,8 @@ class full_link(allInitDefinitions):
             self.term_tx = 29000
             self.term_rx = 19000
         elif product_type == "Ku":
-            self.term_tx = 14000
-            self.term_rx = 11000
+            self.term_tx = self.freq_tx
+            self.term_rx = self.freq_rx
         self.hub_tx = 1370
         self.hub_rx = 3100.005
         self.hub_rx_ku_downconverter = 3100
@@ -145,7 +146,8 @@ class full_link(allInitDefinitions):
             "crc": [],
             "droped": [],
             "HW_att": [],
-            "HW_att_calculated":[]
+            "HW_att_calculated":[],
+            'details': []
             # "dig_Att": [],
             # "dig_Temp": [],
             # "Rf_Temp": [],
@@ -170,6 +172,7 @@ class full_link(allInitDefinitions):
             # "HW_att": [],
             "dig_Att": [],
             "dig_att_calculated": [],
+            'details': []
             # "dig_Temp": [],
             # "Rf_Temp": [],
             # "Rf_anoki_tx": [],
@@ -533,8 +536,8 @@ class full_link(allInitDefinitions):
 
         # print("this is for benny")
         # time.sleep(180)
-        dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
-        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
 
         config_modem_rx()
         config_modem_tx()
@@ -663,7 +666,7 @@ class full_link(allInitDefinitions):
                           f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
                     im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
                                                 f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno} , hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-                    self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
+                    # self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
                     self.downlink_pass = True
                     # pdb.set_trace()
                 print('break')
@@ -671,7 +674,7 @@ class full_link(allInitDefinitions):
             # if self.downlink_pass:
             #     print('break2')
             #     break
-        pdb.set_trace()
+        # pdb.set_trace()
 
         # elif self.rcvDH.all_strck.modemParamMsg['modemSync'] == 0 or not -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1 and self.times<3:
         #     print(f"retries downlink {3 -self.times} more times")
@@ -761,8 +764,8 @@ class full_link(allInitDefinitions):
 
     def create_uplink_ku(self):
         print(f"create_uplink_ku")
-        dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
-        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
         config_modem_rx()
         config_modem_tx()
         turn_fn_calib(0)  # disable fnpll
@@ -959,12 +962,12 @@ class full_link(allInitDefinitions):
                           f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
                                                 f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                    self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
+                    # self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
                     self.uplink_pass = True
                     # pdb.set_trace()
                 print('break2')
                 break
-            pdb.set_trace()
+            # pdb.set_trace()
             # if self.uplink_pass:
             #     print('break3')
             #     break
@@ -1780,7 +1783,7 @@ class full_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['full_link'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -1825,7 +1828,8 @@ class full_link(allInitDefinitions):
                   f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
             im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                                         f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']} , att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-
+            self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                          f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
             # print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
             #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
             # im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
@@ -1897,6 +1901,7 @@ class full_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.terminal_sync_data['dropedT']))
             self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
             self.full_link_DL_toTerminal_dynamic["HW_att_calculated"].append(self.hub_att_calculated)
+            self.full_link_DL_toTerminal_dynamic["details"].append(self.downlink_status)
             # self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
             # self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
@@ -1947,6 +1952,9 @@ class full_link(allInitDefinitions):
                       f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
                                             f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+
+                self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                          f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 # print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                 #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 # im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
@@ -2022,6 +2030,7 @@ class full_link(allInitDefinitions):
             # self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
             self.full_link_UL_toHub_dynamic["dig_Att"].append(self.digit_att)
             self.full_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
+            self.full_link_UL_toHub_dynamic["details"].append(self.uplink_status)
             # self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
             # self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)

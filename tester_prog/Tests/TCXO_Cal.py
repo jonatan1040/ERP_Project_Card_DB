@@ -175,7 +175,7 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(5)
 
             dt = datetime.now().strftime('%d-%m-%Y')
-            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TCXO_Cal'])
+            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
             filename = str(filename).replace('{dt}', dt)
             filename = pathlib.Path(filename)
             filename.parent.mkdir(exist_ok=True, parents=True)
@@ -238,7 +238,7 @@ class tcxo_cal(allInitDefinitions):
             else:
                 print('can not ping')
             print(f"sa_results: {sa_results}")
-            if sa_results[1] < -100:
+            if sa_results[1] < get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                 # reset_tester_card()
                 # time.sleep(3)
                 # self.rcvD.send_receive_order()
@@ -271,7 +271,7 @@ class tcxo_cal(allInitDefinitions):
             # pdb.set_trace()
             rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
             if abs(rx_freq_offset)>self.rx_freq_max_limit:
-                self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then 20K')
+                self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then {self.rx_freq_max_limit}')
             print(f"rx_freq_offset: {rx_freq_offset}")
             val2Dac = 0
 

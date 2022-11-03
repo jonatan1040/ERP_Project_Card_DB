@@ -25,8 +25,8 @@ class gpsfix(allInitDefinitions):
         self.fixedTime = 0
         self.prodtype = product_type
 
-        self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
-        self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
+        # self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
+        # self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
 
         super().__init__()
 
