@@ -268,13 +268,14 @@ class imuNgps(allInitDefinitions):
                 # self.imu_status_dict["imu_status"] = "Fail"
                 print(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
                 im.logger.log(logging.INFO, f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
-                self.status.append(
-                    f"imu yaw got 3 sa results ({self.imu_yaw_ang}) but one of them is not in range crateria")
+                self.status.append(f"point 0 is not in -30 range or in 30 range, -30 point is "
+                                   f"{self.imu_yaw_ang[1] + self.ang_range_x[0] - self.imu_error}<={self.imu_yaw_ang[0]}<={self.imu_yaw_ang[1] + self.ang_range_x[0] + self.imu_error}, "
+                                   f"30 point is {self.imu_yaw_ang[1] + self.ang_range_x[2] - self.imu_error}<={self.imu_yaw_ang[2]}<={self.imu_yaw_ang[1] + self.ang_range_x[2] + self.imu_error}")
         else:
-            print(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+            print(f"did not get 3 yaw measures")
             im.logger.log(logging.INFO,
-                          f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
-            self.status.append(f"imu yaw got 3 sa results ({self.imu_yaw_ang}) which all of them in crateria range")
+                          f"did not get 3 yaw measures")
+            self.status.append(f"did not get 3 yaw measures")
         # if len(self.imu_yaw_ang) > 3:
         #     imu_y_delta = self.imu_yaw_ang[3] - self.imu_yaw_ang[2]
         #     if abs(imu_y_delta) > imu_y_min_lim:
@@ -365,25 +366,25 @@ class imuNgps(allInitDefinitions):
             print(f"type(self.imu_error_in_ang_0):{type(self.imu_error_in_ang_0)}")
             if float(360) - self.imu_error_in_ang_0 > abs(self.imuYaw_list_max-self.imuYaw_list_min) > self.imu_error_in_ang_0:
                 self.status.append(
-                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 print(
-                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 im.logger.log(logging.INFO,
-                              f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                              f"imu yaw max is: {self.imuYaw_list_max}, imu yaw min is: {self.imuYaw_list_min}, the delta is: {self.imuYaw_list_max-self.imuYaw_list_min} which is bigger then error {self.imu_error_in_ang_0}")
             if float(360) - self.imu_error_in_ang_0 > abs(self.imuPitch_list_max-self.imuPitch_list_min) > self.imu_error_in_ang_0:
                 self.status.append(
-                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 print(
-                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 im.logger.log(logging.INFO,
-                              f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                              f"imu pitch max is: {self.imuPitch_list_max}, imu pitch min is: {self.imuPitch_list_min}, the delta is: {self.imuPitch_list_max-self.imuPitch_list_min} which is bigger then error {self.imu_error_in_ang_0}")
             if float(360) - self.imu_error_in_ang_0 > abs(self.imuRoll_list_max-self.imuRoll_list_min) > self.imu_error_in_ang_0:
                 self.status.append(
-                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 print(
-                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                    f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 im.logger.log(logging.INFO,
-                              f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then {self.imu_error_in_ang_0}")
+                              f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
 
             self.moveEngine()
             self.is_azimuth = False  # stops the yaw_data

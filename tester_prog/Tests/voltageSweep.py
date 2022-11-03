@@ -24,7 +24,7 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
-        pdb.set_trace()
+
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # from Tests.commFunctions import turn_ps_on
         # turn_ps_on(0)
@@ -39,22 +39,27 @@ class VoltageSweepTest(allInitDefinitions):
         self.my_ps.send_cmd("OUT1")
         # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
+        # pdb.set_trace()
         for v in range(min_voltage, max_voltage + 1):
             try:
                 self.my_ps.send_cmd(f"VSET1:{v}")
                 time.sleep(3.5)
                 self.my_ps.send_cmd("VOUT1?")
+                # pdb.set_trace()
                 ans = self.my_ps.read_data()
                 print(f'ans:{ans}')
                 self.voltages.append(float(ans[:-1]))
                 time.sleep(0.5)
                 self.my_ps.send_cmd("IOUT1?")
+                # pdb.set_trace()
                 ans1 = self.my_ps.read_data()
                 print(f'ans1:{ans1}')
                 self.my_ps.send_cmd("IOUT2?")
+                # pdb.set_trace()
                 ans2 = self.my_ps.read_data()
                 print(f'ans2:{ans2}')
                 current_res = float(ans1[:-1]) + float(ans2[:-1])
+                print(f'current_res:{current_res}')
             except ValueError as valerr:
                 tkinter.messagebox.showwarning(title="Automation power supply",
                                                message=f"Check power supply: {valerr}, could not read from ps device")
@@ -64,7 +69,7 @@ class VoltageSweepTest(allInitDefinitions):
                 self.status.append(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 print(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
-            self.currents.append(current_res)
+            self.currents.append((current_res))
             time.sleep(0.5)
         # my_ps.send_cmd("OUT0")
         self.my_ps.send_cmd(f"VSET1:15")
@@ -76,12 +81,14 @@ class VoltageSweepTest(allInitDefinitions):
         print(f'self.currents:{self.currents}')
         print(f'len self.currents:{len(self.currents)}')
         for i in range(len(self.voltages)):
+            # pdb.set_trace()
             print(f'self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}')
-            if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
-                self.powers.append(self.voltages[i] * self.currents[i])
-                self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
+            # if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
+            self.powers.append(self.voltages[i] * self.currents[i])
+            self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
         print(f'voltages are {self.voltages}')
         print(f'currents are {self.currents}')
+        print(f'powers are {self.powers}')
         # pdb.set_trace()
         # self.ws10.append([])
         # self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
@@ -90,8 +97,17 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
+        # pdb.set_trace()
 
-        if self.currents and self.voltages and self.powers:
+        count_passes = 0
+        for i,v in enumerate(self.powers):
+            if self.pw_limits['max_pw'] > v > self.pw_limits['min_pw']:
+                count_passes = count_passes + 1
+            else:
+                self.status.append(f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
+
+        print(f'count_passes:{count_passes}')
+        if count_passes == len(self.powers):
             self.voltageStatus.set("Pass")
             self.voltageSweepLbl.config(bg="pale green")
         else:
@@ -110,7 +126,8 @@ class VoltageSweepTest(allInitDefinitions):
             "test_id": self.id_general,
             "volages": self.voltages,
             "currents": self.currents,
-            "powers": self.powers
+            "powers": self.powers,
+            'details': self.status
         }
 
         im.logger.log(logging.INFO, "saving to DB.")
