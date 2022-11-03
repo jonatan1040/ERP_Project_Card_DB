@@ -501,7 +501,7 @@ class HiSkyTGui:
         from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
             set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on
         set_serial_number(self.unitSnumber.get())
-        # self.start_test.configure(state='disabled')
+        self.start_test.configure(state='disabled')
 
         # selected_tester = []
         # for i, v in enumerate(self.tester_names):
