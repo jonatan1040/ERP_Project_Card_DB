@@ -500,6 +500,7 @@ class p1db(allInitDefinitions):
                     pwrDalist.append(0)
                     self.anokipwr.append(0)
                     print(f'self.rfDet11:{self.rfDet}')
+
                     # while self.result is None:
                     #     self.result = self.get_result_from_sa()
                     # time.sleep(3)

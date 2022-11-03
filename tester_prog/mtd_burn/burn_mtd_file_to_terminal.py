@@ -12,7 +12,7 @@ from mtd_burn.tpc_target_state import Target_state, Target
 def burn_mtd_file(download_file_type, download_sw_file):
     # ToDo Add to configuration!!
     segment_size: int = 1000
-    conf=''
+    conf = ''
     ### Obtain the configuration and init ###
     try:
         conf = Configuration(download_file_type, download_sw_file)
@@ -31,7 +31,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
     while not target.response_to_ping:
         try:
             target.test_ip_connectivity()
-        #            logging.info(f"target {target.ip_addr}: status {target.get_conectivity_status()}")
+            # logging.info(f"target {target.ip_addr}: status {target.get_conectivity_status()}")
         except Exception as e:
             logging.error(f"error ping target {target.ip_addr}: status {e}")
         time.sleep(3)
@@ -40,6 +40,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
 
     ### Connect to the target ###
     while target.target_state != Target_state.CONNECT:
+        print('1')
         try:
             tx_packet = IcdGui_Req(IcdGui_Req_opcode.CONNECT_MSG)
             tx_packet.calculate_checksum()
@@ -62,7 +63,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
     logging.info(f"GUI protocol Connection to {target.ip_addr} OK")
 
     ### Send the File Streaming Request ###
-    downloadFile=''
+    downloadFile = ''
     try:
         downloadFile = DownloadFileOp(conf.download_sw_file, segment_size)
     except OSError as e:
@@ -71,7 +72,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
         exit(-1)
     last_segment_size: int = 0
 
-    num_of_pkt=''
+    num_of_pkt = ''
     try:
         logging.info(f'File {downloadFile.get_filename()} size is {downloadFile.get_file_size()}')
         num_of_pkt = downloadFile.get_file_size() / downloadFile.get_segment_size()
@@ -100,6 +101,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
     tx_packet = IcdGui_Req(IcdGui_Req_opcode.FILE_STREAMING_REQ)
     should_send: bool = True
     while target.target_state != Target_state.FILE_DOWNLOADING:
+        print('2')
         try:
             if (should_send):
                 tx_packet.encode_file_streaming_request_message(int(conf.download_file_type), \
@@ -140,6 +142,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
         segment_ok: bool = False
         should_send = True
         while not segment_ok:
+            print('3')
             try:
                 if (should_send):
                     read_bytes = downloadFile.read_data()
@@ -212,3 +215,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
             logging.error(f"File Transfer finalishing FAIL!! status {e}")
 
     print("Done burnning mtd")
+
+
+if __name__ == '__main__':
+    burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')

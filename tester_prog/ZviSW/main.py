@@ -7,7 +7,7 @@ import json
 
 from icd_mt_uda import IcdMtUda
 from idc_swu_udm import SwuUdmProto
-# from parameters.parameters import APP_NAME
+
 from target_state import Target, Target_state
 from fileop import DownloadFileOp
 from configuration import Configuration
@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration('sw_download.ini')
+        conf = Configuration('D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB\\tester_prog\\SWU\\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)
@@ -69,6 +69,7 @@ if __name__ == '__main__':
     #     time.sleep(5)
 
     while Target_state.NORMAL_CONNECT != target.target_state:
+        print('1')
         try:
             packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -87,6 +88,7 @@ if __name__ == '__main__':
             time.sleep(1)
 
     while Target_state.REBOOT_TO_SWU != target.target_state:
+        print('2')
         try:
             packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -112,6 +114,7 @@ if __name__ == '__main__':
     target.rx_port = 20000
 
     while Target_state.SWU_INIT != target.target_state:
+        print('3')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
@@ -150,11 +153,12 @@ if __name__ == '__main__':
         print(f'Last pkt size {round(frac * downloadFile.read_count)}')
 
     while Target_state.SOFTWARE_DOWNLOADING != target.target_state:
+        print('4')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
-                                                                            conf.app_name)  # downloadFile.filename)
+                                                                            "KU111.ZIP")  # downloadFile.filename)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)
@@ -194,6 +198,7 @@ if __name__ == '__main__':
     downloadFile.close_file()
 
     while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state:
+        print('5')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)
@@ -207,6 +212,7 @@ if __name__ == '__main__':
                 logging.info(f'decoded data: {decoded_data}')
                 if decoded_data[1] == SwuUdmProto.FILE_STREAM_END_RSPNS:
                     target.target_state = Target_state.SOFTWARE_DOWNLOADING_END
+                    print(f'5 target.target_state:{target.target_state}')
         except Exception as e:
             logging.info(f"error udp send target {target.ip_addr}: status {e}")
 
@@ -214,22 +220,26 @@ if __name__ == '__main__':
 
     time.sleep(10)
 
-    while Target_state.REBOOT_TO_SWU != target.target_state:
-        try:
-            time.sleep(2)
-            packed_data = SwuUdmProto.encode_terminal_reboot_request_message(target.message_counter)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
-            logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
-            target.send_udp(packed_data)
-            recive_ok, recieved_data = target.recive_udp_stream()
-            if recive_ok:
-                logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
-                decoded_data = SwuUdmProto.decode_target_date(recieved_data)
-                logging.info(f'decoded data: {decoded_data}')
-                if decoded_data[1] == SwuUdmProto.TERMINAL_REBOOT_RSPNS:
-                    target.target_state = Target_state.REBOOT_TO_SWU
-        except Exception as e:
-            logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    # while Target_state.REBOOT_TO_SWU != target.target_state:
+    #     print('6')
+    #     try:
+    #         time.sleep(2)
+    #         packed_data = SwuUdmProto.encode_terminal_reboot_request_message(target.message_counter)
+    #         logging.info(f'Uses           :{packed_data.__len__()} bytes')
+    #         logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+    #         target.send_udp(packed_data)
+    #         recive_ok, recieved_data = target.recive_udp_stream()
+    #         print(f'packed_data:{packed_data}')
+    #         print(f'recive_ok:{recive_ok}')
+    #         print(f'recieved_data:{recieved_data}')
+    #         if recive_ok:
+    #             logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
+    #             decoded_data = SwuUdmProto.decode_target_date(recieved_data)
+    #             logging.info(f'decoded data: {decoded_data}')
+    #             if decoded_data[1] == SwuUdmProto.TERMINAL_REBOOT_RSPNS:
+    #                 target.target_state = Target_state.REBOOT_TO_SWU
+    #     except Exception as e:
+    #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
 
     time.sleep(120)
 
