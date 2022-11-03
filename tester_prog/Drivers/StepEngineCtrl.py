@@ -11,13 +11,9 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_path
         try:
-            # self.ser = serial.Serial(get_params_path()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
+            self.ser = serial.Serial(get_params_path()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM4', baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
-<<<<<<< HEAD
-            self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
-=======
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_path()['com_ports']['step_engine']
->>>>>>> hisky3.10
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry1")
