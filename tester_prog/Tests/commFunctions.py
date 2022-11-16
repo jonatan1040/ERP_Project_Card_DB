@@ -85,6 +85,56 @@ working_point = []
 eco_results = []
 has_test_failed = False
 id_for_db_doc = 0
+tester_db_name = ''
+
+
+def get_db_collection_names():
+    collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
+                        "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version",  # 3-5
+                        "first_prep_ping_stat", "first_prep_reboot_time", "first_prep_status",  # 6-8
+                        "first_prep_temp", "first_prep_temp_changes", "full_link_DL_toTerminal",  # 9-11
+                        "full_link_UL_toHub", "full_link_general", "general_tester_data",  # 12-14
+                        "imu_gps_status", "p1db_results", "tcxo_cal",  # 15-17
+                        "p1db_pwr_results", "full_link_cross_poll", "tx_calibration",  # 18-20
+                        "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
+                        "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
+                        "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
+                        "mac_addresses", "sw_version_burned"  # 31-32
+                        ]
+    return collection_names
+
+
+class mongo_db:
+    def __init__(self, db_name, col_name):
+        self.MONGO_DB_PASSWORD = "MG841752!"
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        self.myclient = pymongo.MongoClient(self.con_str)
+        self.mydb = self.myclient[db_name]
+        self.col_name = col_name
+        self.col_db = self.mydb[self.col_name]
+
+    def get_col_db(self):
+        return self.col_db
+
+    def switch_to_other_col(self, another_col_name):
+        self.col_name = another_col_name
+        self.col_db = self.mydb[self.col_name]
+        return self.col_db
+
+    def change_to_another_db_and_col(self, another_db_name, another_col_name):
+        self.mydb = self.myclient[another_db_name]
+        self.col_name = another_col_name
+        self.col_db = self.mydb[self.col_name]
+        return self.col_db
+
+
+def set_tester_db_name(tester_name):
+    global tester_db_name
+    tester_db_name = tester_name
+
+
+def get_tester_db_name():
+    return tester_db_name
 
 
 def set_id_for_db_doc(db_id):
@@ -971,19 +1021,19 @@ def read_q():
 
 
 def calculate_p1db(real_line):
-    p1db = [0,0]
+    p1db = [0, 0]
     delta = []
-    previous_real_line_point = [0,0]
+    previous_real_line_point = [0, 0]
     for pout, tpc in real_line[::-1]:
         if tpc >= 1:
             pout_deltas = pout - previous_real_line_point[0]
-            delta.append([pout_deltas,pout,tpc])
+            delta.append([pout_deltas, pout, tpc])
         previous_real_line_point = [pout, tpc]
     print(f'delta:{delta}')
-    for pout_delta, pout1,tpc1 in delta:
+    for pout_delta, pout1, tpc1 in delta:
         if abs(pout_delta) >= 0.4:
-            p1db[0] = real_line[::-1][tpc1-1][0]
-            p1db[1] = real_line[::-1][tpc1-1][1]
+            p1db[0] = real_line[::-1][tpc1 - 1][0]
+            p1db[1] = real_line[::-1][tpc1 - 1][1]
             print(f'pout_delta:{pout_delta},pout1:{pout1},tpc1:{tpc1}')
             break
     print(f'p1db:{p1db}')
@@ -1366,7 +1416,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
-    #reset_hub_card()
+    # reset_hub_card()
     reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
