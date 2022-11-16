@@ -14,6 +14,7 @@ from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_numbe
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 import time
 import pathlib
+from Tests.all_init import allInitDefinitions
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -117,7 +118,7 @@ pp = pprint.PrettyPrinter(indent=1)
 #         return dict_json
 
 
-class MongoEcos:
+class MongoEcos(allInitDefinitions):
     def __init__(self):
         self.col_name = None
         self.collection = None
@@ -151,7 +152,6 @@ class MongoEcos:
                 self.col_name = "hisky_ecos"
                 self.collection = self.mydb[self.col_name]
                 self.collection.insert_one(final_dict)
-
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
@@ -354,6 +354,15 @@ class CreateJabilEcos:
                   f"part number {pn_no_matches} or revision{rev_no_match}")
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                                         f"part number {pn_no_matches} or revision{rev_no_match}")
+
+        # # add test results to general_tester_data
+        # pdb.set_trace()
+        # from Tests.commFunctions import get_id_for_db_doc
+        # myquery = {"_id": get_id_for_db_doc()}
+        # col_name = "general_tester_data" # self.collection_names[14]
+        # mycol = self.mydb[col_name]
+        # newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
+        # mycol.update_one(myquery, newvalues)
 
 
 if __name__ == "__main__":
