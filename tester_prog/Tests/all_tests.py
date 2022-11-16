@@ -16,7 +16,7 @@ import pathlib
 
 class all_tests():
     def __init__(self, gui):
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_path
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_path,get_db_collection_names
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -32,16 +32,19 @@ class all_tests():
         # pdb.set_trace()
         self.golden_unit_compare_precentage = get_params_path()["golden_unit_compare_precentage"]
 
-        MONGO_DB_PASSWORD = "MG841752!"
+        # MONGO_DB_PASSWORD = "MG841752!"
 
-        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-        myclient = pymongo.MongoClient(con_str)
-        self.mydb = myclient.jabil_tester1
-        col_name = "general_tester_data"
-        self.mycol = self.mydb[col_name]
+        # con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        # myclient = pymongo.MongoClient(con_str)
+        # self.mydb = myclient.jabil_tester1
+        # col_name = "general_tester_data"
+        self.collection_names = get_db_collection_names()
+        col_name = self.collection_names[14]
+        self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name,col_name)
         self.tester_params_path = ''
 
         from Tests.commFunctions import set_id_for_db_doc
+
         self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         db_id = self.last_id_in_col.get()
         print(f"db_id:{db_id}")

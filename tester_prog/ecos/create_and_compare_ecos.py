@@ -14,6 +14,7 @@ from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_numbe
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 import time
 import pathlib
+from Tests.all_init import allInitDefinitions
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -117,7 +118,7 @@ pp = pprint.PrettyPrinter(indent=1)
 #         return dict_json
 
 
-class MongoEcos:
+class MongoEcos(allInitDefinitions):
     def __init__(self):
         self.col_name = None
         self.collection = None
@@ -164,7 +165,7 @@ class MongoEcos:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
 
-class CreateJabilEcos:
+class CreateJabilEcos(allInitDefinitions):
     def __init__(self):
         self.db = MongoEcos()  # connect to mongodb
         self.hisky_eco = self.db.get_hisky_eco_from_db()
@@ -174,6 +175,7 @@ class CreateJabilEcos:
         self.for_jabil_log_file = get_params_file()["cells"][0]["general_parameters"]["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
+        self.collection_names = []
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
@@ -354,6 +356,16 @@ class CreateJabilEcos:
                   f"part number {pn_no_matches} or revision{rev_no_match}")
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                                         f"part number {pn_no_matches} or revision{rev_no_match}")
+
+        # add test results to general_tester_data
+        from Tests.commFunctions import get_id_for_db_doc,get_db_collection_names
+        myquery = {"_id": get_id_for_db_doc()}
+        self.collection_names = get_db_collection_names()
+        col_name = self.collection_names[14]  # "general_tester_data"
+        # mycol = self.mydb[col_name]
+        self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name, col_name)
+        newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
+        self.col_db.update_one(myquery, newvalues)
 
 
 if __name__ == "__main__":

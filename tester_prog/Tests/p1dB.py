@@ -275,7 +275,7 @@ class p1db(allInitDefinitions):
         freq_pw_sa = {}
         freq_pw_ad = {}
 
-        # self.bb60c.open_device()
+        self.bb60c.open_device()
         try:
             for freq_i in self.freq_s:
                 # reboot terminal befor start
@@ -381,7 +381,9 @@ class p1db(allInitDefinitions):
                 # if self.prodType == "Ku":
                 self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
                 # pdb.set_trace()
-                ref_lvl = -70.0
+                # self.bb60c.open_device()
+                old_ref_level = ref_lvl = -70.0
+                self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                 for tpc_num in range(self.tpc_table_size - 1, -1, -1):
                     print(f"tpc is {tpc_num}")
                     im.logger.log(logging.INFO, f"tpc is {tpc_num}")
@@ -389,15 +391,16 @@ class p1db(allInitDefinitions):
                     # change_tx_state(2)
                     set_TPC(tpc_num)
                     time.sleep(0.1)
-                    self.bb60c.open_device()
-                    self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
-                    # time.sleep(0.1)
-                    # self.bb60c.device_initialize()
+                    # self.bb60c.open_device()
+                    if old_ref_level != ref_lvl:
+                        self.bb60c.device_configure(3 * 1e9, 200 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                     time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.1)
                     self.result = self.bb60c.peak_search()
                     print(f'p1db self.result:{self.result}')
                     print(f'tpc is :{tpc_num}')
-                    self.bb60c.close_device()
+                    # self.bb60c.close_device()
                     print(f'tpc_num:{tpc_num},sa result:{self.result}')
                     # pdb.set_trace()
                     # if tpc_num == self.tpc_table_size - 1:
@@ -445,7 +448,9 @@ class p1db(allInitDefinitions):
                     # measure Pout:
                     logging.info("Read from sa...")
                     im.logger.log(logging.INFO, "Read from sa...")
-                    ref_lvl = self.result[1] + 10
+                    old_ref_level = ref_lvl
+                    if abs(abs(self.result[1]) - abs(self.result[2])) < 18:
+                        ref_lvl = 18 - abs(abs(self.result[1]) - abs(self.result[2])) + 10
                     print(f'ref_lvl is:{ref_lvl}')
                     # self.mybb60csa.ref_lvl(round(ref_lvl))
                     # self.bb60c.open_device()
@@ -516,6 +521,7 @@ class p1db(allInitDefinitions):
                     if tpc_num == 0:
                         self.p1db_sat.append(self.real_line[-1][0])
                         print(f'self.p1db_sat:{self.p1db_sat}')
+                # self.bb60c.close_device()
                 # self.stop_thread = True
                 # t4.join()
                 # t5.join()
@@ -707,6 +713,7 @@ class p1db(allInitDefinitions):
             # t4.join()
             # t5.join()
 
+            self.bb60c.close_device()
             print(f'self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
             print(f'self.p1db_pwr_results_dict:{self.p1db_pwr_results_dict}')
             print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")

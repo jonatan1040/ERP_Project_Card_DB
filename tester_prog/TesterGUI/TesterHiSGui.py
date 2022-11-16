@@ -19,10 +19,14 @@ import TesterGUI.init_gui as im
 # import pkg_resources.py2_warn
 # import queue
 import json
+from Tests.commFunctions import mongo_db
 
 
-class HiSkyTGui:
+class HiSkyTGui():
     def __init__(self):
+        self.all_params_docs = []
+        self.db_col = mongo_db('testers_config','system_parameters')
+        self.col_db = self.db_col.get_col_db()
         self.tester_selected = []
         self.tester_params = []
         self.var_holder = {}
@@ -30,7 +34,7 @@ class HiSkyTGui:
         # self.win.geometry('500x500')
         self.win.title("Tester hiSky GUI")
         self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta",
-                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2"]
+                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey"]
         self.win.configure(background=self.colors[10])
         self.entryLen = 25
         self.myPrintText = tk.StringVar()
@@ -39,21 +43,38 @@ class HiSkyTGui:
         self.create_widgets()
         self.tester_selected_name = ''
 
+        # from Tests.commFunctions import mongo_db
+        # self.db_col = mongo_db('jabil_tester1','system_parameters')
+        # self.col_db = self.db_col.get_col_db()
+        # self.col_db = self.db_col.switch_to_other_col('general_tester_data')
+        # pdb.set_trace()
+        # for item in self.col_db:
+        #     print(item)
+        # self.MONGO_DB_PASSWORD = "MG841752!"
+        # self.con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        # self.myclient = pymongo.MongoClient(con_str)
+        # self.mydb = self.myclient.jabil_tester1
+        # self.col_name = "system_parameters"
+        # self.col_db = mydb[col_name]
+        # pdb.set_trace()
+
     def get_tester_list_from_db(self):
-        MONGO_DB_PASSWORD = "MG841752!"
-        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-        myclient = pymongo.MongoClient(con_str)
-        mydb = myclient.jabil_tester1
-        col_name = "system_parameters"
-        collection = mydb[col_name]
-        params_file_from_db = collection.find({})
+        # MONGO_DB_PASSWORD = "MG841752!"
+        # con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        # myclient = pymongo.MongoClient(con_str)
+        # mydb = myclient.jabil_tester1
+        # col_name = "system_parameters"
+        # collection = mydb[col_name]
+        from Tests.commFunctions import mongo_db
+        # self.col_db = self.db_col.switch_to_other_col('general_tester_data')
+        self.col_db = self.db_col.change_to_another_db_and_col('testers_config','system_parameters')
+        params_file_from_db = self.col_db.find({})
         # params_file = dict(params_file_from_db)
-        all_params_docs = []
         for item in params_file_from_db:
             print(item['cells'])
-            all_params_docs.append(dict(item))
-            print(f'all_params_docs:{all_params_docs}')
-        for item in all_params_docs:
+            self.all_params_docs.append(dict(item))
+            print(f'self.all_params_docs:{self.all_params_docs}')
+        for item in self.all_params_docs:
             self.tester_params = item['cells'][0]['general_parameters']['tester_params']
             print(f"tester_params:{self.tester_params}")
             for item2 in self.tester_params:
@@ -89,6 +110,15 @@ class HiSkyTGui:
 
     def pCombxChng(self, event):
         print(self.product_type.get())
+
+    def operate_camera(self):
+        # self.all_params_docs
+        # self.all_params_docs[0]['cells'][3]['testers_dbs'][0]
+        # list(self.tester_selected[0].keys())
+        # self.tester_selected[0].keys()
+        # pdb.set_trace()
+        from Drivers.camera.camera import camera
+        camera()
 
     def test_type(self):
         style = ttk.Style()
@@ -142,6 +172,19 @@ class HiSkyTGui:
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
+
+        # ---------------------- camera button ---------------------
+        # pdb.set_trace()
+        cameraImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR, 'tester_prog', 'Drivers', 'camera', 'cameras.png').as_posix())
+        # cameraImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR, 'tester_prog', 'bb_series', 'examples', 'python', '0.png').as_posix())
+        cameraImg1 = cameraImg.subsample(2, 2)
+        self.camera_button = ttk.Button(self.type_frame, text="Take SN Photo",
+                                     image=cameraImg1,
+                                     command=lambda: self.operate_camera())
+                                     # bg='light grey',
+                                     # style='my.TButton')
+        self.camera_button.grid(column=2, row=4, ipady=5, ipadx=5,padx=5, pady=5, sticky=tk.W)
+        self.camera_button.image = cameraImg1
 
     def create_test_chbxs(self):
         # ---------------Create Tests frame -----------------------
@@ -394,6 +437,7 @@ class HiSkyTGui:
             self.hw_version_cmbx.grid_remove()
 
     def set_tester_config(self):
+        from Tests.commFunctions import set_tester_db_name
         self.Choose_all.set(0)
         self.select_all_tests()
         self.tester_selected = []
@@ -410,6 +454,20 @@ class HiSkyTGui:
         # for item in self.tester_params['tester_config']:
         if len(self.tester_selected) == 1:
             print(f'self.tester_selected:{self.tester_selected}')
+            for item in self.tester_selected:
+                for i in item:
+                    print(i)
+                    for k in self.all_params_docs[0]['cells'][3]['testers_dbs'][0]:
+                        if i==k:
+                            print(f'here',self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k])
+                            self.tester_db_name = self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k]
+                            set_tester_db_name(self.tester_db_name)
+                    # pdb.set_trace()
+            # a=self.tester_selected[0].keys()
+            # self.all_params_docs[0]['cells'][3]['testers_dbs'][0]
+            # b=list(a)
+            #
+            # pdb.set_trace()
             for k, v in enumerate(self.tester_selected[0]):
                 self.tester_selected_name = v
             # if self.tester_params['name']==self.tester_selected[0]:
@@ -481,7 +539,7 @@ class HiSkyTGui:
         self.start_test.grid(column=1, row=self.prodtabRowI, ipady=5, ipadx=5,
                              padx=5, pady=5, sticky=tk.W)
         self.start_test.image = tImg1
-        self.start_test.configure(state='disabled')
+        # self.start_test.configure(state='disabled')
 
         # ---------------------- stop the test btn ---------------------
         stopImg = tk.PhotoImage(
@@ -552,42 +610,42 @@ class HiSkyTGui:
         set_base_dir(BASE_DIR)
 
         # # change params in mtd2 file
-        # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        # from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
-        # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        # mtd_to_burn = "2"
-        # extention_type = get_params_path()["paths"]["mtd2_extention"]
-        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        # db3.upload_mtd_file_to_mongo()
-        # db3.download_mtd_file_to_mongo()
-        # kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
-        #           'rf_rx_serial_number': '0',
-        #           'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-        #           'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'ambient': 25.0, 'slope': 0.04, 'RFtemp': 0,
-        #           'digital': 0
-        #     , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
-        # db3.change_mtd2_file(**kwargs)
-        #
-        # # burn mtd2 file to terminal
-        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
-        # file_name = str(file_name).replace('{num}', mtd_to_burn)
-        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
-        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        # try:
-        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-        #     print('mtd2 was changed and burn to terminal')
-        #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        # except:
-        #     print("burn mtd2 failed")
-        #     im.logger.log(logging.ERROR, "burn mtd1 failed")
-        #
-        # print(f"rebooting terminal after mtd2 burn")
-        # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-        # turn_ps_on(0)
-        # turn_ps_on()
-        # time.sleep(18)
-        # from Drivers.test import create_check_sw_hw_pic_regs_class
-        # create_check_sw_hw_pic_regs_class()
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "2"
+        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+                  'rf_rx_serial_number': '0',
+                  'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+                  'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'ambient': 25.0, 'slope': 0.04, 'RFtemp': 0,
+                  'digital': 0
+            , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
+
+        print(f"rebooting terminal after mtd2 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        turn_ps_on(0)
+        turn_ps_on()
+        time.sleep(18)
+        from Drivers.test import create_check_sw_hw_pic_regs_class
+        create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
         # ecos check
@@ -615,6 +673,22 @@ class HiSkyTGui:
                      self.voltage_sweep.get(), hw_version, JabilEcos, self.isjabil.get()  # 42-45
                      ]
 
+        # add test results to general_tester_data
+        from Tests.commFunctions import get_id_for_db_doc,get_db_collection_names
+        myquery = {"_id": get_id_for_db_doc()}
+        # self.col_name = "general_tester_data"
+        self.collection_names = get_db_collection_names()
+        col_name = self.collection_names[14]
+        self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name,col_name)
+        # self.col_db = mydb[col_name]
+        newvalues = {"$set": {'test_choosen': {'firstprep': self.firstprep.get(),'imu':self.imuGps.get(),
+                                               'tcxo':self.TcxoCal.get(),'eirp_tx':self.EirpTx.get(),
+                                               'p1db':self.p1dB.get(),'tx_calibration':self.TxCal.get(),
+                                               'eirp_rx':self.EirpRx.get(),'rx_gain_nf':self.RxGainNF.get(),
+                                               'gps':self.gps_fix.get(),'voltage_sweep':self.voltage_sweep.get(),
+                                               'full_link':self.Full_link.get()}}}
+        self.col_db.update_one(myquery, newvalues)
+
         if len(self.unitSnumber.get()) < 14:
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
@@ -625,7 +699,7 @@ class HiSkyTGui:
                                      daemon=True)
         self.sTT.start()
 
-        # self.start_test.state(["!disabled"])  # Enable the button.
+        # self.start_test.state(["disabled"])  # Enable the button.
 
     def stop_test_click(self, tests_failed=[], tests_passed=[], the_title='Warning message',
                         the_message='Stop button was pressed - stop and close test runs'):
