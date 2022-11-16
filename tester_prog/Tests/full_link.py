@@ -32,9 +32,9 @@ class full_link(allInitDefinitions):
         self.modemSync_count = 0,
         print(f"start full_link")
         self.prodType = product_type
-        self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
-        self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
-        self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
+        self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"][0]
+        self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"][0]
+        # self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
         self.droped_crc_precentage_from_total = get_params_file()["cells"][2]["tests"][8]["full_link"][
             "droped_crc_precentage_from_total"]
         self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
@@ -86,8 +86,8 @@ class full_link(allInitDefinitions):
             self.term_tx = 29000
             self.term_rx = 19000
         elif product_type == "Ku":
-            self.term_tx = 14000
-            self.term_rx = 11000
+            self.term_tx = self.freq_tx
+            self.term_rx = self.freq_rx
         self.hub_tx = 1370
         self.hub_rx = 3100.005
         self.hub_rx_ku_downconverter = 3100
@@ -532,8 +532,8 @@ class full_link(allInitDefinitions):
 
         # print("this is for benny")
         # time.sleep(180)
-        dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
-        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
 
         config_modem_rx()
         config_modem_tx()
@@ -761,8 +761,8 @@ class full_link(allInitDefinitions):
 
     def create_uplink_ku(self):
         print(f"create_uplink_ku")
-        dynamic_antenna(rxtx=0, leftright=1, freq=11000, verShift=0, horShift=0)
-        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
+        dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
         config_modem_rx()
         config_modem_tx()
         turn_fn_calib(0)  # disable fnpll
@@ -790,7 +790,7 @@ class full_link(allInitDefinitions):
             self.myAtt.set_attenuation(float(digital_att))
             # config_modem_tx()
             # config_Hub_modem_rx()
-            # pdb.set_trace()
+            #pdb.set_trace()
             self.rcvDH.send_hub_receive_order()
             time.sleep(0.1)
             self.rcvDH.send_receive_order()
@@ -962,7 +962,7 @@ class full_link(allInitDefinitions):
                     # pdb.set_trace()
                 print('break2')
                 break
-            # pdb.set_trace()
+           # pdb.set_trace()
             # if self.uplink_pass:
             #     print('break3')
             #     break
@@ -1777,7 +1777,7 @@ class full_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['full_link'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)

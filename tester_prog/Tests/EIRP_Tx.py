@@ -336,8 +336,8 @@ class eirp_tx(allInitDefinitions):
             print(f"{type(borst_freq)}")
             print(f"{type(freq_i)}")
             print(f"{type(self.isEirp)}")
-            if freq_i == borst_freq and self.isEirp:
-                self.parameters["cells"][3]["general_results"]["boresight_tx"]["x_azimuth"] = str(borst_x)
+            # if freq_i == borst_freq and self.isEirp:
+            #     self.parameters["cells"][3]["general_results"]["boresight_tx"]["x_azimuth"] = str(borst_x)
 
             pwrList.clear()
             self.my_eng.get_to_home()
@@ -430,8 +430,8 @@ class eirp_tx(allInitDefinitions):
             if self.hw_version == "V2":
                 xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
-            if freq_i == borst_freq and self.isEirp:
-                self.parameters["cells"][3]["general_results"]["boresight_tx"]["y_elevation"] = str(borst_y)
+            # if freq_i == borst_freq and self.isEirp:
+            #     self.parameters["cells"][3]["general_results"]["boresight_tx"]["y_elevation"] = str(borst_y)
 
             self.my_eng.get_to_home()
             self.my_eng.change_engine_type()

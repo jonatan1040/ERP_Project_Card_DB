@@ -46,7 +46,7 @@ class firstPrep(allInitDefinitions):
         self.temp_rais_test = "fail"
 
         self.parameters = get_params_file()
-        self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
+        # self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
         self.ambiant_temp_low = get_params_path()["ambaint_temp"][0]
         self.ambiant_temp_high = get_params_path()["ambaint_temp"][1]
         super().__init__()
