@@ -8,9 +8,9 @@ from Drivers.Terminal.buildBuf import *
 
 class Send_Data:
     def __init__(self, host_ip='192.168.1.35'):
-        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = host_ip or get_params_path()["ips"]["hub_ip"]
+        self.udp_host = host_ip or get_params_file()["ips"]["hub_ip"]
         self.udp_port = 8888  # specified port to connect
         all_strck = icd_strucks()
         all_strck.setRxFreqMsg["rxFreq"] = 1400 * 1000000

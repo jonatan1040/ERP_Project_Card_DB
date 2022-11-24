@@ -8,10 +8,10 @@ import os
 
 class MyLog:
     def __init__(self):
-        from Tests.commFunctions import get_params_path, get_base_dir
+        from Tests.commFunctions import get_params_file, get_base_dir
         import pathlib
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
         try:
             filename = str(filename).replace('{dt}', dt)
             filename = pathlib.Path(filename)

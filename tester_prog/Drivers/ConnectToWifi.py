@@ -8,14 +8,14 @@ from pywifi import const
 
 class Wifi_Connection:
     def __init__(self):
-        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_file
         self.wifi = PyWiFi()
         self.unit_net_name = ''
         self.unit_net_exist = False
         self.hub_net_name = ''
         self.hub_net_exist = False
         self.iface = ''
-        self.parameters = get_params_path()
+        self.parameters = get_params_file()
 
         self.pc_wifi = self.parameters["wifi_devices"]["hub_device_name"] # 'TP-Link Wireless'
         self.usb_device_wifi = self.parameters["wifi_devices"]["terminal_device_name"] # 'Realtek'

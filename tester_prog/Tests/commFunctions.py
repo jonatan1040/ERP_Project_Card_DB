@@ -47,16 +47,16 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])  # get_params_path()["ips"]["hub_ip"]
+    sdmhub = Send_The_Data(get_params_file()["ips"]["hub_ip"])  # get_params_file()["ips"]["hub_ip"]
 
 
 def set_sm():
     global sm
-    sm = Send_Data(get_params_path()["ips"]["hub_ip"])
+    sm = Send_Data(get_params_file()["ips"]["hub_ip"])
 
 
-# sdm = Send_The_Data()  # get_params_path()["ips"]["unit_ip"]
-# sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
+# sdm = Send_The_Data()  # get_params_file()["ips"]["unit_ip"]
+# sdmhub = Send_The_Data(get_params_file()["ips"]["hub_ip"])
 # sm = Send_Data()
 
 def poly_and_enable_status(rcvd):
@@ -86,6 +86,7 @@ eco_results = []
 has_test_failed = False
 id_for_db_doc = 0
 tester_db_name = ''
+db_col1 = ''
 
 
 def get_db_collection_names():
@@ -99,7 +100,7 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned"  # 31-32
+                        "mac_addresses", "sw_version_burned","jabil_system_tester_review"  # 31-32
                         ]
     return collection_names
 
@@ -107,7 +108,7 @@ def get_db_collection_names():
 class mongo_db:
     def __init__(self, db_name, col_name):
         self.MONGO_DB_PASSWORD = "MG841752!"
-        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
@@ -122,10 +123,21 @@ class mongo_db:
         return self.col_db
 
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
+        self.myclient = pymongo.MongoClient(self.con_str)
         self.mydb = self.myclient[another_db_name]
         self.col_name = another_col_name
         self.col_db = self.mydb[self.col_name]
         return self.col_db
+
+
+def set_db_col(db_col):
+    global db_col1
+    db_col1 = db_col
+
+
+def get_db_col():
+    return db_col1
 
 
 def set_tester_db_name(tester_name):
@@ -222,42 +234,46 @@ def get_hw_version():
     return hwVersion
 
 
-def set_params_file():
+def set_params_file(param_file):
     global params_file
-    print("getting system parameters file from DB")
-    im.logger.log(logging.INFO, "getting system parameters file from DB")
-    MONGO_DB_PASSWORD = "MG841752!"
-    con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-    myclient = pymongo.MongoClient(con_str)
-    mydb = myclient.jabil_tester1
-    col_name = "system_parameters"
-    try:
-        collection = mydb[col_name]
-        params_file_from_db = collection.find_one(
-            {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
-             'cells.general_parameters.product_type': productType})
-        params_file = dict(params_file_from_db)
-        return params_file
-    except Exception as e:
-        print(f"Error in mongo connection to collection {col_name} is: (can not file document of terminal "
-              f"params)", e)
+    params_file = param_file
+
+# def set_params_file():
+#     global params_file
+#     print("getting system parameters file from DB")
+#     im.logger.log(logging.INFO, "getting system parameters file from DB")
+#     MONGO_DB_PASSWORD = "MG841752!"
+#     con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+#     myclient = pymongo.MongoClient(con_str)
+#     mydb = myclient.jabil_tester1
+#     col_name = "system_parameters"
+#     try:
+#         collection = mydb[col_name]
+#         params_file_from_db = collection.find_one(
+#             {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
+#              'cells.general_parameters.product_type': productType})
+#         params_file = dict(params_file_from_db)
+#         return params_file
+#     except Exception as e:
+#         print(f"Error in mongo connection to collection {col_name} is: (can not file document of terminal "
+#               f"params)", e)
 
 
 def get_params_file():
     return params_file
 
 
-def set_params_path(tester_name):
-    global params_file
-    global params_file_paths
-    params_file_arr = params_file['cells'][0]['general_parameters']['tester_params']
-    for item in params_file_arr:
-        if item['name'] == tester_name:
-            params_file_paths = dict(item)
-
-
-def get_params_path():
-    return params_file_paths
+# def set_params_path(tester_name):
+#     global params_file
+#     global params_file_paths
+#     params_file_arr = params_file['cells'][0]['general_parameters']['tester_params']
+#     for item in params_file_arr:
+#         if item['name'] == tester_name:
+#             params_file_paths = dict(item)
+#
+#
+# def get_params_file():
+#     return params_file_paths
 
 
 def set_working_point(eirp_working_point):
@@ -289,8 +305,8 @@ class GetParamsFromTerminal:
         set_hw_version(self.terminal_name_arr[2])
         set_static_or_dynamic(self.terminal_name_arr[1])
         # get the params file from db according to global params
-        set_params_file()
-        set_params_path(self.tester_name)
+        # set_params_file()
+        # set_params_path(self.tester_name)
 
 
 def set_base_dir(BASE_DIR):
@@ -359,7 +375,7 @@ def reset_tester_card():
     print(f'reset_tester_card')
 
 
-# def get_params_path():
+# def get_params_file():
 #     global params_file
 #     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
 #     script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
@@ -385,7 +401,7 @@ def checkWifi():
     global times_trying
     # import pdb
     # pdb.set_trace()
-    uut_ip = get_params_path()["ips"]["unit_wifi_ip"]
+    uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
         if a == -1:
@@ -433,7 +449,7 @@ def connectToHubWifi():
     global times_trying
     '''check wifi to the hub'''
 
-    uut_ip = get_params_path()["ips"]["hub_wifi_ip"]
+    uut_ip = get_params_file()["ips"]["hub_wifi_ip"]
     a = CheckPingAllAngles(uut_ip, 3)
     if a == -1:
         myWifi = Wifi_Connection()
@@ -525,7 +541,7 @@ def Hub_Gold_Unit_off():
 def get_unit_path(unitSN):
     from Tests.commFunctions import get_base_dir
     dt = datetime.now().strftime('%d-%m-%Y')
-    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['comm_functions'])
+    filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['comm_functions'])
     # filename.parent.mkdir(exist_ok=True)
     filename = str(filename).replace('{sn}', get_serial_number())
     filename = str(filename).replace('{dt}', dt)
@@ -1379,11 +1395,11 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # if __name__ == "__main__":
 # connectToHubWifi()
 # ping = -100
-# ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+# ping = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
 # print(ping)
 # change_tx_state(2)
 # send_reboot()
-# get_params_path()
+# get_params_file()
 # checkWifi()
 # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 # turn_ps_on(1)   # 1 - on , 0 - off

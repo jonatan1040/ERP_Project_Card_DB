@@ -16,9 +16,9 @@ class Target_state(Enum):
 
 class Target:
 
-    from Tests.commFunctions import get_params_path
+    from Tests.commFunctions import get_params_file
     GUI_TX_RX_PORT_DEFAULT = 8889 # the UDP port that the target is communicates with
-    TARGET_IP_DEFAULT      = '192.168.1.5' # get_params_path()["ips"]["unit_ip"]
+    TARGET_IP_DEFAULT      = '192.168.1.5' # get_params_file()["ips"]["unit_ip"]
 
     response_to_ping: bool = False
 

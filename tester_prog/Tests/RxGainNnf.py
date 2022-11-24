@@ -21,7 +21,8 @@ class rx_gain_nf(allInitDefinitions):
         self.parameters = get_params_file()
 
         self.freq_s = self.parameters["cells"][2]["tests"][7]["rx_gain_nf"]["freq_tested"]
-
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         self.stop_thread = False
         self.calib = 100 # estimated, will be measured
         self.rf_snr = self.bb_snr = self.rx_gain = self.nf = 0
@@ -107,10 +108,10 @@ class rx_gain_nf(allInitDefinitions):
 
         # db
         working_pnt_dict = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
-            "test_id": self.id_general,
             "x": [],
             "y": [],
             "freq_MHz": 1,
@@ -127,10 +128,10 @@ class rx_gain_nf(allInitDefinitions):
         }
 
         working_pnt_results = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             'date': datetime.now(),
-            "_id": self.id_general,
             "start_time": "",
             "working_points": [],
             "end_time": ""
@@ -275,7 +276,7 @@ class rx_gain_nf(allInitDefinitions):
             working_pnt_results["end_time"] = datetime.now()
 
             col_name = self.collection_names[24]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(working_pnt_results)
 
             self.stop_thread = True
@@ -304,10 +305,10 @@ class rx_gain_nf(allInitDefinitions):
 
         # db
         rx_gain_nf_dict = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
-            "test_id": self.id_general,
             "x": [],
             "y": [],
             "freq_MHz": 1,
@@ -324,10 +325,10 @@ class rx_gain_nf(allInitDefinitions):
         }
 
         rx_gain_nf_dict_results = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             'date': datetime.now(),
-            "_id": self.id_general,
             "start_time": "",
             "end_time": ""
         }
@@ -435,7 +436,7 @@ class rx_gain_nf(allInitDefinitions):
 
                 im.logger.log(logging.INFO, "saving to DB")
                 col_name = self.collection_names[25]
-                mycol = self.mydb[col_name]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
                 print(f'rx_gain_nf_dict is {rx_gain_nf_dict}')
                 mycol.insert_one(rx_gain_nf_dict.copy())
 
@@ -467,7 +468,7 @@ class rx_gain_nf(allInitDefinitions):
             rx_gain_nf_dict_results["end_time"] = datetime.now()
 
             col_name = self.collection_names[25]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(rx_gain_nf_dict_results)
 
             self.stop_thread = True

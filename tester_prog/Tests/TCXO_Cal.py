@@ -11,7 +11,7 @@ from Drivers.DigAtt64bit import *
 from Drivers.Spectrum_bb60c import *
 import TesterGUI.init_gui as im
 from Tests.all_init import *
-from Tests.commFunctions import get_params_path
+from Tests.commFunctions import get_params_file
 import json
 import pdb
 
@@ -28,13 +28,14 @@ class tcxo_cal(allInitDefinitions):
         self.hwVersion = hw_version
         self.sa_test_index = 0
         self.status = []
-
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         self.prodType = product_type
 
-        self.parameters = get_params_path()
+        self.parameters = get_params_file()
 
-        self.unit_Freq = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["tx_freq"]
-        self.rx_freq_max_limit = get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
+        self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
+        self.rx_freq_max_limit = self.parameters["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
         # self.mybb60csa = bb60c_scpi()
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
@@ -175,7 +176,7 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(5)
 
             dt = datetime.now().strftime('%d-%m-%Y')
-            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
+            filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
             filename = str(filename).replace('{dt}', dt)
             filename = pathlib.Path(filename)
             filename.parent.mkdir(exist_ok=True, parents=True)
@@ -231,14 +232,14 @@ class tcxo_cal(allInitDefinitions):
             print('stop here')
             # pdb.set_trace()
 
-            ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
+            ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
             if ping_eth != -1:
                 round_ping_eth = round(ping_eth * 1000, 5)
                 print(f"round_ping_eth:{round_ping_eth}")
             else:
                 print('can not ping')
             print(f"sa_results: {sa_results}")
-            if sa_results[1] < get_params_file()["cells"][2]["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
+            if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                 # reset_tester_card()
                 # time.sleep(3)
                 # self.rcvD.send_receive_order()
@@ -287,16 +288,16 @@ class tcxo_cal(allInitDefinitions):
             # change params in mtd2 file
             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             mtd_to_burn = "2"
-            extention_type = get_params_path()["paths"]["mtd2_extention"]
+            extention_type = get_params_file()["paths"]["mtd2_extention"]
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             kwargs = {"dac_val": val2Dac, "rx_freq_offset": rx_freq_offset, "tx_offset_invert": tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
             # burn mtd2 file to terminal
             from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
             file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 self.me.saveMtdFile(file_location)
@@ -342,7 +343,7 @@ class tcxo_cal(allInitDefinitions):
 
             # db
             tcxo_cal_dict = {
-                "location": get_params_path()['location'],
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),
                 "_id": id_general,
@@ -385,13 +386,13 @@ class tcxo_cal(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(tcxo_cal_dict)
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': tcxo_cal_dict}}}
             mycol.update_one(myquery, newvalues)
 

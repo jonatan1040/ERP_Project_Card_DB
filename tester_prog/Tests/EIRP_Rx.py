@@ -20,9 +20,9 @@ class eirp_rx(allInitDefinitions):
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 
-        self.freq_s = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["freq_tested"]
-        self.ang_range_x = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["ang_range_x"]
-        self.ang_range_y = self.parameters["cells"][2]["tests"][6]["eirp_rx"]["ang_range_y"]
+        self.freq_s = self.parameters["tests"][6]["eirp_rx"]["freq_tested"]
+        self.ang_range_x = self.parameters["tests"][6]["eirp_rx"]["ang_range_x"]
+        self.ang_range_y = self.parameters["tests"][6]["eirp_rx"]["ang_range_y"]
         self.stop_thread = False
         self.angle_x = 0
         self.angle_y = 0
@@ -37,6 +37,9 @@ class eirp_rx(allInitDefinitions):
         super().__init__()
         # checkWifi()
         # connectToHubWifi()
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
+
 
     # read i, q
     def rcv_the_packets(self):
@@ -106,10 +109,10 @@ class eirp_rx(allInitDefinitions):
         # db
 
         eirp_rx_results_dict = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             'date': datetime.now(),
-            "test_id": self.id_general,
             "x": [],
             "y": [],
             "freq_MHz": 17000,
@@ -248,7 +251,7 @@ class eirp_rx(allInitDefinitions):
                 # db
                 im.logger.log(logging.INFO, "saving to DB")
                 col_name = self.collection_names[27]
-                mycol = self.mydb[col_name]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
                 mycol.insert_one(eirp_rx_results_dict.copy())
                 eirp_rx_results_dict["x"].clear()
                 eirp_rx_results_dict["y"].clear()
@@ -325,7 +328,7 @@ class eirp_rx(allInitDefinitions):
                 eirp_rx_results_dict["boresight_x_y"] = [borst_x, borst_y]
                 im.logger.log(logging.INFO, "saving to DB")
                 col_name = self.collection_names[26]
-                mycol = self.mydb[col_name]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
                 mycol.insert_one(eirp_rx_results_dict.copy())
                 eirp_rx_results_dict["date"].append(datetime.now())
                 eirp_rx_results_dict["x"].clear()
@@ -353,10 +356,10 @@ class eirp_rx(allInitDefinitions):
 
             # db
             eirp_rx_general_dict = {
-                "location": get_params_path()['location'],
+                "_id": self.id_general,
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),
-                "_id": self.id_general,
                 "start_time": nnow,
                 "uut_freq_MHz": self.freq_s,
                 "end_time": datetime.now(),
@@ -365,7 +368,7 @@ class eirp_rx(allInitDefinitions):
             }
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[23]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(eirp_rx_general_dict)
 
         finally:
