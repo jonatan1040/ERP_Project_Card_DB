@@ -26,7 +26,7 @@ class MongoConn_mtd:
         try:
             self.MONGO_DB_PASSWORD = "MG841752!"
             self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-            self.myclient = pymongo.MongoClient(self.con_str)
+            self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
             self.col_name = self.file_name
             self.mydb = self.myclient[self.col_name]
         except Exception as e:

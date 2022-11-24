@@ -66,7 +66,7 @@ class allInitDefinitions():
     pltC = pltAchart()
     # db
     myclient = pymongo.MongoClient(
-        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
+        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
 
     # try:
         # The ismaster command is cheap and does not require auth.
