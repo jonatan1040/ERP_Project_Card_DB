@@ -12,8 +12,10 @@ class VoltageSweepTest(allInitDefinitions):
         self.id_general = idGeneral
         self.voltageStatus = voltageSweepStatus
         self.voltageSweepLbl = voltageSweepLbl
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         from Tests.commFunctions import get_params_file
-        self.pw_limits = get_params_file()["cells"][2]["tests"][10]["voltage_sweep"]
+        self.pw_limits = get_params_file()["tests"][10]["voltage_sweep"]
         super().__init__()
 
     def close_connection(self):
@@ -39,20 +41,27 @@ class VoltageSweepTest(allInitDefinitions):
         self.my_ps.send_cmd("OUT1")
         # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
+        # pdb.set_trace()
         for v in range(min_voltage, max_voltage + 1):
             try:
                 self.my_ps.send_cmd(f"VSET1:{v}")
                 time.sleep(3.5)
                 self.my_ps.send_cmd("VOUT1?")
+                # pdb.set_trace()
                 ans = self.my_ps.read_data()
                 print(f'ans:{ans}')
                 self.voltages.append(float(ans[:-1]))
                 time.sleep(0.5)
                 self.my_ps.send_cmd("IOUT1?")
+                # pdb.set_trace()
                 ans1 = self.my_ps.read_data()
+                print(f'ans1:{ans1}')
                 self.my_ps.send_cmd("IOUT2?")
+                # pdb.set_trace()
                 ans2 = self.my_ps.read_data()
+                print(f'ans2:{ans2}')
                 current_res = float(ans1[:-1]) + float(ans2[:-1])
+                print(f'current_res:{current_res}')
             except ValueError as valerr:
                 tkinter.messagebox.showwarning(title="Automation power supply",
                                                message=f"Check power supply: {valerr}, could not read from ps device")
@@ -62,7 +71,7 @@ class VoltageSweepTest(allInitDefinitions):
                 self.status.append(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 print(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
-            self.currents.append(current_res)
+            self.currents.append((current_res))
             time.sleep(0.5)
         # my_ps.send_cmd("OUT0")
         self.my_ps.send_cmd(f"VSET1:15")
@@ -74,12 +83,15 @@ class VoltageSweepTest(allInitDefinitions):
         print(f'self.currents:{self.currents}')
         print(f'len self.currents:{len(self.currents)}')
         for i in range(len(self.voltages)):
+            # pdb.set_trace()
             print(f'self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}')
-            if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
-                self.powers.append(self.voltages[i] * self.currents[i])
-                self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
+            # if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
+            self.powers.append(self.voltages[i] * self.currents[i])
+            self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
         print(f'voltages are {self.voltages}')
         print(f'currents are {self.currents}')
+        print(f'powers are {self.powers}')
+        # pdb.set_trace()
         # self.ws10.append([])
         # self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
         # for i in range(len(self.voltages)):
@@ -87,8 +99,17 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.me.set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()
+        # pdb.set_trace()
 
-        if self.currents and self.voltages and self.powers:
+        count_passes = 0
+        for i,v in enumerate(self.powers):
+            if self.pw_limits['max_pw'] > v > self.pw_limits['min_pw']:
+                count_passes = count_passes + 1
+            else:
+                self.status.append(f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
+
+        print(f'count_passes:{count_passes}')
+        if count_passes == len(self.powers):
             self.voltageStatus.set("Pass")
             self.voltageSweepLbl.config(bg="pale green")
         else:
@@ -98,34 +119,34 @@ class VoltageSweepTest(allInitDefinitions):
             set_has_test_failed(True)
 
         # db
-        from Tests.commFunctions import get_params_path, get_serial_number
+        from Tests.commFunctions import get_tester_db_name, get_serial_number
         voltage_sweep_dict = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
             "status": self.voltageStatus.get(),
-            "test_id": self.id_general,
             "volages": self.voltages,
             "currents": self.currents,
-            "powers": self.powers
+            "powers": self.powers,
+            'details': self.status
         }
 
         im.logger.log(logging.INFO, "saving to DB.")
         col_name = self.collection_names[30]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
         mycol.insert_one(voltage_sweep_dict)
 
         # add test results to general_tester_data
         from Tests.commFunctions import get_id_for_db_doc
-        myquery = {"_id": get_id_for_db_doc()}
+        myquery = {"_id": self.id_general}
         col_name = self.collection_names[14]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
         newvalues = {"$set": {'voltage_sweep_test_result': voltage_sweep_dict}}
         mycol.update_one(myquery, newvalues)
 
         print(f'Done Voltage Sweep Test At {datetime.now()}!')
         im.logger.log(logging.INFO, f'Done Voltage Sweep Test At {datetime.now()}!')
-
 
 
 if __name__ == "__main__":

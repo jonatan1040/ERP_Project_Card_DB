@@ -47,16 +47,16 @@ def set_sdm():
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])  # get_params_path()["ips"]["hub_ip"]
+    sdmhub = Send_The_Data(get_params_file()["ips"]["hub_ip"])  # get_params_file()["ips"]["hub_ip"]
 
 
 def set_sm():
     global sm
-    sm = Send_Data(get_params_path()["ips"]["hub_ip"])
+    sm = Send_Data(get_params_file()["ips"]["hub_ip"])
 
 
-# sdm = Send_The_Data()  # get_params_path()["ips"]["unit_ip"]
-# sdmhub = Send_The_Data(get_params_path()["ips"]["hub_ip"])
+# sdm = Send_The_Data()  # get_params_file()["ips"]["unit_ip"]
+# sdmhub = Send_The_Data(get_params_file()["ips"]["hub_ip"])
 # sm = Send_Data()
 
 def poly_and_enable_status(rcvd):
@@ -85,6 +85,68 @@ working_point = []
 eco_results = []
 has_test_failed = False
 id_for_db_doc = 0
+tester_db_name = ''
+db_col1 = ''
+
+
+def get_db_collection_names():
+    collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
+                        "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version",  # 3-5
+                        "first_prep_ping_stat", "first_prep_reboot_time", "first_prep_status",  # 6-8
+                        "first_prep_temp", "first_prep_temp_changes", "full_link_DL_toTerminal",  # 9-11
+                        "full_link_UL_toHub", "full_link_general", "general_tester_data",  # 12-14
+                        "imu_gps_status", "p1db_results", "tcxo_cal",  # 15-17
+                        "p1db_pwr_results", "full_link_cross_poll", "tx_calibration",  # 18-20
+                        "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
+                        "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
+                        "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
+                        "mac_addresses", "sw_version_burned","jabil_system_tester_review"  # 31-32
+                        ]
+    return collection_names
+
+
+class mongo_db:
+    def __init__(self, db_name, col_name):
+        self.MONGO_DB_PASSWORD = "MG841752!"
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
+        self.myclient = pymongo.MongoClient(self.con_str)
+        self.mydb = self.myclient[db_name]
+        self.col_name = col_name
+        self.col_db = self.mydb[self.col_name]
+
+    def get_col_db(self):
+        return self.col_db
+
+    def switch_to_other_col(self, another_col_name):
+        self.col_name = another_col_name
+        self.col_db = self.mydb[self.col_name]
+        return self.col_db
+
+    def change_to_another_db_and_col(self, another_db_name, another_col_name):
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
+        self.myclient = pymongo.MongoClient(self.con_str)
+        self.mydb = self.myclient[another_db_name]
+        self.col_name = another_col_name
+        self.col_db = self.mydb[self.col_name]
+        return self.col_db
+
+
+def set_db_col(db_col):
+    global db_col1
+    db_col1 = db_col
+
+
+def get_db_col():
+    return db_col1
+
+
+def set_tester_db_name(tester_name):
+    global tester_db_name
+    tester_db_name = tester_name
+
+
+def get_tester_db_name():
+    return tester_db_name
 
 
 def set_id_for_db_doc(db_id):
@@ -172,42 +234,46 @@ def get_hw_version():
     return hwVersion
 
 
-def set_params_file():
+def set_params_file(param_file):
     global params_file
-    print("getting system parameters file from DB")
-    im.logger.log(logging.INFO, "getting system parameters file from DB")
-    MONGO_DB_PASSWORD = "MG841752!"
-    con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-    myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
-    mydb = myclient.jabil_tester1
-    col_name = "system_parameters"
-    try:
-        collection = mydb[col_name]
-        params_file_from_db = collection.find_one(
-            {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
-             'cells.general_parameters.product_type': productType})
-        params_file = dict(params_file_from_db)
-        return params_file
-    except Exception as e:
-        print(f"Error in mongo connection to collection {col_name} is: (can not file document of terminal "
-              f"params)", e)
+    params_file = param_file
+
+# def set_params_file():
+#     global params_file
+#     print("getting system parameters file from DB")
+#     im.logger.log(logging.INFO, "getting system parameters file from DB")
+#     MONGO_DB_PASSWORD = "MG841752!"
+#     con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+#     myclient = pymongo.MongoClient(con_str)
+#     mydb = myclient.jabil_tester1
+#     col_name = "system_parameters"
+#     try:
+#         collection = mydb[col_name]
+#         params_file_from_db = collection.find_one(
+#             {'cells.general_parameters.stORdy': stOrDy, 'cells.general_parameters.hardware_version': hwVersion,
+#              'cells.general_parameters.product_type': productType})
+#         params_file = dict(params_file_from_db)
+#         return params_file
+#     except Exception as e:
+#         print(f"Error in mongo connection to collection {col_name} is: (can not file document of terminal "
+#               f"params)", e)
 
 
 def get_params_file():
     return params_file
 
 
-def set_params_path(tester_name):
-    global params_file
-    global params_file_paths
-    params_file_arr = params_file['cells'][0]['general_parameters']['tester_params']
-    for item in params_file_arr:
-        if item['name'] == tester_name:
-            params_file_paths = dict(item)
-
-
-def get_params_path():
-    return params_file_paths
+# def set_params_path(tester_name):
+#     global params_file
+#     global params_file_paths
+#     params_file_arr = params_file['cells'][0]['general_parameters']['tester_params']
+#     for item in params_file_arr:
+#         if item['name'] == tester_name:
+#             params_file_paths = dict(item)
+#
+#
+# def get_params_file():
+#     return params_file_paths
 
 
 def set_working_point(eirp_working_point):
@@ -239,8 +305,8 @@ class GetParamsFromTerminal:
         set_hw_version(self.terminal_name_arr[2])
         set_static_or_dynamic(self.terminal_name_arr[1])
         # get the params file from db according to global params
-        set_params_file()
-        set_params_path(self.tester_name)
+        # set_params_file()
+        # set_params_path(self.tester_name)
 
 
 def set_base_dir(BASE_DIR):
@@ -309,7 +375,7 @@ def reset_tester_card():
     print(f'reset_tester_card')
 
 
-# def get_params_path():
+# def get_params_file():
 #     global params_file
 #     script_path = os.path.abspath(__file__)  # i.e. /path/to/dir/foobar.py
 #     script_dir = os.path.split(script_path)[0]  # i.e. /path/to/dir/
@@ -335,7 +401,7 @@ def checkWifi():
     global times_trying
     # import pdb
     # pdb.set_trace()
-    uut_ip = get_params_path()["ips"]["unit_wifi_ip"]
+    uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
         if a == -1:
@@ -383,7 +449,7 @@ def connectToHubWifi():
     global times_trying
     '''check wifi to the hub'''
 
-    uut_ip = get_params_path()["ips"]["hub_wifi_ip"]
+    uut_ip = get_params_file()["ips"]["hub_wifi_ip"]
     a = CheckPingAllAngles(uut_ip, 3)
     if a == -1:
         myWifi = Wifi_Connection()
@@ -475,7 +541,7 @@ def Hub_Gold_Unit_off():
 def get_unit_path(unitSN):
     from Tests.commFunctions import get_base_dir
     dt = datetime.now().strftime('%d-%m-%Y')
-    filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['comm_functions'])
+    filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['comm_functions'])
     # filename.parent.mkdir(exist_ok=True)
     filename = str(filename).replace('{sn}', get_serial_number())
     filename = str(filename).replace('{dt}', dt)
@@ -971,19 +1037,19 @@ def read_q():
 
 
 def calculate_p1db(real_line):
-    p1db = [0,0]
+    p1db = [0, 0]
     delta = []
-    previous_real_line_point = [0,0]
+    previous_real_line_point = [0, 0]
     for pout, tpc in real_line[::-1]:
         if tpc >= 1:
             pout_deltas = pout - previous_real_line_point[0]
-            delta.append([pout_deltas,pout,tpc])
+            delta.append([pout_deltas, pout, tpc])
         previous_real_line_point = [pout, tpc]
     print(f'delta:{delta}')
-    for pout_delta, pout1,tpc1 in delta:
+    for pout_delta, pout1, tpc1 in delta:
         if abs(pout_delta) >= 0.4:
-            p1db[0] = real_line[::-1][tpc1-1][0]
-            p1db[1] = real_line[::-1][tpc1-1][1]
+            p1db[0] = real_line[::-1][tpc1 - 1][0]
+            p1db[1] = real_line[::-1][tpc1 - 1][1]
             print(f'pout_delta:{pout_delta},pout1:{pout1},tpc1:{tpc1}')
             break
     print(f'p1db:{p1db}')
@@ -1148,25 +1214,25 @@ def turn_search_mode(stat=1):
     time.sleep(0.8)
 
 
-def find_tpc(freq=29000):
-    # with open(f'{params_file_paths}') as pf:
-    parameters = params_file
-
-    # dictionary of freq and calib:
-    if p1db_tpc_result_for_tx_cal != []:
-        tpc_results = p1db_tpc_result_for_tx_cal
-    else:
-        tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
-    tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
-
-    if freq / 1000 in tpc_freqs_checked:
-        for freqc in tpc_freqs_checked:
-            if freq / 1000 == freqc:
-                return tpc_results[tpc_freqs_checked.index(freqc)]
-    else:
-        print(f"freq {freq} couldn't find tpc result.")
-        im.logger.log(logging.INFO, f"freq {freq} couldn't find tpc result.")
-        return tpc_results[-1]  # must return something
+# def find_tpc(freq=29000):
+#     # with open(f'{params_file_paths}') as pf:
+#     parameters = params_file
+#
+#     # dictionary of freq and calib:
+#     if p1db_tpc_result_for_tx_cal != []:
+#         tpc_results = p1db_tpc_result_for_tx_cal
+#     else:
+#         tpc_results = parameters["cells"][3]["general_results"]["p1db"]["tpc_result"]
+#     tpc_freqs_checked = parameters["cells"][3]["general_results"]["p1db"]["freq_GHz"]
+#
+#     if freq / 1000 in tpc_freqs_checked:
+#         for freqc in tpc_freqs_checked:
+#             if freq / 1000 == freqc:
+#                 return tpc_results[tpc_freqs_checked.index(freqc)]
+#     else:
+#         print(f"freq {freq} couldn't find tpc result.")
+#         im.logger.log(logging.INFO, f"freq {freq} couldn't find tpc result.")
+#         return tpc_results[-1]  # must return something
 
 
 def dynamic_antenna(rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
@@ -1329,11 +1395,11 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # if __name__ == "__main__":
 # connectToHubWifi()
 # ping = -100
-# ping = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+# ping = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
 # print(ping)
 # change_tx_state(2)
 # send_reboot()
-# get_params_path()
+# get_params_file()
 # checkWifi()
 # set_tpc_to_MB([0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0])
 # turn_ps_on(1)   # 1 - on , 0 - off
@@ -1366,7 +1432,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
-    #reset_hub_card()
+    # reset_hub_card()
     reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)

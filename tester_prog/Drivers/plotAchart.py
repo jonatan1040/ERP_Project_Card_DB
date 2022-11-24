@@ -30,12 +30,12 @@ class pltAchart():
         self.serNo = serN
 
     def saveTheChart(self, pltName):
-        from Tests.commFunctions import get_params_path, get_base_dir,get_serial_number
+        from Tests.commFunctions import get_params_file, get_base_dir,get_serial_number
         self.setSerialno(get_serial_number())
 
         # if main unit directory doesn't exist
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
         filename = str(filename).replace('{sn}', self.serNo)
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)

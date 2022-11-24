@@ -24,11 +24,11 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    from Tests.commFunctions import get_params_path
-    parameters = get_params_path()
+    from Tests.commFunctions import get_params_file
+    parameters = get_params_file()
 
     sdm = Send_The_Data()
-    # sdm_hub = Send_The_Data(get_params_path()['ips']['hub_ip'])
+    # sdm_hub = Send_The_Data(get_params_file()['ips']['hub_ip'])
     sm_hub = Send_Data()
 
     # ---------------------------
@@ -65,8 +65,13 @@ class allInitDefinitions():
     # plot
     pltC = pltAchart()
     # db
+<<<<<<< HEAD
     myclient = pymongo.MongoClient(
         f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
+=======
+    # myclient = pymongo.MongoClient(
+    #     f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
+>>>>>>> master_copy27.10withhisky3.10
 
     # try:
         # The ismaster command is cheap and does not require auth.
@@ -77,21 +82,21 @@ class allInitDefinitions():
     #     tk.messagebox.showwarning(title="DB Error", message="MongoDB - Server not available. check LAN and start again.")
     #     exit(-1)
 
-    mydb = myclient["jabil_tester1"]
+    # mydb = myclient["jabil_tester1"]
 
     # any change in this collection must come in the end
-    collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data", # 0-2
-                        "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version", # 3-5
-                        "first_prep_ping_stat", "first_prep_reboot_time", "first_prep_status",  # 6-8
-                        "first_prep_temp", "first_prep_temp_changes", "full_link_DL_toTerminal",    # 9-11
-                        "full_link_UL_toHub", "full_link_general", "general_tester_data",   # 12-14
-                        "imu_gps_status", "p1db_results", "tcxo_cal",   # 15-17
-                        "p1db_pwr_results", "full_link_cross_poll", "tx_calibration",   # 18-20
-                        "gps_fix_status", "eirp_tx_general", "eirp_rx_general", # 21-23
-                        "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",    # 24-26
-                        "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses","sw_version_burned"  # 31-32
-                        ]
+    # collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data", # 0-2
+    #                     "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version", # 3-5
+    #                     "first_prep_ping_stat", "first_prep_reboot_time", "first_prep_status",  # 6-8
+    #                     "first_prep_temp", "first_prep_temp_changes", "full_link_DL_toTerminal",    # 9-11
+    #                     "full_link_UL_toHub", "full_link_general", "general_tester_data",   # 12-14
+    #                     "imu_gps_status", "p1db_results", "tcxo_cal",   # 15-17
+    #                     "p1db_pwr_results", "full_link_cross_poll", "tx_calibration",   # 18-20
+    #                     "gps_fix_status", "eirp_tx_general", "eirp_rx_general", # 21-23
+    #                     "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",    # 24-26
+    #                     "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
+    #                     "mac_addresses","sw_version_burned"  # 31-32
+    #                     ]
 
     def __init__(self):
         pass

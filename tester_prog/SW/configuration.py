@@ -1,7 +1,7 @@
 # import logging
 import pathlib
 from configparser import ConfigParser
-from Tests.commFunctions import get_params_path, get_base_dir
+from Tests.commFunctions import get_params_file, get_base_dir
 
 
 class Configuration:
@@ -10,7 +10,7 @@ class Configuration:
         self.config = ConfigParser()
         # self.config.read(config_file)
         try:
-            self.target_ip_addr = get_params_path()["ips"]["unit_ip"]
+            self.target_ip_addr = get_params_file()["ips"]["unit_ip"]
             # self.target_ip_addr = self.config.get('general_params','target_ip_addr')
         except Exception as e:
             raise Exception(f'Cant find target_ip_addr in DB')
@@ -22,7 +22,7 @@ class Configuration:
             # raise Exception(f'Cant find logging_level in {config_file}')
 
         try:
-            self.download_sw_file = pathlib.Path(get_base_dir(),get_params_path()['paths']['swu_download']+'.zip').as_posix()
+            self.download_sw_file = pathlib.Path(get_base_dir(),get_params_file()['paths']['swu_download']+'.zip').as_posix()
             print(f"this is self.download_sw_file:{self.download_sw_file}")
             # self.download_sw_file = self.config.get('release_params','sw_app_file')
         except Exception as e:

@@ -32,6 +32,7 @@ class full_link(allInitDefinitions):
         self.modemSync_count = 0,
         print(f"start full_link")
         self.prodType = product_type
+<<<<<<< HEAD
         self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"][0]
         self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"][0]
         # self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
@@ -45,6 +46,18 @@ class full_link(allInitDefinitions):
         self.hub_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["hub_att_lower_limit"]
         self.digital_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_upper_limit"]
         self.digital_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_lower_limit"]
+=======
+        self.freq_tx = get_params_file()["tests"][8]["full_link"]["freq_tx_tested"][0]
+        self.freq_rx = get_params_file()["tests"][8]["full_link"]["freq_rx_tested"][0]
+        # self.EbNo2Test = get_params_file()["tests"][8]["full_link"]["EbNo_tested"][0]
+        self.droped_crc_precentage_from_total = get_params_file()["tests"][8]["full_link"]["droped_crc_precentage_from_total"]
+        self.downlink_rx_freq_offset_limit = get_params_file()["tests"][8]["full_link"]["downlink_rx_freq_offset_limit"]
+        self.uplink_rx_freq_offset_limit = get_params_file()["tests"][8]["full_link"]["uplink_rx_freq_offset_limit"]
+        self.hub_att_upper_limit = get_params_file()["tests"][8]["full_link"]["hub_att_upper_limit"]
+        self.hub_att_lower_limit = get_params_file()["tests"][8]["full_link"]["hub_att_lower_limit"]
+        self.digital_att_upper_limit = get_params_file()["tests"][8]["full_link"]["digital_att_upper_limit"]
+        self.digital_att_lower_limit = get_params_file()["tests"][8]["full_link"]["digital_att_lower_limit"]
+>>>>>>> master_copy27.10withhisky3.10
         # self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
         self.digital_att_calculated = 0
         self.uplink_pass = False
@@ -54,6 +67,7 @@ class full_link(allInitDefinitions):
         self.stop_terminal_thread = False
         self.stop_hub_thread = False
         self.start_ebno_avg = False
+        self.start_packet_info = False
         self.get_uplink_snr = False
         self.sample_uplink_snr = False
         self.uplink_snr = 100
@@ -62,9 +76,12 @@ class full_link(allInitDefinitions):
         self.hwVersion = hw_version
         self.downlink_snr = 100
         self.downlink_averaged_ebno = 0
-
-
+        self.uplink_status = []
+        self.downlink_status = []
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         # self.uplink_snr_sampls = []
+        self.hub_att_calculated = 0
         self.terminal_is_synced = 0
         self.numOfTry = 0
         self.ebnoTarget = 0
@@ -94,10 +111,10 @@ class full_link(allInitDefinitions):
 
         # -------------------------db dictionaries-------------------------------------
         # self.full_link_DL_toTerminal_static = {
-        #     "location": get_params_path()['location'],
+        #     "_id": self.id_general,
+        #     "location": get_tester_db_name(),
         #     "SN": get_serial_number(),
         #     "date": datetime.now(),
-        #     "test_id": self.id_general,
         #     "target_EbNo": [],
         #     "EbNo": [],
         #     "Freq_Offset": [],
@@ -112,10 +129,10 @@ class full_link(allInitDefinitions):
         # }
         #
         # self.full_link_UL_toHub_static = {
-        #     "location": get_params_path()['location'],
+        #     "_id": self.id_general,
+        #     "location": get_tester_db_name(),
         #     "SN": get_serial_number(),
         #     "date": datetime.now(),
-        #     "test_id": self.id_general,
         #     "target_EbNo": [],
         #     "EbNo": [],
         #     "Freq_Offset": [],
@@ -130,11 +147,11 @@ class full_link(allInitDefinitions):
         # }
 
         self.full_link_DL_toTerminal_dynamic = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
             "status": "null",
-            "test_id": self.id_general,
             # "target_EbNo": [],
             "EbNo": [],
             "avg_EbNo": [],
@@ -144,7 +161,8 @@ class full_link(allInitDefinitions):
             "crc": [],
             "droped": [],
             "HW_att": [],
-            "HW_att_calculated":[]
+            "HW_att_calculated":[],
+            'details': []
             # "dig_Att": [],
             # "dig_Temp": [],
             # "Rf_Temp": [],
@@ -153,11 +171,11 @@ class full_link(allInitDefinitions):
         }
 
         self.full_link_UL_toHub_dynamic = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
             "status": "null",
-            "test_id": self.id_general,
             # "target_EbNo": [],
             "EbNo": [],
             "avg_EbNo": [],
@@ -169,6 +187,7 @@ class full_link(allInitDefinitions):
             # "HW_att": [],
             "dig_Att": [],
             "dig_att_calculated": [],
+            'details': []
             # "dig_Temp": [],
             # "Rf_Temp": [],
             # "Rf_anoki_tx": [],
@@ -176,11 +195,10 @@ class full_link(allInitDefinitions):
         }
 
         # self.cross_poll_test_dict = {
-        #     "location": get_params_path()['location'],
+        #     "_id": self.id_general,
+        #     "location": get_tester_db_name(),
         #     "SN": get_serial_number(),
         #     'date': datetime.now(),
-        #     "test_id": self.id_general,
-        #     "_id": self.id_general,
         #     "Start_date": "16/03/2022 22:00:00 PM",
         #     "freq_left_pol_GHz": [],
         #     "results_left_pol_dbm": [],
@@ -218,20 +236,20 @@ class full_link(allInitDefinitions):
         # # connectToHubWifi()
         # time.sleep(3)
 
-        pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+        pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
         while pingToUUT == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
-            pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+            pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
             time.sleep(0.5)
 
         print(f"pingToUUT - {pingToUUT}")
         im.logger.log(logging.DEBUG, f"pingToUUT - {pingToUUT}")
         logging.info(f"pingToUUT - {pingToUUT}")
 
-        pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+        pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
         while pingToHUB == -1:
             tkinter.messagebox.showwarning(title="Aotumation", message="check HUB connection and press ENTER...")
-            pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+            pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
             time.sleep(0.5)
 
         print(f"pingToHUB - {pingToHUB}")
@@ -434,10 +452,10 @@ class full_link(allInitDefinitions):
     #
     #         time.sleep(0.1)
     #         # read status of link in RX:
-    #         pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+    #         pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
     #         while pingToUUT == -1:
     #             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-    #             pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+    #             pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
     #             self.config_uut_ka()
     #
     #         print(f"pingToUUT - {pingToUUT}")
@@ -485,10 +503,10 @@ class full_link(allInitDefinitions):
     #         # connectToHubWifi()
     #         time.sleep(1)
     #         dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
-    #         pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+    #         pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
     #         while pingToHUB == -1:
     #             # connectToHubWifi()
-    #             pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+    #             pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
     #             self.config_hub()
     #
     #         print(f"pingToHUB - {pingToHUB}")
@@ -662,7 +680,7 @@ class full_link(allInitDefinitions):
                           f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
                     im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
                                                 f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno} , hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-                    self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
+                    # self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
                     self.downlink_pass = True
                     # pdb.set_trace()
                 print('break')
@@ -670,7 +688,6 @@ class full_link(allInitDefinitions):
             # if self.downlink_pass:
             #     print('break2')
             #     break
-
         # pdb.set_trace()
 
         # elif self.rcvDH.all_strck.modemParamMsg['modemSync'] == 0 or not -1 < self.rcvDH.all_strck.modemParamMsg['modemSnr'] < 1 and self.times<3:
@@ -714,10 +731,10 @@ class full_link(allInitDefinitions):
         #
         #     # time.sleep(0.1)
         #     # read status of link in RX:
-        #     # pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+        #     # pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
         #     # while pingToUUT == -1:
         #     #     tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-        #     #     pingToUUT = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)
+        #     #     pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
         #
         #     # print(f"pingToUUT - {pingToUUT}")
         #     # im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
@@ -934,8 +951,10 @@ class full_link(allInitDefinitions):
                 print(f'self.uplink_snr21:{self.uplink_snr}')
                 print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']self.uplink_snr21:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
                 self.start_ebno_avg = True
+                self.start_packet_info = True
                 self.uplink_averaged_ebno = self.rcv_the_packets_hub(20)
                 print(f'self.uplink_averaged_ebno2: {self.uplink_averaged_ebno}')
+                self.start_packet_info = False
                 self.start_ebno_avg = False
                 # if self.uplink_averaged_ebno == 0:
                 #     print('tell jonatan about the issue he needs to see it live')
@@ -958,7 +977,7 @@ class full_link(allInitDefinitions):
                           f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
                                                 f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                    self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
+                    # self.status.append(f"UPLINK ESTABLISHED SUCCESSFULLY")
                     self.uplink_pass = True
                     # pdb.set_trace()
                 print('break2')
@@ -994,10 +1013,10 @@ class full_link(allInitDefinitions):
     #     config_Hub_modem_tx()
     #     config_Hub_modem_rx()
     #
-    #     # pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+    #     # pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
     #     # while pingToHUB == -1:
     #     #     # connectToHubWifi()
-    #     #     pingToHUB = CheckPingAllAngles(get_params_path()["ips"]["hub_ip"], 5)
+    #     #     pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
     #     #
     #     # print(f"pingToHUB - {pingToHUB}")
     #     # im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
@@ -1264,10 +1283,10 @@ class full_link(allInitDefinitions):
             start = time.time()
             averaging_ebno_arr = []
             for [data, addr] in self.rcvDH.start_receiving():
-                # print(
-                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
-                # print(
-                #     f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
+                print(
+                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
+                print(
+                    f"rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 # print(f"rcv_the_packets_hub data {data} addr {addr}")
                 self.rcvDH.updateFeildsFromInputMsg()
                 # self.update_temp_terminal()
@@ -1278,7 +1297,8 @@ class full_link(allInitDefinitions):
                     # print(f'rcv_the_packets_hub self.uplink_snr:{self.uplink_snr}')
                     # print(
                     #     f'rcv_the_packets_hub self.rcvDH.all_strck.modemParamMsg["modemSnr"]:{self.rcvDH.all_strck.modemParamMsg["modemSnr"]}')
-                self.update_link_params_H()
+                if self.start_packet_info:
+                    self.update_link_params_H()
                 # if self.sample_uplink_snr:
                 #     print('her0.5')
                 #     if len(self.uplink_snr_sampls) < 50:
@@ -1711,10 +1731,10 @@ class full_link(allInitDefinitions):
         self.mytestercard.turn_off_amp_to_sa()
 
         # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        # from Tests.commFunctions import get_params_path,get_serial_number,base_dir,turn_ps_on
+        # from Tests.commFunctions import get_params_file,get_serial_number,base_dir,turn_ps_on
         # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         # mtd_to_burn = "2"
-        # extention_type = get_params_path()["paths"]["mtd2_extention"]
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
         # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
@@ -1723,10 +1743,10 @@ class full_link(allInitDefinitions):
 
         # burn mtd2 file to terminal
         mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
@@ -1778,7 +1798,11 @@ class full_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
+<<<<<<< HEAD
         filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
+=======
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
+>>>>>>> master_copy27.10withhisky3.10
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -1823,7 +1847,8 @@ class full_link(allInitDefinitions):
                   f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
             im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                                         f"modemSync is: {self.terminal_sync_data['modemSync']} , EBNO is: {self.terminal_sync_data['modemSnr']} , att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
-
+            self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                          f"modemSync is: {self.terminal_sync_data['modemSync']} , modemSnr  is: {self.terminal_sync_data['modemSnr']}, Ebno is: {self.downlink_snr},avg Ebno is: {self.downlink_averaged_ebno},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.terminal_sync_data['rx_freq_offset']}, self.terminal_sync_data['totPacksT']: {self.terminal_sync_data['totPacksT']}, self.terminal_sync_data['crcT']: {self.terminal_sync_data['crcT']}, self.terminal_sync_data['dropedT']: {self.terminal_sync_data['dropedT']}")
             # print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
             #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
             # im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
@@ -1869,7 +1894,7 @@ class full_link(allInitDefinitions):
             #     im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_static to DB...")
             #
             #     col_name = self.collection_names[11]
-            #     mycol = self.mydb[col_name]
+            #     mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             #     mycol.insert_one(self.full_link_DL_toTerminal_static.copy())
 
             # else:
@@ -1895,6 +1920,7 @@ class full_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.terminal_sync_data['dropedT']))
             self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
             self.full_link_DL_toTerminal_dynamic["HW_att_calculated"].append(self.hub_att_calculated)
+            self.full_link_DL_toTerminal_dynamic["details"].append(self.downlink_status)
             # self.full_link_DL_toTerminal_dynamic["dig_Att"].append(self.cur_digatt)
             # self.full_link_DL_toTerminal_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_DL_toTerminal_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
@@ -1945,6 +1971,9 @@ class full_link(allInitDefinitions):
                       f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
                                             f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+
+                self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                          f"modemSync is: {self.rcvDH.all_strck.modemParamMsg['modemSync']},modemSnr  is: {self.rcvDH.all_strck.modemParamMsg['modemSnr']}, Ebno is: {self.uplink_snr},avg Ebno is: {self.uplink_averaged_ebno}, freq offset is: {self.rcvDH.all_strck.modemParamMsg['modemEstFreq']}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digit_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 # print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                 #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 # im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
@@ -1992,7 +2021,7 @@ class full_link(allInitDefinitions):
             #                 #     im.logger.log(logging.INFO, "saving full_link_UL_toHub_static to DB...")
             #                 #
             #                 #     col_name = self.collection_names[12]
-            #                 #     mycol = self.mydb[col_name]
+            #                 #     mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             #                 #     mycol.insert_one(self.full_link_UL_toHub_static.copy())
             #
             #                 # else:
@@ -2020,6 +2049,7 @@ class full_link(allInitDefinitions):
             # self.full_link_UL_toHub_dynamic["HW_att"].append(self.cur_att)
             self.full_link_UL_toHub_dynamic["dig_Att"].append(self.digit_att)
             self.full_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
+            self.full_link_UL_toHub_dynamic["details"].append(self.uplink_status)
             # self.full_link_UL_toHub_dynamic["dig_Temp"].append(self.dig_temp)
             # self.full_link_UL_toHub_dynamic["Rf_Temp"].append(self.RfTemp_Adr8)
             # self.full_link_UL_toHub_dynamic["Rf_anoki_tx"].append(self.anoki_temp_tx)
@@ -2049,8 +2079,8 @@ class full_link(allInitDefinitions):
         #             end_time = datetime.now()
         #             # db
         #             full_link_general = {
-        #                 "location": get_params_path()['location'],
         #                 "_id": self.id_general,
+        #                 "location": get_tester_db_name(),
         #                 "Start_date": init_time,
         #                 "End_date": end_time,
         #                 # "green_led": greenLedStat,  # should be "yes"
@@ -2060,7 +2090,7 @@ class full_link(allInitDefinitions):
         #             im.logger.log(logging.INFO, "saving full_link_general to DB...")
         #
         #             col_name = self.collection_names[13]
-        #             mycol = self.mydb[col_name]
+        #             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
         #             mycol.insert_one(full_link_general)
         #
         finally:
@@ -2080,7 +2110,7 @@ class full_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic["status"] = self.full_linkStatus.get()
 
             col_name = self.collection_names[11]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # print(f"self.full_link_DL_toTerminal_dynamic.copy(): {self.full_link_DL_toTerminal_dynamic.copy()}")
             mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
 
@@ -2088,13 +2118,13 @@ class full_link(allInitDefinitions):
             self.full_link_UL_toHub_dynamic["status"] = self.full_linkStatus.get()
 
             col_name = self.collection_names[12]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.full_link_UL_toHub_dynamic.copy())
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             newvalues = {"$set": {'fulllink_test_result': {'downlink_results':self.full_link_DL_toTerminal_dynamic,'uplink results':self.full_link_UL_toHub_dynamic}}}
             mycol.update_one(myquery, newvalues)
 
@@ -2132,10 +2162,10 @@ class full_link(allInitDefinitions):
             # # pdb.set_trace()
             # # plt.plot(att, snr)
             # # plt.show()
-            # # from Tests.commFunctions import get_params_path, get_base_dir, get_serial_number
+            # # from Tests.commFunctions import get_params_file, get_base_dir, get_serial_number
             # # if main unit directory doesn't exist
             # dt = datetime.now().strftime('%d-%m-%Y')
-            # filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['plotAchart'])
+            # filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
             # filename = str(filename).replace('{sn}', get_serial_number())
             # filename = str(filename).replace('{dt}', dt)
             # filename = pathlib.Path(filename)
@@ -2155,15 +2185,15 @@ class full_link(allInitDefinitions):
             #     # change params in mtd0 file
             #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             #     mtd_to_burn = "0"
-            #     extention_type = get_params_path()["paths"]["mtd0_extention"]
+            #     extention_type = get_params_file()["paths"]["mtd0_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"macaddr": terminal_new_mac}
             #     db3.change_mtd0_file(**kwargs)
             #
             #     # burn mtd0 file to terminal
-            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             #     print('mtd0 was changed and burn to terminal')
@@ -2171,15 +2201,15 @@ class full_link(allInitDefinitions):
             #
             #     # change params in mtd1 file
             #     mtd_to_burn = "1"
-            #     extention_type = get_params_path()["paths"]["mtd1_extention"]
+            #     extention_type = get_params_file()["paths"]["mtd1_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"mac_address": terminal_new_mac}
             #     db3.change_mtd1_file(**kwargs)
             #
             #     # burn mtd1 file to terminal
-            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             #     print('mtd1 was changed and burn to terminal')
@@ -2188,15 +2218,15 @@ class full_link(allInitDefinitions):
             #     # change params in mtd2 file
             #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             #     mtd_to_burn = "2"
-            #     extention_type = get_params_path()["paths"]["mtd2_extention"]
+            #     extention_type = get_params_file()["paths"]["mtd2_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"mac_address": terminal_new_mac}
             #     db3.change_mtd2_file(**kwargs)
             #
             #     # burn mtd2 file to terminal
-            #     file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             #
@@ -2386,7 +2416,7 @@ class full_link(allInitDefinitions):
 #         }
 #         im.logger.log(logging.INFO, "saving cross_poll_test_dict to DB...")
 #         col_name = self.collection_names[19]
-#         mycol = self.mydb[col_name]
+#         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
 #         mycol.insert_one(self.cross_poll_test_dict)
 #
 #         im.logger.log(logging.INFO, f"end_time at {end_time}")
@@ -2405,7 +2435,7 @@ class full_link(allInitDefinitions):
 #         print("terminal part: ")
 #         #checkWifi()
 #         self.stop_terminal_thread = False
-#         print(f"ping - {CheckPingAllAngles(get_params_path()['ips']['unit_ip'], 5)}")
+#         print(f"ping - {CheckPingAllAngles(get_params_file()['ips']['unit_ip'], 5)}")
 #         time.sleep(1)
 #         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
 #         t1.start()
@@ -2421,7 +2451,7 @@ class full_link(allInitDefinitions):
 #         print("hub part: ")
 #         #connectToHubWifi()
 #         self.stop_hub_thread = False
-#         print(f"ping - {CheckPingAllAngles(get_params_path()['ips']['hub_ip'], 5)}")
+#         print(f"ping - {CheckPingAllAngles(get_params_file()['ips']['hub_ip'], 5)}")
 #         time.sleep(1)
 #         t3 = threading.Thread(target=self.rcv_the_packets_hub)
 #         t3.start()

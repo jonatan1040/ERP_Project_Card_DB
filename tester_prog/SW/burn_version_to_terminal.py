@@ -7,9 +7,9 @@ import TesterGUI.init_gui as im
 
 class MongoConn:
     def __init__(self):
-        from Tests.commFunctions import get_params_path, get_base_dir
+        from Tests.commFunctions import get_params_file, get_base_dir
         self.base_dir = get_base_dir()
-        self.tester_params = get_params_path()
+        self.tester_params = get_params_file()
         self.file_name = self.tester_params["paths"]["swu_download"].split('\\')[-1]
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_upload"])
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_download"])

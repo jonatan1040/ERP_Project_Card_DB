@@ -16,39 +16,47 @@ import pathlib
 
 class all_tests():
     def __init__(self, gui):
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_path
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
         self.gui = gui
         self.unitSnum = unitSerialnum
         self.stOrDy = get_st_or_dy_int()
-        self.last_id_in_col = tk.IntVar()
+        # self.last_id_in_col = tk.IntVar()
+        self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
         print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
         # pdb.set_trace()
-        self.golden_unit_compare_precentage = get_params_path()["golden_unit_compare_precentage"]
+        self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
 
-        MONGO_DB_PASSWORD = "MG841752!"
+        # MONGO_DB_PASSWORD = "MG841752!"
 
-        con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-        myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
-        self.mydb = myclient.jabil_tester1
-        col_name = "general_tester_data"
-        self.mycol = self.mydb[col_name]
-        self.tester_params_path = ''
+        # con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+        # myclient = pymongo.MongoClient(con_str)
+        # self.mydb = myclient.jabil_tester1
+        # col_name = "general_tester_data"
+        # from Tests.commFunctions import set_id_for_db_doc,get_tester_db_name
+        # self.collection_names = get_db_collection_names()
+        # col_name = self.db_col.change_to_another_db_and_col(get_tester_db_name(),self.collection_names)
+        # self.col_db = col_name.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        # self.tester_params_path = ''
+        #
+        #
+        # self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
+        # db_id = self.last_id_in_col.get()
+        # print(f"db_id:{db_id}")
+        # set_id_for_db_doc(db_id)
 
-        from Tests.commFunctions import set_id_for_db_doc
-        self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
-        db_id = self.last_id_in_col.get()
-        print(f"db_id:{db_id}")
-        set_id_for_db_doc(db_id)
-
-        col_name1 = "jabil_system_tester_review"
-        self.mycol1 = self.mydb[col_name1]
+        from Tests.commFunctions import get_db_col,get_tester_db_name
+        self.db_col=get_db_col()
+        self.collection_names = get_db_collection_names()
+        # col_name = self.collection_names[33]
+        # col_name1 = "jabil_system_tester_review"
+        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
 
     # ==============================
     #       General
@@ -181,8 +189,8 @@ class all_tests():
         # print(self.mycol)
         # x = self.mycol.find_one()
         # print(x)
-        from Tests.commFunctions import get_params_path, get_serial_number, get_ecos_results, get_static_or_dynamic, \
-            get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, get_params_path, get_id_for_db_doc
+        from Tests.commFunctions import get_serial_number, get_ecos_results, get_static_or_dynamic, \
+            get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, get_id_for_db_doc
         # self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         print(f'self.last_id_in_col.get()2:{self.last_id_in_col.get()}')
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
@@ -198,13 +206,13 @@ class all_tests():
         print(f"get_product_type:{get_product_type()}")
         print(f"get_hw_version:{get_hw_version()}")
         print(f"get_params_file:{get_params_file()}")
-        print(f"get_params_path:{get_params_path()}")
-
+        print(f"get_params_file:{get_params_file()}")
+        from Tests.commFunctions import get_tester_db_name
         general_data_diction = {
             "_id": self.last_id_in_col.get(),
             "SN": get_serial_number(),
-            "Tester_name": get_params_path()['name'],
-            "Location": get_params_path()['location'],
+            "Tester_name": get_params_file()['name'],
+            "Location": get_tester_db_name(),
             "Antenna_type": get_static_or_dynamic(),
             "Product_type": get_product_type(),
             "Test_Date_start": f'{datetime.now()}',
@@ -230,11 +238,11 @@ class all_tests():
                   mail_content=None):
         import smtplib
         from email.mime.text import MIMEText
-        from Tests.commFunctions import get_serial_number
-        if message_subject is None:
-            message_subject = f'Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.'
-        if mail_content is None:
-            mail_content = f"""Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to this message via e - mail.This address is automated, unattended, and cannot help with questions or requests. """
+        # from Tests.commFunctions import get_serial_number
+        # if message_subject is None:
+        #     message_subject = f'Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.'
+        # if mail_content is None:
+        #     mail_content = f"""Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to this message via e - mail.This address is automated, unattended, and cannot help with questions or requests. """
         message = MIMEText(mail_content)
         message['From'] = sender_address
         message['To'] = ", ".join(receiver_address)
@@ -359,7 +367,7 @@ class all_tests():
                 "tests_status": {},
             }
 
-            self.mycol1.insert_one(jabil_system_tester_review)
+            self.mycol.insert_one(jabil_system_tester_review)
 
         except pymongo.errors.ServerSelectionTimeoutError:
             print("SSL handshake failed, check internet connection !")
@@ -392,9 +400,9 @@ class all_tests():
 
         # change params in mtd2 file
         # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        # from Tests.commFunctions import get_serial_number, get_params_path
+        # from Tests.commFunctions import get_serial_number, get_params_file
         # mtd_to_burn = "2"
-        # extention_type = get_params_path()["paths"]["mtd2_extention"]
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
         # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
@@ -403,10 +411,10 @@ class all_tests():
 
         # creating mtd2 file
         # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        # from Tests.commFunctions import get_serial_number, get_params_path, base_dir, send_reboot, turn_ps_on
+        # from Tests.commFunctions import get_serial_number, get_params_file, base_dir, send_reboot, turn_ps_on
         # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         # mtd_to_burn = "2"
-        # extention_type = get_params_path()["paths"]["mtd2_extention"]
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
         # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
@@ -414,9 +422,9 @@ class all_tests():
         # db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
-        # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         # file_name = str(file_name).replace('{num}', mtd_to_burn)
-        # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
         # print(f"rebooting terminal after mtd2 burn")
@@ -502,116 +510,116 @@ class all_tests():
             self.tests_failed.append("firstprep")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfirst_prep"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif firstprepStatus.get().lower() == "pass":
             self.tests_passed.append("firstprep")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfirst_prep"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if imuGpsStatus.get().lower() == "fail":
             self.tests_failed.append("imu")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mimu"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif imuGpsStatus.get().lower() == "pass":
             self.tests_passed.append("imu")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mimu"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtcxo_calibation"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif TcxoCalStatus.get().lower() == "pass":
             self.tests_passed.append("TcxoCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtcxo_calibation"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if EirpTxtatus.get().lower() == "fail":
             self.tests_failed.append("EirpTx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif EirpTxtatus.get().lower() == "pass":
             self.tests_passed.append("EirpTx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if p1dBStatus.get().lower() == "fail":
             self.tests_failed.append("p1dB")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mp1db"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif p1dBStatus.get().lower() == "pass":
             self.tests_passed.append("p1dB")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mp1db"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if TxCalStatus.get().lower() == "fail":
             self.tests_failed.append("TxCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtx_calibraion"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif TxCalStatus.get().lower() == "pass":
             self.tests_passed.append("TxCal")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mtx_calibraion"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if EirpRxStatus.get().lower() == "fail":
             self.tests_failed.append("EirpRx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_rx"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif EirpRxStatus.get().lower() == "pass":
             self.tests_passed.append("EirpRx")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Meirp_rx"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if RxGainNFStatus.get().lower() == "fail":
             self.tests_failed.append("RxGainNF")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif RxGainNFStatus.get().lower() == "pass":
             self.tests_passed.append("RxGainNF")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if voltageSweepStatus.get().lower() == "fail":
             self.tests_failed.append("voltage_sweep")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mgps"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif voltageSweepStatus.get().lower() == "pass":
             self.tests_passed.append("voltage_sweep")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mgps"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mvoltage_swep"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mvoltage_swep"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         if full_linkStatus.get().lower() == "fail":
             self.tests_failed.append("full_link")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfull_link"] = "qF"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         elif full_linkStatus.get().lower() == "pass":
             self.tests_passed.append("full_link")
             if jabil_eco_status != '':
                 newvalues["tests_status"]["Mfull_link"] = "qP"
-                # self.mycol1.update_one(myquery, newvalues)
+                # self.mycol.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
         # pdb.set_trace()
         newvalues = {"$set": newvalues}
-        self.mycol1.update_one(myquery, newvalues)
+        self.mycol.update_one(myquery, newvalues)
         # pdb.set_trace()
 
         if len(self.tests_failed) > 0:
@@ -624,7 +632,7 @@ class all_tests():
             generalResLbl.config(bg="pale green")
 
             # SAVING MAC ADDRESS TO DB AND TERMINAL
-            from Tests.commFunctions import get_serial_number, get_params_path
+            from Tests.commFunctions import get_serial_number, get_params_file
             from Drivers.mac_add_assign import mac_management
             mac_obj = mac_management()
             mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
@@ -635,26 +643,25 @@ class all_tests():
             print(f"len(self.tests_passed):{len(self.tests_passed)}")
             print(
                 f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, full_link, gps_fix_test, voltage_sweep}")
-            if mac_serial_exist == '' and len(self.tests_passed) == get_params_path()[
-                'tests_passed_count_for_giving_mac']:  # and isjabil == 1:
+            if mac_serial_exist == '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
                 # pdb.set_trace()
 
                 # change params in mtd0 file
                 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_path, base_dir, turn_ps_on
+                from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 mtd_to_burn = "0"
-                extention_type = get_params_path()["paths"]["mtd0_extention"]
+                extention_type = get_params_file()["paths"]["mtd0_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
                 kwargs = {"macaddr": mac_address}
                 db3.change_mtd0_file(**kwargs)
 
                 # burn mtd0 file to terminal
-                file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
@@ -668,18 +675,18 @@ class all_tests():
 
                 # change params in mtd2 file
                 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_path, base_dir, turn_ps_on
+                from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 mtd_to_burn = "2"
-                extention_type = get_params_path()["paths"]["mtd2_extention"]
+                extention_type = get_params_file()["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
                 kwargs = {"mac_address": mac_address}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
-                file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
@@ -713,17 +720,17 @@ class all_tests():
         if jabil_eco_status != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
             newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
-            self.mycol1.update_one(myquery, newvalues)
+            self.mycol.update_one(myquery, newvalues)
             newvalues = {"$set": {"MSW": f"d{self.sw_terminal_version}"}}
-            self.mycol1.update_one(myquery, newvalues)
+            self.mycol.update_one(myquery, newvalues)
             jabil_eco_status_doc = jabil_eco_status.get_hisky_eco_from_db_2()
             for doc in jabil_eco_status_doc:
                 jabil_eco_status_doc = doc
             print(f"jabil_eco_status_doc:{jabil_eco_status_doc}")
             newvalues = {"$set": {"MHW": f"q{'P' if jabil_eco_status_doc['Status'].lower() == 'pass' else 'F'}"}}
-            self.mycol1.update_one(myquery, newvalues)
+            self.mycol.update_one(myquery, newvalues)
             newvalues = {"$set": {"T": f"T{'P' if passFailGen.get().lower() == 'pass' else 'F'}"}}
-            self.mycol1.update_one(myquery, newvalues)
+            self.mycol.update_one(myquery, newvalues)
 
             # adding ecos pass/fail
             from Tests.commFunctions import get_ecos_results
@@ -732,7 +739,7 @@ class all_tests():
             for item in ecos_results:
                 eco_results = eco_results | item
             newvalues = {"$set": {'ecos_results': eco_results}}
-            self.mycol1.update_one(myquery, newvalues)
+            self.mycol.update_one(myquery, newvalues)
 
             # create and save jabil log file
             from Tests.commFunctions import get_serial_number, get_base_dir
@@ -800,15 +807,15 @@ class all_tests():
         time.sleep(18)
 
         # GOLDEN UNIT CHECK
-        # golden_unit_comaper_result = []
-        # from Tests.commFunctions import get_serial_number
-        #
-        # # collection_names[0]
+        golden_unit_comaper_result = []
+        from Tests.commFunctions import get_serial_number
+
+        # collection_names[0]
         # ambient_temp_specified_id_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number(),'_id': 233})
         # ambient_temp_last_doc = self.get_docs_from_db(col_name='first_prep_ambient_temp', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
         # objects_keys_list = ['average_ambient_temp']
         # golden_unit_comaper_result.append(self.compare_docs(specific_doc=ambient_temp_specified_id_doc, last_doc=ambient_temp_last_doc, objects_keys_list=objects_keys_list))
-        #
+
         # # collection_names[32]
         # sw_version_specified_id_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number(),'_id': 365})
         # sw_version_last_doc = self.get_docs_from_db(col_name='sw_version_burned', filter={'SN': get_serial_number()}, sort=list({'_id': -1}.items()), limit=1)
@@ -878,18 +885,22 @@ class all_tests():
         #     print(f'x1 is: {x1}')
         # pdb.set_trace()
         #
-        # from Tests.commFunctions import get_serial_number, get_params_path
-        # if get_serial_number() in get_params_path()['golden_units']:  # and isjabil == 1:
-        #     if self.general_result.lower() == 'pass':
-        #         self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-        #                        receiver_address=['Jonatanm@hiskysat.com', 'jonatan1040@gmail.com'],
-        #                        message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
-        #                        mail_content=f"""Terminal SN-{get_serial_number()} {self.general_result} the
-        #                        maintenance test. failed tests are:\n {self.tests_failed}.\n Please do not reply to
-        #                        this message via e - mail.This address is automated, unattended, and cannot help with
-        #                        questions or requests. """)
-        #     elif self.general_result.lower() == 'fail':
-        #         self.send_mail()
+        from Tests.commFunctions import get_serial_number, get_params_file
+        if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
+            if self.general_result.lower() == 'pass':
+                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+                               mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n"
+                                            f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                            f"unattended, and cannot help with questions or requests.")
+            elif self.general_result.lower() == 'fail':
+                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
+                               mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
+                                            f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
+                                            f"unattended, and cannot help with questions or requests.")
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")

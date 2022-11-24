@@ -92,10 +92,11 @@ def substring_after(s, delim):
 
 class TestCard:
     def __init__(self):
-        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_file
         try:
-            #self.ser = serial.Serial(get_params_path()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_path()['com_ports']['hub_test_card']
-            self.ser = serial.Serial('COM7', 9600, timeout=1)
+            self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
+            # self.ser = serial.Serial('COM5', 9600, timeout=1)
+            # self.ser = serial.Serial('CO7', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:

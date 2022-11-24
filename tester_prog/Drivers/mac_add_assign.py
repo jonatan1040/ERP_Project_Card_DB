@@ -10,11 +10,14 @@ from Tests.commFunctions import get_serial_number
 
 class mac_management(all_init.allInitDefinitions):
     def __init__(self):
+        from Tests.commFunctions import get_db_collection_names,get_db_col
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
         # self.wb = load_workbook(filename=self.filename)
         # self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''
-        self.col_name_mac = self.mydb[self.collection_names[31]]
+        self.col_name_mac = self.db_col.change_to_another_db_and_col('testers_config',self.collection_names[31])
 
     def get_sheet_names(self):
         print(self.wb.sheetnames)

@@ -15,10 +15,10 @@ from Tests.commFunctions import get_serial_number
 class MongoConn_mtd:
     def __init__(self, mtd_num, extention_type):
         self.my_mac = mac_management()
-        from Tests.commFunctions import get_params_path, get_base_dir
+        from Tests.commFunctions import get_params_file, get_base_dir
         self.extention_type = extention_type
         self.base_dir = get_base_dir()
-        self.tester_params = get_params_path()
+        self.tester_params = get_params_file()
         self.file_name = self.tester_params["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', mtd_num)
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_upload"])

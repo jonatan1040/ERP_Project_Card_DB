@@ -12,7 +12,7 @@ from Drivers.Terminal.SendDataMsg import *
 
 class ReceiveData:
     def __init__(self):
-        from Tests.commFunctions import get_params_path
+        from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_BROADCAST))
         self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)  # SO_BROADCAST  SO_REUSEADDR
@@ -26,8 +26,9 @@ class ReceiveData:
         self.bind_all()
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
-        self.parameters = get_params_path()
-        self.udp_host = get_params_path()["ips"]["unit_ip"]  # Host IP
+        self.parameters = get_params_file()
+        # self.udp_host = get_params_file()["ips"]["unit_ip"]  # Host IP
+        self.udp_host = '192.168.1.5'  # Host IP
         self.udp_port = 8889  # specified port to connect
         self.connected = True
 
@@ -52,7 +53,7 @@ class ReceiveData:
     #     self.bind_all()
     #     self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
     #     self.Buf = self.myDatB.build_data_buffer()
-    #     self.parameters = get_params_path()
+    #     self.parameters = get_params_file()
     #     self.udp_host = '192.168.1.5'  # Host IP
     #     self.udp_port = 8889  # specified port to connect
     #     self.connected = True
@@ -103,8 +104,8 @@ class ReceiveData:
 
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
         from Tests.commFunctions import BufBuilder, checkWifi
-        from Tests.commFunctions import get_params_path
-        self.udp_hub_host = get_params_path()["ips"]["hub_ip"]  # Host IP
+        from Tests.commFunctions import get_params_file
+        self.udp_hub_host = get_params_file()["ips"]["hub_ip"]  # Host IP
         self.udp_hub_port = 8888  # specified port to connect
         self.myhubDatB = BufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
@@ -545,13 +546,13 @@ class for_main:
     #     # all wanted structs will be available by demand.
     #     #------------------------------------------------
     #     import pathlib
-    #     from Tests.commFunctions import get_base_dir, get_params_path
+    #     from Tests.commFunctions import get_base_dir, get_params_file
     #     my_date = datetime.now().date()
     #     t = time.localtime()
     #     current_time = time.strftime("%H_%M_%S", t)
     #     log = logging.getLogger('start_receiving')
     #     dt = datetime.now().strftime('%d-%m-%Y')
-    #     filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['init_main'])
+    #     filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['init_main'])
     #     filename = str(filename).replace('{dt}', dt)
     #     filename = pathlib.Path(filename)
     #     filename.parent.mkdir(exist_ok=True, parents=True)
