@@ -644,7 +644,7 @@ class full_link(allInitDefinitions):
                 print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 self.start_ebno_avg = False
                 # pdb.set_trace()
-                self.hub_att_calculated = self.hub_att + self.downlink_averaged_ebno
+                self.hub_att_calculated = self.hub_att + self.downlink_averaged_ebno+5.5
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
 
                 if abs(self.terminal_sync_data['rx_freq_offset']) < self.downlink_rx_freq_offset_limit and \
@@ -940,7 +940,7 @@ class full_link(allInitDefinitions):
                 #     print('tell jonatan about the issue he needs to see it live')
                 #     pdb.set_trace()
                 # pdb.set_trace()
-                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno
+                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno -17
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
                 # if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:

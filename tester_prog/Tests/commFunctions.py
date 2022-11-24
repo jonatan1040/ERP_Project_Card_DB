@@ -1098,15 +1098,15 @@ def find_calib(freq):
     elif 13 <= short_freq < 13.7:
         return calib_unit_to_sa["13.5GHz"]
     elif 13.7 <= short_freq < 13.9:
-        return calib_unit_to_sa["13.7GHz"]
+        return calib_unit_to_sa["13.7GHz"]-4
     elif 13.9 <= short_freq < 14:
         return calib_unit_to_sa["13.9GHz"]
     elif 14 <= short_freq < 14.2:
-        return calib_unit_to_sa["14GHz"]
+        return calib_unit_to_sa["14GHz"]-5
     elif 14.2 <= short_freq < 14.5:
         return calib_unit_to_sa["14.2GHz"]
     elif 14.5 <= short_freq < 16:
-        return calib_unit_to_sa["14.5GHz"]
+        return calib_unit_to_sa["14.5GHz"]-6
     else:
         print(f"freq {freq} couldn't find cal , should be in MHz.")
         im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
