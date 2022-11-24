@@ -12,8 +12,10 @@ class VoltageSweepTest(allInitDefinitions):
         self.id_general = idGeneral
         self.voltageStatus = voltageSweepStatus
         self.voltageSweepLbl = voltageSweepLbl
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         from Tests.commFunctions import get_params_file
-        self.pw_limits = get_params_file()["cells"][2]["tests"][10]["voltage_sweep"]
+        self.pw_limits = get_params_file()["tests"][10]["voltage_sweep"]
         super().__init__()
 
     def close_connection(self):
@@ -117,13 +119,13 @@ class VoltageSweepTest(allInitDefinitions):
             set_has_test_failed(True)
 
         # db
-        from Tests.commFunctions import get_params_path, get_serial_number
+        from Tests.commFunctions import get_tester_db_name, get_serial_number
         voltage_sweep_dict = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
             "status": self.voltageStatus.get(),
-            "test_id": self.id_general,
             "volages": self.voltages,
             "currents": self.currents,
             "powers": self.powers,
@@ -132,20 +134,19 @@ class VoltageSweepTest(allInitDefinitions):
 
         im.logger.log(logging.INFO, "saving to DB.")
         col_name = self.collection_names[30]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
         mycol.insert_one(voltage_sweep_dict)
 
         # add test results to general_tester_data
         from Tests.commFunctions import get_id_for_db_doc
-        myquery = {"_id": get_id_for_db_doc()}
+        myquery = {"_id": self.id_general}
         col_name = self.collection_names[14]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
         newvalues = {"$set": {'voltage_sweep_test_result': voltage_sweep_dict}}
         mycol.update_one(myquery, newvalues)
 
         print(f'Done Voltage Sweep Test At {datetime.now()}!')
         im.logger.log(logging.INFO, f'Done Voltage Sweep Test At {datetime.now()}!')
-
 
 
 if __name__ == "__main__":

@@ -24,11 +24,11 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    from Tests.commFunctions import get_params_path
-    parameters = get_params_path()
+    from Tests.commFunctions import get_params_file
+    parameters = get_params_file()
 
     sdm = Send_The_Data()
-    # sdm_hub = Send_The_Data(get_params_path()['ips']['hub_ip'])
+    # sdm_hub = Send_The_Data(get_params_file()['ips']['hub_ip'])
     sm_hub = Send_Data()
 
     # ---------------------------

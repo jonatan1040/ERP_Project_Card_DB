@@ -18,17 +18,16 @@ class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
         self.prodType = product_type
         self.parameters = get_params_file()
-        self.freq_s = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
-        # self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
-        self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
-        self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
-        self.peak_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["peak_delta"]
-        self.bw_angle_max = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_max"]
-        self.bw_angle_min = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_min"]
-        self.side_lobes_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["side_lobes_delta"]
-        self.vershift_limit_from_zero = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
-        self.vershift_limit_zero_to_minus_ten = self.parameters["cells"][2]["tests"][3]["eirp_tx"][
-            "vershift_limit_zero_to_minus_ten"]
+        self.freq_s = self.parameters["tests"][3]["eirp_tx"]["freq_tested"]
+        # self.ang_range = self.parameters["tests"][3]["eirp_tx"]["ang_range"]
+        self.ang_range_x = self.parameters["tests"][3]["eirp_tx"]["ang_range_x"]
+        self.ang_range_y = self.parameters["tests"][3]["eirp_tx"]["ang_range_y"]
+        self.peak_delta = self.parameters["tests"][3]["eirp_tx"]["peak_delta"]
+        self.bw_angle_max = self.parameters["tests"][3]["eirp_tx"]["bw_angle_max"]
+        self.bw_angle_min = self.parameters["tests"][3]["eirp_tx"]["bw_angle_min"]
+        self.side_lobes_delta = self.parameters["tests"][3]["eirp_tx"]["side_lobes_delta"]
+        self.vershift_limit_from_zero = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
+        self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -40,8 +39,10 @@ class eirp_tx(allInitDefinitions):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.got_first_working_point = True
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
 
-        self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        self.tpc_num = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -51,10 +52,10 @@ class eirp_tx(allInitDefinitions):
         self.hw_version = hwVer  # "V1" or "V2"
         # db
         self.eirp_dict_dynamic_shift = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
-            "test_id": self.id_general,
             "versift_tested": "0",
             "result_zero": [],
             "freq": 1,
@@ -199,7 +200,8 @@ class eirp_tx(allInitDefinitions):
         # db
         # if pltType == "main":
         #     self.eirp_tx_dict_main = {
-        #         "location": get_params_path()['location'],
+        #         "_id": self.id_general,
+        #         "location": get_tester_db_name(),
         #         "SN": get_serial_number(),
         #         "date": datetime.now(),
         #         "test_id": self.id_general,
@@ -455,13 +457,13 @@ class eirp_tx(allInitDefinitions):
             #     self.eirp_tx_dict_main["boresight_x_y"] = [borst_x, borst_y]
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[28]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_tx_dict_main)
             # else:  # dynamin pointing
             #     self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[29]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
 
@@ -653,12 +655,12 @@ class eirp_tx(allInitDefinitions):
 
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[28]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_tx_dict_main)
             # pdb.set_trace()
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
@@ -699,7 +701,7 @@ class eirp_tx(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             # pdb.set_trace()
 
@@ -737,10 +739,10 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
-                "location": get_params_path()['location'],
+                "_id": self.id_general,
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 "date": datetime.now(),
-                "_id": self.id_general,
                 "start_time": start_time,
                 "uut_freq_MHz": self.freq_s,
                 "tpc_val": self.tpc_num,
@@ -756,14 +758,14 @@ class eirp_tx(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[22]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(eirp_tx_general_dict)
             # pdb.set_trace()
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
                                                           'vershift0': self.eirp_dict_dynamic_without_shift,
                                                           'vershift-10': self.eirp_dict_dynamic_shift}}}

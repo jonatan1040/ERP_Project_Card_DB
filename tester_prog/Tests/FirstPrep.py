@@ -44,11 +44,12 @@ class firstPrep(allInitDefinitions):
         # temp status variables
         self.cur_negative_test = "fail"
         self.temp_rais_test = "fail"
-
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         self.parameters = get_params_file()
         # self.time_to_test = self.parameters["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
-        self.ambiant_temp_low = get_params_path()["ambaint_temp"][0]
-        self.ambiant_temp_high = get_params_path()["ambaint_temp"][1]
+        self.ambiant_temp_low = get_params_file()["ambaint_temp"][0]
+        self.ambiant_temp_high = get_params_file()["ambaint_temp"][1]
         super().__init__()
 
     def rcv_the_packets(self):
@@ -237,10 +238,9 @@ class firstPrep(allInitDefinitions):
         pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
 
-
     # def sendReboot(self):
     #
-    #     unit_ip = get_params_path()["ips"]["unit_ip"]
+    #     unit_ip = get_params_file()["ips"]["unit_ip"]
     #
     #     A = ViMach(usernameProxy='tester', passwordProxy='root')
     #     A.Reset_VM()
@@ -479,7 +479,7 @@ class firstPrep(allInitDefinitions):
         create_check_sw_hw_pic_regs_class()
 
         # ping to terminal eth
-        ping_eth = CheckPingAllAngles(get_params_path()["ips"]["unit_ip"], 5)  # returns -1 if no ping
+        ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingEthStatus"])
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
@@ -493,7 +493,7 @@ class firstPrep(allInitDefinitions):
         # changing mtd0 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
         mtd_to_burn = "0"
-        extention_type = get_params_path()["paths"]["mtd0_extention"]
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
@@ -501,9 +501,9 @@ class firstPrep(allInitDefinitions):
         db.change_mtd0_file(**kwargs)
 
         # burn mtd0 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
@@ -517,7 +517,7 @@ class firstPrep(allInitDefinitions):
 
         # changing mtd1 file
         mtd_to_burn = "1"
-        extention_type = get_params_path()["paths"]["mtd1_extention"]
+        extention_type = get_params_file()["paths"]["mtd1_extention"]
         db1 = MongoConn_mtd(mtd_to_burn, extention_type)
         db1.upload_mtd_file_to_mongo()
         db1.download_mtd_file_to_mongo()
@@ -527,9 +527,9 @@ class firstPrep(allInitDefinitions):
         db1.change_mtd1_file(**kwargs)
 
         # burn mtd1 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
@@ -564,7 +564,7 @@ class firstPrep(allInitDefinitions):
         print("Terminal wifi network connected")
         im.logger.log(logging.INFO, "Terminal wifi network connected")
         # round_ping_eth = -1
-        ping_wifi = CheckPingAllAngles(get_params_path()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+        ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
         self.ws1.append(["", "pingStatus"])
         if ping_wifi != -1:
             round_ping_wifi = round(ping_wifi * 1000, 5)
@@ -581,7 +581,7 @@ class firstPrep(allInitDefinitions):
 
         # save ping to db
         ping_stat_dict = {
-            "location": get_params_path()['location'],
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             'date': datetime.now(),
             "_id": id_general,
@@ -591,7 +591,7 @@ class firstPrep(allInitDefinitions):
         }
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[6]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(ping_stat_dict)
 
         # get temp sensor ambient temp
@@ -607,13 +607,15 @@ class firstPrep(allInitDefinitions):
         status = "Pass"
         if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
             status = "Fail"
-            self.status.append(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            self.status.append(
+                f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
             print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            im.logger.log(logging.ERROR, f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            im.logger.log(logging.ERROR,
+                          f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
 
         # db
         ambient_temp_dict = {"_id": id_general,
-                             "location": get_params_path()['location'],
+                             "location": get_tester_db_name(),
                              "date": datetime.now(),
                              "SN": get_serial_number(),
                              "status": status,
@@ -622,7 +624,7 @@ class firstPrep(allInitDefinitions):
                              }
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[0]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(ambient_temp_dict)
 
         # checking NMS sw version from terminal
@@ -642,8 +644,8 @@ class firstPrep(allInitDefinitions):
 
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
-        print(f"get_params_path()['paths']['sw_version']10: {get_params_path()['paths']['sw_version']}")
-        if get_params_path()['paths']['sw_version'] != self.sw_version:
+        print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+        if get_params_file()['paths']['sw_version'] != self.sw_version:
             from SW.burn_version_to_terminal import MongoConn
             from SW.main import burn_sw_version
             print('start burnning version')
@@ -654,7 +656,8 @@ class firstPrep(allInitDefinitions):
             try:
                 burn_sw_version()
                 print(f'burnning process finished successfully. current version is: {self.sw_version}')
-                im.logger.log(logging.INFO, f'burnning process finished successfully. current version is: {self.sw_version}')
+                im.logger.log(logging.INFO,
+                              f'burnning process finished successfully. current version is: {self.sw_version}')
             except:
                 self.status.append("sw version burnning process failed!")
                 print("sw version burnning process failed!")
@@ -673,17 +676,20 @@ class firstPrep(allInitDefinitions):
             self.get_sw_version = False
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
-            if get_params_path()['paths']['sw_version'] != self.sw_version:
-                self.status.append(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
-                print(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
-                im.logger.log(logging.ERROR, f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_path()['paths']['sw_version']}")
+            if get_params_file()['paths']['sw_version'] != self.sw_version:
+                self.status.append(
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                print(
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                im.logger.log(logging.ERROR,
+                              f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
             else:
                 print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
                 im.logger.log(logging.ERROR,
                               f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
 
         sw_version_burned_dict = {
-            "location": get_params_path()['location'],
+            "location": get_tester_db_name(),
             "date": datetime.now(),
             "SN": get_serial_number(),
             "_id": id_general,
@@ -692,7 +698,7 @@ class firstPrep(allInitDefinitions):
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[32]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(sw_version_burned_dict)
 
         # getting pic regs 0,1
@@ -721,23 +727,23 @@ class firstPrep(allInitDefinitions):
             print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
             im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
 
-
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
         # change params in mtd2 file
         mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
-        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": 0.04, "RFtemp": self.RfTemp_Adr8,
+        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": 0.04,
+                  "RFtemp": self.RfTemp_Adr8,
                   "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
@@ -766,9 +772,12 @@ class firstPrep(allInitDefinitions):
         pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
         # check sw version match
         if pic_regs_from_params['sw_ver'] != self.unitVer_Adr0:
-            self.status.append(f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
-            print(f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
-            im.logger.log(logging.INFO, f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+            self.status.append(
+                f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+            print(
+                f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+            im.logger.log(logging.INFO,
+                          f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
         else:
             print(
                 f"SW ver match, terminal sw ver is {self.unitVer_Adr0}")
@@ -777,9 +786,12 @@ class firstPrep(allInitDefinitions):
 
         # check hw version match
         if pic_regs_from_params['hw_ver'] != self.stOdy_Adr1:
-            self.status.append(f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
-            print(f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
-            im.logger.log(logging.INFO, f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+            self.status.append(
+                f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+            print(
+                f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+            im.logger.log(logging.INFO,
+                          f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
         else:
             print(
                 f"HW ver match, terminal hw ver is {self.stOdy_Adr1}")
@@ -790,7 +802,7 @@ class firstPrep(allInitDefinitions):
         self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
         # saving pic regs to db
         pic_read_dict = {
-            "location": get_params_path()['location'],
+            "location": get_tester_db_name(),
             "date": datetime.now(),
             "SN": get_serial_number(),
             "_id": id_general,
@@ -801,7 +813,7 @@ class firstPrep(allInitDefinitions):
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[5]
-        mycol = self.mydb[col_name]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(pic_read_dict)
         # # -------------------------------------
         print(f"self.unitVer_Adr0, {self.unitVer_Adr0}")
@@ -815,7 +827,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(self.status)
             # db
             status_dict = {
-                "location": get_params_path()['location'],
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 "date": datetime.now(),
                 "_id": id_general,
@@ -824,7 +836,7 @@ class firstPrep(allInitDefinitions):
             }
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[8]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(status_dict)
 
             turn_ps_on(0)
@@ -838,7 +850,7 @@ class firstPrep(allInitDefinitions):
             self.ws1.append(["", "Pass"])
             # db
             status_dict = {
-                "location": get_params_path()['location'],
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 "date": datetime.now(),
                 "_id": id_general,
@@ -847,18 +859,21 @@ class firstPrep(allInitDefinitions):
             }
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[8]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(status_dict)
 
             # add test results to general_tester_data
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
-            newvalues = {"$set": {'firstprep_test_result': {'ping_result':ping_stat_dict,'ambient_result':ambient_temp_dict,'sw_version_result':sw_version_burned_dict,'pic_result':pic_read_dict,'status_result':status_dict}}}
-            mycol.update_one(myquery,newvalues)
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {
+                'firstprep_test_result': {'ping_result': ping_stat_dict, 'ambient_result': ambient_temp_dict,
+                                          'sw_version_result': sw_version_burned_dict, 'pic_result': pic_read_dict,
+                                          'status_result': status_dict}}}
+            mycol.update_one(myquery, newvalues)
 
             # myquery = {"_id": get_id_for_db_doc()}
-            # col_name = self.collection_names[14]
+            # col_name = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol = self.mydb[col_name]
         #     newvalues = {"$set": {'imu_test_result': {'status':self.ping_stat_dict["status"],
         #                                               'first_prep_ambient_temp':self.imu_status_dict["imu_yaw_ang"],
@@ -869,15 +884,13 @@ class firstPrep(allInitDefinitions):
         #     mycol.update_one(myquery,newvalues)
         #
         # ping_stat_dict = {
-        #     "location": get_params_path()['location'],
+        #     "location": get_tester_db_name(),
         #     "SN": get_serial_number(),
         #     'date': datetime.now(),
         #     "_id": id_general,
         #     "status": status,
         #     "pingStatus_msec": round_ping_eth,
         #     "pingEthStatus_msec": round_ping_wifi
-
-
 
         set_product_type(product_type)
         self.me.saveTheWorkBookWithtimestamp()

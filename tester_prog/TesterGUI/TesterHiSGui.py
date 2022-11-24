@@ -19,13 +19,15 @@ import TesterGUI.init_gui as im
 # import pkg_resources.py2_warn
 # import queue
 import json
-from Tests.commFunctions import mongo_db
+from Tests.commFunctions import mongo_db,set_db_col
 
 
 class HiSkyTGui():
     def __init__(self):
+        self.debugger_index = []
         self.all_params_docs = []
-        self.db_col = mongo_db('testers_config','system_parameters')
+        self.db_col = mongo_db('testers_config', 'system_parameters')
+        set_db_col(self.db_col)
         self.col_db = self.db_col.get_col_db()
         self.tester_selected = []
         self.tester_params = []
@@ -39,6 +41,7 @@ class HiSkyTGui():
         self.entryLen = 25
         self.myPrintText = tk.StringVar()
         self.tester_names = []
+        self.tester_names_with_location = []
         self.get_tester_list_from_db()
         self.create_widgets()
         self.tester_selected_name = ''
@@ -67,19 +70,24 @@ class HiSkyTGui():
         # collection = mydb[col_name]
         from Tests.commFunctions import mongo_db
         # self.col_db = self.db_col.switch_to_other_col('general_tester_data')
-        self.col_db = self.db_col.change_to_another_db_and_col('testers_config','system_parameters')
+        # self.col_db = self.db_col.change_to_another_db_and_col('testers_config','system_parameters')
         params_file_from_db = self.col_db.find({})
+        # print(f"fff:{type(dict(params_file_from_db))}")
         # params_file = dict(params_file_from_db)
         for item in params_file_from_db:
-            print(item['cells'])
+            # print(item['cells'])
             self.all_params_docs.append(dict(item))
-            print(f'self.all_params_docs:{self.all_params_docs}')
+        print(f'self.all_params_docs:{self.all_params_docs}')
         for item in self.all_params_docs:
-            self.tester_params = item['cells'][0]['general_parameters']['tester_params']
-            print(f"tester_params:{self.tester_params}")
-            for item2 in self.tester_params:
-                self.tester_names.append(item2['name'])
+            self.tester_names.append(item['name'])
+            self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
+            # self.tester_params = item['cells'][0]['general_parameters']['tester_params']
+            # print(f"tester_params:{self.tester_params}")
+            # for item2 in self.tester_params:
+            #     self.tester_names.append(item2['name'])
         print(f'self.tester_names:{self.tester_names}')
+        print(f'self.tester_names_with_location:{self.tester_names_with_location}')
+        # pdb.set_trace()
 
     def create_widgets(self):
         # Change the main window icon
@@ -98,6 +106,11 @@ class HiSkyTGui():
         tabControl.grid(column=0, row=4)
         tab2 = ttk.Frame(tabControl)
         # tabControl.add(tab2, text="Tab 2")
+
+        # ---------------Create Tests frame -----------------------
+        self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
+        self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
+        self.prodtabRowI = 1
 
         self.test_type()
         self.create_test_chbxs()
@@ -138,6 +151,14 @@ class HiSkyTGui():
         self.testTypeEntry.grid(column=1, row=1, sticky=tk.W)
         tt.create_ToolTip(self.testTypeEntry, 'What is the test type: system, tx, rx, etc.')
 
+        self.show_debugger = tk.IntVar()
+        self.show_debuggercheck = tk.Checkbutton(self.type_frame, text="Show Debug Testers"
+                                                 , variable=self.show_debugger, command=self.toggle_show_debugger)
+        self.show_debuggercheck.deselect()
+        # self.show_debuggercheck.select()
+        self.show_debuggercheck.configure(state='normal')
+        self.show_debuggercheck.grid(column=2, row=1, sticky=tk.W)
+
         # ---------Tester name entry
         self.tester_lbl = ttk.Label(self.type_frame, text="Tester Name: ", font=("Tahoma", 12))
         self.tester_lbl.grid(column=0, row=2, sticky=tk.W)
@@ -146,6 +167,7 @@ class HiSkyTGui():
         #                                  textvariable=self.testerName)
         # self.testerNameEntry.grid(column=1, row=2, sticky=tk.W)
         # tt.create_ToolTip(self.testerNameEntry, 'What is the tester box number.')
+
         for i, tester_name in enumerate(self.tester_names):
             #     print(tester_name)
             # self.tester_name_var['%s'][f'{tester_name}']
@@ -155,12 +177,17 @@ class HiSkyTGui():
             print(f'type(i):{type(i)}')
             # h=i
             self.var_holder[f'{tester_name}'] = tk.IntVar()
-            Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name,
-                                              variable=self.var_holder[f'{tester_name}'],
-                                              command=self.set_tester_config)
-            Choose_all1check.deselect()
-            # Choose_all1check.configure(state='disabled')
-            Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+            self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name,
+                                                   variable=self.var_holder[f'{tester_name}'],
+                                                   command=self.set_tester_config)
+            self.Choose_all1check.deselect()
+            for item in self.all_params_docs:
+                if tester_name == item['name'] and item['type'] == 'debugger':
+                    self.Choose_all1check.grid_forget()
+                    self.debugger_index.append(i)
+                else:
+                    # self.Choose_all1check.configure(state='disabled')
+                    self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
             print(f"self.var_holder[f'{tester_name}']2222:{self.var_holder[f'{tester_name}']}")
         print(f"self.var_holder3333:{self.var_holder}")
 
@@ -173,25 +200,66 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
+        # ------------ product choose combobox
+        self.type_lbl = ttk.Label(self.type_frame, text="Tester type : ", font=("Tahoma", 12))
+        self.type_lbl.grid(column=0, row=4, sticky=tk.W)
+        self.stOrDy = tk.StringVar()
+        self.type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.stOrDy
+                                      , state='readonly')
+        self.type_cmbx['values'] = ("dynamic", "static")
+        self.type_cmbx.grid_forget()
+        self.type_cmbx.current(0)
+        tt.create_ToolTip(self.type_cmbx, 'What is the Terminal type.')
+
+        # ------------ product choose combobox
+        self.product_type_lbl = ttk.Label(self.type_frame, text="Tester product : ", font=("Tahoma", 12))
+        self.product_type_lbl.grid_forget()
+        self.product_type = tk.StringVar()
+        self.product_type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.product_type
+                                              , state='readonly')
+        self.product_type_cmbx['values'] = ("Ku", "Ka")
+        self.product_type_cmbx.grid_forget()
+        self.product_type_cmbx.current(0)
+        # self.product_type_cmbx.bind("<<ComboboxSelected>>", self.pCombxChng)
+        tt.create_ToolTip(self.product_type_cmbx, 'What is the Terminal type.')
+
+        # ------------ HW version choose combobox
+        self.hw_version_lbl = ttk.Label(self.type_frame, text="HW version : ", font=("Tahoma", 12))
+        self.hw_version_lbl.grid_forget()
+        self.hw_version = tk.StringVar()
+        self.hw_version_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.hw_version
+                                            , state='readonly')
+        self.hw_version_cmbx['values'] = ("V2", "V1")
+        self.hw_version_cmbx.grid_forget()
+        self.hw_version_cmbx.current(0)
+        tt.create_ToolTip(self.hw_version_cmbx, 'What is the HW version.')
+
         # ---------------------- camera button ---------------------
         # pdb.set_trace()
-        cameraImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR, 'tester_prog', 'Drivers', 'camera', 'cameras.png').as_posix())
-        # cameraImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR, 'tester_prog', 'bb_series', 'examples', 'python', '0.png').as_posix())
-        cameraImg1 = cameraImg.subsample(2, 2)
-        self.camera_button = ttk.Button(self.type_frame, text="Take SN Photo",
-                                     image=cameraImg1,
-                                     command=lambda: self.operate_camera())
-                                     # bg='light grey',
-                                     # style='my.TButton')
-        self.camera_button.grid(column=2, row=4, ipady=5, ipadx=5,padx=5, pady=5, sticky=tk.W)
-        self.camera_button.image = cameraImg1
+        # cameraImg = tk.PhotoImage(
+        #     file=pathlib.Path(BASE_DIR, 'tester_prog', 'Drivers', 'camera', 'cameras.png').as_posix())
+        # # cameraImg = tk.PhotoImage(file=pathlib.Path(BASE_DIR, 'tester_prog', 'bb_series', 'examples', 'python', '0.png').as_posix())
+        # cameraImg1 = cameraImg.subsample(2, 2)
+        # self.camera_button = ttk.Button(self.type_frame, text="Take SN Photo",
+        #                                 image=cameraImg1,
+        #                                 command=lambda: self.operate_camera())
+        # # bg='light grey',
+        # # style='my.TButton')
+        # self.camera_button.grid(column=2, row=4, ipady=5, ipadx=5, padx=5, pady=5, sticky=tk.W)
+        # self.camera_button.image = cameraImg1
+
+    def create_db_doc_id(self):
+        from Tests.commFunctions import set_id_for_db_doc,get_db_collection_names,get_tester_db_name
+        self.collection_names = get_db_collection_names()
+        # pdb.set_trace()
+        col = self.db_col.change_to_another_db_and_col(get_tester_db_name(),self.collection_names[14])
+        res = list(col.find())
+        if not len(res):
+            set_id_for_db_doc(1)
+        else:
+            set_id_for_db_doc(col.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
 
     def create_test_chbxs(self):
-        # ---------------Create Tests frame -----------------------
-        self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
-        self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
-        self.prodtabRowI = 1
-
         # -------- checkboxes of all tests to choose from:
         # ------------Choose all ---------
         self.Choose_all = tk.IntVar()
@@ -392,42 +460,25 @@ class HiSkyTGui():
         # Autoscroll to the bottom
         self.text_area.yview(tk.END)
 
+    def toggle_show_debugger(self):
+        print('here')
+        show_debugger = self.show_debugger.get()
+        print(f'here:{show_debugger}')
+        print(f'here:{type(show_debugger)}')
+        if show_debugger == 1:
+            for val in self.debugger_index:
+                self.Choose_all1check.grid(column=val + 1, row=2, sticky=tk.W)
+        else:
+            self.Choose_all1check.grid_forget()
+
     def toggle_input_fields_chbxs(self):
         print(f'self.isjabil.get(){self.isjabil.get()}')
         if not self.isjabil.get():
-            # ------------ product choose combobox
-            self.type_lbl = ttk.Label(self.type_frame, text="Tester type : ", font=("Tahoma", 12))
-            self.type_lbl.grid(column=0, row=4, sticky=tk.W)
-            self.stOrDy = tk.StringVar()
-            self.type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.stOrDy
-                                          , state='readonly')
-            self.type_cmbx['values'] = ("dynamic", "static")
             self.type_cmbx.grid(column=1, row=4, sticky=tk.W)
-            self.type_cmbx.current(0)
-            tt.create_ToolTip(self.type_cmbx, 'What is the Terminal type.')
-
-            # ------------ product choose combobox
-            self.product_type_lbl = ttk.Label(self.type_frame, text="Tester product : ", font=("Tahoma", 12))
             self.product_type_lbl.grid(column=0, row=5, sticky=tk.W)
-            self.product_type = tk.StringVar()
-            self.product_type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.product_type
-                                                  , state='readonly')
-            self.product_type_cmbx['values'] = ("Ku", "Ka")
             self.product_type_cmbx.grid(column=1, row=5, sticky=tk.W)
-            self.product_type_cmbx.current(0)
-            # self.product_type_cmbx.bind("<<ComboboxSelected>>", self.pCombxChng)
-            tt.create_ToolTip(self.product_type_cmbx, 'What is the Terminal type.')
-
-            # ------------ HW version choose combobox
-            self.hw_version_lbl = ttk.Label(self.type_frame, text="HW version : ", font=("Tahoma", 12))
             self.hw_version_lbl.grid(column=0, row=6, sticky=tk.W)
-            self.hw_version = tk.StringVar()
-            self.hw_version_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.hw_version
-                                                , state='readonly')
-            self.hw_version_cmbx['values'] = ("V2", "V1")
             self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
-            self.hw_version_cmbx.current(0)
-            tt.create_ToolTip(self.hw_version_cmbx, 'What is the HW version.')
         else:
             self.type_lbl.grid_remove()
             self.type_cmbx.grid_remove()
@@ -441,8 +492,10 @@ class HiSkyTGui():
         self.Choose_all.set(0)
         self.select_all_tests()
         self.tester_selected = []
-        real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep, 'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
-             'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF, 'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'full_link': self.Full_link}
+        real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
+                          'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
+                          'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'full_link': self.Full_link}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
             print(f'k:{k},v:{v}')
@@ -453,14 +506,14 @@ class HiSkyTGui():
         # if len(testers_selected) == 1:
         # for item in self.tester_params['tester_config']:
         if len(self.tester_selected) == 1:
-            print(f'self.tester_selected:{self.tester_selected}')
+            print(f'self.tester_selected2:{self.tester_selected}')
             for item in self.tester_selected:
                 for i in item:
                     print(i)
-                    for k in self.all_params_docs[0]['cells'][3]['testers_dbs'][0]:
-                        if i==k:
-                            print(f'here',self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k])
-                            self.tester_db_name = self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k]
+                    for k in self.all_params_docs:
+                        if i == k['name']:
+                            # print(f'here', self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k])
+                            self.tester_db_name = k['name'] + k['location']
                             set_tester_db_name(self.tester_db_name)
                     # pdb.set_trace()
             # a=self.tester_selected[0].keys()
@@ -470,10 +523,14 @@ class HiSkyTGui():
             # pdb.set_trace()
             for k, v in enumerate(self.tester_selected[0]):
                 self.tester_selected_name = v
+                print(f'vvvvv:{v}')
             # if self.tester_params['name']==self.tester_selected[0]:
-            for tests_config in self.tester_params:
+            for tests_config in self.all_params_docs:
                 if tests_config['name'] == self.tester_selected_name:
                     print(f"tests_config['tester_config']:{tests_config['tester_config']}")
+                    print(f"tests_config['tester_config']222:{tests_config}")
+                    from Tests.commFunctions import set_params_file
+                    set_params_file(tests_config)
                     for k, v in tests_config['tester_config'].items():
                         print(f'k:{k},v:{v}')
                         for k1, v1 in real_tests_var.items():
@@ -495,8 +552,13 @@ class HiSkyTGui():
             self.toggle_input_fields_chbxs()
             self.isjabil.set(0)
             self.start_test.configure(state='disabled')  # Enable the button.
-            tkinter.messagebox.showwarning(title="Automation", message="choose one tester name")
+            tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
+            from Tests.commFunctions import set_params_file
+            set_params_file({})
             return
+        from Tests.commFunctions import get_params_file
+        print(f'params file is:{get_params_file()}')
+        # pdb.set_trace()
 
     def select_all_tests(self):
         if self.Choose_all.get():
@@ -557,9 +619,13 @@ class HiSkyTGui():
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         from Tests.commFunctions import set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic, \
-            set_params_file, set_params_path, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on
+            set_params_file, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on
         set_serial_number(self.unitSnumber.get())
         self.start_test.configure(state='disabled')
+
+        self.create_db_doc_id()
+        from Tests.commFunctions import get_id_for_db_doc
+        print(f'id is:{get_id_for_db_doc()}')
 
         # selected_tester = []
         # for i, v in enumerate(self.tester_names):
@@ -575,12 +641,12 @@ class HiSkyTGui():
         #                                      textvariable=self.testerName)
         #     print(f'self.testerName:{self.testerName}')
         # if len(self.tester_selected_name) == 1:
-            # ---------Tester name entry
-            # keys = [k for k, v in self.tester_selected[0].items()][0]
+        # ---------Tester name entry
+        # keys = [k for k, v in self.tester_selected[0].items()][0]
         print(f'keys:{self.tester_selected_name}')
         self.testerName = tk.StringVar(value=self.tester_selected_name)
         self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
-                                             textvariable=self.testerName)
+                                         textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
 
         # get params from db
@@ -590,13 +656,13 @@ class HiSkyTGui():
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
             GetParamsFromTerminal(self.testerName.get().lower().lower())
         else:
-            from Tests.commFunctions import get_params_path
+            from Tests.commFunctions import get_params_file
             set_product_type(self.product_type.get())
             set_hw_version(self.hw_version.get(), self.isjabil.get())
             set_static_or_dynamic(self.stOrDy.get())
             # get the params file from db
-            set_params_file()
-            set_params_path(self.testerName.get().lower())
+            # set_params_file()
+            # set_params_path(self.testerName.get().lower())
 
         turn_ps_on()
         time.sleep(18)
@@ -611,10 +677,10 @@ class HiSkyTGui():
 
         # # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
+        from Tests.commFunctions import get_params_file, get_serial_number, base_dir, turn_ps_on
         from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
@@ -627,9 +693,9 @@ class HiSkyTGui():
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
@@ -674,19 +740,19 @@ class HiSkyTGui():
                      ]
 
         # add test results to general_tester_data
-        from Tests.commFunctions import get_id_for_db_doc,get_db_collection_names
+        from Tests.commFunctions import get_id_for_db_doc, get_db_collection_names
         myquery = {"_id": get_id_for_db_doc()}
         # self.col_name = "general_tester_data"
-        self.collection_names = get_db_collection_names()
+        # self.collection_names = get_db_collection_names()
         col_name = self.collection_names[14]
-        self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name,col_name)
+        self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name, col_name)
         # self.col_db = mydb[col_name]
-        newvalues = {"$set": {'test_choosen': {'firstprep': self.firstprep.get(),'imu':self.imuGps.get(),
-                                               'tcxo':self.TcxoCal.get(),'eirp_tx':self.EirpTx.get(),
-                                               'p1db':self.p1dB.get(),'tx_calibration':self.TxCal.get(),
-                                               'eirp_rx':self.EirpRx.get(),'rx_gain_nf':self.RxGainNF.get(),
-                                               'gps':self.gps_fix.get(),'voltage_sweep':self.voltage_sweep.get(),
-                                               'full_link':self.Full_link.get()}}}
+        newvalues = {"$set": {'test_choosen': {'firstprep': self.firstprep.get(), 'imu': self.imuGps.get(),
+                                               'tcxo': self.TcxoCal.get(), 'eirp_tx': self.EirpTx.get(),
+                                               'p1db': self.p1dB.get(), 'tx_calibration': self.TxCal.get(),
+                                               'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
+                                               'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
+                                               'full_link': self.Full_link.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
         if len(self.unitSnumber.get()) < 14:

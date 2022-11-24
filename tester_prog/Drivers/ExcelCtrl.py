@@ -50,11 +50,11 @@ class MyExcel():
 
     def saveTheWorkBookWithtimestamp(self):
         print("Saving to xlsx file")
-        from Tests.commFunctions import get_serial_number,get_params_path,get_base_dir
+        from Tests.commFunctions import get_serial_number,get_params_file,get_base_dir
         import pathlib
         self.setSerialno(get_serial_number())
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['saveTheWorkBookWithtimestamp'])
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['saveTheWorkBookWithtimestamp'])
         filename = str(filename).replace('{sn}', get_serial_number())
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename, "Excel")
@@ -70,11 +70,11 @@ class MyExcel():
 
     def saveMtdFile(self,path_to_copy):
         print("Saving mtd file")
-        from Tests.commFunctions import get_serial_number,get_params_path,get_base_dir
+        from Tests.commFunctions import get_serial_number,get_params_file,get_base_dir
         import pathlib
         self.setSerialno(get_serial_number())
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['saveTheWorkBookWithtimestamp'])
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['saveTheWorkBookWithtimestamp'])
         filename = str(filename).replace('{sn}', get_serial_number())
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename, "mtd")

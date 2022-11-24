@@ -29,20 +29,21 @@ class p1db(allInitDefinitions):
         self.pout_ad_reversed2 = {}
         self.freqs_pw_sa = {}
         self.freqs_pw_ad = {}
+        self.parameters = get_params_file()
         # check_if_exist(self.unitSnum)
-        self.file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        self.file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
-        self.file = pathlib.Path(pathlib.Path(get_base_dir(), get_params_path()["paths"]["mtd_download"]).parent,
-                                 self.file_name + get_params_path()['paths']['mtd2_extention'])
+        self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
+                                 self.file_name + self.parameters['paths']['mtd2_extention'])
         # with open(self.file) as f:
         #     self.tpc_data = json.load(f)
         self.prodType = get_product_type()
-        self.parameters = get_params_file()
         self.anokipwr = []
         self.all_p1db_pwr_results_dict = {}
-
-        self.freq_s = self.parameters["cells"][2]["tests"][4]["p1db"]["freq_tested"]
-        # self.tpc_data["cells"][2]["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
+        self.freq_s = self.parameters["tests"][4]["p1db"]["freq_tested"]
+        # self.tpc_data["pwr tx"]["static"]["total freqs"] = len(self.freq_s)
 
         self.p1db_sat = []
         self.angle_x = 0
@@ -239,7 +240,7 @@ class p1db(allInitDefinitions):
         self.p1dbLabel.config(bg="gold2")
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
+        filename = pathlib.Path(get_base_dir(), self.parameters['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -550,7 +551,7 @@ class p1db(allInitDefinitions):
                 #     self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 45 dBm")
                 #     self.p1dbStat.set("Pass")
                 #     self.p1dbLabel.config(bg="pale green")
-                # self.parameters["cells"][2]["tests"][4]["p1db"]["statusF"] +=
+                # self.parameters["tests"][4]["p1db"]["statusF"] +=
                 # f" self.p1db {self.p1db[0]} is out of range < 45.0 in freq {freq_i}MHz"
                 print(f'get_has_test_failed:{get_has_test_failed()}')
                 self.ws5.append(["p1db pout", self.p1db[0], "p1db tpc", self.p1db[1]])
@@ -691,11 +692,11 @@ class p1db(allInitDefinitions):
 
                 # the id will be Mongo-DB object, find is with query
                 self.p1db_pwr_results_dict = {
-                    "location": get_params_path()['location'],
+                    "_id": id_general,
+                    "location": get_tester_db_name(),
                     "SN": get_serial_number(),
                     'date': datetime.now(),
                     "end_time": datetime.now(),
-                    "test_id": id_general,
                     "frequency": freq_i,
                     "tpc_values": tpc_val[::-1],
                     "pout_sa": self.freqs_pw_sa_tpc_for_db,  # self.freqs_pw_sa,
@@ -705,7 +706,7 @@ class p1db(allInitDefinitions):
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "saving to DB...")
                 col_name = self.collection_names[18]
-                mycol = self.mydb[col_name]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
                 mycol.insert_one(self.p1db_pwr_results_dict)
                 self.all_p1db_pwr_results_dict[f'{freq_i}'] = self.p1db_pwr_results_dict
 
@@ -731,14 +732,14 @@ class p1db(allInitDefinitions):
             count_passes = 0
             for index, p1db_res in enumerate(self.p1db_freq):
                 print(f'p1db_res[0]:{p1db_res[0]}')
-                print(f"get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']:{get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']}")
+                print(f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
                 print(f'self.p1db_sat[index]:{self.p1db_sat[index]}')
-                print(f"get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']:{get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']}")
-                if p1db_res[0] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
-                        self.p1db_sat[index] >= get_params_file()["cells"][2]["tests"][4]["p1db"]['sat_result_limit']:
+                print(f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                if p1db_res[0] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
+                        self.p1db_sat[index] >= self.parameters["tests"][4]["p1db"]['sat_result_limit']:
                     count_passes += 1
                 else:
-                    self.status.append(f"for freq {freq_i}, Pout in working point is {p1db_res[0]} but needs to be bigger equal then {get_params_file()['cells'][2]['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {self.p1db_sat[index]} but needs to be bigger equal then {get_params_file()['cells'][2]['tests'][4]['p1db']['sat_result_limit']}")
+                    self.status.append(f"for freq {freq_i}, Pout in working point is {p1db_res[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {self.p1db_sat[index]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
 
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
@@ -757,7 +758,7 @@ class p1db(allInitDefinitions):
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
 
-            # self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
+            # self.parameters["general_results"]["p1db"]["tpc_result"] = self.all_tpc
 
             self.setTpcToMB()
             set_p1db_tpc_result(self.all_tpc)
@@ -769,10 +770,10 @@ class p1db(allInitDefinitions):
 
             # db
             p1db_dict = {
-                "location": get_params_path()['location'],
+                "_id": id_general,
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),
-                "_id": id_general,
                 "start_time": start_time,
                 "p1db_freqs": self.freq_s,
                 "p1db_selected_tpc": self.all_tpc,
@@ -786,13 +787,13 @@ class p1db(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[16]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(p1db_dict)
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             newvalues = {"$set": {
                 'p1db_test_result': {'p1db_results': p1db_dict, 'p1db_pwr_results': self.p1db_pwr_results_dict}}}
             mycol.update_one(myquery, newvalues)
@@ -822,7 +823,7 @@ class p1db(allInitDefinitions):
 
             from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             mtd_to_burn = "2"
-            extention_type = get_params_path()["paths"]["mtd2_extention"]
+            extention_type = self.parameters["paths"]["mtd2_extention"]
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             db3.upload_mtd_file_to_mongo()
             db3.download_mtd_file_to_mongo()
@@ -834,9 +835,9 @@ class p1db(allInitDefinitions):
 
             # burn mtd2 file to terminal
             from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
             file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 self.me.saveMtdFile(file_location)
@@ -891,11 +892,11 @@ class p1db(allInitDefinitions):
 
             # # burn mtd2 file to terminal
             # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            # extention_type = get_params_path()["paths"]["mtd2_extention"]
+            # extention_type = self.parameters["paths"]["mtd2_extention"]
             # mtd_to_burn = "2"
-            # file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+            # file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
             # file_name = str(file_name).replace('{num}', mtd_to_burn)
-            # download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+            # download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
             # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
             # print('mtd2 was changed and burn to terminal')

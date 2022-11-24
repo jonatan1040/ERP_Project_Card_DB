@@ -29,21 +29,22 @@ class imuNgps(allInitDefinitions):
         self.my_eng = MyStepEngine("azimuth")
         self.gpsTest = True
         self.is_azimuth = True
-
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 
-        self.ang_range_x = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
-        self.ang_range_y = self.parameters["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
-        self.imu_Yaxs_calibration = get_params_path()["imu_Yaxs_calibration"]
-        self.imu_error = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error"]
-        self.imu_error_in_ang_0 = self.parameters["cells"][2]["tests"][1]["imuGps"]["imu_error_in_ang_0"]
+        self.ang_range_x = self.parameters["tests"][1]["imuGps"]["ang_range_x"]
+        self.ang_range_y = self.parameters["tests"][1]["imuGps"]["ang_range_y"]
+        self.imu_Yaxs_calibration = self.parameters['imu calibration']['imu_Yaxs_calibration']
+        self.imu_error = self.parameters["tests"][1]["imuGps"]["imu_error"]
+        self.imu_error_in_ang_0 = self.parameters["tests"][1]["imuGps"]["imu_error_in_ang_0"]
 
         if hw_version == "V2":
             self.ang_range_y[0] = 0
         # db
         self.imu_status_dict = {
-            "location": get_params_path()['location'],
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
             "_id": 1,
@@ -483,13 +484,13 @@ class imuNgps(allInitDefinitions):
             self.imu_status_dict["details"] = self.status
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[15]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.imu_status_dict)
 
             # add test results to general_tester_data
             myquery = {"_id": get_id_for_db_doc()}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # newvalues = {"$set": {'imu_test_result': {'status':self.imu_status_dict["imu_status"],
             #                                           'yaw_ang':self.imu_status_dict["imu_yaw_ang"],
             #                                           'pitch_ang':self.imu_status_dict["imu_pitch_ang"],
