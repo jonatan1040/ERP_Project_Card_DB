@@ -35,7 +35,7 @@ class all_tests():
         MONGO_DB_PASSWORD = "MG841752!"
 
         con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-        myclient = pymongo.MongoClient(con_str)
+        myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
         self.mydb = myclient.jabil_tester1
         col_name = "general_tester_data"
         self.mycol = self.mydb[col_name]
@@ -252,7 +252,7 @@ class all_tests():
         if col_name is not None:
             MONGO_DB_PASSWORD = "MG841752!"
             myclient = pymongo.MongoClient(
-                f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
+                f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
             mycol = myclient["jabil_tester1"][col_name]
             if filter is not None and sort is not None and limit is not None:
                 result = mycol.find(filter=filter, sort=sort, limit=limit)
@@ -912,7 +912,7 @@ if __name__ == "__main__":
     con_str = \
         f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}' \
         f'@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority'
-    myclient = pymongo.MongoClient(con_str)
+    myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
     mydb = myclient.jabil_tester1
     print(mydb)
     # col_name = "articles"

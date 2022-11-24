@@ -178,7 +178,7 @@ def set_params_file():
     im.logger.log(logging.INFO, "getting system parameters file from DB")
     MONGO_DB_PASSWORD = "MG841752!"
     con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-    myclient = pymongo.MongoClient(con_str)
+    myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
     mydb = myclient.jabil_tester1
     col_name = "system_parameters"
     try:
