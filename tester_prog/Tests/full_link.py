@@ -586,7 +586,7 @@ class full_link(allInitDefinitions):
             ConfigHubTxAtt(self.hub_att)
             config_Hub_modem_tx()
             config_modem_rx()
-            # pdb.set_trace()
+            pdb.set_trace()
 
             self.get_terminal_packets = get_terminal_packets()
             self.terminal_sync_data = self.get_terminal_packets.get_packets(timer=40)
@@ -797,7 +797,7 @@ class full_link(allInitDefinitions):
             # self.sample_uplink_snr = True
             self.rcv_the_packets_hub(20)
             # self.sample_uplink_snr = False
-            # pdb.set_trace()
+            pdb.set_trace()
             print(f"self.rcvDH.all_strck.modemParamMsg['modemSnr']:{self.rcvDH.all_strck.modemParamMsg['modemSnr']}")
             print(
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")

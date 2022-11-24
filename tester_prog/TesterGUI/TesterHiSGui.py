@@ -86,7 +86,7 @@ class HiSkyTGui:
         # ---------Tester name entry
         self.tester_lbl = ttk.Label(self.type_frame, text="Tester Name: ", font=("Tahoma", 12))
         self.tester_lbl.grid(column=0, row=2, sticky=tk.W)
-        self.testerName = tk.StringVar(value='tester2')
+        self.testerName = tk.StringVar(value='tester1')
         self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                          textvariable=self.testerName)
         self.testerNameEntry.grid(column=1, row=2, sticky=tk.W)
