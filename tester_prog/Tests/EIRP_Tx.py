@@ -18,17 +18,16 @@ class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer="V1"):
         self.prodType = product_type
         self.parameters = get_params_file()
-        self.freq_s = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["freq_tested"]
-        # self.ang_range = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range"]
-        self.ang_range_x = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_x"]
-        self.ang_range_y = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["ang_range_y"]
-        self.peak_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["peak_delta"]
-        self.bw_angle_max = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_max"]
-        self.bw_angle_min = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["bw_angle_min"]
-        self.side_lobes_delta = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["side_lobes_delta"]
-        self.vershift_limit_from_zero = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
-        self.vershift_limit_zero_to_minus_ten = self.parameters["cells"][2]["tests"][3]["eirp_tx"][
-            "vershift_limit_zero_to_minus_ten"]
+        self.freq_s = self.parameters["tests"][3]["eirp_tx"]["freq_tested"]
+        # self.ang_range = self.parameters["tests"][3]["eirp_tx"]["ang_range"]
+        self.ang_range_x = self.parameters["tests"][3]["eirp_tx"]["ang_range_x"]
+        self.ang_range_y = self.parameters["tests"][3]["eirp_tx"]["ang_range_y"]
+        self.peak_delta = self.parameters["tests"][3]["eirp_tx"]["peak_delta"]
+        self.bw_angle_max = self.parameters["tests"][3]["eirp_tx"]["bw_angle_max"]
+        self.bw_angle_min = self.parameters["tests"][3]["eirp_tx"]["bw_angle_min"]
+        self.side_lobes_delta = self.parameters["tests"][3]["eirp_tx"]["side_lobes_delta"]
+        self.vershift_limit_from_zero = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
+        self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -40,8 +39,10 @@ class eirp_tx(allInitDefinitions):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.got_first_working_point = True
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
 
-        self.tpc_num = self.parameters["cells"][2]["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        self.tpc_num = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -51,10 +52,10 @@ class eirp_tx(allInitDefinitions):
         self.hw_version = hwVer  # "V1" or "V2"
         # db
         self.eirp_dict_dynamic_shift = {
-            "location": get_params_path()['location'],
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
-            "test_id": self.id_general,
             "versift_tested": "0",
             "result_zero": [],
             "freq": 1,
@@ -199,7 +200,8 @@ class eirp_tx(allInitDefinitions):
         # db
         # if pltType == "main":
         #     self.eirp_tx_dict_main = {
-        #         "location": get_params_path()['location'],
+        #         "_id": self.id_general,
+        #         "location": get_tester_db_name(),
         #         "SN": get_serial_number(),
         #         "date": datetime.now(),
         #         "test_id": self.id_general,
@@ -273,7 +275,7 @@ class eirp_tx(allInitDefinitions):
                 self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
-                time.sleep(0.1)
+                # time.sleep(0.1)
                 result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
                 # self.bb60c.close_device()
@@ -285,7 +287,7 @@ class eirp_tx(allInitDefinitions):
                     self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                     time.sleep(0.1)
                     # self.bb60c.device_initialize()
-                    time.sleep(0.1)
+                    # time.sleep(0.1)
                     result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
                     # self.bb60c.close_device()
@@ -367,7 +369,7 @@ class eirp_tx(allInitDefinitions):
                 self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
-                time.sleep(0.1)
+                # time.sleep(0.1)
                 result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
                 # self.bb60c.close_device()
@@ -378,7 +380,7 @@ class eirp_tx(allInitDefinitions):
                     self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
                     time.sleep(0.1)
                     # self.bb60c.device_initialize()
-                    time.sleep(0.1)
+                    # time.sleep(0.1)
                     result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
                     # self.bb60c.close_device()
@@ -455,13 +457,13 @@ class eirp_tx(allInitDefinitions):
             #     self.eirp_tx_dict_main["boresight_x_y"] = [borst_x, borst_y]
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[28]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_tx_dict_main)
             # else:  # dynamin pointing
             #     self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[29]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
 
@@ -498,7 +500,7 @@ class eirp_tx(allInitDefinitions):
             print(f"self.bw_angle_max: {self.bw_angle_max}")
             print(f"self.bw_angle_min: {self.bw_angle_min}")
             if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
-                self.status.append('bw angle is not in range configured in DB')
+                self.status.append(f'bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}')
         else:
             print("can not find peaks of lobe width, please close gui and rerun tests")
             im.logger.log(logging.ERROR, "can not find peaks of lobe width, please close gui and rerun tests")
@@ -548,8 +550,8 @@ class eirp_tx(allInitDefinitions):
 
             print(f"self.side_lobes_delta: {self.side_lobes_delta}")
             if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-                self.status.append('side lobes are bigger then side_lobes_delta configured in DB/'
-                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe} and side_lobes_delta is:{self.side_lobes_delta}')
+                self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
+                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
         else:
             print("can not find peaks of side lobs, please close gui and rerun tests")
             im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
@@ -619,7 +621,7 @@ class eirp_tx(allInitDefinitions):
             self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
             time.sleep(0.1)
             # self.bb60c.device_initialize()
-            time.sleep(0.1)
+            # time.sleep(0.1)
             result = self.bb60c.peak_search()
             print(f'eirp result:{result}')
             # pdb.set_trace()
@@ -630,15 +632,12 @@ class eirp_tx(allInitDefinitions):
             print(f'self.pw_x:{self.pw_x}')
             print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
             if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
-                self.status.append(
-                    'peaks pout delta between 1st peak sweep and the bigest pout position is bigger then peak_delta configured in DB')
+                self.status.append(f'the 1st sweep pout peak result is {abs(result[1])} and the pout peak at working point is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
             print(f"self.angle_x_arr: {self.angle_x_arr}")
 
             # check that the working point azimute is correct and in limit
             if abs(self.angle_x) > self.vershift_limit_from_zero:
-                self.status.append(
-                    f'engine azimute max power point is in abs{self.angle_x},vershift is 0, the point is not in vershift limit range which means error in vershift')
-
+                self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not centered with tester antena')
             # pdb.set_trace()
             # pdb.set_trace()
             self.lobe_width()
@@ -656,12 +655,12 @@ class eirp_tx(allInitDefinitions):
 
             # im.logger.log(logging.INFO, "saving to DB...")
             # col_name = self.collection_names[28]
-            # mycol = self.mydb[col_name]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_tx_dict_main)
             # pdb.set_trace()
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
@@ -702,13 +701,12 @@ class eirp_tx(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             # pdb.set_trace()
 
             if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
-                self.status.append(
-                    f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(-10 + self.angle_x_vershift0 - self.angle_x)} which is not in range {self.vershift_limit_zero_to_minus_ten}')
+                self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
 
             # if abs(abs(self.angle_x_vershift0)-abs(self.angle_x)) > self.vershift_limit_zero_to_minus_ten:
             #     self.status.append(f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(abs(self.angle_x_vershift0)-abs(self.angle_x))} which is not in range {self.vershift_limit_zero_to_minus_ten}')
@@ -741,10 +739,10 @@ class eirp_tx(allInitDefinitions):
 
             # db
             eirp_tx_general_dict = {
-                "location": get_params_path()['location'],
+                "_id": self.id_general,
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 "date": datetime.now(),
-                "_id": self.id_general,
                 "start_time": start_time,
                 "uut_freq_MHz": self.freq_s,
                 "tpc_val": self.tpc_num,
@@ -760,14 +758,14 @@ class eirp_tx(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[22]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(eirp_tx_general_dict)
             # pdb.set_trace()
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
                                                           'vershift0': self.eirp_dict_dynamic_without_shift,
                                                           'vershift-10': self.eirp_dict_dynamic_shift}}}

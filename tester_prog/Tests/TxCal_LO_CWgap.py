@@ -18,7 +18,8 @@ class TxCalib(allInitDefinitions):
         self.TxCalStatus = TxCalStatus
         self.txCalibLbl = txCalLbl
         self.prodType = product_type
-
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
         # if product_type == "Ka":
         #     self.params_file_path = '../TesterGUI/parameters.json'
         # elif product_type == "Ku":
@@ -62,7 +63,11 @@ class TxCalib(allInitDefinitions):
 
         poly_and_enable_status(self.rcvD)
         dt = datetime.now().strftime('%d-%m-%Y')
+<<<<<<< HEAD
         filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
+=======
+        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
+>>>>>>> master_copy27.10withhisky3.10
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -105,10 +110,10 @@ class TxCalib(allInitDefinitions):
         print(start_time)
 
         tcxo_cal_dict = {
-            "location": get_params_path()['location'],
+            "_id": id_general,
+            "location": get_tester_db_name(),
             "SN": get_serial_number(),
             'date': datetime.now(),
-            "_id": id_general,
             "start_time": start_time,
             "X": [],
             "Y": [],
@@ -266,7 +271,7 @@ class TxCalib(allInitDefinitions):
             tcxo_cal_dict["end_time"] = datetime.now()
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[20]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(tcxo_cal_dict)
 
             self.ws6.append(["duration", datetime.now() - start_time])

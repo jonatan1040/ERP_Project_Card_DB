@@ -24,9 +24,10 @@ class gpsfix(allInitDefinitions):
         self.ctime = time.time()
         self.fixedTime = 0
         self.prodtype = product_type
-
-        self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
-        self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
+        # self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
+        # self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
 
         super().__init__()
 
@@ -93,7 +94,7 @@ class gpsfix(allInitDefinitions):
 
         if self.rcvD.all_strck.gpsGgaMsg['status'] >= 1:
             print(f"got gps status message {self.rcvD.all_strck.gpsGgaMsg['status']}")
-            self.fixedTime = (datetime.now() - self.fixedTime)/1000
+            self.fixedTime = (datetime.now() - self.fixedTime) / 1000
             self.stop_thread = True
 
     def wait_no_con(self):
@@ -102,18 +103,16 @@ class gpsfix(allInitDefinitions):
         #     time.sleep(1)
         #     print(f"wating - yaw {self.rcvD.all_strck.PointAntStruct['imuYaw']} pitch {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
         # print("finished waiting.")
-        i=0
+        i = 0
         while self.rcvD.all_strck.gpsGgaMsg['status'] == 0:
-            print(f"not getting gps status, retries left {10-i-1}")
+            print(f"not getting gps status, retries left {10 - i - 1}")
             time.sleep(2)
-            i=i+1
-            if i>=10:
+            i = i + 1
+            if i >= 10:
                 print(f"finished waiting. can not get gps status message")
                 self.status.append(f"can not find gps signal, Gps status is {self.rcvD.all_strck.gpsGgaMsg['status']}")
                 self.stop_thread = True
                 break
-
-
 
     def activate(self, id_general):
         try:
@@ -171,10 +170,10 @@ class gpsfix(allInitDefinitions):
             print(f"self.fixedTime - {self.fixedTime}")
             # db
             gps_status_dict = {
-                "location": get_params_path()['location'],
+                "_id": id_general,
+                "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),
-                "_id": id_general,
                 "start_time": start_time,
                 "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],
                 "longitude": self.rcvD.all_strck.gpsGgaMsg['longitude'],
@@ -209,13 +208,13 @@ class gpsfix(allInitDefinitions):
             # db
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[21]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(gps_status_dict)
 
             # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
+            myquery = {"_id": id_general}
             col_name = self.collection_names[14]
-            mycol = self.mydb[col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {'gps_test_result': gps_status_dict}}
             mycol.update_one(myquery, newvalues)
 

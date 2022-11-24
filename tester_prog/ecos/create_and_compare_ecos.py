@@ -137,7 +137,7 @@ class MongoEcos(allInitDefinitions):
         self.col_name = "hisky_ecos"
         self.collection = self.mydb[self.col_name]
         return self.collection.find_one(
-            {"Version": self.tester_params["cells"][0]["general_parameters"]["hisky_eco_version"]},
+            {"Version": self.tester_params["hisky_eco_version"]},
         )
 
     def get_jabil_eco_from_db(self):
@@ -164,16 +164,19 @@ class MongoEcos(allInitDefinitions):
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
 
-class CreateJabilEcos:
+class CreateJabilEcos(allInitDefinitions):
     def __init__(self):
+        from Tests.commFunctions import get_db_collection_names,get_db_col
         self.db = MongoEcos()  # connect to mongodb
         self.hisky_eco = self.db.get_hisky_eco_from_db()
         self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
-        self.for_jabil_log_file = get_params_file()["cells"][0]["general_parameters"]["for_jabil_log_file"]
+        self.for_jabil_log_file = get_params_file()["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
@@ -305,10 +308,10 @@ class CreateJabilEcos:
 
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
+        from Tests.commFunctions import get_params_file, get_serial_number, base_dir, turn_ps_on
         from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
@@ -320,9 +323,9 @@ class CreateJabilEcos:
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
@@ -355,6 +358,7 @@ class CreateJabilEcos:
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                                         f"part number {pn_no_matches} or revision{rev_no_match}")
 
+<<<<<<< HEAD
         # # add test results to general_tester_data
         # pdb.set_trace()
         # from Tests.commFunctions import get_id_for_db_doc
@@ -363,6 +367,17 @@ class CreateJabilEcos:
         # mycol = self.mydb[col_name]
         # newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
         # mycol.update_one(myquery, newvalues)
+=======
+        # add test results to general_tester_data
+        from Tests.commFunctions import get_id_for_db_doc,get_tester_db_name
+        myquery = {"_id": get_id_for_db_doc()}
+        # self.collection_names = get_db_collection_names()
+        col_name = self.collection_names[14]  # "general_tester_data"
+        # mycol = self.mydb[col_name]
+        self.col_db = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
+        self.col_db.update_one(myquery, newvalues)
+>>>>>>> master_copy27.10withhisky3.10
 
 
 if __name__ == "__main__":

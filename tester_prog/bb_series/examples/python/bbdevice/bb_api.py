@@ -9,10 +9,12 @@ import pathlib
 from Tests.commFunctions import get_base_dir
 
 # bblib = CDLL("C:\\Users\\3265883\\Desktop\\jonatan\\latest project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll")
-bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\bb_series\lib\win\x64\bb_api.dll').as_posix())
+# bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\bb_series\lib\win\x64\bb_api.dll').as_posix())
+bblib = CDLL(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
 
 # ---------------------------------- Constants -----------------------------------
-
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\examples\python\bbdevice\bb_api.dll
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\TesterGUI\tester_prog\bb_series\lib\win\x64\bb_api.dll
 BB_TRUE = 1
 BB_FALSE = 0
 
@@ -34,8 +36,8 @@ BB_MAX_SPAN = c_double(BB_MAX_FREQ.value - BB_MIN_FREQ.value)
 BB_MIN_RBW = c_double(0.602006912)
 BB_MAX_RBW = c_double(10100000.0)
 
-BB_MIN_SWEEP_TIME = c_double(0.00001) # 10us
-BB_MAX_SWEEP_TIME = c_double(1.0) # 1s
+BB_MIN_SWEEP_TIME = c_double(0.00001)  # 10us
+BB_MAX_SWEEP_TIME = c_double(1.0)  # 1s
 
 # Real-Time
 BB_MIN_RT_RBW = c_double(2465.820313)
@@ -47,7 +49,7 @@ BB60C_MAX_RT_SPAN = c_double(27.0e6)
 
 BB_MIN_USB_VOLTAGE = c_double(4.4)
 
-BB_MAX_REFERENCE = c_double(20.0) # dBM
+BB_MAX_REFERENCE = c_double(20.0)  # dBM
 
 # Gain/Atten can be integers between -1 and MAX
 BB_AUTO_ATTEN = -1
@@ -55,7 +57,7 @@ BB_MAX_ATTEN = 3
 BB_AUTO_GAIN = -1
 BB_MAX_GAIN = 3
 
-BB_MIN_DECIMATION = 1 # No decimation
+BB_MIN_DECIMATION = 1  # No decimation
 BB_MAX_DECIMATION = 8192
 
 # bbInitiate: mode
@@ -100,7 +102,7 @@ BB_DEMOD_CW = 4
 
 # Streaming flags
 BB_STREAM_IQ = 0x0
-BB_DIRECT_RF = 0x2 # BB60C/D only
+BB_DIRECT_RF = 0x2  # BB60C/D only
 BB_TIME_STAMP = 0x10
 
 # BB60C/A bbConfigureIO, port1
@@ -155,8 +157,7 @@ TG_THRU_20DB = 0x2
 # bbSetTgReference: reference
 TG_REF_UNUSED = 0
 TG_REF_INTERNAL_OUT = 1
-TG_REF_EXTERNAL_IN = 2 # TG124 only
-
+TG_REF_EXTERNAL_IN = 2  # TG124 only
 
 # --------------------------------- Mappings ----------------------------------
 
@@ -309,10 +310,12 @@ def error_check(func):
             return return_vars
         status = return_vars["status"]
         if status != 0:
-            print (f"{'Error' if status < 0 else 'Warning'} {status}: {bb_get_error_string(status)} in {func.__name__}()")
+            print(
+                f"{'Error' if status < 0 else 'Warning'} {status}: {bb_get_error_string(status)} in {func.__name__}()")
         if status < 0:
             exit()
         return return_vars
+
     return print_status_if_error
 
 
@@ -329,6 +332,7 @@ def bb_get_serial_number_list():
         "device_count": device_count
     }
 
+
 @error_check
 def bb_get_serial_number_list_2():
     serials = numpy.zeros(BB_MAX_DEVICES).astype(c_int)
@@ -342,6 +346,7 @@ def bb_get_serial_number_list_2():
         "device_count": device_count
     }
 
+
 @error_check
 def bb_open_device():
     device = c_int(-1)
@@ -350,6 +355,7 @@ def bb_open_device():
         "status": status,
         "handle": device.value
     }
+
 
 @error_check
 def bb_open_device_by_serial_number(serial_number):
@@ -360,17 +366,20 @@ def bb_open_device_by_serial_number(serial_number):
         "handle": device.value
     }
 
+
 @error_check
 def bb_close_device(device):
     return {
         "status": bbCloseDevice(device)
     }
 
+
 @error_check
 def bb_set_power_state(device, power_state):
     return {
         "status": bbSetPowerState(device, power_state)
     }
+
 
 @error_check
 def bb_get_power_state(device):
@@ -381,11 +390,13 @@ def bb_get_power_state(device):
         "power_state": power_state.value
     }
 
+
 @error_check
 def bb_preset(device):
     return {
         "status": bbPreset()
     }
+
 
 @error_check
 def bb_preset_full(device):
@@ -396,11 +407,13 @@ def bb_preset_full(device):
         "handle": handle.value
     }
 
+
 @error_check
 def bb_self_cal(device):
     return {
         "status": bbSelfCal()
     }
+
 
 @error_check
 def bb_get_serial_number(device):
@@ -411,6 +424,7 @@ def bb_get_serial_number(device):
         "serial": serial.value
     }
 
+
 @error_check
 def bb_get_device_type(device):
     device_type = c_int(-1)
@@ -420,6 +434,7 @@ def bb_get_device_type(device):
         "device_type": device_type.value
     }
 
+
 @error_check
 def bb_get_firmware_version(device):
     version = c_int(-1)
@@ -428,6 +443,7 @@ def bb_get_firmware_version(device):
         "status": status,
         "version": version.value
     }
+
 
 @error_check
 def bb_get_device_diagnostics(device):
@@ -442,11 +458,13 @@ def bb_get_device_diagnostics(device):
         "usb_current": usb_current.value
     }
 
+
 @error_check
 def bb_configure_IO(device, port1, port2):
     return {
         "status": bbConfigureIO(device, port1, port2)
     }
+
 
 @error_check
 def bb_sync_CPU_to_GPS(device, com_port, baud_rate):
@@ -454,11 +472,13 @@ def bb_sync_CPU_to_GPS(device, com_port, baud_rate):
         "status": bbSyncCPUtoGPS(com_port, baud_rate)
     }
 
+
 @error_check
 def bb_set_UART_rate(device, rate):
     return {
         "status": bbSetUARTRate(device, rate)
     }
+
 
 @error_check
 def bb_enable_UART_sweeping(device, freqs, data, states):
@@ -466,11 +486,13 @@ def bb_enable_UART_sweeping(device, freqs, data, states):
         "status": bbEnableUARTSweeping(device, freqs, data, states)
     }
 
+
 @error_check
 def bb_disable_UART_sweeping(device):
     return {
         "status": bbDisableUARTSweeping(device)
     }
+
 
 @error_check
 def bb_enable_UART_streaming(device, data, counts, states):
@@ -478,11 +500,13 @@ def bb_enable_UART_streaming(device, data, counts, states):
         "status": bbEnableUARTStreaming(device, data, counts, states)
     }
 
+
 @error_check
 def bb_disable_UART_streaming(device):
     return {
         "status": bbDisableUARTStreaming(device)
     }
+
 
 @error_check
 def bbWriteUARTImm(device, data):
@@ -490,11 +514,13 @@ def bbWriteUARTImm(device, data):
         "status": bbWriteUARTImm(device, data)
     }
 
+
 @error_check
 def bb_configure_ref_level(device, ref_level):
     return {
         "status": bbConfigureRefLevel(device, c_double(ref_level))
     }
+
 
 @error_check
 def bb_configure_gain_atten(device, gain, atten):
@@ -502,17 +528,21 @@ def bb_configure_gain_atten(device, gain, atten):
         "status": bbConfigureGainAtten(device, gain, atten)
     }
 
+
 @error_check
 def bb_configure_center_span(device, center, span):
     return {
         "status": bbConfigureCenterSpan(device, c_double(center), c_double(span))
     }
 
+
 @error_check
 def bb_configure_sweep_coupling(device, rbw, vbw, sweep_time, rbw_shape, rejection):
     return {
-        "status": bbConfigureSweepCoupling(device, c_double(rbw), c_double(vbw), c_double(sweep_time), rbw_shape, rejection)
+        "status": bbConfigureSweepCoupling(device, c_double(rbw), c_double(vbw), c_double(sweep_time), rbw_shape,
+                                           rejection)
     }
+
 
 @error_check
 def bb_configure_acquisition(device, detector, scale):
@@ -520,11 +550,13 @@ def bb_configure_acquisition(device, detector, scale):
         "status": bbConfigureAcquisition(device, detector, scale)
     }
 
+
 @error_check
 def bb_configure_proc_units(device, units):
     return {
         "status": bbConfigureProcUnits(device, units)
     }
+
 
 @error_check
 def bb_configure_real_time(device, frame_scale, frame_rate):
@@ -532,11 +564,13 @@ def bb_configure_real_time(device, frame_scale, frame_rate):
         "status": bbConfigureRealTime(device, c_double(frame_scale), frame_rate)
     }
 
+
 @error_check
 def bb_configure_real_time_overlap(device, advance_rate):
     return {
         "status": bbConfigureRealTimeOverlap(device, c_double(advance_rate))
     }
+
 
 @error_check
 def bb_configure_IQ_center(device, center_freq):
@@ -544,11 +578,13 @@ def bb_configure_IQ_center(device, center_freq):
         "status": bbConfigureIQCenter(device, c_double(center_freq))
     }
 
+
 @error_check
 def bb_configure_IQ(device, downsample_factor, bandwidth):
     return {
         "status": bbConfigureIQ(device, downsample_factor, c_double(bandwidth))
     }
+
 
 @error_check
 def bb_configure_IQ_data_type(device, data_type):
@@ -556,17 +592,21 @@ def bb_configure_IQ_data_type(device, data_type):
         "status": bbConfigureIQDataType(device, data_type)
     }
 
+
 @error_check
 def bb_configure_IQ_trigger_sentinel(device, sentinel):
     return {
         "status": bbConfigureIQTriggerSentinel(device, sentinel)
     }
 
+
 @error_check
 def bb_configure_demod(device, modulation_type, freq, IFBW, audio_low_pass_freq, audio_high_pass_freq, FM_deemphasis):
     return {
-        "status": bbConfigureDemod(device, modulation_type, c_double(freq), c_float(IFBW), c_float(audio_low_pass_freq), c_float(audio_high_pass_freq), c_float(FM_deemphasis))
+        "status": bbConfigureDemod(device, modulation_type, c_double(freq), c_float(IFBW), c_float(audio_low_pass_freq),
+                                   c_float(audio_high_pass_freq), c_float(FM_deemphasis))
     }
+
 
 @error_check
 def bb_initiate(device, mode, flag):
@@ -574,11 +614,13 @@ def bb_initiate(device, mode, flag):
         "status": bbInitiate(device, mode, flag)
     }
 
+
 @error_check
 def bb_abort(device):
     return {
         "status": bbAbort(device)
     }
+
 
 @error_check
 def bb_query_trace_info(device):
@@ -593,6 +635,7 @@ def bb_query_trace_info(device):
         "start": start.value
     }
 
+
 @error_check
 def bb_query_real_time_info(device):
     frame_width = c_int(-1)
@@ -604,6 +647,7 @@ def bb_query_real_time_info(device):
         "frame_height": frame_height.value
     }
 
+
 @error_check
 def bb_query_real_time_poi(device):
     poi = c_double(-1)
@@ -612,6 +656,7 @@ def bb_query_real_time_poi(device):
         "status": status,
         "poi": poi.value
     }
+
 
 @error_check
 def bb_query_IQ_parameters(device):
@@ -624,6 +669,7 @@ def bb_query_IQ_parameters(device):
         "bandwidth": bandwidth.value
     }
 
+
 @error_check
 def bb_get_IQ_correction(device):
     correction = c_float(-1)
@@ -632,6 +678,7 @@ def bb_get_IQ_correction(device):
         "status": status,
         "correction": correction.value
     }
+
 
 @error_check
 def bb_fetch_trace_32f(device, array_size):
@@ -644,6 +691,7 @@ def bb_fetch_trace_32f(device, array_size):
         "trace_max": trace_max
     }
 
+
 @error_check
 def bb_fetch_trace(device, array_size):
     trace_min = numpy.zeros(array_size).astype(numpy.float64)
@@ -654,6 +702,7 @@ def bb_fetch_trace(device, array_size):
         "trace_min": trace_min,
         "trace_max": trace_max
     }
+
 
 @error_check
 def bb_fetch_real_time_frame(device):
@@ -688,14 +737,16 @@ def bb_fetch_real_time_frame(device):
         "alpha_frame": alpha_frame
     }
 
+
 @error_check
-def bb_get_IQ_unpacked(device, iq_count, purge, triggers = c_int(0), trigger_count = 0):
+def bb_get_IQ_unpacked(device, iq_count, purge, triggers=c_int(0), trigger_count=0):
     iq_data = numpy.zeros(iq_count).astype(numpy.complex64)
     data_remaining = c_int(-1)
     sample_loss = c_int(-1)
     sec = c_int(-1)
     nano = c_int(-1)
-    status = bbGetIQUnpacked(device, iq_data, iq_count, triggers, trigger_count, purge, byref(data_remaining), byref(sample_loss), byref(sec), byref(nano))
+    status = bbGetIQUnpacked(device, iq_data, iq_count, triggers, trigger_count, purge, byref(data_remaining),
+                             byref(sample_loss), byref(sec), byref(nano))
     return {
         "status": status,
         "iq": iq_data,
@@ -704,6 +755,7 @@ def bb_get_IQ_unpacked(device, iq_count, purge, triggers = c_int(0), trigger_cou
         "sec": sec.value,
         "nano": nano.value
     }
+
 
 @error_check
 def bb_fetch_audio(device):
@@ -714,11 +766,13 @@ def bb_fetch_audio(device):
         "audio": audio
     }
 
+
 @error_check
 def bb_attach_TG(device):
     return {
         "status": bbAttachTg(device)
     }
+
 
 @error_check
 def bb_is_TG_attached(device):
@@ -729,11 +783,13 @@ def bb_is_TG_attached(device):
         "is_attached": is_attached.value
     }
 
+
 @error_check
 def bb_config_TG_sweep(device, sweep_size, high_dynamic_range, passive_device):
     return {
         "status": bbConfigTgSweep(device, sweep_size, high_dynamic_range, passive_device)
     }
+
 
 @error_check
 def bb_store_TG_thru(device, flag):
@@ -741,11 +797,13 @@ def bb_store_TG_thru(device, flag):
         "status": bbStoreTgThru(device, flag)
     }
 
+
 @error_check
 def bb_set_TG(device, frequency, amplitude):
     return {
         "status": bbSetTg(device, c_double(frequency), c_double(amplitude))
     }
+
 
 @error_check
 def bb_get_TG_freq_ampl(device):
@@ -758,11 +816,13 @@ def bb_get_TG_freq_ampl(device):
         "amplitude": amplitude
     }
 
+
 @error_check
 def bb_set_TG_reference(device, reference):
     return {
         "status": bbSetTgReference(device, reference)
     }
+
 
 def bb_get_API_version():
     return {
@@ -775,31 +835,41 @@ def bb_get_product_ID():
         "product_id": bbGetProductID()
     }
 
+
 def bb_get_error_string(status):
     return {
         "error_string": bbGetErrorString(status)
     }
 
+
 # Deprecated functions, use suggested alternatives
 
 # Use bbConfigureRefLevel instead
 bbConfigureLevel = bblib.bbConfigureLevel
+
+
 @error_check
 def bb_configure_level(device, ref, atten):
     return {
         "status": bbConfigureLevel(device, c_double(ref), atten)
     }
 
+
 # Use bbConfigureGainAtten instead
 bbConfigureGain = bblib.bbConfigureGain
+
+
 @error_check
 def bb_configure_gain(device, gain):
     return {
         "status": bbConfigureGain(device, gain)
     }
 
+
 # Use bbQueryIQParameters instead
 bbQueryStreamInfo = bblib.bbQueryStreamInfo
+
+
 @error_check
 def bb_query_stream_info(device):
     return_len = c_int(-1)
@@ -813,18 +883,19 @@ def bb_query_stream_info(device):
         "samples_per_sec": samples_per_sec.value
     }
 
+
 # Deprecated macros, use alternatives where available
 BB60_MIN_FREQ = c_double(BB_MIN_FREQ.value)
 BB60_MAX_FREQ = c_double(BB_MAX_FREQ.value)
 BB60_MAX_SPAN = c_double(BB_MAX_SPAN.value)
 BB_MIN_BW = c_double(BB_MIN_RBW.value)
 BB_MAX_BW = c_double(BB_MAX_RBW.value)
-BB_MAX_ATTENUATION = c_double(30.0) # For deprecated bbConfigureLevel function
+BB_MAX_ATTENUATION = c_double(30.0)  # For deprecated bbConfigureLevel function
 BB60C_MAX_GAIN = BB_MAX_GAIN
-BB_PORT1_INT_REF_OUT = 0x00 # use BB_PORT1_10MHZ_USE_INT
+BB_PORT1_INT_REF_OUT = 0x00  # use BB_PORT1_10MHZ_USE_INT
 BB_PORT1_EXT_REF_IN = BB60C_PORT1_10MHZ_REF_IN
-BB_RAW_PIPE = BB_STREAMING # use BB_STREAMING
-BB_STREAM_IF = 0x1 # No longer supported
+BB_RAW_PIPE = BB_STREAMING  # use BB_STREAMING
+BB_STREAM_IF = 0x1  # No longer supported
 # Use new device specific port 1 macros
 BB_PORT1_AC_COUPLED = BB60C_PORT1_AC_COUPLED
 BB_PORT1_DC_COUPLED = BB60C_PORT1_DC_COUPLED

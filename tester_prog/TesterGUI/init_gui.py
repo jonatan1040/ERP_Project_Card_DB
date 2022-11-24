@@ -13,7 +13,7 @@ logger.setLevel(logging.INFO)
 #
 #
 # dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-# filename = pathlib.Path(BASE_DIR/get_params_path()['comm_functions'])
+# filename = pathlib.Path(BASE_DIR/get_params_file()['comm_functions'])
 # filename.parent.mkdir(exist_ok=True)
 # filename = str(filename).replace('{dt}', dt)
 # logging.basicConfig(filename=filename, level=logging.DEBUG)
