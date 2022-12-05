@@ -514,7 +514,7 @@ class HiSkyTGui:
                                      daemon=True)
         self.sTT.start()
 
-        # self.start_test.state(["!disabled"])  # Enable the button.
+        self.start_test.state(["disabled"])  # Enable the button.
 
     def stop_test_click(self,tests_failed=[],tests_passed=[],the_title='Warning message',the_message='Stop button was pressed - stop and close test runs'):
         im.logger.log(logging.INFO, the_message)

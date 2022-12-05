@@ -239,7 +239,7 @@ class p1db(allInitDefinitions):
         self.p1dbLabel.config(bg="gold2")
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['p1db'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -750,7 +750,7 @@ class p1db(allInitDefinitions):
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
 
-            self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
+            # self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
 
             self.setTpcToMB()
             set_p1db_tpc_result(self.all_tpc)

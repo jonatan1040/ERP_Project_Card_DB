@@ -34,7 +34,7 @@ class full_link(allInitDefinitions):
         self.prodType = product_type
         self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"]
         self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"]
-        self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
+        # self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
         self.droped_crc_precentage_from_total = get_params_file()["cells"][2]["tests"][8]["full_link"][
             "droped_crc_precentage_from_total"]
         self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
@@ -62,6 +62,7 @@ class full_link(allInitDefinitions):
         self.hwVersion = hw_version
         self.downlink_snr = 100
         self.downlink_averaged_ebno = 0
+        self.hub_att_calculated = 100
 
 
         # self.uplink_snr_sampls = []
@@ -89,7 +90,7 @@ class full_link(allInitDefinitions):
             self.term_tx = 14000
             self.term_rx = 11000
         self.hub_tx = 1370
-        self.hub_rx = 3100.005
+        self.hub_rx = 3100.002 # 3100.005
         self.hub_rx_ku_downconverter = 3100
 
         # -------------------------db dictionaries-------------------------------------
@@ -576,6 +577,7 @@ class full_link(allInitDefinitions):
         # t1.start()
         # t1.join()
         #
+        # pdb.set_trace()
         print("t1.start()")
         start = time.time()
         for self.hub_att in range(60, -10, -10):
@@ -780,7 +782,7 @@ class full_link(allInitDefinitions):
         ConfigHubTxAtt(89.0)
         # 
         # self.create_uplink_ku()
-
+        # pdb.set_trace()
         for digital_att in range(30, -10, -10):
             # self.stop_terminal_thread = False
             print(f"digital_att: {digital_att}")
@@ -940,7 +942,7 @@ class full_link(allInitDefinitions):
                 #     print('tell jonatan about the issue he needs to see it live')
                 #     pdb.set_trace()
                 # pdb.set_trace()
-                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno -17
+                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno - 16
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
                 # if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:
@@ -1777,7 +1779,7 @@ class full_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['full_link'])
+        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)

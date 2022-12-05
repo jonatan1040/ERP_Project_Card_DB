@@ -175,7 +175,7 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(5)
 
             dt = datetime.now().strftime('%d-%m-%Y')
-            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['TCXO_Cal'])
+            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
             filename = str(filename).replace('{dt}', dt)
             filename = pathlib.Path(filename)
             filename.parent.mkdir(exist_ok=True, parents=True)

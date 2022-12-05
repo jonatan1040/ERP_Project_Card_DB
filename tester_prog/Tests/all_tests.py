@@ -42,6 +42,7 @@ class all_tests():
         self.tester_params_path = ''
 
         from Tests.commFunctions import set_id_for_db_doc
+        # pdb.set_trace()
         self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
         db_id = self.last_id_in_col.get()
         print(f"db_id:{db_id}")
