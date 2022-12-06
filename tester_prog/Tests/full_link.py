@@ -942,7 +942,7 @@ class full_link(allInitDefinitions):
                 #     print('tell jonatan about the issue he needs to see it live')
                 #     pdb.set_trace()
                 # pdb.set_trace()
-                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno - 16
+                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno - 14
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
                 # if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:
