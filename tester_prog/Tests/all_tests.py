@@ -32,6 +32,8 @@ class all_tests():
         # pdb.set_trace()
         self.golden_unit_compare_precentage = get_params_path()["golden_unit_compare_precentage"]
 
+        self.jabil_folder_path = get_params_path()['paths']['jabil_folder']
+
         MONGO_DB_PASSWORD = "MG841752!"
 
         con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
@@ -742,7 +744,7 @@ class all_tests():
             last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort(
                 "_id", pymongo.DESCENDING).limit(1)
             d = list(last_system_tester_review_doc)[0]
-            final_path = pathlib.Path('//Itmacm0rep01/parser$/Final fvt/HISKY')
+            final_path = pathlib.Path(self.jabil_folder_path)
             filename = pathlib.Path(get_base_dir(), 'jabil_tester_reviews')
             filename.mkdir(exist_ok=True, parents=True)
             filepath = pathlib.Path(filename,
