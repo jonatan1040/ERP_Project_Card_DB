@@ -775,10 +775,10 @@ class all_tests():
         # change mtd2
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_path, get_serial_number, base_dir, turn_ps_on
+        from Tests.commFunctions import base_dir, turn_ps_on,get_params_file
         from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "2"
-        extention_type = get_params_path()["paths"]["mtd2_extention"]
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
@@ -786,9 +786,9 @@ class all_tests():
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
-        file_name = get_params_path()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_path()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
