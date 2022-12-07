@@ -176,11 +176,7 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(5)
 
             dt = datetime.now().strftime('%d-%m-%Y')
-<<<<<<< HEAD
-            filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
-=======
             filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
->>>>>>> master_copy27.10withhisky3.10
             filename = str(filename).replace('{dt}', dt)
             filename = pathlib.Path(filename)
             filename.parent.mkdir(exist_ok=True, parents=True)
