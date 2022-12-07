@@ -32,21 +32,6 @@ class full_link(allInitDefinitions):
         self.modemSync_count = 0,
         print(f"start full_link")
         self.prodType = product_type
-<<<<<<< HEAD
-        self.freq_tx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_tx_tested"][0]
-        self.freq_rx = get_params_file()["cells"][2]["tests"][8]["full_link"]["freq_rx_tested"][0]
-        # self.EbNo2Test = get_params_file()["cells"][2]["tests"][8]["full_link"]["EbNo_tested"][0]
-        self.droped_crc_precentage_from_total = get_params_file()["cells"][2]["tests"][8]["full_link"][
-            "droped_crc_precentage_from_total"]
-        self.downlink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
-            "downlink_rx_freq_offset_limit"]
-        self.uplink_rx_freq_offset_limit = get_params_file()["cells"][2]["tests"][8]["full_link"][
-            "uplink_rx_freq_offset_limit"]
-        self.hub_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["hub_att_upper_limit"]
-        self.hub_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["hub_att_lower_limit"]
-        self.digital_att_upper_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_upper_limit"]
-        self.digital_att_lower_limit = get_params_file()["cells"][2]["tests"][8]["full_link"]["digital_att_lower_limit"]
-=======
         self.freq_tx = get_params_file()["tests"][8]["full_link"]["freq_tx_tested"][0]
         self.freq_rx = get_params_file()["tests"][8]["full_link"]["freq_rx_tested"][0]
         # self.EbNo2Test = get_params_file()["tests"][8]["full_link"]["EbNo_tested"][0]
@@ -57,7 +42,6 @@ class full_link(allInitDefinitions):
         self.hub_att_lower_limit = get_params_file()["tests"][8]["full_link"]["hub_att_lower_limit"]
         self.digital_att_upper_limit = get_params_file()["tests"][8]["full_link"]["digital_att_upper_limit"]
         self.digital_att_lower_limit = get_params_file()["tests"][8]["full_link"]["digital_att_lower_limit"]
->>>>>>> master_copy27.10withhisky3.10
         # self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
         self.digital_att_calculated = 0
         self.uplink_pass = False
@@ -1798,11 +1782,7 @@ class full_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
-<<<<<<< HEAD
-        filename = pathlib.Path(get_base_dir(), get_params_path()['paths']['debug_folder'])
-=======
         filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
->>>>>>> master_copy27.10withhisky3.10
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
