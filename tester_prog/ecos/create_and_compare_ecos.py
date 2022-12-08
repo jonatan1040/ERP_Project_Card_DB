@@ -358,16 +358,6 @@ class CreateJabilEcos(allInitDefinitions):
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                                         f"part number {pn_no_matches} or revision{rev_no_match}")
 
-<<<<<<< HEAD
-        # # add test results to general_tester_data
-        # pdb.set_trace()
-        # from Tests.commFunctions import get_id_for_db_doc
-        # myquery = {"_id": get_id_for_db_doc()}
-        # col_name = "general_tester_data" # self.collection_names[14]
-        # mycol = self.mydb[col_name]
-        # newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
-        # mycol.update_one(myquery, newvalues)
-=======
         # add test results to general_tester_data
         from Tests.commFunctions import get_id_for_db_doc,get_tester_db_name
         myquery = {"_id": get_id_for_db_doc()}
@@ -377,7 +367,6 @@ class CreateJabilEcos(allInitDefinitions):
         self.col_db = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
         self.col_db.update_one(myquery, newvalues)
->>>>>>> master_copy27.10withhisky3.10
 
 
 if __name__ == "__main__":

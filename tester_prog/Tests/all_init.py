@@ -65,13 +65,9 @@ class allInitDefinitions():
     # plot
     pltC = pltAchart()
     # db
-<<<<<<< HEAD
-    myclient = pymongo.MongoClient(
-        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
-=======
+
     # myclient = pymongo.MongoClient(
     #     f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
->>>>>>> master_copy27.10withhisky3.10
 
     # try:
         # The ismaster command is cheap and does not require auth.
