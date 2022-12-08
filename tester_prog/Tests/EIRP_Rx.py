@@ -356,7 +356,7 @@ class eirp_rx(allInitDefinitions):
 
             # db
             eirp_rx_general_dict = {
-                "_id": self.id_general,
+                "_id": get_id_for_db_doc(),
                 "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),

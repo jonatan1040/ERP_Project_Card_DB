@@ -758,12 +758,6 @@ class p1db(allInitDefinitions):
             for n in self.p1db_freq:
                 self.all_tpc.append(n[1])
 
-<<<<<<< HEAD
-            # self.parameters["cells"][3]["general_results"]["p1db"]["tpc_result"] = self.all_tpc
-=======
-            # self.parameters["general_results"]["p1db"]["tpc_result"] = self.all_tpc
->>>>>>> master_copy27.10withhisky3.10
-
             self.setTpcToMB()
             set_p1db_tpc_result(self.all_tpc)
 
