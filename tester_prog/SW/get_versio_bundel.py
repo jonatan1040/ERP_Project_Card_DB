@@ -7,7 +7,7 @@ class GetVersion(allInitDefinitions):
         # self.rcvD = ReceiveData()
 
         self.stop_thread = False
-        self.time_to_test = get_params_file()["cells"][2]["tests"][0]["firstPrep"]["time_to_test"]
+        self.time_to_test = get_params_file()["tests"][0]["firstPrep"]["time_to_test"]
         super().__init__()
 
     def rcv_the_packets(self):

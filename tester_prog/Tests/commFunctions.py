@@ -100,7 +100,7 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned","jabil_system_tester_review"  # 31-32
+                        "mac_addresses", "sw_version_burned","jabil_system_tester_review"  # 31-33
                         ]
     return collection_names
 
@@ -109,7 +109,7 @@ class mongo_db:
     def __init__(self, db_name, col_name):
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
-        self.myclient = pymongo.MongoClient(self.con_str)
+        self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
         self.col_db = self.mydb[self.col_name]
@@ -124,7 +124,7 @@ class mongo_db:
 
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
-        self.myclient = pymongo.MongoClient(self.con_str)
+        self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         self.col_name = another_col_name
         self.col_db = self.mydb[self.col_name]
@@ -640,7 +640,7 @@ def is_float(text):
 #             tpc_data = json.load(f)
 #     else:
 #         with open(
-#                 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/TesterResults/Template/tpcnew.json') as f:
+#                 'C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB222/TesterResults/Template/tpcnew.json') as f:
 #             tpc_data = json.load(f)
 #
 #     save_json(unitSNumber, tpc_data)
@@ -1144,7 +1144,7 @@ def find_calib(freq):
     #     parameters = json.load(pf)
 
     # dictionary of freq and calib:
-    calib_unit_to_sa = params_file["cells"][1]["calibration"]["tx_unit_to_SA"]
+    calib_unit_to_sa = params_file["p1db calibration"]["tx_unit_to_SA"]
     short_freq = round((freq / 1000), 1)
 
     if 24 <= short_freq < 26:

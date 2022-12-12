@@ -8,13 +8,13 @@ import numpy
 import pathlib
 from Tests.commFunctions import get_base_dir
 
-# bblib = CDLL("C:\\Users\\3265883\\Desktop\\jonatan\\latest project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll")
+# bblib = CDLL("C:\\Users\\3265883\\Desktop\\jonatan\\latest project\\ERP_Project_Card_DB222\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll")
 # bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\bb_series\lib\win\x64\bb_api.dll').as_posix())
 bblib = CDLL(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
 
 # ---------------------------------- Constants -----------------------------------
-# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\examples\python\bbdevice\bb_api.dll
-# D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\TesterGUI\tester_prog\bb_series\lib\win\x64\bb_api.dll
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB222\tester_prog\bb_series\examples\python\bbdevice\bb_api.dll
+# D:\PycharmProjects\mvp\ERP_Project_Card_DB222\tester_prog\TesterGUI\tester_prog\bb_series\lib\win\x64\bb_api.dll
 BB_TRUE = 1
 BB_FALSE = 0
 

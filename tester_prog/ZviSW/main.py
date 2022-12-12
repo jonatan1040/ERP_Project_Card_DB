@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration('D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB\\tester_prog\\SWU\\sw_download.ini')
+        conf = Configuration('D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB222\\tester_prog\\SWU\\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)

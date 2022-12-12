@@ -13,7 +13,7 @@ class mac_management(all_init.allInitDefinitions):
         from Tests.commFunctions import get_db_collection_names,get_db_col
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
-        # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB/mac_address/MAC_ADDRESSes.xlsx"
+        # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB222/mac_address/MAC_ADDRESSes.xlsx"
         # self.wb = load_workbook(filename=self.filename)
         # self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''

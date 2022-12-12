@@ -11,8 +11,8 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_file
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM4', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
@@ -259,7 +259,7 @@ def main():
     my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
     my_eng.check_communication()
     # my_eng.set_speed("-6")
-    my_eng.rotate_absolute("10")
+    my_eng.rotate_absolute("-10")
     time.sleep(1)
     # from Tests.commFunctions import Engine_GoToHome
     # Engine_GoToHome()

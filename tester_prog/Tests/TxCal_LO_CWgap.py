@@ -69,7 +69,7 @@ class TxCalib(allInitDefinitions):
         filename.parent.mkdir(exist_ok=True, parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-        freq_s = get_params_file()["cells"][2]["tests"][5]["tx_cal"]["freq_tested"]
+        freq_s = get_params_file()["tests"][5]["tx_cal"]["freq_tested"]
 
         angle_x = 0
         angle_y = 0

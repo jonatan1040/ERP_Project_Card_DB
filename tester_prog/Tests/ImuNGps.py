@@ -33,7 +33,7 @@ class imuNgps(allInitDefinitions):
         self.db_col = get_db_col()
         self.prodType = get_product_type()
         self.parameters = get_params_file()
-
+        print(f'imu self.parameters:{self.parameters}')
         self.ang_range_x = self.parameters["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["tests"][1]["imuGps"]["ang_range_y"]
         self.imu_Yaxs_calibration = self.parameters['imu calibration']['imu_Yaxs_calibration']
