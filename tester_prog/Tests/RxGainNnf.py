@@ -20,7 +20,7 @@ class rx_gain_nf(allInitDefinitions):
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 
-        self.freq_s = self.parameters["cells"][2]["tests"][7]["rx_gain_nf"]["freq_tested"]
+        self.freq_s = self.parameters["tests"][7]["rx_gain_nf"]["freq_tested"]
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.stop_thread = False

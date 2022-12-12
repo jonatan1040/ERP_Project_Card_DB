@@ -11,8 +11,8 @@ class MySignalGenerator():
     def __init__(self, TestType="tx"):
         from Tests.commFunctions import get_params_file
         self.parameters = get_params_file()
-        tx_sigG_ip = self.parameters["cells"][0]["general_parameters"]["tx_sigG_ip"] # 192.168.1.111
-        rx_sigG_ip = self.parameters["cells"][0]["general_parameters"]["rx_sigG_ip"] # 192.168.1.112
+        tx_sigG_ip = self.parameters["tx_sigG_ip"] # 192.168.1.111
+        rx_sigG_ip = self.parameters["rx_sigG_ip"] # 192.168.1.112
 
         self.isOpen = False
         self.rm = pyvisa.ResourceManager(r'C:\WINDOWS\system32\visa64.dll')

@@ -26,7 +26,7 @@ class all_tests():
         # self.last_id_in_col = tk.IntVar()
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
-        print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
+        # print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
@@ -56,7 +56,7 @@ class all_tests():
         self.collection_names = get_db_collection_names()
         # col_name = self.collection_names[33]
         # col_name1 = "jabil_system_tester_review"
-        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
+        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
 
     # ==============================
     #       General
@@ -78,12 +78,12 @@ class all_tests():
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
         self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
-        self.ig.activate(self.last_id_in_col.get())
+        self.ig.activate(self.last_id_in_col)
 
     def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
         if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col.get(), voltageSweepLbl)
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl)
             self.vt.test_in_range(product_type)
 
     # ==============================
@@ -93,24 +93,24 @@ class all_tests():
     def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
         import Tests.TCXO_Cal as tcc
         self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version)
-        self.tc.activate(self.last_id_in_col.get())
+        self.tc.activate(self.last_id_in_col)
 
     def eirp_tx(self, EirpTxtatus, eirpTxLbl, product_type, hw_version):
         import Tests.EIRP_Tx as eit
-        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col.get(), eirpTxLbl, product_type, hw_version)
+        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col, eirpTxLbl, product_type, hw_version)
         self.et.activate(self.stOrDy)
 
     def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
         import Tests.p1dB as p1d
         self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version)
-        self.p1.activate(self.last_id_in_col.get())
+        self.p1.activate(self.last_id_in_col)
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
         from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
         import Tests.TxCal_LO_CWgap as txc
         self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type)
-        self.tcv.activate(self.last_id_in_col.get())
+        self.tcv.activate(self.last_id_in_col)
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
@@ -128,7 +128,7 @@ class all_tests():
     # ==============================
     def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
         import Tests.EIRP_Rx as eir
-        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col.get(), product_type)
+        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type)
         try:
             self.er.activate(self.rx_w_pnt)
         except:
@@ -141,7 +141,7 @@ class all_tests():
 
     def rx_gain_nf(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col.get(), product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type)
         try:
             self.gnf.activate(self.rx_w_pnt)
         except:
@@ -153,7 +153,7 @@ class all_tests():
 
     def find_rx_work_pnt(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col.get(), product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type)
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
@@ -173,14 +173,14 @@ class all_tests():
         import Tests.Gps_fix as gpfix
 
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type)
-        self.gpsFixT.activate(self.last_id_in_col.get())
+        self.gpsFixT.activate(self.last_id_in_col)
 
     def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
         import Tests.full_link as fL
         from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
 
-        self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col.get(),
+        self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col,
                                      product_type, hw_version)
         # self.fullLink.create_link()
         self.fullLink.activate_full_link()
@@ -192,7 +192,7 @@ class all_tests():
         from Tests.commFunctions import get_serial_number, get_ecos_results, get_static_or_dynamic, \
             get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, get_id_for_db_doc
         # self.last_id_in_col.set(self.mycol.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
-        print(f'self.last_id_in_col.get()2:{self.last_id_in_col.get()}')
+        # print(f'self.last_id_in_col.get()2:{self.last_id_in_col.get()}')
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         # unitAntType = ""  # 1 is static 2 is dynamic
         # if self.stOrDy == 1:
@@ -209,7 +209,7 @@ class all_tests():
         print(f"get_params_file:{get_params_file()}")
         from Tests.commFunctions import get_tester_db_name
         general_data_diction = {
-            "_id": self.last_id_in_col.get(),
+            "_id": self.last_id_in_col,
             "SN": get_serial_number(),
             "Tester_name": get_params_file()['name'],
             "Location": get_tester_db_name(),
@@ -229,6 +229,7 @@ class all_tests():
         # result = self.mycol['jabil_tester']['general_tester_data'].find(
         #     filter=filter
         # )
+        # pdb.set_trace()
         self.mycol.insert_one(general_data_diction)
 
     def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
@@ -352,8 +353,9 @@ class all_tests():
             self.write_general_data_db()
             # self.write_general_data_db()
 
+
             jabil_system_tester_review = {
-                "_id": self.last_id_in_col.get(),
+                "_id": self.last_id_in_col,
                 "serial number": f'S{str(self.unitSnum.get())}',
                 "C": "CHISKY",
                 "I": "IHISKY",
@@ -367,6 +369,10 @@ class all_tests():
                 "tests_status": {},
             }
 
+            from Tests.commFunctions import get_db_col, get_tester_db_name,get_db_collection_names
+            self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
+
+            # pdb.set_trace()
             self.mycol.insert_one(jabil_system_tester_review)
 
         except pymongo.errors.ServerSelectionTimeoutError:
@@ -437,7 +443,7 @@ class all_tests():
         try:
             if firstprep:
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
-                                self.stOrDy, self.last_id_in_col.get(), firstPrepLbl, hw_version)
+                                self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
             if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
             if TcxoCal and not get_has_test_failed():
@@ -502,7 +508,7 @@ class all_tests():
         # pdb.set_trace()
         self.tests_failed = []
         self.tests_passed = []
-        myquery = {"_id": self.last_id_in_col.get()}
+        myquery = {"_id": self.last_id_in_col}
         newvalues = {"tests_status": {}}
         # pdb.set_trace()
 

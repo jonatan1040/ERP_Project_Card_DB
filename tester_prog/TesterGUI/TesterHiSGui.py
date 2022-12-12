@@ -253,6 +253,7 @@ class HiSkyTGui():
         self.collection_names = get_db_collection_names()
         # pdb.set_trace()
         col = self.db_col.change_to_another_db_and_col(get_tester_db_name(),self.collection_names[14])
+        print(f'create_db_doc_id:{col}')
         res = list(col.find())
         if not len(res):
             set_id_for_db_doc(1)
@@ -513,7 +514,7 @@ class HiSkyTGui():
                     for k in self.all_params_docs:
                         if i == k['name']:
                             # print(f'here', self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k])
-                            self.tester_db_name = k['name'] + k['location']
+                            self.tester_db_name = k['name'] + '-' + k['location']
                             set_tester_db_name(self.tester_db_name)
                     # pdb.set_trace()
             # a=self.tester_selected[0].keys()

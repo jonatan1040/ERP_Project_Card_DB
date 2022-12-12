@@ -770,7 +770,7 @@ class firstPrep(allInitDefinitions):
         self.rcvDH.send_hub_receive_order()
         time.sleep(0.5)
 
-        pic_regs_from_params = self.parameters["cells"][0]["general_parameters"]["pic_regs_info"]
+        pic_regs_from_params = self.parameters["pic_regs_info"]
         # check sw version match
         if pic_regs_from_params['sw_ver'] != self.unitVer_Adr0:
             self.status.append(
@@ -902,7 +902,7 @@ class firstPrep(allInitDefinitions):
 # if __name__ == "__main__":
 #
 #     from bs4 import BeautifulSoup
-#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd0") as f:
+#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB222\mtd_burn\download\mtd0") as f:
 #         soup = BeautifulSoup(f.read(),"lxml")
 #
 #     old_tag = soup.hiskyid
@@ -910,7 +910,7 @@ class firstPrep(allInitDefinitions):
 #     new_tag.string = "jonatan"
 #     old_tag.replace_with(new_tag)
 #     print(soup)
-#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd0",'w') as f:
+#     with open("D:\PycharmProjects\mvp\ERP_Project_Card_DB222\mtd_burn\download\mtd0",'w') as f:
 #         f.write(str(soup))
 # d = firstPrep()
 # d.currentConsumptionTest()
