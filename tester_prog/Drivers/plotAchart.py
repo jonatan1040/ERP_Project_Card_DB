@@ -9,7 +9,6 @@ import os
 from datetime import datetime
 
 
-
 class pltAchart():
     # formats of diffrent date and time to determine the Excel file name:
     my_date = datetime.now().date()

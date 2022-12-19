@@ -4,8 +4,11 @@
 # plots the sweep. The x-axis frequency is derived from the start_freq
 # and bin_size values returned after configuring the device.
 # from Tests.all_init import allInitDefinitions
+import pathlib
 import pdb
 import time
+from datetime import datetime
+
 import matplotlib.pyplot as plt
 import seaborn as sns
 from bb_series.examples.python.bbdevice import bb_api
@@ -24,10 +27,23 @@ class bb60c_scpi2():
         self.trace_len = None
         self.query = None
         self.handle = None
+        self.err = ''
+
+        # if main unit directory doesn't exist
+        from Tests.commFunctions import get_base_dir,get_params_file,get_serial_number
+        self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
+        self.filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
+        self.filename = str(self.filename).replace('{sn}', get_serial_number())
+        self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
+        self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
+        print(f'path:{self.filename}')
+        # pdb.set_trace()
+        self.filename.mkdir(exist_ok=True,parents=True)
 
     def open_device(self):
         # Open device
         self.handle = bb_api.bb_open_device()["handle"]
+        print(f'error:{self.get_err()}')
 
     def device_configure(self, center=3.0 * 1e9, span=0.2 * 1e6, ref_level=-40.0, rbw=0.1 * 1e3, vbw=0.1 * 1e3,
                          sweep_time=0.01):
@@ -58,7 +74,10 @@ class bb60c_scpi2():
 
     def peak_search(self):
         # Get sweep
-        self.trace_max = bb_api.bb_fetch_trace_32f(self.handle, self.trace_len)["trace_max"]
+        # pdb.set_trace()
+        self.fetchtrace = bb_api.bb_fetch_trace_32f(self.handle, self.trace_len)
+        print(f'self.fetchtrace: {self.fetchtrace}')
+        self.trace_max = self.fetchtrace["trace_max"]
         print(f'pout from sa:{self.trace_max}')
         print(f'len(self.trace_max):{len(self.trace_max)}')
         for i in range(len(self.trace_max)):
@@ -78,29 +97,38 @@ class bb60c_scpi2():
         # self.pltC.plotChart(self.freqs,self.trace_max)
         # self.pltC.saveTheChart(name)
         # self.pltC.refreshPlot()
+        name = f'{name},self.trace_max is {str(max(self.trace_max))}.png'
         plt.plot(self.freqs, self.trace_max)
-        plt.savefig(name)
+        name2 = pathlib.Path(self.filename, name).as_posix()
+        # pdb.set_trace()
+        plt.savefig(name2)
         # plt.show()
 
     def close_device(self):
         # Device no longer needed, close it
+        bb_api.bbAbort(self.handle)
         bb_api.bb_close_device(self.handle)
+        print(f'close_device:{self.get_err()}')
 
     def check(self):
         bb_api.bbAbort()
         bb_api.bb_configure_IO(self.handle, bb_api.BB_PORT1_EXT_REF_IN, bb_api.BB_PORT2_OUT_LOGIC_LOW)
 
-    # def get_err(self):
-    #     return bb_api.bb_get_error_string('bbReferenceLevelErr')
+    def get_err(self):
+        self.err = bb_api.bb_get_error_string(self.handle)
+        print(f'self.err:{self.err}')
+        return bb_api.bb_get_error_string('bbReferenceLevelErr')
 
 
 if __name__ == "__main__":
-    genrator = KeysightDevice("192.168.1.95")
-    genrator.connect2device()
-    genrator.set_tx_frequency(3e9)
-    genrator.set_tx_power(-65)
-    print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
-    genrator.set_rf_on()
+    # bb60c = bb60c_scpi2()
+    # pdb.set_trace()
+    # genrator = KeysightDevice("192.168.1.95")
+    # genrator.connect2device()
+    # genrator.set_tx_frequency(3e9)
+    # genrator.set_tx_power(-65)
+    # print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
+    # genrator.set_rf_on()
     # genrator.set_rf_off()
     # no need to do commands together except after configure must use initilize
     # 10 Mhz operation
@@ -110,7 +138,7 @@ if __name__ == "__main__":
     bb60c.device_configure(center=3.0 * 1e9,span=2 * 1e6,ref_level=float(-80.0),rbw=100 * 1e3, vbw=100 * 1e3,sweep_time=0.01)
     while(i<5):
         time.sleep(0.1)
-        print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
+        # print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
         # for j in range(5):
         #     print(f'peak_searcg:{j}')
         #     bb60c.peak_search()
@@ -120,9 +148,9 @@ if __name__ == "__main__":
         if abs(abs(res[1]) - abs(res[2])) < 18:
             print(f'change ref level,delta is:{abs(abs(res[1]) - abs(res[2]))}')
         print(f'delta is:{abs(abs(res[1]) - abs(res[2]))}')
-        genrator.set_tx_power(float(genrator.get_tx_power())+5)
+        # genrator.set_tx_power(float(genrator.get_tx_power())+5)
         i+=1
-        # print(f'ERROR:{bb60c.get_err()}')
+        print(f'ERROR:{bb60c.get_err()}')
     # bb60c.close_device()
     # bb60c.open_device()
     # bb60c.check()

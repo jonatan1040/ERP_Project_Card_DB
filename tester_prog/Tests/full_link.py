@@ -27,6 +27,8 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 #
 class full_link(allInitDefinitions):
     def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version):
+        self.hub_att_calib = get_params_file()["tests"][8]["full_link"]["hub_att_calib"]
+        self.digital_att_calib = get_params_file()["tests"][8]["full_link"]["digital_att_calib"]
         self.modemSync = 0,
         self.modemSnr = 0,
         self.modemSync_count = 0,
@@ -90,8 +92,8 @@ class full_link(allInitDefinitions):
             self.term_tx = self.freq_tx
             self.term_rx = self.freq_rx
         self.hub_tx = 1370
-        self.hub_rx = 3100.005
-        self.hub_rx_ku_downconverter = 3100
+        self.hub_rx = get_params_file()["tests"][8]["full_link"]["hub_rx"]
+        self.hub_rx_ku_downconverter = get_params_file()["tests"][8]["full_link"]["hub_rx_ku_downconverter"]
 
         # -------------------------db dictionaries-------------------------------------
         # self.full_link_DL_toTerminal_static = {
@@ -646,7 +648,7 @@ class full_link(allInitDefinitions):
                 print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 self.start_ebno_avg = False
                 # pdb.set_trace()
-                self.hub_att_calculated = self.hub_att + self.downlink_averaged_ebno
+                self.hub_att_calculated = self.hub_att + self.downlink_averaged_ebno + self.hub_att_calib
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
 
                 if abs(self.terminal_sync_data['rx_freq_offset']) < self.downlink_rx_freq_offset_limit and \
@@ -944,7 +946,7 @@ class full_link(allInitDefinitions):
                 #     print('tell jonatan about the issue he needs to see it live')
                 #     pdb.set_trace()
                 # pdb.set_trace()
-                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno
+                self.digital_att_calculated = float(digital_att) + self.uplink_averaged_ebno - self.digital_att_calib
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 # pdb.set_trace()
                 # if self.digital_att_calculated == 0 or digital_att == 0 or self.uplink_averaged_ebno== 0:

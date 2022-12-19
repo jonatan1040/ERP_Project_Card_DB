@@ -18,6 +18,8 @@ import pdb
 
 class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version):
+        self.id_p1db_pwr_results = None
+        self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
         self.unitSnum = unitSnum.get()
         self.stOrDy = stOrDy
         self.p1dbStat = p1dbStat
@@ -278,6 +280,7 @@ class p1db(allInitDefinitions):
 
         self.bb60c.open_device()
         try:
+            self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
                 # reboot terminal befor start
                 turn_ps_on(0)
@@ -380,7 +383,6 @@ class p1db(allInitDefinitions):
                 # The start TPC will be from minimum Pout
                 # self.tpc_table_size = 50  # len(self.iCD.TPC_VEC)
                 # if self.prodType == "Ku":
-                self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
                 # pdb.set_trace()
                 # self.bb60c.open_device()
                 old_ref_level = ref_lvl = -70.0
@@ -692,7 +694,7 @@ class p1db(allInitDefinitions):
 
                 # the id will be Mongo-DB object, find is with query
                 self.p1db_pwr_results_dict = {
-                    "_id": id_general,
+                    "_id": self.id_p1db_pwr_results,
                     "location": get_tester_db_name(),
                     "SN": get_serial_number(),
                     'date': datetime.now(),
@@ -702,6 +704,8 @@ class p1db(allInitDefinitions):
                     "pout_sa": self.freqs_pw_sa_tpc_for_db,  # self.freqs_pw_sa,
                     "pout_anoki": self.freqs_pw_ad_tpc_for_db,  # self.freqs_pw_ad
                 }
+
+                self.id_p1db_pwr_results = self.id_p1db_pwr_results+0.1
                 print(f"self.p1db_pwr_results_dict for {freq_i} freq_i: {self.p1db_pwr_results_dict}")
                 # pdb.set_trace()
                 im.logger.log(logging.INFO, "saving to DB...")
@@ -715,6 +719,7 @@ class p1db(allInitDefinitions):
             # t5.join()
 
             self.bb60c.close_device()
+            self.p1db_pwr_results_dict["_id"] = id_general
             print(f'self.all_p1db_pwr_results_dict:{self.all_p1db_pwr_results_dict}')
             print(f'self.p1db_pwr_results_dict:{self.p1db_pwr_results_dict}')
             print(f"self.pout_sa_reversed2 {self.pout_sa_reversed2}")

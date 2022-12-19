@@ -748,10 +748,11 @@ class all_tests():
             self.mycol.update_one(myquery, newvalues)
 
             # create and save jabil log file
-            from Tests.commFunctions import get_serial_number, get_base_dir
-            self.mycol2 = "jabil_system_tester_review"
-            self.collection2 = self.mydb[self.mycol2]
-            last_system_tester_review_doc = self.collection2.find({"serial number": f"S{get_serial_number()}"}).sort(
+            from Tests.commFunctions import get_serial_number, get_base_dir,get_tester_db_name
+            # self.mycol2 = "jabil_system_tester_review"
+            # self.collection2 = self.mydb[self.mycol2]
+            self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
+            last_system_tester_review_doc = self.mycol.find({"serial number": f"S{get_serial_number()}"}).sort(
                 "_id", pymongo.DESCENDING).limit(1)
             d = list(last_system_tester_review_doc)[0]
             final_path = pathlib.Path('//Itmacm2rep02/parser$/Final fvt/HISKY')
