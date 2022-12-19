@@ -4,6 +4,7 @@ from Tests.all_init import *
 
 class VoltageSweepTest(allInitDefinitions):
     def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl):
+        from Tests.commFunctions import get_db_collection_names,get_db_col
         self.my_ps = PowerSuplyGPD()
         self.status = []
         self.voltages = []

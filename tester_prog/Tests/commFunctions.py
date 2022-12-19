@@ -1142,9 +1142,9 @@ def find_calib(freq):
     global params_file
     # with open(f'{params_file}') as pf:
     #     parameters = json.load(pf)
-
+    print(f'commfunctions_params_file:{params_file} ')
     # dictionary of freq and calib:
-    calib_unit_to_sa = params_file["p1db calibration"]["tx_unit_to_SA"]
+    calib_unit_to_sa = params_file["p1db_calibration"]["tx_unit_to_SA"]
     short_freq = round((freq / 1000), 1)
 
     if 24 <= short_freq < 26:

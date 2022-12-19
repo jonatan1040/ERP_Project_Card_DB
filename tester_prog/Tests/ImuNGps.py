@@ -36,7 +36,7 @@ class imuNgps(allInitDefinitions):
         print(f'imu self.parameters:{self.parameters}')
         self.ang_range_x = self.parameters["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["tests"][1]["imuGps"]["ang_range_y"]
-        self.imu_Yaxs_calibration = self.parameters['imu calibration']['imu_Yaxs_calibration']
+        self.imu_Yaxs_calibration = self.parameters['imu_calibration']['imu_Yaxs_calibration']
         self.imu_error = self.parameters["tests"][1]["imuGps"]["imu_error"]
         self.imu_error_in_ang_0 = self.parameters["tests"][1]["imuGps"]["imu_error_in_ang_0"]
 
@@ -311,7 +311,7 @@ class imuNgps(allInitDefinitions):
         poly_and_enable_status(self.rcvD)
         from Drivers.test import create_check_sw_hw_pic_regs_class
         create_check_sw_hw_pic_regs_class()
-
+        pdb.set_trace()
         try:
             self.start_time = datetime.now()
             print(self.start_time)
