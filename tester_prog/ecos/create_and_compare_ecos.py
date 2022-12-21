@@ -123,12 +123,14 @@ class MongoEcos(allInitDefinitions):
         self.col_name = None
         self.collection = None
         self.tester_params = get_params_file()
-
+        from Tests.commFunctions import get_db_col
+        self.db_col = get_db_col()
         try:
-            self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-            self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
-            self.mydb = self.myclient.jabil_tester1
+            self.mydb = self.db_col.change_to_another_db('testers_config')
+            # self.MONGO_DB_PASSWORD = "MG841752!"
+            # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+            # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+            # self.mydb = self.myclient.jabil_tester1
 
         except Exception as e:
             print("Error in mongo connection is:", e)

@@ -122,6 +122,12 @@ class mongo_db:
         self.col_db = self.mydb[self.col_name]
         return self.col_db
 
+    def change_to_another_db(self, another_db_name):
+        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
+        self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
+        self.mydb = self.myclient[another_db_name]
+        return self.mydb
+
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
         self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)

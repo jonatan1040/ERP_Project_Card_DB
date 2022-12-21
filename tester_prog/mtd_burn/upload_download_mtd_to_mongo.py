@@ -15,7 +15,7 @@ from Tests.commFunctions import get_serial_number
 class MongoConn_mtd:
     def __init__(self, mtd_num, extention_type):
         self.my_mac = mac_management()
-        from Tests.commFunctions import get_params_file, get_base_dir
+        from Tests.commFunctions import get_params_file, get_base_dir,get_db_col
         self.extention_type = extention_type
         self.base_dir = get_base_dir()
         self.tester_params = get_params_file()
@@ -23,12 +23,14 @@ class MongoConn_mtd:
         self.file_name = str(self.file_name).replace('{num}', mtd_num)
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_upload"])
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_download"])
+        self.db_col = get_db_col()
         try:
-            self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-            self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
-            self.col_name = self.file_name
-            self.mydb = self.myclient[self.col_name]
+            self.mydb = self.db_col.change_to_another_db_and_col(self.file_name)
+            # self.MONGO_DB_PASSWORD = "MG841752!"
+            # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+            # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+            # self.col_name = self.file_name
+            # self.mydb = self.myclient[self.col_name]
         except Exception as e:
             print("Error in mongo connection:", e)
 

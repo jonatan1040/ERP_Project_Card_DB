@@ -7,18 +7,20 @@ import TesterGUI.init_gui as im
 
 class MongoConn:
     def __init__(self):
-        from Tests.commFunctions import get_params_file, get_base_dir
+        from Tests.commFunctions import get_params_file, get_base_dir,get_db_col
         self.base_dir = get_base_dir()
         self.tester_params = get_params_file()
         self.file_name = self.tester_params["paths"]["swu_download"].split('\\')[-1]
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_upload"])
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_download"])
+        self.db_col = get_db_col()
         try:
-            self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
-            self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
-            self.col_name = self.file_name
-            self.mydb = self.myclient[self.col_name]
+            self.mydb = self.db_col.change_to_another_db('testers_config', self.file_name)
+            # self.MONGO_DB_PASSWORD = "MG841752!"
+            # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+            # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+            # self.col_name = self.file_name
+            # self.mydb = self.myclient[self.col_name]
         except Exception as e:
             print("Error in mongo connection:", e)
 

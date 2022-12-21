@@ -258,11 +258,13 @@ class all_tests():
 
     def get_docs_from_db(self, col_name=None, filter=None, sort=None, limit=None):
         result = ''
+        from Tests.commFunctions import get_tester_db_name
         if col_name is not None:
-            MONGO_DB_PASSWORD = "MG841752!"
-            myclient = pymongo.MongoClient(
-                f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
-            mycol = myclient["jabil_tester1"][col_name]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            # MONGO_DB_PASSWORD = "MG841752!"
+            # myclient = pymongo.MongoClient(
+            #     f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
+            # mycol = myclient["jabil_tester1"][col_name]
             if filter is not None and sort is not None and limit is not None:
                 result = mycol.find(filter=filter, sort=sort, limit=limit)
             elif filter is not None and sort is not None:
