@@ -9,12 +9,14 @@ import xmltodict
 import numpy as np
 import pandas as pd
 import pymongo
+from bson import ObjectId
+
 import TesterGUI.init_gui as im
 from Tests.commFunctions import get_params_file, unitSerialnum, get_serial_number
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 import time
 import pathlib
-from Tests.all_init import allInitDefinitions
+# from Tests.all_init import allInitDefinitions
 
 pp = pprint.PrettyPrinter(indent=1)
 
@@ -118,67 +120,82 @@ pp = pprint.PrettyPrinter(indent=1)
 #         return dict_json
 
 
-class MongoEcos(allInitDefinitions):
+class MongoEcos():
     def __init__(self):
         self.col_name = None
-        self.collection = None
-        self.tester_params = get_params_file()
-        from Tests.commFunctions import get_db_col
-        self.db_col = get_db_col()
-        try:
-            self.mydb = self.db_col.change_to_another_db('testers_config')
+        # self.collection = None
+        self.mydb = ''
+        self.jabilXML = ''
+        # self.tester_params = get_params_file()
+        from Tests.commFunctions import get_db_col,mongo_db
+        # self.db_col = get_db_col()
+        self.g = mongo_db('testers_config','system_parameters')
+        self.db_col = self.g.get_col_db()
+        self.tester_params = self.db_col.find_one({'_id':ObjectId('637b3df05e509646863a6a83')})
+        # try:
+            # self.mydb = self.db_col.change_to_another_db('testers_config')
             # self.MONGO_DB_PASSWORD = "MG841752!"
             # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
             # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
             # self.mydb = self.myclient.jabil_tester1
 
-        except Exception as e:
-            print("Error in mongo connection is:", e)
+        # except Exception as e:
+        #     print("Error in mongo connection is:", e)
 
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
-        self.collection = self.mydb[self.col_name]
-        return self.collection.find_one(
-            {"Version": self.tester_params["hisky_eco_version"]},
+        self.db_col = self.g.change_to_another_db_and_col('testers_config',self.col_name)
+        # self.collection = self.mydb[self.col_name]
+        return self.db_col.find_one(
+            {"Part_Number": 'HSK_FKU8_IDV2','Rev': '03'},
+            # {"Part_Number": self.jabilXML['HSK_FKU8_IDV2_PN'], 'Rev': self.jabilXML['HSK_FKU8_IDV2_REV']}
         )
 
     def get_jabil_eco_from_db(self):
-        from Tests.commFunctions import get_serial_number
+        from Tests.commFunctions import get_serial_number,get_tester_db_name
         self.col_name = "jabil_ecos"
-        self.collection = self.mydb[self.col_name]
-        return self.collection.find({'Serial_Number': get_serial_number()}).sort("_id", pymongo.DESCENDING).limit(1)
+        self.db_col = self.g.change_to_another_db_and_col('tester2-IT-jabil',self.col_name)
+        # self.collection = self.mydb[self.col_name]
+        return self.db_col.find({'Serial_Number': get_serial_number()}).sort("_id", pymongo.DESCENDING).limit(1)
 
     def save_ecos_to_db(self, final_dict):
+        from Tests.commFunctions import get_tester_db_name
         if final_dict['Name'] == "hisky_eco":
             try:
                 self.col_name = "hisky_ecos"
-                self.collection = self.mydb[self.col_name]
-                self.collection.insert_one(final_dict)
+                self.db_col = self.g.change_to_another_db_and_col('testers_config', self.col_name)
+                # self.collection = self.mydb[self.col_name]
+                self.db_col.insert_one(final_dict)
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
         elif final_dict['Name'] == "jabil_eco":
             try:
                 self.col_name = "jabil_ecos"
-                self.collection = self.mydb[self.col_name]
-                self.collection.insert_one(final_dict)
+                self.db_col = self.g.change_to_another_db_and_col('tester2-IT-jabil', self.col_name)
+                # self.collection = self.mydb[self.col_name]
+                self.db_col.insert_one(final_dict)
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
 
-class CreateJabilEcos(allInitDefinitions):
+class CreateJabilEcos():
     def __init__(self):
-        from Tests.commFunctions import get_db_collection_names,get_db_col
+        from Tests.commFunctions import get_db_collection_names,get_db_col,mongo_db
         self.db = MongoEcos()  # connect to mongodb
+        # self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
+        # self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
+        # self.for_jabil_log_file = get_params_file()["for_jabil_log_file"]
         self.hisky_eco = self.db.get_hisky_eco_from_db()
         self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
-        self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
-        self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
-        self.for_jabil_log_file = get_params_file()["for_jabil_log_file"]
-        print(f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
-        im.logger.log(logging.INFO, f"jabil xml and hisky eco version {self.hisky_eco['Version']} retrieved successfully")
+        self.g = mongo_db('testers_config', 'system_parameters')
+        self.db_col = self.g.get_col_db()
+        self.tester_params = self.db_col.find_one({'_id': ObjectId('637b3df05e509646863a6a83')})
+        self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
+        print(f"jabil xml and hisky eco version retrieved successfully")
+        im.logger.log(logging.INFO, f"jabil xml and hisky eco version retrieved successfully")
         self.collection_names = get_db_collection_names()
-        self.db_col = get_db_col()
+        # self.db_col = get_db_col()
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
@@ -187,17 +204,22 @@ class CreateJabilEcos(allInitDefinitions):
         print("check jabil and hisky ecos match")
         im.logger.log(logging.INFO, "check jabil and hisky ecos match")
         # open the file
-        # fileptr = open('newDummy.xml', "r")
+
+        # fileptr = open(r'newDummy.xml', "r")
+        fileptr = open(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\ecos\ref_ku_static_dummy.xml', 'r')
 
         # read xml content from the file
-        # xml_content = fileptr.read()
+        xml_content = fileptr.read()
 
         # change xml format to ordered dict
-        jabil_xml = xmltodict.parse(self.jabilXML)
+        # jabil_xml = xmltodict.parse(self.jabilXML)
+        jabil_xml = xmltodict.parse(xml_content)
 
         jabil_xml = jabil_xml["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
         jabil_xml = dict(jabil_xml)
 
+        print(f"jabil_xml:{jabil_xml}")
+        print(f"self.jabil_ecos_from_hisky_copy:{self.jabil_ecos_from_hisky_copy}")
         # for creating the ecos jabil Part_Number values needs to be the same as hisky Part_Number!!!
         self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
         del self.jabil_ecos_from_hisky_copy['_id']
@@ -308,41 +330,41 @@ class CreateJabilEcos(allInitDefinitions):
 
         set_ecos_results(eco_results_for_jabil2)
 
-        # change params in mtd2 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_file, get_serial_number, base_dir, turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        kwargs = {"digital_serial_number": self.jabil_ecos_from_hisky_copy['Rev']
-            , "rf_rx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][0]['Serial_Number']
-                  , "rf_rx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][0]['Rev']
-                  , "rf_tx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][1]['Serial_Number']
-                  , "rf_tx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][1]['Rev']}
-        db3.change_mtd2_file(**kwargs)
-
-        # burn mtd2 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
-        print(f"rebooting terminal after mtd2 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-        turn_ps_on(0)
-        turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # # change params in mtd2 file
+        # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        # from Tests.commFunctions import get_params_file, get_serial_number, base_dir, turn_ps_on
+        # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        # mtd_to_burn = "2"
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
+        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        # kwargs = {"digital_serial_number": self.jabil_ecos_from_hisky_copy['Rev']
+        #     , "rf_rx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][0]['Serial_Number']
+        #           , "rf_rx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][0]['Rev']
+        #           , "rf_tx_serial_number": self.jabil_ecos_from_hisky_copy['Children'][1]['Serial_Number']
+        #           , "rf_tx_hw_rev": self.jabil_ecos_from_hisky_copy['Children'][1]['Rev']}
+        # db3.change_mtd2_file(**kwargs)
+        #
+        # # burn mtd2 file to terminal
+        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        #     print('mtd2 was changed and burn to terminal')
+        #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        # except:
+        #     print("burn mtd2 failed")
+        #     im.logger.log(logging.ERROR, "burn mtd1 failed")
+        # print(f"rebooting terminal after mtd2 burn")
+        # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+        # turn_ps_on(0)
+        # turn_ps_on()
+        # time.sleep(18)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         if not pn_no_matches and not rev_no_match:
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
@@ -359,16 +381,16 @@ class CreateJabilEcos(allInitDefinitions):
                   f"part number {pn_no_matches} or revision{rev_no_match}")
             im.logger.log(logging.INFO, f"FAIL - jabil xml is not matching hisky eco. the mismatch is in: "
                                         f"part number {pn_no_matches} or revision{rev_no_match}")
-
+        return [pn_no_matches, rev_no_match]
         # add test results to general_tester_data
-        from Tests.commFunctions import get_id_for_db_doc,get_tester_db_name
-        myquery = {"_id": get_id_for_db_doc()}
-        # self.collection_names = get_db_collection_names()
-        col_name = self.collection_names[14]  # "general_tester_data"
-        # mycol = self.mydb[col_name]
-        self.col_db = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
-        self.col_db.update_one(myquery, newvalues)
+        # from Tests.commFunctions import get_id_for_db_doc,get_tester_db_name
+        # myquery = {"_id": get_id_for_db_doc()}
+        # # self.collection_names = get_db_collection_names()
+        # col_name = self.collection_names[14]  # "general_tester_data"
+        # # mycol = self.mydb[col_name]
+        # self.col_db = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        # newvalues = {"$set": {'eco_test_result': {'eco_result': self.jabil_ecos_from_hisky_copy}}}
+        # self.col_db.update_one(myquery, newvalues)
 
 
 if __name__ == "__main__":

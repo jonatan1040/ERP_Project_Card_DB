@@ -69,7 +69,7 @@ if __name__ == '__main__':
     #     time.sleep(5)
 
     while Target_state.NORMAL_CONNECT != target.target_state:
-        print('1')
+        print('SW version Connect to the target')
         try:
             packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -88,7 +88,7 @@ if __name__ == '__main__':
             time.sleep(1)
 
     while Target_state.REBOOT_TO_SWU != target.target_state:
-        print('2')
+        print('SW version reboot to enter swu mode')
         try:
             packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -114,7 +114,7 @@ if __name__ == '__main__':
     target.rx_port = 20000
 
     while Target_state.SWU_INIT != target.target_state:
-        print('3')
+        print('SW version swu init')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
@@ -153,7 +153,7 @@ if __name__ == '__main__':
         print(f'Last pkt size {round(frac * downloadFile.read_count)}')
 
     while Target_state.SOFTWARE_DOWNLOADING != target.target_state:
-        print('4')
+        print('SW version transfer package file')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
@@ -198,7 +198,7 @@ if __name__ == '__main__':
     downloadFile.close_file()
 
     while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state:
-        print('5')
+        print('SW version transfer package finished')
         try:
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)

@@ -272,7 +272,7 @@ class HiSkyTGui():
 
         self.isjabil = tk.IntVar()
         isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
-                                      , variable=self.isjabil, command=self.toggle_input_fields_chbxs)
+                                      , variable=self.isjabil)
         isjabilcheck.deselect()
         # isjabilcheck.select()
         isjabilcheck.configure(state='disabled')
@@ -411,12 +411,12 @@ class HiSkyTGui():
         # ------------Test Voltage Sweep ---------
         self.prodtabRowI += 1
         self.voltage_sweep = tk.IntVar()
-        TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
+        self.TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
                                           , variable=self.voltage_sweep)
-        # TestVoltagecheck.select()
-        TestVoltagecheck.deselect()
-        TestVoltagecheck.configure(state='disabled')
-        TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+        # self.TestVoltagecheck.select()
+        self.TestVoltagecheck.deselect()
+        self.TestVoltagecheck.configure(state='disabled')
+        self.TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         self.voltageSweepStatus = tk.StringVar()
         self.voltageSweepLbl = tk.Label(self.testsFrame, textvariable=self.voltageSweepStatus)
         self.voltageSweepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
@@ -473,13 +473,25 @@ class HiSkyTGui():
             self.Choose_all1check.grid_forget()
 
     def toggle_input_fields_chbxs(self):
-        print(f'self.isjabil.get(){self.isjabil.get()}')
-        if not self.isjabil.get():
+        print(f'len(self.tester_selected):{len(self.tester_selected)}')
+        if len(self.tester_selected)>0:
+            from Tests.commFunctions import get_params_file
+            params = get_params_file()
+            # params['product_type']
+            # params['hardware_version']
+            # params['stORdy']
+            self.type_lbl.grid(column=0, row=4, sticky=tk.W)
             self.type_cmbx.grid(column=1, row=4, sticky=tk.W)
+            self.type_cmbx.set(params['stORdy'])
+            self.type_cmbx.configure(state='disabled')
             self.product_type_lbl.grid(column=0, row=5, sticky=tk.W)
             self.product_type_cmbx.grid(column=1, row=5, sticky=tk.W)
+            self.product_type_cmbx.set(params['product_type'])
+            self.product_type_cmbx.configure(state='disabled')
             self.hw_version_lbl.grid(column=0, row=6, sticky=tk.W)
             self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
+            self.hw_version_cmbx.set(params['hardware_version'])
+            self.hw_version_cmbx.configure(state='disabled')
         else:
             self.type_lbl.grid_remove()
             self.type_cmbx.grid_remove()
@@ -549,9 +561,10 @@ class HiSkyTGui():
                 self.var_holder[f'{k}'].set(0)
             self.Choose_all.set(0)
             self.select_all_tests()
-            self.isjabil.set(1)
+            self.tester_selected = []
+            # self.isjabil.set(1)
             self.toggle_input_fields_chbxs()
-            self.isjabil.set(0)
+            # self.isjabil.set(0)
             self.start_test.configure(state='disabled')  # Enable the button.
             tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
             from Tests.commFunctions import set_params_file
@@ -651,7 +664,7 @@ class HiSkyTGui():
         print(f'self.testerName:{self.testerName}')
 
         # get params from db
-        JabilEcos = ''
+        # JabilEcos = ''
         if self.isjabil.get():
             from Tests.commFunctions import GetParamsFromTerminal
             # set HW version + product type + stOrDy from jabil xml + get correct parma file from db
@@ -716,15 +729,15 @@ class HiSkyTGui():
 
         # pdb.set_trace()
         # ecos check
-        if self.isjabil.get():
-            from ecos.create_and_compare_ecos import CreateJabilEcos
-            from Tests.commFunctions import get_ecos_results
-            # check jabil eco against hisky eco
-            JabilEcos = CreateJabilEcos()
-            JabilEcos.create_jabil_eco_and_compare_with_hisky()
-            ecos_results = get_ecos_results()
-            print(f'ecos_results:{ecos_results}')
-            # pdb.set_trace()
+        # if self.isjabil.get():
+        #     from ecos.create_and_compare_ecos import CreateJabilEcos
+        #     from Tests.commFunctions import get_ecos_results
+        #     # check jabil eco against hisky eco
+        #     JabilEcos = CreateJabilEcos()
+        #     JabilEcos.create_jabil_eco_and_compare_with_hisky()
+        #     ecos_results = get_ecos_results()
+        #     print(f'ecos_results:{ecos_results}')
+        #     # pdb.set_trace()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
@@ -737,7 +750,7 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, JabilEcos, self.isjabil.get()  # 42-45
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get() # 42-44
                      ]
 
         # add test results to general_tester_data
