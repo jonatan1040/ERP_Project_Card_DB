@@ -40,7 +40,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
 
     ### Connect to the target ###
     while target.target_state != Target_state.CONNECT:
-        print('1')
+        print('mtd Connect to the target')
         try:
             tx_packet = IcdGui_Req(IcdGui_Req_opcode.CONNECT_MSG)
             tx_packet.calculate_checksum()
@@ -101,7 +101,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
     tx_packet = IcdGui_Req(IcdGui_Req_opcode.FILE_STREAMING_REQ)
     should_send: bool = True
     while target.target_state != Target_state.FILE_DOWNLOADING:
-        print('2')
+        print('mtd transfer package file')
         try:
             if (should_send):
                 tx_packet.encode_file_streaming_request_message(int(conf.download_file_type), \
@@ -142,7 +142,7 @@ def burn_mtd_file(download_file_type, download_sw_file):
         segment_ok: bool = False
         should_send = True
         while not segment_ok:
-            print('3')
+            print('mtd segments is not ok')
             try:
                 if (should_send):
                     read_bytes = downloadFile.read_data()

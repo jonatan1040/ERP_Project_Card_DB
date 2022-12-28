@@ -16,6 +16,8 @@ import pathlib
 
 class all_tests():
     def __init__(self, gui):
+        self.terminal_vs_tester_parmas_check = 'fail'
+        self.ecos_check = 'fail'
         from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
@@ -61,6 +63,32 @@ class all_tests():
     # ==============================
     #       General
     # ==============================
+
+    # check MES system params (from get params from db in testerhisgui file) with params from configuration file (
+    # get_params_file)
+    def check_system_params(self):
+        from Tests.commFunctions import get_product_type,get_hw_version,get_static_or_dynamic,get_params_file,set_has_test_failed
+        if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()['hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
+            self.terminal_vs_tester_parmas_check = 'pass'
+        else:
+            set_has_test_failed(True)
+
+    # check jabil eco against hisky eco
+    def check_ecos(self):
+        from ecos.create_and_compare_ecos import CreateJabilEcos
+        from Tests.commFunctions import get_ecos_results,set_has_test_failed
+        jabilecos = CreateJabilEcos()
+        [pn_no_matches, rev_no_match] = jabilecos.create_jabil_eco_and_compare_with_hisky()
+        ecos_results = get_ecos_results()
+        print(f'ecos_results:{ecos_results}')
+        if pn_no_matches or rev_no_match:
+            set_has_test_failed(True)
+        else:
+            self.ecos_check = 'pass'
+
+        return jabilecos
+        # pdb.set_trace()
+
     def first_prep(self, *fpArgs):
 
         # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
@@ -341,8 +369,9 @@ class all_tests():
         voltageSweepStatus = guiInputs[41]
         voltage_sweep = guiInputs[42]
         hw_version = guiInputs[43]
-        jabil_eco_status = guiInputs[44]
-        isjabil = guiInputs[45]
+        # jabil_eco_status = guiInputs[44]
+        isjabil = guiInputs[44]
+        testVoltagecheck = guiInputs[45]
 
         try:
             # check if spike is open then close it
@@ -441,9 +470,14 @@ class all_tests():
         # turn_ps_on()
         # time.sleep(18)
 
-        from Tests.commFunctions import PicVresionError, LowpwrCurr, get_has_test_failed
+        from Tests.commFunctions import PicVresionError, LowpwrCurr, get_has_test_failed,get_product_type
         try:
-            if firstprep:
+            self.check_system_params()
+            # ecos check
+            self.jabil_ecos_obj = ''
+            if isjabil and not get_has_test_failed():
+                self.jabil_ecos_obj = self.check_ecos()
+            if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
             if imuGps and not get_has_test_failed():
@@ -514,114 +548,132 @@ class all_tests():
         newvalues = {"tests_status": {}}
         # pdb.set_trace()
 
+        if self.ecos_check.lower() == "fail":
+            self.tests_failed.append("ecos_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mecos_check"] = "qF"
+                # self.mycol.update_one(myquery, newvalues)
+        elif self.ecos_check.lower() == "pass":
+            self.tests_passed.append("ecos_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mecos_check"] = "qP"
+        if self.terminal_vs_tester_parmas_check.lower() == "fail":
+            self.tests_failed.append("terminal_vs_tester_parmas_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mterminal_vs_tester_parmas_check"] = "qF"
+                # self.mycol.update_one(myquery, newvalues)
+        elif self.terminal_vs_tester_parmas_check.lower() == "pass":
+            self.tests_passed.append("terminal_vs_tester_parmas_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mterminal_vs_tester_parmas_check"] = "qP"
         if firstprepStatus.get().lower() == "fail":
             self.tests_failed.append("firstprep")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mfirst_prep"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif firstprepStatus.get().lower() == "pass":
             self.tests_passed.append("firstprep")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mfirst_prep"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if imuGpsStatus.get().lower() == "fail":
             self.tests_failed.append("imu")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mimu"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif imuGpsStatus.get().lower() == "pass":
             self.tests_passed.append("imu")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mimu"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mtcxo_calibation"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif TcxoCalStatus.get().lower() == "pass":
             self.tests_passed.append("TcxoCal")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mtcxo_calibation"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if EirpTxtatus.get().lower() == "fail":
             self.tests_failed.append("EirpTx")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif EirpTxtatus.get().lower() == "pass":
             self.tests_passed.append("EirpTx")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if p1dBStatus.get().lower() == "fail":
             self.tests_failed.append("p1dB")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mp1db"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif p1dBStatus.get().lower() == "pass":
             self.tests_passed.append("p1dB")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mp1db"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if TxCalStatus.get().lower() == "fail":
             self.tests_failed.append("TxCal")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mtx_calibraion"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif TxCalStatus.get().lower() == "pass":
             self.tests_passed.append("TxCal")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mtx_calibraion"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if EirpRxStatus.get().lower() == "fail":
             self.tests_failed.append("EirpRx")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Meirp_rx"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif EirpRxStatus.get().lower() == "pass":
             self.tests_passed.append("EirpRx")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Meirp_rx"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if RxGainNFStatus.get().lower() == "fail":
             self.tests_failed.append("RxGainNF")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif RxGainNFStatus.get().lower() == "pass":
             self.tests_passed.append("RxGainNF")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if voltageSweepStatus.get().lower() == "fail":
             self.tests_failed.append("voltage_sweep")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mgps"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif voltageSweepStatus.get().lower() == "pass":
             self.tests_passed.append("voltage_sweep")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mgps"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mvoltage_swep"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mvoltage_swep"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         if full_linkStatus.get().lower() == "fail":
             self.tests_failed.append("full_link")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mfull_link"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif full_linkStatus.get().lower() == "pass":
             self.tests_passed.append("full_link")
-            if jabil_eco_status != '':
+            if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mfull_link"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
@@ -724,14 +776,14 @@ class all_tests():
         # newvalues = {"$set": {"Status": f"{self.general_result}"}}
         # self.mycol.update_one(myquery, newvalues)
 
-        print(f'jabil_eco_status:{jabil_eco_status}')
-        if jabil_eco_status != '':
+        print(f'jabil_eco_status:{self.jabil_ecos_obj}')
+        if self.jabil_ecos_obj != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
             newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
             self.mycol.update_one(myquery, newvalues)
             newvalues = {"$set": {"MSW": f"d{self.sw_terminal_version}"}}
             self.mycol.update_one(myquery, newvalues)
-            jabil_eco_status_doc = jabil_eco_status.get_hisky_eco_from_db_2()
+            jabil_eco_status_doc = self.jabil_ecos_obj.get_hisky_eco_from_db_2()
             for doc in jabil_eco_status_doc:
                 jabil_eco_status_doc = doc
             print(f"jabil_eco_status_doc:{jabil_eco_status_doc}")
