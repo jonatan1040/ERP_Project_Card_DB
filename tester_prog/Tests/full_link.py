@@ -1239,7 +1239,7 @@ class full_link(allInitDefinitions):
     #             self.rcvD.send_receive_order()
     #             #send receive temperature orders
     #             # read rf temp
-    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
     #             self.all_strck.PICReadWriteMsg["addr"] = 8
     #             self.sdm.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
     #             time.sleep(0.2)

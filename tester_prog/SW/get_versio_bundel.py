@@ -46,7 +46,7 @@ class GetVersion(allInitDefinitions):
         while True:
             self.rcvD.send_receive_order()
             self.all_strck.bundelVersion["opcode"] = self.all_strck.iCD.READ_BUNDEL_VERSION
-            self.all_strck.bundelVersion["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.bundelVersion["cmd"] = self.all_strck.iCD.TX_SPI_READ
             self.all_strck.bundelVersion["addr"] = 0x3D
             self.all_strck.bundelVersion["data"] = 0
             self.sdm.send_the_message("bundelVersion", self.all_strck.bundelVersion)

@@ -70,7 +70,7 @@ class rx_gain_nf(allInitDefinitions):
         while True:
             #print("sending ...")
             self.all_strck.modemRegCommandMsg["opcode"] = self.all_strck.iCD.MODEM_REGISTER
-            self.all_strck.modemRegCommandMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.modemRegCommandMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             self.all_strck.modemRegCommandMsg["addr"] = 15 # 15 (DEC) = 0xF (HEX)
             self.sdm.send_the_message("modemRegCommandMsg", self.all_strck.modemRegCommandMsg)
             time.sleep(0.5)
