@@ -387,7 +387,7 @@ class imuNgps(allInitDefinitions):
                 im.logger.log(logging.INFO,
                               f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max-self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
 
-            if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku'
+            if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
                 self.moveEngine()
                 self.is_azimuth = False  # stops the yaw_data
                 # always read
@@ -438,6 +438,10 @@ class imuNgps(allInitDefinitions):
                 t2.join()
                 self.check_imu()
                 '''
+                self.imu_status_dict["imu_yaw_ang"] = self.imu_yaw_ang
+                self.imu_status_dict["imu_pitch_ang"] = self.imu_pitch_ang
+                self.imu_status_dict["imu_roll_ang"] = self.imu_roll_ang
+                self.imu_status_dict["imu_error_set"] = self.imu_error
 
             if len(self.status) == 0:
                 self.imuGpsStatus.set("Pass")
@@ -470,10 +474,6 @@ class imuNgps(allInitDefinitions):
             # db
             self.imu_status_dict["_id"] = id_general
             self.imu_status_dict["start_time"] = self.start_time
-            self.imu_status_dict["imu_yaw_ang"] = self.imu_yaw_ang
-            self.imu_status_dict["imu_pitch_ang"] = self.imu_pitch_ang
-            self.imu_status_dict["imu_roll_ang"] = self.imu_roll_ang
-            self.imu_status_dict["imu_error_set"] = self.imu_error
             self.imu_status_dict["imu_error_in_ang_0"] = self.imu_error_in_ang_0
             self.imu_status_dict["end_time"] = datetime.now()
             self.imu_status_dict["imu_yaw_min"] = self.imuYaw_list_min

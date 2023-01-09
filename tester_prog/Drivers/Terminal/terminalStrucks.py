@@ -536,14 +536,14 @@ class icd_strucks:
         ###---------------------ADMV4420---------------
         self.Admv4420FreqMsg = {
             "opcode": self.iCD.ADMV4420_FREQ_SET,
-            "cmnd": self.iCD.SPI_WRITE,
+            "cmnd": self.iCD.TX_SPI_WRITE,
             "rfFreq": 20346.5,
             "ifFreq": 2226
         }
 
         self.ADMV4420RegMsg = {
             "opcode": self.iCD.ADMV4420_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
+            "cmd": self.iCD.TX_SPI_WRITE,  # for reading use TX_SPI_READ
             "addr": 65535,  # 0xffff
             "data": 255  # 0xff
         }
@@ -551,7 +551,7 @@ class icd_strucks:
         ###---------------------MAX2112---------------
         self.MAX2112RegMsg = {
             "opcde": self.iCD.MAX2112_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
+            "cmd": self.iCD.TX_SPI_WRITE,  # for reading use TX_SPI_READ
             "addr": 255,  # 0xff
             "data": 255  # 0xff
         }
@@ -573,12 +573,12 @@ class icd_strucks:
         ###---------------------LMX2592----------------
         self.   Lmx2592FreqMsg = {
             "opcode": self.iCD.LMX2592_FREQ_SET,
-            "cmnd": self.iCD.SPI_WRITE,
+            "cmnd": self.iCD.TX_SPI_WRITE,
             "val": 29098
         }
         self.regReadWriteMsg = {
             "opcode": self.iCD.LMX2592_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE,
+            "cmd": self.iCD.TX_SPI_WRITE,
             "addr": 255,  # 0xff
             "data": 65535  # 0xffff
         }
@@ -586,7 +586,7 @@ class icd_strucks:
         ###---------------------ADMV1013----------------
         self.ADMV1013RegMsg = {
             "opcode": self.iCD.ADMV1013_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE,  # for reading use SPI_READ
+            "cmd": self.iCD.TX_SPI_WRITE,  # for reading use TX_SPI_READ
             "addr": 255,  # 0xff
             "data": 65535  # 0xffff
         }
@@ -603,7 +603,7 @@ class icd_strucks:
         ###---------------------PIC-------------------------
         self.PICReadWriteMsg = {
             "opcode": self.iCD.PIC_REG_SET_GET,
-            "cmd": self.iCD.SPI_WRITE,
+            "cmd": self.iCD.TX_SPI_WRITE,
             "addr": 255,  # 0xff
             "data": 255  # 0xffff
         }
@@ -611,7 +611,7 @@ class icd_strucks:
         ##--------------------PA Turn OFF/ON----------------
         self.MxFEAxiRegMsg = {
             "opcode": self.iCD.MICROBLAZE_REGFILE_SET,
-            "cmd": self.iCD.SPI_WRITE,
+            "cmd": self.iCD.TX_SPI_WRITE,
             "addr": 0x17,
             "data": 0x7  # 0x7 is ON, 0x3 is OFF
         }

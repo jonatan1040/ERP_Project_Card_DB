@@ -18,8 +18,10 @@ class firstPrep(allInitDefinitions):
         self.status = []
         self.curTest = False
         self.TempTest = False
-        self.unitVer_Adr0 = 1
-        self.stOdy_Adr1 = 1
+        self.tx_unitVer_Adr0 = 1
+        self.tx_stOdy_Adr1 = 1
+        self.rx_unitVer_Adr0 = 1
+        self.rx_stOdy_Adr1 = 1
         self.sw_version = ''
         self.get_pic_regs = False
         self.get_sw_version = False
@@ -53,6 +55,18 @@ class firstPrep(allInitDefinitions):
         self.ambiant_temp_high = get_params_file()["ambaint_temp"][1]
         super().__init__()
 
+        self.pic_read_dict = {
+            "location": get_tester_db_name(),
+            "date": datetime.now(),
+            "SN": get_serial_number(),
+            "_id": get_id_for_db_doc(),
+            "tx_version_sw": 100,
+            "tx_version_hw": 101,
+            "rx_version_sw": 100,
+            "rx_version_hw": 101,
+            "cpld_reg": 0
+        }
+
     def rcv_the_packets(self):
         ctime = time.time()
         print("thread rcv started...")
@@ -76,10 +90,14 @@ class firstPrep(allInitDefinitions):
             #                              message="wrong version in SD card ! stop and start again.")
 
     def updatePicRegs(self):
-        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:  # sw
-            self.unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # hw
-            self.stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:  # tx_sw
+            self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # tx_hw
+            self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
+            self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
+            self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
             self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
@@ -189,37 +207,47 @@ class firstPrep(allInitDefinitions):
             self.rcvD.send_receive_order()
             # read rf temp
             if self.get_pic_regs:
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(time_to_wait)
                 # read SW VER
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 0
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(time_to_wait)
                 # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 1
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(time_to_wait)
                 # read A2D pa sense in
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 2
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(time_to_wait)
                 # read A2D pa sense out
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 3
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(time_to_wait)
                 antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
                 antPwrCtrl()
                 time.sleep(time_to_wait)
-                self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.MAX2112RegMsg["addr"] = 0
                 self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
                 time.sleep(time_to_wait)
+
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 0
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 1
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                time.sleep(time_to_wait)
+
                 if self.stop_thread:
                     break
             # read get version from terminal
@@ -238,6 +266,19 @@ class firstPrep(allInitDefinitions):
         self.ambTemp = pcs.read_temp()
         pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
+
+    def check_cpld_ver(self):
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']2:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
+        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
+
+        # checking MAX2112 reg is 80 in hex = 128 in decimal
+        self.cpld_reg_val = self.rcvD.all_strck.MAX2112RegMsg['data']
+        if self.cpld_reg_val != 128:
+            self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+        else:
+            print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+            im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+        self.pic_read_dict['cpld_reg'] = self.cpld_reg_val
 
     # def sendReboot(self):
     #
@@ -428,7 +469,6 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, f"First Prep Test Started at {datetime.now()}! ")
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
-
         print(f"fpArgs in firstprep is {fpArgs}")
         testType = fpArgs[1].get()
         testerName = fpArgs[2].get()
@@ -437,6 +477,7 @@ class firstPrep(allInitDefinitions):
         self.stOrDy = fpArgs[5]
         id_general = fpArgs[6]
         self.hw_version = fpArgs[8]
+        self.pic_read_dict["_id"]= id_general,
 
         # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
@@ -717,16 +758,13 @@ class firstPrep(allInitDefinitions):
         # t2.join()
         self.stop_thread = True
 
-        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']2:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
-        print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
-
-        # checking MAX2112 reg is 80 in hex = 128 in decimal
-        self.cpld_reg_val = self.rcvD.all_strck.MAX2112RegMsg['data']
-        if self.cpld_reg_val != 128:
-            self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+        # check cpld version
+        if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
+            self.check_cpld_ver()
         else:
-            print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-            im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+            del self.pic_read_dict['cpld_reg']
+
+
 
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
@@ -772,54 +810,47 @@ class firstPrep(allInitDefinitions):
 
         pic_regs_from_params = self.parameters["pic_regs_info"]
         # check sw version match
-        if pic_regs_from_params['sw_ver'] != self.unitVer_Adr0:
+        if pic_regs_from_params['sw_ver'] != self.tx_unitVer_Adr0:
             self.status.append(
-                f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+                f"SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
             print(
-                f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+                f"SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
             im.logger.log(logging.INFO,
-                          f"SW ver not match, sw version of terminal is:{self.unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
+                          f"SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['sw_ver']} according to db")
         else:
             print(
-                f"SW ver match, terminal sw ver is {self.unitVer_Adr0}")
+                f"SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
             im.logger.log(logging.INFO,
-                          f"SW ver match, terminal sw ver is {self.unitVer_Adr0}")
+                          f"SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
 
         # check hw version match
-        if pic_regs_from_params['hw_ver'] != self.stOdy_Adr1:
+        if pic_regs_from_params['hw_ver'] != self.tx_stOdy_Adr1:
             self.status.append(
-                f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+                f"HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
             print(
-                f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+                f"HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
             im.logger.log(logging.INFO,
-                          f"HW ver not match, hw version of terminal is:{self.stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
+                          f"HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['hw_ver']} according to db")
         else:
             print(
-                f"HW ver match, terminal hw ver is {self.stOdy_Adr1}")
+                f"HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
             im.logger.log(logging.INFO,
-                          f"HW ver match, terminal hw ver is {self.stOdy_Adr1}")
+                          f"HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
 
         self.ws1.append(["version_sw", "version_hw"])
-        self.ws1.append([self.unitVer_Adr0, self.stOdy_Adr1])
+        self.ws1.append([self.tx_unitVer_Adr0, self.tx_stOdy_Adr1])
         # saving pic regs to db
-        pic_read_dict = {
-            "location": get_tester_db_name(),
-            "date": datetime.now(),
-            "SN": get_serial_number(),
-            "_id": id_general,
-            "version_sw": self.unitVer_Adr0,
-            "version_hw": self.stOdy_Adr1,
-            "cpld_reg": self.cpld_reg_val
-        }
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[5]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(pic_read_dict)
+        mycol.insert_one(self.pic_read_dict)
         # # -------------------------------------
-        print(f"self.unitVer_Adr0, {self.unitVer_Adr0}")
-        print(f"self.stOdy_Adr1, {self.stOdy_Adr1}")
+        print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+        print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
+        self.pic_read_dict['tx_version_sw']=self.tx_unitVer_Adr0
+        self.pic_read_dict['tx_version_hw']=self.tx_stOdy_Adr1
 
         if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")
@@ -869,7 +900,7 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {
                 'firstprep_test_result': {'ping_result': ping_stat_dict, 'ambient_result': ambient_temp_dict,
-                                          'sw_version_result': sw_version_burned_dict, 'pic_result': pic_read_dict,
+                                          'sw_version_result': sw_version_burned_dict, 'pic_result': self.pic_read_dict,
                                           'status_result': status_dict}}}
             mycol.update_one(myquery, newvalues)
 

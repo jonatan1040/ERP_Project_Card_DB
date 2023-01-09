@@ -60,10 +60,10 @@ current_time = time.strftime("%H_%M_%S", t)
 #     sdm.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
 #     sdm.send_the_message("Admv4420FreqMsg", all_strck.Admv4420FreqMsg)
 #     sdm.send_the_message("ADMV4420RegMsg", all_strck.ADMV4420RegMsg)
-#     all_strck.ADMV4420RegMsg["cmd"] = iCD.SPI_READ
+#     all_strck.ADMV4420RegMsg["cmd"] = iCD.TX_SPI_READ
 #     sdm.send_the_message("ADMV4420RegMsg", all_strck.ADMV4420RegMsg)
 #     sdm.send_the_message("MAX2112RegMsg", all_strck.MAX2112RegMsg)
-#     all_strck.MAX2112RegMsg["cmd"] = iCD.SPI_READ
+#     all_strck.MAX2112RegMsg["cmd"] = iCD.TX_SPI_READ
 #     sdm.send_the_message("MAX2112RegMsg", all_strck.MAX2112RegMsg)
 #     sdm.send_the_message("antPwrCtrlMsg", all_strck.antPwrCtrlMsg)
 #     all_strck.antPwrCtrlMsg["antType"] = 4
@@ -75,26 +75,26 @@ current_time = time.strftime("%H_%M_%S", t)
 #     all_strck.MxFEAxiRegMsg["data"] = 0x3
 #     sdm.send_the_message("MxFEAxiRegMsg", all_strck.MxFEAxiRegMsg)
 #     sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
-#     all_strck.PICReadWriteMsg["cmd"] = iCD.SPI_READ
+#     all_strck.PICReadWriteMsg["cmd"] = iCD.TX_SPI_READ
 #     sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
 #     sdm.send_the_message("phaseSetDynamicMsg", all_strck.phaseSetDynamicMsg)
 #     sdm.send_the_message("ADMV1013RegMsg", all_strck.ADMV1013RegMsg)
-#     all_strck.ADMV1013RegMsg["cmd"] = iCD.SPI_READ
+#     all_strck.ADMV1013RegMsg["cmd"] = iCD.TX_SPI_READ
 #     all_strck.ADMV1013RegMsg["data"] = 0
 #     sdm.send_the_message("ADMV1013RegMsg", all_strck.ADMV1013RegMsg)
 #     sdm.send_the_message("regReadWriteMsg", all_strck.regReadWriteMsg)
-#     all_strck.regReadWriteMsg["cmd"] = iCD.SPI_READ
+#     all_strck.regReadWriteMsg["cmd"] = iCD.TX_SPI_READ
 #     sdm.send_the_message("regReadWriteMsg", all_strck.regReadWriteMsg)
 #     # GENERAL - Registers : -----------------------------------------------------------
 #     sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
-#     all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
+#     all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_READ
 #     all_strck.modemRegCommandMsg["data"] = 0
 #     sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
-#     all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_WRITE
+#     all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_WRITE
 #     all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
 #     all_strck.modemRegCommandMsg["data"] = 65535
 #     sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
-#     all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
+#     all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_READ
 #     all_strck.modemRegCommandMsg["data"] = 0
 #     sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
 #     # ----------------- modemRegCommandMsg - Modem Signal / CW Select: ----------------

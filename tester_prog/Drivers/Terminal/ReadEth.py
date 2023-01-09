@@ -504,12 +504,12 @@ class for_main:
             rcvD.send_receive_order()
             iCD = Drivers.Terminal.iCDs
             all_strck = icd_strucks()
-            all_strck.PICReadWriteMsg["cmd"] = iCD.SPI_READ
+            all_strck.PICReadWriteMsg["cmd"] = iCD.TX_SPI_READ
             all_strck.PICReadWriteMsg["data"] = 0
             sdm = Send_The_Data()
             sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
             all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
-            all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
+            all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_READ
             all_strck.modemRegCommandMsg["addr"] = 15  # 14 (DEC) = 0xE (HEX)
             sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
             time.sleep(time_to_wait)

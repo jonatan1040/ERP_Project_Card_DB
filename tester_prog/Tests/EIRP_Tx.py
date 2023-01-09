@@ -692,53 +692,54 @@ class eirp_tx(allInitDefinitions):
         mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
         self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
-        self.my_eng.get_to_home()
-        self.my_eng.change_engine_type()
-        self.my_eng.get_to_home()
-        dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=-10)
-        turn_tpc_calib(0)
-        turn_lo_calib(0)
-        self.max_power_vershift0 = self.angle_x_arr[self.pw_x]
-        self.angle_x_vershift0 = self.angle_x
-        print(f'self.max_power_vershift0:{self.max_power_vershift0}')
-        print(f'self.angle_x_vershift0:{self.angle_x_vershift0}')
-        # self.angle_y_arr_vershift0 = self.angle_y_arr
-        # self.angle_x_arr_vershift0 = self.angle_x_arr
-        self.angle_y_arr = []
-        self.angle_x_arr = []
-        self.eirp_dict_dynamic_shift["x"] = []
-        self.eirp_dict_dynamic_shift["y"] = []
-        self.eirp_dict_dynamic_shift["pout"] = []
-        # pdb.set_trace()
+        if get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
+            self.my_eng.get_to_home()
+            self.my_eng.change_engine_type()
+            self.my_eng.get_to_home()
+            dynamic_antenna(rxtx=4, leftright=0, freq=14000, verShift=-10)
+            turn_tpc_calib(0)
+            turn_lo_calib(0)
+            self.max_power_vershift0 = self.angle_x_arr[self.pw_x]
+            self.angle_x_vershift0 = self.angle_x
+            print(f'self.max_power_vershift0:{self.max_power_vershift0}')
+            print(f'self.angle_x_vershift0:{self.angle_x_vershift0}')
+            # self.angle_y_arr_vershift0 = self.angle_y_arr
+            # self.angle_x_arr_vershift0 = self.angle_x_arr
+            self.angle_y_arr = []
+            self.angle_x_arr = []
+            self.eirp_dict_dynamic_shift["x"] = []
+            self.eirp_dict_dynamic_shift["y"] = []
+            self.eirp_dict_dynamic_shift["pout"] = []
+            # pdb.set_trace()
 
-        self.eirp_tx()
-        # self.eirp_tx_dict_main["versift_tested"] = "-10"
-        self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
+            self.eirp_tx()
+            # self.eirp_tx_dict_main["versift_tested"] = "-10"
+            self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
 
-        self.lobe_width()
-        self.side_lobes()
+            self.lobe_width()
+            self.side_lobes()
 
-        # self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
-        self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
+            # self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
+            self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
 
-        # self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
-        self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
+            # self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
 
-        # self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
-        self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
+            # self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
 
-        self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
-        im.logger.log(logging.INFO, "saving to DB...")
-        col_name = self.collection_names[29]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-        mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
-        # pdb.set_trace()
+            self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
+            im.logger.log(logging.INFO, "saving to DB...")
+            col_name = self.collection_names[29]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+            # pdb.set_trace()
 
-        if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
-            self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
+            if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
+                self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
 
-        # if abs(abs(self.angle_x_vershift0)-abs(self.angle_x)) > self.vershift_limit_zero_to_minus_ten:
-        #     self.status.append(f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(abs(self.angle_x_vershift0)-abs(self.angle_x))} which is not in range {self.vershift_limit_zero_to_minus_ten}')
+            # if abs(abs(self.angle_x_vershift0)-abs(self.angle_x)) > self.vershift_limit_zero_to_minus_ten:
+            #     self.status.append(f'engine angle at vershift 0 is {self.angle_x_vershift0},engine angle at vershift -10 is {self.angle_x},their diff between them is {abs(abs(self.angle_x_vershift0)-abs(self.angle_x))} which is not in range {self.vershift_limit_zero_to_minus_ten}')
 
         # ----------------------------------------------------------------------------------
         # ----------------------------------------------------------------------------------
@@ -791,13 +792,21 @@ class eirp_tx(allInitDefinitions):
         mycol.insert_one(eirp_tx_general_dict)
         # pdb.set_trace()
 
-        # add test results to general_tester_data
-        myquery = {"_id": self.id_general}
-        col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-        newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
-                                                      'vershift0': self.eirp_dict_dynamic_without_shift,
-                                                      'vershift-10': self.eirp_dict_dynamic_shift}}}
+        if get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
+            # add test results to general_tester_data
+            myquery = {"_id": self.id_general}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
+                                                          'vershift0': self.eirp_dict_dynamic_without_shift,
+                                                          'vershift-10': self.eirp_dict_dynamic_shift}}}
+        else:
+            # add test results to general_tester_data
+            myquery = {"_id": self.id_general}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
+                                                          'vershift0': self.eirp_dict_dynamic_without_shift}}}
         mycol.update_one(myquery, newvalues)
 
         im.logger.log(logging.INFO, "Done eirp tx test !")

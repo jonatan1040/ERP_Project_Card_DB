@@ -575,13 +575,13 @@ class for_main:
             self.rcvD.send_receive_order()
             iCD = Drivers.Terminal.iCDs
             all_strck = icd_strucks()
-            all_strck.PICReadWriteMsg["cmd"] = iCD.SPI_READ
+            all_strck.PICReadWriteMsg["cmd"] = iCD.TX_SPI_READ
             all_strck.PICReadWriteMsg["data"] = 0
             sdm = Send_The_Data()
             # sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
             time.sleep(2)
             all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
-            all_strck.modemRegCommandMsg["cmd"] = iCD.SPI_READ
+            all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_READ
             all_strck.modemRegCommandMsg["addr"] = 15  # 14 (DEC) = 0xE (HEX)
             # sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
             time.sleep(2)
@@ -592,7 +592,7 @@ class for_main:
             sdm.send_the_message("dynamicAnokiTemp", all_strck.dynamicAnokiTemp)
             time.sleep(2)
 
-            all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.SPI_READ
+            all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.TX_SPI_READ
             all_strck.PICReadWriteMsg["addr"] = 3
             sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
             time.sleep(time_to_wait)

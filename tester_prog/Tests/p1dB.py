@@ -121,13 +121,13 @@ class p1db(allInitDefinitions):
         while True:
             self.rcvD.send_receive_order()
             # read rf temp
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 8
             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(0.1)
             # read rf detector (for static only)
             if self.stOrDy == 1:
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                 self.all_strck.PICReadWriteMsg["addr"] = 7
                 self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 time.sleep(0.1)
@@ -468,7 +468,7 @@ class p1db(allInitDefinitions):
                     # self.result = self.get_result_from_sa()
 
                     # send read message to rf temp
-                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                     self.all_strck.PICReadWriteMsg["addr"] = 8
                     self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                     time.sleep(0.1)

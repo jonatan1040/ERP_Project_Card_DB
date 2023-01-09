@@ -738,7 +738,7 @@ def change_tx_state(stat=0):
 #     # turn Tx on
 #     print("turning tx on...")
 #     im.logger.log(logging.INFO, "turning tx on...")
-#     # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+#     # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
 #     # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
 #     # all_strcks.MxFEAxiRegMsg["data"] = 0x7
 #     # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
@@ -751,7 +751,7 @@ def turn_rx_off():
     # turn Rx off
     print("turning rx off...")
     im.logger.log(logging.INFO, "turning rx off...")
-    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
     # all_strcks.MxFEAxiRegMsg["data"] = 0x7
     # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
@@ -773,7 +773,7 @@ def antPwrCtrl(antTyp=4, pwrMod=1):
 
 
 def open_Tx_pic():
-    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.PICReadWriteMsg["addr"] = 1
     all_strcks.PICReadWriteMsg["data"] = 0
     if sdm is None:
@@ -830,12 +830,12 @@ def set_TPC(tpc_indx):
     # send the tpc message:
     if sdm is None:
         set_sdm()
-    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.PICReadWriteMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.PICReadWriteMsg["addr"] = 4
     all_strcks.PICReadWriteMsg["data"] = tpcPIC4val
     sdm.send_the_message("PICReadWriteMsg", all_strcks.PICReadWriteMsg)
     time.sleep(0.2)
-    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.MxFEAxiRegMsg["addr"] = 0x71
     all_strcks.MxFEAxiRegMsg["data"] = tpc71val
     sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
@@ -845,12 +845,12 @@ def set_TPC(tpc_indx):
 def set_i_q(i_val=0x246f, q_val=0x246f):
     if sdm is None:
         set_sdm()
-    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.MxFEAxiRegMsg["addr"] = 0x6f
     all_strcks.MxFEAxiRegMsg["data"] = i_val
     sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
     time.sleep(0.2)
-    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.MxFEAxiRegMsg["addr"] = 0x70
     all_strcks.MxFEAxiRegMsg["data"] = q_val
     sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
@@ -1028,7 +1028,7 @@ def reset_freq_offset():
     if sdm is None:
         set_sdm()
     all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
-    all_strcks.modemRegCommandMsg["cmd"] = all_strcks.iCD.SPI_WRITE
+    all_strcks.modemRegCommandMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
     all_strcks.modemRegCommandMsg["addr"] = 80  # 0x50
     all_strcks.modemRegCommandMsg["data"] = 0
     sdm.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)

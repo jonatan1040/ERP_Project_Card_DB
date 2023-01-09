@@ -17,12 +17,14 @@ class VoltageSweepTest(allInitDefinitions):
         self.db_col = get_db_col()
         from Tests.commFunctions import get_params_file
         self.pw_limits = get_params_file()["tests"][10]["voltage_sweep"]
+        self.min_voltage = get_params_file()["tests"][10]["min_voltage"]
+        self.max_voltage = get_params_file()["tests"][10]["max_voltage"]
         super().__init__()
 
     def close_connection(self):
         self.my_ps.close()
 
-    def test_in_range(self, product_type="Ku", min_voltage=12, max_voltage=24):
+    def test_in_range(self, product_type):
         im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {datetime.now()}! ")
 
         self.voltageStatus.set("Execution")
@@ -43,7 +45,7 @@ class VoltageSweepTest(allInitDefinitions):
         # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
         # pdb.set_trace()
-        for v in range(min_voltage, max_voltage + 1):
+        for v in range(self.min_voltage, self.max_voltage + 1):
             try:
                 self.my_ps.send_cmd(f"VSET1:{v}")
                 time.sleep(3.5)
@@ -68,7 +70,7 @@ class VoltageSweepTest(allInitDefinitions):
                                                message=f"Check power supply: {valerr}, could not read from ps device")
                 self.currents.clear()
                 time.sleep(2)
-                # self.test_in_range(product_type,min_voltage, max_voltage)
+                # self.test_in_range(product_type,self.min_voltage, self.max_voltage)
                 self.status.append(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 print(f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")
                 im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.ans:{ans},ans1:{ans1},ans2:{ans2}")

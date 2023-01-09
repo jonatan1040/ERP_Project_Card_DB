@@ -60,7 +60,7 @@ class tcxo_cal(allInitDefinitions):
         while True:
             self.rcvD.send_receive_order()
             # read rf temp
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.SPI_READ
+            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             self.all_strck.PICReadWriteMsg["addr"] = 8
             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             time.sleep(time_to_wait)
