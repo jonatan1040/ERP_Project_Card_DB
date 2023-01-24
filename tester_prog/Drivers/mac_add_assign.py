@@ -18,6 +18,11 @@ class mac_management(all_init.allInitDefinitions):
         # self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''
         self.col_name_mac = self.db_col.change_to_another_db_and_col('testers_config',self.collection_names[31])
+        # import pymongo
+        # self.myclient = pymongo.MongoClient(
+        #     f'mongodb+srv://testerDBuser:MG841752!@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
+        # self.mydb = self.myclient["jabil_tester1"]
+        # self.col_name_mac = self.mydb['mac_addresses']
 
     def get_sheet_names(self):
         print(self.wb.sheetnames)
@@ -162,14 +167,14 @@ class mac_management(all_init.allInitDefinitions):
 
 if __name__ == "__main__":
     my_mac = mac_management()
-    a = my_mac.checkIfSNExist('29500000000100')
+    a = my_mac.checkIfSNExist('29200100000086')
     print(a)
     # print(type(a))
-    if a == '':
-        print(f"a is {a}")
+    # if a == '':
+    #     print(f"a is {a}")
     # for n in range(2):
     # my_mac.get_mac_from_db()
-    b = my_mac.add_mac()
+    # b = my_mac.add_mac()
     #     my_mac.save_spread_sheet()
-    print(f"b is {b}")
+    # print(f"b is {b}")
     print("Done.")

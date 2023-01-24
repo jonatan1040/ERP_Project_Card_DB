@@ -17,8 +17,8 @@ class VoltageSweepTest(allInitDefinitions):
         self.db_col = get_db_col()
         from Tests.commFunctions import get_params_file
         self.pw_limits = get_params_file()["tests"][10]["voltage_sweep"]
-        self.min_voltage = get_params_file()["tests"][10]["min_voltage"]
-        self.max_voltage = get_params_file()["tests"][10]["max_voltage"]
+        self.min_voltage = get_params_file()["tests"][10]["voltage_sweep"]["min_voltage"]
+        self.max_voltage = get_params_file()["tests"][10]["voltage_sweep"]["max_voltage"]
         super().__init__()
 
     def close_connection(self):
@@ -37,13 +37,30 @@ class VoltageSweepTest(allInitDefinitions):
         # create_check_sw_hw_pic_regs_class()
 
         im.logger.log(logging.INFO, "starting voltage sweep test...")
-        # self.my_ps.send_cmd(f"VSET3:0")
-        # self.my_ps.send_cmd(f"VSET4:0")
-        self.my_ps.send_cmd(f"VSET1:15")
-        # self.my_ps.send_cmd(f"VSET2:15")
-        self.my_ps.send_cmd("OUT1")
-        # self.my_ps.send_cmd("TRACK2")
+        # # self.my_ps.send_cmd(f"VSET3:0")
+        # # self.my_ps.send_cmd(f"VSET4:0")
+        # self.my_ps.send_cmd(f"VSET1:15")
+        # # self.my_ps.send_cmd(f"VSET2:15")
+        # self.my_ps.send_cmd("OUT1")
+        # # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
+
+        from Tests.commFunctions import get_product_type,get_static_or_dynamic
+        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+            self.my_ps.send_cmd("TRACK2")
+            self.my_ps.send_cmd(f"VSET4:0")
+            self.my_ps.send_cmd(f"VSET3:0")
+            self.my_ps.send_cmd(f"VSET2:0")
+            self.my_ps.send_cmd(f"VSET1:15")
+            self.my_ps.send_cmd("OUT1")
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+            self.my_ps.send_cmd("TRACK1")
+            self.my_ps.send_cmd(f"VSET4:0")
+            self.my_ps.send_cmd(f"VSET3:0")
+            self.my_ps.send_cmd(f"VSET2:0")
+            self.my_ps.send_cmd(f"VSET1:25")
+            self.my_ps.send_cmd("OUT1")
+
         # pdb.set_trace()
         for v in range(self.min_voltage, self.max_voltage + 1):
             try:

@@ -225,7 +225,7 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.5)
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
-            self.bb60c.plot(f'TCXO pout for freq {self.unit_Freq}')
+            self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
             self.bb60c.close_device()
             # pdb.set_trace()
 

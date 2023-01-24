@@ -33,6 +33,7 @@ class all_tests():
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
         # pdb.set_trace()
+        self.jabil_folder_path = get_params_file()['paths']['jabil_folder']
         self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
 
         # MONGO_DB_PASSWORD = "MG841752!"
@@ -68,6 +69,13 @@ class all_tests():
     # get_params_file)
     def check_system_params(self):
         from Tests.commFunctions import get_product_type,get_hw_version,get_static_or_dynamic,get_params_file,set_has_test_failed
+        print(f'get_product_type():{get_product_type()}')
+        print(f"get_params_file()['product_type']:{get_params_file()['product_type']}")
+        print(f"get_hw_version():{get_hw_version()}")
+        print(f"get_params_file()['hardware_version']:{get_params_file()['hardware_version']}")
+        print(f"get_static_or_dynamic():{get_static_or_dynamic()}")
+        print(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
+
         if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()['hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
             self.terminal_vs_tester_parmas_check = 'pass'
         else:
@@ -89,18 +97,28 @@ class all_tests():
         return jabilecos
         # pdb.set_trace()
 
-    def first_prep(self, *fpArgs):
+    def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
+                                stOrDy, last_id_in_col, firstPrepLbl, hw_version):
 
         # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
         # self.stOrDy, self.last_id_in_col.get(), firstPrepLbl , hw_version              5 - 8
 
         import Tests.FirstPrep as fip
-        print(f'fp Args is {fpArgs}')
+        print(f'firstprepStatus:{firstprepStatus}')
+        print(f'testTypeVar:{testTypeVar}')
+        print(f'testerNameVar:{testerNameVar}')
+        print(f'unitSnum:{unitSnum}')
+        print(f'product_type:{product_type}')
+        print(f'stOrDy:{stOrDy}')
+        print(f'last_id_in_col:{last_id_in_col}')
+        print(f'firstPrepLbl:{firstPrepLbl}')
+        print(f'hw_version:{hw_version}')
         # im.logger.log(logging.INFO, f"first prep args are {fpArgs}")
         # pdb.set_trace()
-        self.fp = fip.firstPrep(self.master, fpArgs[0], fpArgs[4], fpArgs[7])
+        self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl)
         # pdb.set_trace()
-        self.sw_terminal_version = self.fp.activate(fpArgs)
+        self.sw_terminal_version = self.fp.activate(firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
+                                                    stOrDy, last_id_in_col, firstPrepLbl, hw_version)
         # pdb.set_trace()
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
@@ -312,6 +330,65 @@ class all_tests():
             compare_result = True
         return compare_result
 
+    def burn_mac_address_to_mtds(self,mac_address):
+        # change params in mtd0 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "0"
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        kwargs = {"macaddr": mac_address}
+        db3.change_mtd0_file(**kwargs)
+
+        # burn mtd0 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
+        print('mtd0 was changed and burn to terminal')
+        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
+        # change params in mtd2 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        kwargs = {"mac_address": mac_address}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
+
+        # reboot after mtd file burn
+        print(f"rebooting terminal after mtd0 and mtd1 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        turn_ps_on(0)
+        time.sleep(1)
+        turn_ps_on()
+        time.sleep(18)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+
     def activateAll(self, *guiInputs):
         # what test was chosen:
         firstprep = guiInputs[0]
@@ -371,7 +448,7 @@ class all_tests():
         hw_version = guiInputs[43]
         # jabil_eco_status = guiInputs[44]
         isjabil = guiInputs[44]
-        testVoltagecheck = guiInputs[45]
+        # testVoltagecheck = guiInputs[45]
 
         try:
             # check if spike is open then close it
@@ -706,65 +783,12 @@ class all_tests():
             if mac_serial_exist == '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())
+                self.burn_mac_address_to_mtds(mac_address)
                 # pdb.set_trace()
+            elif mac_serial_exist != '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
+                mac_address = mac_serial_exist
+                self.burn_mac_address_to_mtds(mac_address)
 
-                # change params in mtd0 file
-                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-                mtd_to_burn = "0"
-                extention_type = get_params_file()["paths"]["mtd0_extention"]
-                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-                kwargs = {"macaddr": mac_address}
-                db3.change_mtd0_file(**kwargs)
-
-                # burn mtd0 file to terminal
-                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                try:
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-                    print('mtd2 was changed and burn to terminal')
-                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-                except:
-                    print("burn mtd2 failed")
-                    im.logger.log(logging.ERROR, "burn mtd1 failed")
-                print('mtd0 was changed and burn to terminal')
-                im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-
-                # change params in mtd2 file
-                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-                from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-                mtd_to_burn = "2"
-                extention_type = get_params_file()["paths"]["mtd2_extention"]
-                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-                kwargs = {"mac_address": mac_address}
-                db3.change_mtd2_file(**kwargs)
-
-                # burn mtd2 file to terminal
-                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                try:
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
-                    print('mtd2 was changed and burn to terminal')
-                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-                except:
-                    print("burn mtd2 failed")
-                    im.logger.log(logging.ERROR, "burn mtd1 failed")
-
-                # reboot after mtd file burn
-                print(f"rebooting terminal after mtd0 and mtd1 burn")
-                im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-                turn_ps_on(0)
-                time.sleep(1)
-                turn_ps_on()
-                time.sleep(18)
-                # from Drivers.test import create_check_sw_hw_pic_regs_class
-                # create_check_sw_hw_pic_regs_class()
 
         # updating general_data_diction in general_tester_data col in db
         newvalues = {"$set": {"Final_test_result": self.general_result}}
@@ -809,7 +833,7 @@ class all_tests():
             last_system_tester_review_doc = self.mycol.find({"serial number": f"S{get_serial_number()}"}).sort(
                 "_id", pymongo.DESCENDING).limit(1)
             d = list(last_system_tester_review_doc)[0]
-            final_path = pathlib.Path('//Itmacm2rep02/parser$/Final fvt/HISKY')
+            final_path = pathlib.Path(self.jabil_folder_path)
             filename = pathlib.Path(get_base_dir(), 'jabil_tester_reviews')
             filename.mkdir(exist_ok=True, parents=True)
             filepath = pathlib.Path(filename,

@@ -65,6 +65,8 @@ class allInitDefinitions():
     # plot
     pltC = pltAchart()
     # db
+    # from bb_series.examples.python.bb60c import bb60c_scpi2
+    # bb60c = bb60c_scpi2()
 
     # myclient = pymongo.MongoClient(
     #     f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')
