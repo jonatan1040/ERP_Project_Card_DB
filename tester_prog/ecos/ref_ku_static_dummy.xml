@@ -10,21 +10,18 @@
                 <xs:element name="HSK_FKU8_IDV2_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="HSK_FKU8_IDV2_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="HSK_FKU8_IDV2_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000125_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000125_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000125_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_RX_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_RX_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_RX_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000127_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000127_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC000127_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_TX_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_TX_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="CPLD_TX_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="PIC_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="PIC_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="PIC_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC132_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC132_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC132_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_RX_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_RX_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_RX_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC133_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC133_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC133_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_TX_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_TX_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="PIC_TX_REV" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000138_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000138_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="ELC000138_REV" type="xs:string" minOccurs="0" />
@@ -34,9 +31,9 @@
                 <xs:element name="FLASH_SN" type="xs:string" minOccurs="0" />
                 <xs:element name="FLASH_PN" type="xs:string" minOccurs="0" />
                 <xs:element name="FLASH_REV" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC134_SN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC134_PN" type="xs:string" minOccurs="0" />
-                <xs:element name="ELC134_REV" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC145_SN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC145_PN" type="xs:string" minOccurs="0" />
+                <xs:element name="ELC145_REV" type="xs:string" minOccurs="0" />
               </xs:sequence>
             </xs:complexType>
           </xs:element>
@@ -47,36 +44,33 @@
   <diffgr:diffgram xmlns:msdata="urn:schemas-microsoft-com:xml-msdata" xmlns:diffgr="urn:schemas-microsoft-com:xml-diffgram-v1">
     <DocumentElement xmlns="">
       <AllLinkData diffgr:id="AllLinkData1" msdata:rowOrder="0" diffgr:hasChanges="inserted">
-        <HSK_FKU8_IDV2_SN>29200100000086</HSK_FKU8_IDV2_SN>
+        <HSK_FKU8_IDV2_SN>29500000000634</HSK_FKU8_IDV2_SN>
         <HSK_FKU8_IDV2_PN>HSK_FKU8_IDV2</HSK_FKU8_IDV2_PN>
         <HSK_FKU8_IDV2_REV>03</HSK_FKU8_IDV2_REV>
-        <ELC000125_SN>B122000042</ELC000125_SN>
-        <ELC000125_PN>ELC000125-V2</ELC000125_PN>
-        <ELC000125_REV>B</ELC000125_REV>
-        <CPLD_RX_SN />
-        <CPLD_RX_PN>SWCHP131-RXU125V2.0</CPLD_RX_PN>
-        <CPLD_RX_REV>A</CPLD_RX_REV>
-        <ELC000127_SN>B122000027</ELC000127_SN>
-        <ELC000127_PN>ELC000127-V2</ELC000127_PN>
-        <ELC000127_REV>B</ELC000127_REV>
-        <CPLD_TX_SN />
-        <CPLD_TX_PN>SWCHP131-TXU127V2.0</CPLD_TX_PN>
-        <CPLD_TX_REV>A</CPLD_TX_REV>
-        <PIC_SN />
-        <PIC_PN>SWCHP284-TXU127V2A</PIC_PN>
-        <PIC_REV>A</PIC_REV>
-        <ELC000138_SN>B122000084</ELC000138_SN>
-        <ELC000138_PN>ELC000138-V01</ELC000138_PN>
-        <ELC000138_REV>E1</ELC000138_REV>
+        <ELC132_SN>J251004348</ELC132_SN>
+        <ELC132_PN>ELC132-V2</ELC132_PN>
+        <ELC132_REV>D</ELC132_REV>
+        <PIC_RX_SN />
+        <PIC_RX_PN>SWCHP284-RXU132V2</PIC_RX_PN>
+        <PIC_RX_REV>A</PIC_RX_REV>
+        <ELC133_SN>J251004349</ELC133_SN>
+        <ELC133_PN>ELC133-V3</ELC133_PN>
+        <ELC133_REV>A</ELC133_REV>
+        <PIC_TX_SN />
+        <PIC_TX_PN>SWCHP284-TXU133V2</PIC_TX_PN>
+        <PIC_TX_REV>A</PIC_TX_REV>
+        <ELC000138_SN>J251004345</ELC000138_SN>
+        <ELC000138_PN>ELC000138-V03</ELC000138_PN>
+        <ELC000138_REV>B</ELC000138_REV>
         <ST_SN />
         <ST_PN>SWCHP038-DPS138</ST_PN>
         <ST_REV>B</ST_REV>
         <FLASH_SN />
         <FLASH_PN>SWCHP276-DPS138</FLASH_PN>
         <FLASH_REV>B</FLASH_REV>
-        <ELC134_SN>B123000013</ELC134_SN>
-        <ELC134_PN>ELC134-V1</ELC134_PN>
-        <ELC134_REV>C</ELC134_REV>
+        <ELC145_SN>J251004353</ELC145_SN>
+        <ELC145_PN>ELC145-V3</ELC145_PN>
+        <ELC145_REV>A</ELC145_REV>
       </AllLinkData>
     </DocumentElement>
   </diffgr:diffgram>

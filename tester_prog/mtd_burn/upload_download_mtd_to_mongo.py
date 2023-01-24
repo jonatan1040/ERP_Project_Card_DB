@@ -15,7 +15,7 @@ from Tests.commFunctions import get_serial_number
 class MongoConn_mtd:
     def __init__(self, mtd_num, extention_type):
         self.my_mac = mac_management()
-        from Tests.commFunctions import get_params_file, get_base_dir,get_db_col
+        from Tests.commFunctions import get_params_file, get_base_dir,get_db_col,get_db_collection_names
         self.extention_type = extention_type
         self.base_dir = get_base_dir()
         self.tester_params = get_params_file()
@@ -24,8 +24,10 @@ class MongoConn_mtd:
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_upload"])
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["mtd_download"])
         self.db_col = get_db_col()
+        # self.collection_names = get_db_collection_names()
         try:
-            self.mydb = self.db_col.change_to_another_db_and_col(self.file_name)
+            # col_name = self.collection_names[14]
+            self.mydb = self.db_col.change_to_another_db(self.file_name)
             # self.MONGO_DB_PASSWORD = "MG841752!"
             # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
             # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
@@ -35,6 +37,7 @@ class MongoConn_mtd:
             print("Error in mongo connection:", e)
 
     def upload_mtd_file_to_mongo(self):
+        # pdb.set_trace()
         if self.mydb.fs.files.find_one({'filename': self.file_name}):
             print("File already exist")
         else:

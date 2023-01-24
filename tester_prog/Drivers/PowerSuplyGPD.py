@@ -27,7 +27,7 @@ class PowerSuplyGPD:
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
             tkinter.messagebox.showwarning(title="Automation Power Supply",
@@ -143,9 +143,24 @@ def turn_ps_output_on():
 
 
 if __name__ == "__main__":
-    # gpd=PowerSuplyGPD()
+    import pdb
+    gpd=PowerSuplyGPD()
+    gpd.send_cmd("TRACK2")
+    gpd.send_cmd(f"VSET4:0")
+    gpd.send_cmd(f"VSET3:0")
+    gpd.send_cmd(f"VSET2:0")
+    gpd.send_cmd(f"VSET1:15")
+    gpd.send_cmd("OUT1")
+    pdb.set_trace()
+    gpd.send_cmd("TRACK1")
+    gpd.send_cmd(f"VSET4:0")
+    gpd.send_cmd(f"VSET3:0")
+    gpd.send_cmd(f"VSET2:0")
+    gpd.send_cmd(f"VSET1:27")
+    gpd.send_cmd("OUT1")
+    pdb.set_trace()
     # gpd.send_cmd(f"VSET1:15")
-    # # gpd.send_cmd(f"VSET2:15")
+    # gpd.send_cmd(f"VSET2:15")
     # gpd.send_cmd("OUT1")
     # gpd.send_cmd(f"VSET1:{12}")
     # gpd.send_cmd("VOUT1?")

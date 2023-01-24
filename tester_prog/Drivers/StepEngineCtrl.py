@@ -6,17 +6,18 @@ import datetime
 import tkinter.messagebox
 
 
-
 class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_file
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM3', baudrate=115200,
+                                     timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
-            ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry1")
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                    message="turn engine ON ( and check if connected ) ... and press Retry1")
             if ans:
 
                 self.__init__(engine_type)
@@ -42,13 +43,14 @@ class MyStepEngine():
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None)
         except:
             print("turn engine ON... and press yes")
-            ans = tkinter.messagebox.askretrycancel(title="Automation warning", message="turn engine ON ( and check if connected ) ... and press Retry2")
-            if ans :
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                    message="turn engine ON ( and check if connected ) ... and press Retry2")
+            if ans:
                 self.reconnect()
             else:
                 print("press yes when told...")
                 tkinter.messagebox.showwarning(title="Automation warning",
-                                                  message="press OK when Engine is ON...")
+                                               message="press OK when Engine is ON...")
                 self.reconnect()
 
     def thread_func(self):
@@ -64,7 +66,8 @@ class MyStepEngine():
                 print("check connection with Engine.")
                 err_indx += 1
                 if err_indx > 20:
-                    tkinter.messagebox.showwarning(title="Automation", message="Reconnect connection with Step Engine and coninue.")
+                    tkinter.messagebox.showwarning(title="Automation",
+                                                   message="Reconnect connection with Step Engine and coninue.")
                 time.sleep(1)
                 self.thread_func()
 
@@ -125,13 +128,14 @@ class MyStepEngine():
         try:
             self.finish_flag = False
             self.ser.write(cmd.encode())
-            self.ser.write((degrees+'\n').encode())
+            self.ser.write((degrees + '\n').encode())
             while not self.finish_flag:
                 time.sleep(0.0001)
         except ValueError:
             print("some error", ValueError)
 
     def rotate_absolute(self, degrees):
+        degrees = str(degrees)
         if self.engineType == "azimuth":
             cmd = "a"
         elif self.engineType == "elevation":
@@ -140,6 +144,8 @@ class MyStepEngine():
             print("No Engine !")
         try:
             self.finish_flag = False
+            print(f'degrees:{degrees}')
+            print(f'type(degrees):{type(degrees)}')
             self.ser.write(cmd.encode())
             self.ser.write((degrees + '\n').encode())
             while not self.finish_flag:
@@ -254,13 +260,87 @@ class MyStepEngine():
         self.ser.close()
         print("Session with engine is now closed.")
 
+    def get_eirp_sa_results(self,freq,span,ref,rbw,vbw,angels,angle_y):
+    # def get_eirp_sa_results(self, freq, span, ref, rbw, vbw, angels, obj, angle_y, bb60c):
+        from bb_series.examples.python.bb60c import bb60c_scpi2
+        bb60c = bb60c_scpi2()
+        # my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
+        # my_eng.check_communication()
+        # r = list(range(-35, 35, 1))
+        bb60c.open_device()
+        # bb60c.fullpreset()
+        bb60c.device_configure(center=3.0 * 1e9, span=20.0 * 1e6, ref_level=-20.0, rbw=3.0 * 1e6, vbw=3.0 * 1e6,
+                               sweep_time=0.001)
+        # bb60c.device_initialize()
+        result = []
+        import pdb
+        for ang in angels:
+            time.sleep(1)
+            self.rotate_absolute(str(ang))
+            time.sleep(0.1)
+            # bb60c.abort()
+            # bb60c.device_initialize()
+            # res = bb60c.peak_search()
+            # time.sleep(10)
+            bb60c.device_initialize()
+            # pdb.set_trace()
+            res = bb60c.peak_search()
+            bb60c.plot(f'ang is {str(ang)}')
+            while res[3] != res[1]:
+                print(f'self.freqs:{self.freqs}')
+                res = bb60c.peak_search()
+                bb60c.plot(f'ang is {str(ang)}')
+                pdb.set_trace()
+            result.append(res[1])
+            # print(f'ERROR:{bb60c.get_err()}')
+            # obj["x"].append(int(ang))
+            # obj["y"].append(int(angle_y))
+            # obj["pout"].append(int(float(res[1])))
+        bb60c.close_device()
+        print('done')
+        # return [result,obj]
+        return result
+
 
 def main():
+    # import pdb
+    # from bb_series.examples.python.bb60c import bb60c_scpi2
+    # bb60c = bb60c_scpi2()
+    #
+    # def eirp_test(my_eng):
+    #     r = list(range(-35, 35, 1))
+    #     # print(r)
+    #     bb60c.open_device()
+    #     bb60c.device_configure(center=3.0 * 1e9, span=100 * 1e6, ref_level=float(-20.0), rbw=3 * 1e6, vbw=3 * 1e6,
+    #                            sweep_time=0.001)
+    #     # bb60c.device_initialize()
+    #     for ang in r:
+    #         time.sleep(1)
+    #         my_eng.rotate_absolute(str(ang))
+    #         time.sleep(0.1)
+    #         # bb60c.abort()
+    #         # bb60c.device_initialize()
+    #         res = bb60c.peak_search()
+    #         bb60c.plot(f'ang is {str(ang)}')
+    #         # pdb.set_trace()
+    #         # print(f'ERROR:{bb60c.get_err()}')
+    #     bb60c.close_device()
+    #     print('done')
+
     my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
     my_eng.check_communication()
+    # my_eng.get_eirp_sa_results(3.0 * 1e9, 100 * 1e6, float(-20.0), 3 * 1e6, 3 * 1e6,range(-35, 35, 1),0)
+    # bb60c.open_device()
+    # bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-80.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
+    # bb60c.device_initialize()
+    # res = bb60c.peak_search()
+    # print(f"peak_search {res}")
+    # bb60c.plot(f'first ')
+    # bb60c.close_device()
+    # eirp_test(my_eng)
     # my_eng.set_speed("-6")
-    my_eng.rotate_absolute("10")
-    time.sleep(1)
+    my_eng.rotate_absolute("-35")
+    # time.sleep(1)
     # from Tests.commFunctions import Engine_GoToHome
     # Engine_GoToHome()
     # my_eng.rotate_absolute("50")
@@ -274,9 +354,11 @@ def main():
     # my_eng.engineType = "elevation"
     # my_eng.get_to_home()
     # my_eng.set_zero()
-    my_eng.close_engine()
-    from Tests.commFunctions import Engine_GoToHome
-    Engine_GoToHome()
+    # print("before Engine_GoToHome")
+    # pdb.set_trace()
+    # my_eng.close_engine()
+    # from Tests.commFunctions import Engine_GoToHome
+    # Engine_GoToHome()
     print("Done")
 
 

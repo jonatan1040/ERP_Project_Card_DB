@@ -9,6 +9,7 @@ class GetJabilXML:
 
     def get_data_from_serial_number(self):
         service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
+        # service = r'http://itmarm0dev41/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
         payload = {'SerialNumber': {self.SN}}
         # POST with parameters
         self.r = requests.post(service, data=payload)
@@ -22,13 +23,26 @@ class GetJabilXML:
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
 
     def get_terminal_name_from_jabil_xml(self):
+        import pdb
+        from Tests.commFunctions import set_eco_part_number,set_eco_rev
         res = xmltodict.parse(self.r.text)
-        res = res["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
-        res = dict(filter(lambda item: item[0].endswith('_PN'), res.items()))
+        res2 = res["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
+        res3 = dict(filter(lambda item: item[0].endswith('_PN'), res2.items()))
+        res4 = dict(filter(lambda item: item[0].endswith('_REV'), res2.items()))
+        print(f'res4:{res4}')
+
+        rev_values = []
+        for k, v in res4.items():
+            rev_values.append(v)
         pn_values = []
-        for k, v in res.items():
+        for k, v in res3.items():
             pn_values.append(v)
         # print(pn_values[0])
+        print(f'rev_values:{rev_values}')
+        print(f'pn_values:{pn_values}')
+        # pdb.set_trace()
+        set_eco_part_number(pn_values[0])
+        set_eco_rev(rev_values[0])
         return pn_values[0]
 
 

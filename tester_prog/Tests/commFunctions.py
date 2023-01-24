@@ -87,7 +87,8 @@ has_test_failed = False
 id_for_db_doc = 0
 tester_db_name = ''
 db_col1 = ''
-
+eco_part_number = ''
+eco_rev = ''
 
 def get_db_collection_names():
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
@@ -291,6 +292,24 @@ def get_working_point():
     return working_point
 
 
+def set_eco_part_number(eco_part_number_in):
+    global eco_part_number
+    eco_part_number = eco_part_number_in
+
+
+def get_eco_part_number():
+    return eco_part_number
+
+
+def set_eco_rev(eco_rev_in):
+    global eco_rev
+    eco_rev = eco_rev_in
+
+
+def get_eco_rev():
+    return eco_rev
+
+
 class GetParamsFromTerminal:
     def __init__(self, tester_name):
         self.tester_name = tester_name
@@ -349,15 +368,22 @@ def ipus_all():
 
 
 def turn_ps_on(onoff=1):
+    from Tests.commFunctions import get_product_type, get_static_or_dynamic
     my_ps = PowerSuplyGPD()
-    my_ps.send_cmd(f"VSET3:0")
-    my_ps.send_cmd(f"VSET4:0")
-    my_ps.send_cmd(f"VSET1:15")
-    my_ps.send_cmd(f"VSET2:15")
-    my_ps.send_cmd(f"ISET1:3.2")
-    my_ps.send_cmd(f"ISET2:3.2")
-    my_ps.send_cmd("TRACK2")
-    my_ps.send_cmd(f"OUT{onoff}")
+    if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+        my_ps.send_cmd("TRACK2")
+        my_ps.send_cmd(f"VSET4:0")
+        my_ps.send_cmd(f"VSET3:0")
+        my_ps.send_cmd(f"VSET2:0")
+        my_ps.send_cmd(f"VSET1:15")
+        my_ps.send_cmd(f"OUT{onoff}")
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+        my_ps.send_cmd("TRACK1")
+        my_ps.send_cmd(f"VSET4:0")
+        my_ps.send_cmd(f"VSET3:0")
+        my_ps.send_cmd(f"VSET2:0")
+        my_ps.send_cmd(f"VSET1:25")
+        my_ps.send_cmd(f"OUT{onoff}")
     my_ps.close()
 
 

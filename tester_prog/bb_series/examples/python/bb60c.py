@@ -33,6 +33,7 @@ class bb60c_scpi2():
         from Tests.commFunctions import get_base_dir,get_params_file,get_serial_number
         self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
         self.filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
+        # self.filename = pathlib.Path('C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\examples\\python', 'result\\SN_{sn}_date_{dt}')
         self.filename = str(self.filename).replace('{sn}', get_serial_number())
         self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
         self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
@@ -46,7 +47,7 @@ class bb60c_scpi2():
         print(f'error:{self.get_err()}')
 
     def device_configure(self, center=3.0 * 1e9, span=0.2 * 1e6, ref_level=-40.0, rbw=0.1 * 1e3, vbw=0.1 * 1e3,
-                         sweep_time=0.01):
+                         sweep_time=1*1e-03):
         # Configure device
         # bb_configure_center_span(self.handle, 3.1 * 1e9, 100 * 1e6)
         # bb_configure_ref_level(self.handle, -20.0)
@@ -56,10 +57,10 @@ class bb60c_scpi2():
         print(f':rbw{rbw}')
         print(f':vbw{vbw}')
         print(f':sweep_time{sweep_time}')
-        bb_api.bb_configure_center_span(self.handle, center, span)
-        bb_api.bb_configure_ref_level(self.handle, ref_level)
+        bb_api.bb_configure_ref_level(self.handle, float(ref_level))
+        bb_api.bb_configure_center_span(self.handle, float(center), float(span))
         bb_api.bb_configure_acquisition(self.handle, bb_api.BB_AVERAGE, bb_api.BB_LOG_SCALE)
-        bb_api.bb_configure_sweep_coupling(self.handle, rbw, vbw, sweep_time, bb_api.BB_RBW_SHAPE_FLATTOP,
+        bb_api.bb_configure_sweep_coupling(self.handle, float(rbw), float(vbw), float(sweep_time), bb_api.BB_RBW_SHAPE_FLATTOP,
                                            bb_api.BB_NO_SPUR_REJECT)
         self.device_initialize()
 
@@ -87,10 +88,13 @@ class bb60c_scpi2():
         # print(f'index is:{self.trace_max.index(max(self.trace_max))}')
         print(f'self.trace_max2:{max(self.trace_max)}')
         self.freqs = [self.start + i * self.bin_size for i in range(self.trace_len)]
-        # print(f'self.freqs:{self.freqs}')
+        print(f'self.freqs:{self.freqs}')
+        center_freq_index = min(range(len(self.freqs)), key=lambda i: abs(self.freqs[i] - 3000000000.0))
+        print(f'center_freq_index:{center_freq_index}')
+        print(f'self.trace_max[center_freq_index]:{self.trace_max[center_freq_index]}')
         print(f'freq from sa:{self.freqs[self.max_trace_index]}')
         # self.plot(self.freqs,self.trace_max)
-        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max)]
+        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index]]
 
     def plot(self, name):
         # Plot
@@ -102,6 +106,7 @@ class bb60c_scpi2():
         name2 = pathlib.Path(self.filename, name).as_posix()
         # pdb.set_trace()
         plt.savefig(name2)
+        plt.clf()
         # plt.show()
 
     def close_device(self):
@@ -119,6 +124,12 @@ class bb60c_scpi2():
         print(f'self.err:{self.err}')
         return bb_api.bb_get_error_string('bbReferenceLevelErr')
 
+    def abort(self):
+        bb_api.bb_abort(self.handle)
+
+    def fullpreset(self):
+        bb_api.bb_preset_full(self.handle)
+
 
 if __name__ == "__main__":
     # bb60c = bb60c_scpi2()
@@ -134,8 +145,13 @@ if __name__ == "__main__":
     # 10 Mhz operation
     bb60c = bb60c_scpi2()
     bb60c.open_device()
+    bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-80.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
+    res = bb60c.peak_search()
+    bb60c.plot(f'first ')
+    bb60c.close_device()
+    bb60c.open_device()
     i=0
-    bb60c.device_configure(center=3.0 * 1e9,span=2 * 1e6,ref_level=float(-80.0),rbw=100 * 1e3, vbw=100 * 1e3,sweep_time=0.01)
+    bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-50.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
     while(i<5):
         time.sleep(0.1)
         # print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
@@ -144,10 +160,11 @@ if __name__ == "__main__":
         #     bb60c.peak_search()
         res = bb60c.peak_search()
         bb60c.plot(f'{i}')
+
         # pdb.set_trace()
-        if abs(abs(res[1]) - abs(res[2])) < 18:
-            print(f'change ref level,delta is:{abs(abs(res[1]) - abs(res[2]))}')
-        print(f'delta is:{abs(abs(res[1]) - abs(res[2]))}')
+        # if abs(abs(res[1]) - abs(res[2])) < 18:
+        #     print(f'change ref level,delta is:{abs(abs(res[1]) - abs(res[2]))}')
+        # print(f'delta is:{abs(abs(res[1]) - abs(res[2]))}')
         # genrator.set_tx_power(float(genrator.get_tx_power())+5)
         i+=1
         print(f'ERROR:{bb60c.get_err()}')
@@ -157,5 +174,5 @@ if __name__ == "__main__":
     # bb60c.device_configure()
     # bb60c.peak_search()
     # bb60c.plot('with 10Mhz')
-    # bb60c.close_device()
+    bb60c.close_device()
     print('done')

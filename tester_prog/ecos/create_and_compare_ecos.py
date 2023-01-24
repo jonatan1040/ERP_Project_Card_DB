@@ -143,11 +143,14 @@ class MongoEcos():
         #     print("Error in mongo connection is:", e)
 
     def get_hisky_eco_from_db(self):
+        from Tests.commFunctions import get_eco_part_number,get_eco_rev
         self.col_name = "hisky_ecos"
         self.db_col = self.g.change_to_another_db_and_col('testers_config',self.col_name)
         # self.collection = self.mydb[self.col_name]
+        # pdb.set_trace()
         return self.db_col.find_one(
-            {"Part_Number": 'HSK_FKU8_IDV2','Rev': '03'},
+            # {"Part_Number": 'HSK_DKU8_IDV2_','Rev': '07'},
+            {"Part_Number":get_eco_part_number(),"Rev":get_eco_rev()}
             # {"Part_Number": self.jabilXML['HSK_FKU8_IDV2_PN'], 'Rev': self.jabilXML['HSK_FKU8_IDV2_REV']}
         )
 
@@ -183,11 +186,11 @@ class CreateJabilEcos():
     def __init__(self):
         from Tests.commFunctions import get_db_collection_names,get_db_col,mongo_db
         self.db = MongoEcos()  # connect to mongodb
-        # self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
-        # self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
+        self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
+        self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
         # self.for_jabil_log_file = get_params_file()["for_jabil_log_file"]
-        self.hisky_eco = self.db.get_hisky_eco_from_db()
-        self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
+        # self.hisky_eco = self.db.get_hisky_eco_from_db()
+        # self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         self.g = mongo_db('testers_config', 'system_parameters')
         self.db_col = self.g.get_col_db()
         self.tester_params = self.db_col.find_one({'_id': ObjectId('637b3df05e509646863a6a83')})
@@ -195,6 +198,8 @@ class CreateJabilEcos():
         print(f"jabil xml and hisky eco version retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version retrieved successfully")
         self.collection_names = get_db_collection_names()
+        self.eco_terminal_rev = ''
+        self.eco_terminal_part_number = ''
         # self.db_col = get_db_col()
 
     def get_hisky_eco_from_db_2(self):
@@ -206,19 +211,22 @@ class CreateJabilEcos():
         # open the file
 
         # fileptr = open(r'newDummy.xml', "r")
-        fileptr = open(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\ecos\ref_ku_static_dummy.xml', 'r')
+        # fileptr = open(r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\ecos\ref_ku_static_dummy.xml', 'r')
 
         # read xml content from the file
-        xml_content = fileptr.read()
+        # xml_content = fileptr.read()
 
         # change xml format to ordered dict
-        # jabil_xml = xmltodict.parse(self.jabilXML)
-        jabil_xml = xmltodict.parse(xml_content)
+        jabil_xml = xmltodict.parse(self.jabilXML)
+        # jabil_xml = xmltodict.parse(xml_content)
 
         jabil_xml = jabil_xml["DataTable"]['diffgr:diffgram']['DocumentElement']['AllLinkData']
         jabil_xml = dict(jabil_xml)
 
         print(f"jabil_xml:{jabil_xml}")
+        self.hisky_eco = self.db.get_hisky_eco_from_db()
+        # pdb.set_trace()
+        self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         print(f"self.jabil_ecos_from_hisky_copy:{self.jabil_ecos_from_hisky_copy}")
         # for creating the ecos jabil Part_Number values needs to be the same as hisky Part_Number!!!
         self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
@@ -260,14 +268,32 @@ class CreateJabilEcos():
             Part_Number = d.get('Part_Number')
             Rev = d.get('Rev')
             Serial_Number = d.get('Serial_Number')
+
+            print(f'sns:{sns}')
+            print(f'pns:{pns}')
+            print(f'revs:{revs}')
+            print(f'pn_matches:{pn_matches}')
+            print(f'pn_no_matches:{pn_no_matches}')
+            print(f'rev_no_match:{rev_no_match}')
+            print(f'changed:{changed}')
+            print(f'eco_results_for_jabil:{eco_results_for_jabil}')
+            print(f'Children:{Children}')
+            print(f'Part_Number:{Part_Number}')
+            print(f'Rev:{Rev}')
+            print(f'Serial_Number:{Serial_Number}')
+
             try:
                 pn_index = pns.index(Part_Number)
                 pn_matches.append(Part_Number)
+                print(f'pn_index:{pn_index}')
                 if len(pn_no_matches) != 0:
+                    print(f'pn_no_matches:{pn_no_matches}')
+                    print(f'pn_no_matches[pn_index]:{pn_no_matches[pn_index]}')
                     t= {'MST_PN': f'd{pn_no_matches[pn_index]}',
                         'MST_REV': f'd{revs[pn_index]}',
                         'MST_CHECK': "dFAIL"}
                 else:
+                    print(f'pn_matches:{pn_matches}')
                     t= {'MST_PN': f'd{pn_matches[pn_index]}',
                         'MST_REV': f'd{revs[pn_index]}',
                         'MST_CHECK': "dPASS"}
@@ -286,7 +312,10 @@ class CreateJabilEcos():
                 if rev_from_to or sn_from_to:
                     changed[Part_Number] = {'sn': sn_from_to, 'rev': rev_from_to}
             except ValueError:
+                print(f'pn_no_matches before: {pn_no_matches}')
                 pn_no_matches.append(Part_Number)
+                print(f'pn_no_matches after: {pn_no_matches}')
+
             # finally:
                 # print(f"eco_results_for_jabil: {eco_results_for_jabil}")
                 # from Tests.commFunctions import set_ecos_results

@@ -9,8 +9,8 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
 
 class firstPrep(allInitDefinitions):
-    def __init__(self, win, firstprepStatus, product_type, firstPrepLbl):
-        self.master = win
+    def __init__(self, firstprepStatus, product_type, firstPrepLbl):
+        # self.master = win
         self.stop_thread = False
         self.temp_change = []
         self.firstPrepStatus = firstprepStatus
@@ -465,19 +465,20 @@ class firstPrep(allInitDefinitions):
     #     f2.write(f"<p>admin123</p><s>{unitSnumber}WF</s>")
     #     f2.close()
 
-    def activate(self, fpArgs):
+    def activate(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
+                                stOrDy, last_id_in_col, firstPrepLbl, hw_version):
         im.logger.log(logging.INFO, f"First Prep Test Started at {datetime.now()}! ")
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
-        print(f"fpArgs in firstprep is {fpArgs}")
-        testType = fpArgs[1].get()
-        testerName = fpArgs[2].get()
-        unitSnumber = fpArgs[3].get()
-        product_type = fpArgs[4]
-        self.stOrDy = fpArgs[5]
-        id_general = fpArgs[6]
-        self.hw_version = fpArgs[8]
-        self.pic_read_dict["_id"]= id_general,
+        # print(f"fpArgs in firstprep is {fpArgs}")
+        testType = testTypeVar
+        testerName = testerNameVar
+        unitSnumber = unitSnum
+        product_type = product_type
+        self.stOrDy = stOrDy
+        id_general = last_id_in_col
+        self.hw_version = firstPrepLbl
+        self.pic_read_dict["_id"]= id_general
 
         # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
