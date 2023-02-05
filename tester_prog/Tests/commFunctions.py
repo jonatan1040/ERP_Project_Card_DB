@@ -68,9 +68,9 @@ def poly_and_enable_status(rcvd):
 p1db_tpc_result_for_tx_cal = []
 
 
-def set_p1db_tpc_result(p1db_tpc_result):
-    global p1db_tpc_result_for_tx_cal
-    p1db_tpc_result_for_tx_cal = p1db_tpc_result
+# def set_p1db_tpc_result(p1db_tpc_result):
+#     global p1db_tpc_result_for_tx_cal
+#     p1db_tpc_result_for_tx_cal = p1db_tpc_result
 
 
 unitSerialnum = ""
@@ -844,9 +844,12 @@ def set_TPC(tpc_indx):
     if productType == "Ka":
         tpc71val = TPC_VEC[tpc_indx][0]
         tpcPIC4val = TPC_VEC[tpc_indx][1]
-    elif productType == "Ku":
+    elif productType == "Ku" and stOrDy == 'dynamic':
         tpc71val = TPC_VEC_KU[tpc_indx][0]
         tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
+    elif productType == "Ku" and stOrDy == 'static':
+        tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
+        tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
     else:
         tpc71val = TPC_VEC[tpc_indx][0]
         tpcPIC4val = TPC_VEC[tpc_indx][1]

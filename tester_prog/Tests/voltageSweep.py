@@ -44,26 +44,34 @@ class VoltageSweepTest(allInitDefinitions):
         # self.my_ps.send_cmd("OUT1")
         # # self.my_ps.send_cmd("TRACK2")
         time.sleep(1)
-
-        from Tests.commFunctions import get_product_type,get_static_or_dynamic
-        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
-            self.my_ps.send_cmd("TRACK2")
-            self.my_ps.send_cmd(f"VSET4:0")
-            self.my_ps.send_cmd(f"VSET3:0")
-            self.my_ps.send_cmd(f"VSET2:0")
-            self.my_ps.send_cmd(f"VSET1:15")
-            self.my_ps.send_cmd("OUT1")
-        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
-            self.my_ps.send_cmd("TRACK1")
-            self.my_ps.send_cmd(f"VSET4:0")
-            self.my_ps.send_cmd(f"VSET3:0")
-            self.my_ps.send_cmd(f"VSET2:0")
-            self.my_ps.send_cmd(f"VSET1:25")
-            self.my_ps.send_cmd("OUT1")
-
         # pdb.set_trace()
+        #
+        # from Tests.commFunctions import get_product_type,get_static_or_dynamic
+        # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+        #     # self.my_ps.send_cmd("TRACK2")
+        #     # self.my_ps.send_cmd(f"VSET4:0")
+        #     # self.my_ps.send_cmd(f"VSET3:0")
+        #     # self.my_ps.send_cmd(f"VSET2:0")
+        #     self.my_ps.send_cmd(f"VSET1:15")
+        #     self.my_ps.send_cmd("OUT1")
+        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+        #     # self.my_ps.send_cmd("TRACK1")
+        #     # self.my_ps.send_cmd(f"VSET4:0")
+        #     # self.my_ps.send_cmd(f"VSET3:0")
+        #     # self.my_ps.send_cmd(f"VSET2:0")
+        #     self.my_ps.send_cmd(f"VSET1:25")
+        #     self.my_ps.send_cmd("OUT1")
+        #
+        # pdb.set_trace()
+        # from Tests.commFunctions import get_product_type,get_static_or_dynamic
         for v in range(self.min_voltage, self.max_voltage + 1):
             try:
+                # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+                #     self.my_ps.send_cmd("TRACK2")
+                # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+                #     self.my_ps.send_cmd("TRACK1")
+                # pdb.set_trace()
+                self.my_ps.send_cmd("OUT1")
                 self.my_ps.send_cmd(f"VSET1:{v}")
                 time.sleep(3.5)
                 self.my_ps.send_cmd("VOUT1?")
