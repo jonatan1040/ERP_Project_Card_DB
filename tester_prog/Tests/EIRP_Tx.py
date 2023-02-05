@@ -28,6 +28,13 @@ class eirp_tx(allInitDefinitions):
         self.side_lobes_delta = self.parameters["tests"][3]["eirp_tx"]["side_lobes_delta"]
         self.vershift_limit_from_zero = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
         self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
+        self.bb_device_configs = self.parameters["tests"][3]["eirp_tx"]["bb_device_configs"]
+        for bb_config in self.bb_device_configs:
+            if bb_config['vershift'] == 0:
+                self.bb_device_zero_config = bb_config
+            elif bb_config['vershift'] == -10:
+                self.bb_device_minus_ten_config = bb_config
+        # pdb.set_trace()
         print(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         self.angle_x_arr = []
@@ -157,6 +164,23 @@ class eirp_tx(allInitDefinitions):
     #     self.my_eng.change_engine_type()
     #     self.my_eng.get_to_home()
 
+    def set_bb_config(self):
+        if self.vershift == self.bb_device_zero_config['vershift']:
+            self.center = self.bb_device_zero_config['center']
+            self.span = self.bb_device_zero_config['span']
+            self.ref_level = self.bb_device_zero_config['ref_level']
+            self.rbw = self.bb_device_zero_config['rbw']
+            self.vbw = self.bb_device_zero_config['vbw']
+            self.sweep_time = self.bb_device_zero_config['sweep_time']
+        elif self.vershift == self.bb_device_minus_ten_config['vershift']:
+            self.center = self.bb_device_minus_ten_config['center']
+            self.span = self.bb_device_minus_ten_config['span']
+            self.ref_level = self.bb_device_minus_ten_config['ref_level']
+            self.rbw = self.bb_device_minus_ten_config['rbw']
+            self.vbw = self.bb_device_minus_ten_config['vbw']
+            self.sweep_time = self.bb_device_minus_ten_config['sweep_time']
+        # pdb.set_trace()
+
     def eirp_tx(self, pntAng=None):
         pntAng = [0, 0] if pntAng is None else pntAng
         borst_x = borst_y = 0
@@ -261,10 +285,11 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.change_engine_type()
             # change unit angle between -30 to +30:
 
-            old_ref_level = ref_lvl = -30.0
+            # old_ref_level = ref_lvl = -30.0
             # this for loop is for the x axis
-            self.bb60c.open_device()
-            self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
+            # self.bb60c.open_device()
+            # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
+            # self.bb60c.close_device()
             # result = self.bb60c.peak_search()
             # pdb.set_trace()
             for ang in xyAxis:
@@ -279,18 +304,20 @@ class eirp_tx(allInitDefinitions):
 
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, -30.0, 3 * 1e6, 3 * 1e6)
-
-                # self.bb60c.open_device()
-                self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
+                self.bb60c.open_device()
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
                 # pdb.set_trace()
                 result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
-                self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(ref_lvl)},vershift is {str(self.vershift)} and ang is {str(ang)}')
+                # while result[1] < -45:
+                #     result = self.bb60c.peak_search()
+                #     print(f'sa_res max:{result[1]}')
+                self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                 # self.bb60c.abort()
-                # self.bb60c.close_device()
+                self.bb60c.close_device()
                 # pdb.set_trace()
                 # result = self.get_sa_result()
                 # while result[1] == 0:
@@ -308,7 +335,7 @@ class eirp_tx(allInitDefinitions):
                     # time.sleep(0.1)
                 # self.mybb60csa.ref_lvl(result[1] + 18)
                 # ref_lvl = result[1] + 18
-                old_ref_level = ref_lvl
+                # old_ref_level = ref_lvl
                 # pdb.set_trace()
                 # if abs(abs(result[1]) - abs(result[2])) < 10:
                 #     ref_lvl = ref_lvl - abs(10 - abs(abs(result[1]) - abs(result[2]))) - 10
@@ -337,7 +364,7 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["pout"].append(int(result[1]))
 
             # self.mybb60csa.ref_lvl(0)
-            self.bb60c.close_device()
+            # self.bb60c.close_device()
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
             print(f"xyAxis: {xyAxis}")
             print(f"pwrList: {pwrList}")
@@ -373,9 +400,10 @@ class eirp_tx(allInitDefinitions):
             if self.hw_version == "V2":
                 xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
+            # self.bb60c.open_device()
             # this for loop is for the y axis
-            old_ref_level = ref_lvl = 0
-            self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
+            # old_ref_level = ref_lvl = 0
+            # self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
             for ang in xyAxis:
                 time.sleep(3)
                 print(f"changing angle...{ang}")
@@ -387,35 +415,38 @@ class eirp_tx(allInitDefinitions):
                 im.logger.log(logging.INFO, "Read from sa...")
 
                 # result = self.get_sa_result()
-                # self.bb60c.open_device()
-                if old_ref_level != ref_lvl:
-                    self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
-                # self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+                self.bb60c.open_device()
+                # if old_ref_level != ref_lvl:
+                #     self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
                 result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
-                self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {ref_lvl},vershift is {self.vershift} and ang is {ang}')
-                # self.bb60c.close_device()
+                # while result[1] < -40:
+                #     result = self.bb60c.peak_search()
+                #     print(f'sa_res max:{result[1]}')
+                self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
+                self.bb60c.close_device()
 
-                while result[1] == 0:
-                    # result = self.get_sa_result()
-                    # self.bb60c.open_device()
-                    self.bb60c.device_configure(3.0 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
-                    time.sleep(0.1)
-                    # self.bb60c.device_initialize()
-                    # time.sleep(0.1)
-                    result = self.bb60c.peak_search()
-                    print(f'eirp result:{result}')
-                    self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {ref_lvl},vershift is {self.vershift} and ang is {ang}')
-                    # self.bb60c.close_device()
-                    time.sleep(0.1)
+                # while result[1] == 0:
+                #     # result = self.get_sa_result()
+                #     # self.bb60c.open_device()
+                #     self.bb60c.device_configure(3.0 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
+                #     time.sleep(0.1)
+                #     # self.bb60c.device_initialize()
+                #     # time.sleep(0.1)
+                #     result = self.bb60c.peak_search()
+                #     print(f'eirp result:{result}')
+                #     self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {ref_lvl},vershift is {self.vershift} and ang is {ang}')
+                #     # self.bb60c.close_device()
+                #     time.sleep(0.1)
                 # self.mybb60csa.ref_lvl(result[1] + 18)
                 # ref_lvl = result[1] + 18
-                old_ref_level = ref_lvl
-                if abs(abs(result[1]) - abs(result[2])) < 10:
-                    ref_lvl = ref_lvl - abs(10 - abs(abs(result[1]) - abs(result[2]))) - 10
+                # old_ref_level = ref_lvl
+                # if abs(abs(result[1]) - abs(result[2])) < 10:
+                #     ref_lvl = ref_lvl - abs(10 - abs(abs(result[1]) - abs(result[2]))) - 10
                 if freq_i == borst_freq:
                     if result[1] > borst_y:
                         borst_y = result[1]
@@ -426,7 +457,7 @@ class eirp_tx(allInitDefinitions):
                 self.ws4.append(
                     [int(self.angle_x), int(ang), float(freq_i * 1e6), float(result[0]),
                      float(result[1]), float(self.tpc_num)])
-
+            # self.bb60c.close_device()
                 # db
                 # if pltType == "main":
                 #     self.eirp_tx_dict_main["x"].append(int(self.angle_x))
@@ -632,6 +663,7 @@ class eirp_tx(allInitDefinitions):
         # ----------------------------------------------------------------------------------
         # -----------------------------------EIRP TEST--------------------------------------
         # ----------------------------------------------------------------------------------
+        self.set_bb_config()
         self.eirp_tx()
 
         # dynamic_antenna(rxtx=4, leftright=1, freq=14000)
@@ -648,21 +680,22 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.rotate_absolute(str(self.angle_y))
         # pdb.set_trace()
         # result = self.get_sa_result()
-        ref_lvl = -10.0
-        # self.bb60c.open_device()
-        self.bb60c.device_configure(3.0 * 1e9, 50.0 * 1e6, ref_lvl, 10 * 1e6, 10 * 1e6)
+        self.bb60c.open_device()
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         time.sleep(0.1)
         # self.bb60c.device_initialize()
         # time.sleep(0.1)
         result = self.bb60c.peak_search()
+        self.bb60c.plot(f'res in working point')
         print(f'eirp result:{result}')
         # pdb.set_trace()
-        # self.bb60c.close_device()
+        self.bb60c.close_device()
         print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
         print(f'self.angle_x_arr:{self.angle_x_arr}')
         print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
         print(f'self.pw_x:{self.pw_x}')
         print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
+        # pdb.set_trace()
         if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
             self.status.append(f'the 1st sweep pout peak result is {abs(result[1])} and the pout peak at working point is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
         print(f"self.angle_x_arr: {self.angle_x_arr}")
@@ -718,8 +751,8 @@ class eirp_tx(allInitDefinitions):
             self.eirp_dict_dynamic_shift["x"] = []
             self.eirp_dict_dynamic_shift["y"] = []
             self.eirp_dict_dynamic_shift["pout"] = []
-            # pdb.set_trace()
 
+            self.set_bb_config()
             self.eirp_tx()
             # self.eirp_tx_dict_main["versift_tested"] = "-10"
             self.eirp_dict_dynamic_shift["versift_tested"] = "-10"

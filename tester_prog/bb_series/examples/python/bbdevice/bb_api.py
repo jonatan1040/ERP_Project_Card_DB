@@ -10,7 +10,7 @@ from Tests.commFunctions import get_base_dir
 
 
 # bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll').as_posix())
-bblib = CDLL(r'C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll')
+bblib = CDLL(r'D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB\\tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll')
 
 # ---------------------------------- Constants -----------------------------------
 BB_TRUE = 1

@@ -184,7 +184,7 @@ class HiSkyTGui():
             for item in self.all_params_docs:
                 if tester_name == item['name'] and item['type'] == 'debugger':
                     self.Choose_all1check.grid_forget()
-                    pdb.set_trace()
+                    # pdb.set_trace()
                     self.debugger_index.append(i)
                 else:
                     # self.Choose_all1check.configure(state='disabled')
@@ -199,8 +199,8 @@ class HiSkyTGui():
         self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
-        self.unitSnumber.set('29200100000086')
-        # self.unitSnumber.set('29500000000634')
+        self.unitSnumber.set('29500000000005')
+        # self.unitSnumber.set('29200100000086')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')

@@ -229,8 +229,8 @@ def create_check_sw_hw_pic_regs_class():
     im.logger.log(logging.INFO, "connection to terminal established")
 
 
-if __name__ == "__main__":
-    create_check_sw_hw_pic_regs_class()
+# if __name__ == "__main__":
+#     create_check_sw_hw_pic_regs_class()
     # from Tests.full_link import full_link
     # fl = full_link()
     # print(f'11111111{fl.config_tester_card_downlink}')

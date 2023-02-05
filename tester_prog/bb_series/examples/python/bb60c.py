@@ -59,9 +59,10 @@ class bb60c_scpi2():
         print(f':sweep_time{sweep_time}')
         bb_api.bb_configure_ref_level(self.handle, float(ref_level))
         bb_api.bb_configure_center_span(self.handle, float(center), float(span))
-        bb_api.bb_configure_acquisition(self.handle, bb_api.BB_AVERAGE, bb_api.BB_LOG_SCALE)
         bb_api.bb_configure_sweep_coupling(self.handle, float(rbw), float(vbw), float(sweep_time), bb_api.BB_RBW_SHAPE_FLATTOP,
                                            bb_api.BB_NO_SPUR_REJECT)
+        bb_api.bb_configure_acquisition(self.handle, bb_api.BB_AVERAGE, bb_api.BB_LOG_SCALE) #bb_api.BB_LOG_FULL_SCALE
+        # bb_api.bb_configure_real_time(self.handle,100.0,30)
         self.device_initialize()
 
     def device_initialize(self):
