@@ -100,8 +100,8 @@ class HiSkyTGui():
                     print(f'val333:{val}')
                     db_names.append(val)
         print(f'db_names:{db_names}')
-        self.col_db.insert_one({'db_names':db_names})
-        # pdb.set_trace()
+        self.col_db.update_one({'_id':1}, {"$set":{'db_names': db_names}},upsert=True)
+        pdb.set_trace()
 
     def create_widgets(self):
         # Change the main window icon
