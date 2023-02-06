@@ -5,7 +5,8 @@ from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.SendMsg import *
 from Drivers.Terminal.ReadEthData import *
 from Drivers.Terminal.ReadEth import *
-from Drivers.Spectrum_bb60c import *
+# from Drivers.Spectrum_bb60c import *
+from bb_series.examples.python.bbdevice.bb_api import *
 from Drivers.plotAchart import *
 import pymongo      # must do in cmd win --- pip install pymongo[srv]
 from pymongo.errors import ConnectionFailure
@@ -64,9 +65,10 @@ class allInitDefinitions():
     myAtt = DigAtt64()
     # plot
     pltC = pltAchart()
+
     # db
-    # from bb_series.examples.python.bb60c import bb60c_scpi2
-    # bb60c = bb60c_scpi2()
+    from bb_series.examples.python.bb60c import bb60c_scpi2
+    bb60c = bb60c_scpi2()
 
     # myclient = pymongo.MongoClient(
     #     f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority')

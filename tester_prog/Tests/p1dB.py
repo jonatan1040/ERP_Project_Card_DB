@@ -18,6 +18,9 @@ import pdb
 
 class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version):
+        self.pout_anoki = {}
+        self.pout_sa = {}
+        self.p1db_selected_tpc = []
         self.all_p1db_pwr_results_dict={}
         self.rf_temp_arr = []
         self.all_freq_sa_res = []
@@ -41,6 +44,8 @@ class p1db(allInitDefinitions):
                                  self.file_name + self.parameters['paths']['mtd2_extention'])
         # with open(self.file) as f:
         #     self.tpc_data = json.load(f)
+        self.p1db_freqs = []
+        self.p1db_Rftemp = []
         self.prodType = get_product_type()
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
@@ -58,7 +63,7 @@ class p1db(allInitDefinitions):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point()  # [0,0]
+        self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
 
@@ -293,6 +298,7 @@ class p1db(allInitDefinitions):
             # self.send_packets()
             # time.sleep(0.5)
             print(f'val1:{val}')
+            im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
             if stop < 10:
                 self.bb60c.open_device()
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
@@ -302,15 +308,15 @@ class p1db(allInitDefinitions):
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
-                while sa_res[1] < -40:
-                    sa_res = self.bb60c.peak_search()
-                    print(f'sa_res max:{sa_res[1]}')
+                # while sa_res[1] < -40:
+                #     sa_res = self.bb60c.peak_search()
+                #     print(f'sa_res max:{sa_res[1]}')
                 raw_sa_res_arr.append(sa_res[1])
                 print(f'sa_res:{sa_res}')
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
-                self.bb60c.plot(f'tpc is {val},freq is {freq}, sa result is {sa_res}')
+                self.bb60c.plot(f'tpc is {val},freq is {freq}')
                 self.bb60c.close_device()
-                # pdb.set_trace()
+                pdb.set_trace()
                 if id > 0:
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     if delta >= self.tpc_slope:
@@ -471,10 +477,10 @@ class p1db(allInitDefinitions):
             print(f'second_sa_with_cal: {second_sa_with_cal}')
             print(f'third_sa_with_cal: {third_sa_with_cal}')
 
-            p1db_freqs = [self.freq_s[0],self.freq_s[1],self.freq_s[2]]
-            p1db_selected_tpc = []
-            pout_sa = {}
-            pout_anoki = {}
+            print(f'len self.p1db_freqs:{len(self.p1db_freqs)}')
+            self.p1db_freqs = [self.freq_s[0],self.freq_s[1],self.freq_s[2]]
+            print(f'self.p1db_freqs:{self.p1db_freqs}')
+            print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
 
             def get_p1db_selected_tpc_arr(freq,sa_freq_arr):
                 pout_sa_inside = []
@@ -489,27 +495,27 @@ class p1db(allInitDefinitions):
                         if delta >= 0.4:
                             if p1db_selected_tpc_inside is None:
                                 p1db_selected_tpc_inside = id-1
-                                p1db_selected_tpc.append(id-1)
+                                self.p1db_selected_tpc.append(id-1)
                                 print(f'p1db_selected_tpc_inside:{p1db_selected_tpc_inside}')
                                 print(f'val:{val}')
                     else:
                         pout_sa_inside.append(round(val,2))
                         pout_anoki_inside.append(0)
-                pout_sa[str(freq)] = pout_sa_inside
-                pout_anoki[freq] = pout_anoki_inside
+                self.pout_sa[str(freq)] = pout_sa_inside
+                self.pout_anoki[freq] = pout_anoki_inside
 
             get_p1db_selected_tpc_arr(self.freq_s[0],first_sa_with_cal)
             get_p1db_selected_tpc_arr(self.freq_s[1],second_sa_with_cal)
             get_p1db_selected_tpc_arr(self.freq_s[2],third_sa_with_cal)
 
             p1db_sat = [first_sa_with_cal[0],second_sa_with_cal[0],third_sa_with_cal[0]]
-            p1db_pout_in_wp = [first_sa_with_cal[p1db_selected_tpc[0]],second_sa_with_cal[p1db_selected_tpc[1]],third_sa_with_cal[p1db_selected_tpc[2]]]
-            p1db_Rftemp = [self.rf_temp_arr[1][p1db_selected_tpc[1]],self.rf_temp_arr[1][p1db_selected_tpc[1]],self.rf_temp_arr[1][p1db_selected_tpc[1]]]
+            p1db_pout_in_wp = [first_sa_with_cal[self.p1db_selected_tpc[0]],second_sa_with_cal[self.p1db_selected_tpc[1]],third_sa_with_cal[self.p1db_selected_tpc[2]]]
+            self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],self.rf_temp_arr[1][self.p1db_selected_tpc[1]],self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
 
             all_sa_with_cal = [first_sa_with_cal,second_sa_with_cal,third_sa_with_cal]
             # pdb.set_trace()
             for id,freq_i in enumerate(self.freq_s):
-                self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], p1db_selected_tpc[id])
+                self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.refreshPlot()
@@ -562,8 +568,8 @@ class p1db(allInitDefinitions):
                     "end_time": datetime.now(),
                     "frequency": freq_i,
                     "tpc_values": self.tpc_values,
-                    "pout_sa": pout_sa[str(freq_i)],
-                    "pout_anoki": pout_anoki[freq_i],
+                    "pout_sa": self.pout_sa[str(freq_i)],
+                    "pout_anoki": self.pout_anoki[freq_i],
                     "status": self.p1dbStat.get(),
                     "details": self.status
                 }
@@ -581,11 +587,11 @@ class p1db(allInitDefinitions):
                 'date': datetime.now(),
                 "start_time": start_time,
                 "end_time": datetime.now(),
-                "p1db_freqs": p1db_freqs,
-                "p1db_selected_tpc": p1db_selected_tpc,
+                "p1db_freqs": self.p1db_freqs,
+                "p1db_selected_tpc": self.p1db_selected_tpc,
                 "p1db_sat": p1db_sat,
                 "p1db_pout_in_wp": p1db_pout_in_wp,
-                "p1db_Rftemp": p1db_Rftemp,
+                "p1db_Rftemp": self.p1db_Rftemp,
                 "status": self.p1dbStat.get(),
                 "details": self.status
             }
@@ -614,10 +620,10 @@ class p1db(allInitDefinitions):
             db3.upload_mtd_file_to_mongo()
             db3.download_mtd_file_to_mongo()
             # pdb.set_trace()
-            kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(p1db_freqs)
-                , "tpc_num_p1db": p1db_selected_tpc, "temp_p1db": p1db_Rftemp
-                , "freqs_pw_sa": pout_sa,
-                      "freqs_pw_ad": pout_anoki}
+            kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
+                , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
+                , "freqs_pw_sa": self.pout_sa,
+                      "freqs_pw_ad": self.pout_anoki}
             db3.change_mtd2_file(**kwargs)
 
             # burn mtd2 file to terminal

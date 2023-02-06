@@ -37,8 +37,8 @@ class tcxo_cal(allInitDefinitions):
         self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
         self.rx_freq_max_limit = self.parameters["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
         # self.mybb60csa = bb60c_scpi()
-        from bb_series.examples.python.bb60c import bb60c_scpi2
-        self.bb60c = bb60c_scpi2()
+        # from bb_series.examples.python.bb60c import bb60c_scpi2
+        # self.bb60c = bb60c_scpi2()
         super().__init__()
 
     def rcv_the_packets(self):
@@ -186,9 +186,9 @@ class tcxo_cal(allInitDefinitions):
             self.config_uut()
             time.sleep(0.5)
 
-            ref_lvl = -40.0
+            ref_lvl = -30.0
             # config sa:
-            span = 0.2 * 1e6
+            span = 20.0 * 1e6
             expected_freq_in_sa = 3.0
             # self.mybb60csa.freq(expected_freq_in_sa * 1e9)
             # time.sleep(0.3)
@@ -217,7 +217,7 @@ class tcxo_cal(allInitDefinitions):
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             self.bb60c.open_device()
-            self.bb60c.device_configure(expected_freq_in_sa * 1e9, span, ref_lvl)
+            self.bb60c.device_configure(expected_freq_in_sa * 1e9, span, ref_lvl,3*1e6,3*1e6)
             time.sleep(0.1)
             # pdb.set_trace()
             # time.sleep(0.5)
@@ -226,7 +226,7 @@ class tcxo_cal(allInitDefinitions):
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
-            self.bb60c.close_device()
+            # self.bb60c.close_device()
             # pdb.set_trace()
 
             print('stop here')

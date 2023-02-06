@@ -130,7 +130,7 @@ class MongoEcos():
         from Tests.commFunctions import get_db_col,mongo_db
         # self.db_col = get_db_col()
         self.g = mongo_db('testers_config','system_parameters')
-        self.db_col = self.g.get_col_db()
+        self.db_col = self.g.get_col_db()[0]
         self.tester_params = self.db_col.find_one({'_id':ObjectId('637b3df05e509646863a6a83')})
         # try:
             # self.mydb = self.db_col.change_to_another_db('testers_config')
@@ -192,7 +192,7 @@ class CreateJabilEcos():
         # self.hisky_eco = self.db.get_hisky_eco_from_db()
         # self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
         self.g = mongo_db('testers_config', 'system_parameters')
-        self.db_col = self.g.get_col_db()
+        self.db_col = self.g.get_col_db()[0]
         self.tester_params = self.db_col.find_one({'_id': ObjectId('637b3df05e509646863a6a83')})
         self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version retrieved successfully")

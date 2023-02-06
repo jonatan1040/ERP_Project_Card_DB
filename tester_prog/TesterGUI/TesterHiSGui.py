@@ -24,11 +24,14 @@ from Tests.commFunctions import mongo_db,set_db_col
 
 class HiSkyTGui():
     def __init__(self):
-        self.debugger_index = []
+        self.tester_names_with_location2 = []
+        self.debugger_testers = []
+        self.production_testers = []
         self.all_params_docs = []
         self.db_col = mongo_db('testers_config', 'system_parameters')
         set_db_col(self.db_col)
-        self.col_db = self.db_col.get_col_db()
+        self.col_db = self.db_col.get_col_db()[0]
+        self.db_names = self.db_col.get_col_db()[1]
         self.tester_selected = []
         self.tester_params = []
         self.var_holder = {}
@@ -79,14 +82,25 @@ class HiSkyTGui():
             self.all_params_docs.append(dict(item))
         print(f'self.all_params_docs:{self.all_params_docs}')
         for item in self.all_params_docs:
-            self.tester_names.append(item['name'])
+            self.tester_names.append([item['name'],item['type']])
             self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
+            self.tester_names_with_location2.append(item['name'] + '-' + item['location'])
             # self.tester_params = item['cells'][0]['general_parameters']['tester_params']
             # print(f"tester_params:{self.tester_params}")
             # for item2 in self.tester_params:
             #     self.tester_names.append(item2['name'])
         print(f'self.tester_names:{self.tester_names}')
         print(f'self.tester_names_with_location:{self.tester_names_with_location}')
+        db_names = []
+        for item in self.tester_names_with_location2:
+            print(f'item333:{item}')
+            for val in self.db_names:
+                print(f'val222:{val}')
+                if val == item:
+                    print(f'val333:{val}')
+                    db_names.append(val)
+        print(f'db_names:{db_names}')
+        self.col_db.insert_one({'db_names':db_names})
         # pdb.set_trace()
 
     def create_widgets(self):
@@ -168,29 +182,46 @@ class HiSkyTGui():
         # self.testerNameEntry.grid(column=1, row=2, sticky=tk.W)
         # tt.create_ToolTip(self.testerNameEntry, 'What is the tester box number.')
 
-        for i, tester_name in enumerate(self.tester_names):
+        for item in self.tester_names:
+            print(f'444:{item[1]}')
+            if item[1] != 'debugger':
+                self.production_testers.append(item)
+            else:
+                self.debugger_testers.append(item)
+
+        self.tester_names = self.production_testers+self.debugger_testers
+        # pdb.set_trace()
+        for i, tester_name_arr in enumerate(self.tester_names):
             #     print(tester_name)
             # self.tester_name_var['%s'][f'{tester_name}']
             # self.var_holder = {f'tester_name_var_key{i}':tester_name}
-            print(f'tester_name2:{tester_name}')
+            print(f"tester_name2:{tester_name_arr[0]}")
             print(f'i:{i}')
             print(f'type(i):{type(i)}')
             # h=i
-            self.var_holder[f'{tester_name}'] = tk.IntVar()
-            self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name,
-                                                   variable=self.var_holder[f'{tester_name}'],
+            if tester_name_arr[1] != 'debugger':
+                self.var_holder[f'{tester_name_arr[0]}'] = tk.IntVar()
+                self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name_arr[0],
+                                                   variable=self.var_holder[f'{tester_name_arr[0]}'],
                                                    command=self.set_tester_config)
-            self.Choose_all1check.deselect()
-            for item in self.all_params_docs:
-                if tester_name == item['name'] and item['type'] == 'debugger':
-                    self.Choose_all1check.grid_forget()
-                    # pdb.set_trace()
-                    self.debugger_index.append(i)
-                else:
-                    # self.Choose_all1check.configure(state='disabled')
-                    self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
-            print(f"self.var_holder[f'{tester_name}']2222:{self.var_holder[f'{tester_name}']}")
-        print(f"self.var_holder3333:{self.var_holder}")
+                self.Choose_all1check.deselect()
+            # print(f'self.all_params_docs:{self.all_params_docs}')
+            # for item in self.all_params_docs:
+            #     print(f'item:{item}')
+            #     if tester_name == item['name'] and item['type'] == 'debugger':
+            #         self.Choose_all1check.grid_forget()
+            #         # pdb.set_trace()
+            #         self.last_production_index.append(i)
+            #     else:
+            #         # self.Choose_all1check.configure(state='disabled')
+            #         self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+            # if tester_name_arr[1] != 'debugger':
+                self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+                # self.last_production_index=i
+            # else:
+            #     self.debugger_arr.append(tester_name_arr[0])
+            # print(f"self.var_holder[f'{tester_name_arr[0]}']2222:{self.var_holder[f'{tester_name_arr[0]}']}")
+        # print(f"self.var_holder3333:{self.var_holder}")
 
         # ---------unit serial number entry
         self.sn_lbl = ttk.Label(self.type_frame, text="Unit Serial Number: ", font=("Tahoma", 12))
@@ -199,8 +230,8 @@ class HiSkyTGui():
         self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
-        self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('29200100000086')
+        # self.unitSnumber.set('29500000000005')
+        self.unitSnumber.set('29200100000086')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -467,15 +498,27 @@ class HiSkyTGui():
         self.text_area.yview(tk.END)
 
     def toggle_show_debugger(self):
-        print('here')
         show_debugger = self.show_debugger.get()
-        print(f'here:{show_debugger}')
-        print(f'here:{type(show_debugger)}')
+        # print(f'here:{show_debugger}')
+        # print(f'here:{type(show_debugger)}')
+        # print(f'self.last_production_index:{self.last_production_index}')
         if show_debugger == 1:
-            for val in self.debugger_index:
-                self.Choose_all1check.grid(column=val + 1, row=2, sticky=tk.W)
+            for i,val in enumerate(self.tester_names):
+                if val[1] == 'debugger':
+                        print('here')
+                        self.var_holder[f'{val[0]}'] = tk.IntVar()
+                        self.Choose_all1check = tk.Checkbutton(self.type_frame, text=val[0],
+                                                               variable=self.var_holder[f'{val[0]}'],
+                                                               command=self.set_tester_config)
+                        self.Choose_all1check.deselect()
+                        self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
         else:
-            self.Choose_all1check.grid_forget()
+            for i,val in reversed(list(enumerate(self.tester_names))):
+                if val[1] == 'debugger':
+                    print(f'val:{val}')
+                    print(f'i:{i}')
+                    # pdb.set_trace()
+                    self.Choose_all1check.grid_forget()
 
     def toggle_input_fields_chbxs(self):
         print(f'len(self.tester_selected):{len(self.tester_selected)}')
