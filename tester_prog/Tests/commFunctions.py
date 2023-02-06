@@ -111,12 +111,15 @@ class mongo_db:
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+        self.dbnames = self.myclient.list_database_names()
+        for item in self.dbnames:
+            print(item)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
         self.col_db = self.mydb[self.col_name]
 
     def get_col_db(self):
-        return self.col_db
+        return [self.col_db,self.dbnames]
 
     def switch_to_other_col(self, another_col_name):
         self.col_name = another_col_name

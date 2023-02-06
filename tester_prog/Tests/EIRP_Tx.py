@@ -29,6 +29,7 @@ class eirp_tx(allInitDefinitions):
         self.vershift_limit_from_zero = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
         self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
         self.bb_device_configs = self.parameters["tests"][3]["eirp_tx"]["bb_device_configs"]
+        self.vershift = 0
         for bb_config in self.bb_device_configs:
             if bb_config['vershift'] == 0:
                 self.bb_device_zero_config = bb_config
@@ -42,13 +43,13 @@ class eirp_tx(allInitDefinitions):
         self.angle_x = 0
         self.angle_y = 0
         self.my_eng = MyStepEngine("azimuth")
+        self.set_bb_config()
         # self.mybb60csa = bb60c_scpi()
         from bb_series.examples.python.bb60c import bb60c_scpi2
-        self.bb60c = bb60c_scpi2()
+        # self.bb60c = bb60c_scpi2()
         self.got_first_working_point = True
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
-        self.vershift = 0
 
         self.tpc_num = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
@@ -289,7 +290,12 @@ class eirp_tx(allInitDefinitions):
             # this for loop is for the x axis
             # self.bb60c.open_device()
             # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
+            # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             # self.bb60c.close_device()
+            print(f'self.center:{self.center}')
+            print(f'self.span:{self.span}')
+            print(f'self.rbw:{self.rbw}')
+            print(f'self.vbw:{self.vbw}')
             # result = self.bb60c.peak_search()
             # pdb.set_trace()
             for ang in xyAxis:
@@ -304,8 +310,8 @@ class eirp_tx(allInitDefinitions):
 
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, -30.0, 3 * 1e6, 3 * 1e6)
-                self.bb60c.open_device()
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.open_device()
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
@@ -317,7 +323,7 @@ class eirp_tx(allInitDefinitions):
                 #     print(f'sa_res max:{result[1]}')
                 self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                 # self.bb60c.abort()
-                self.bb60c.close_device()
+                # self.bb60c.close_device()
                 # pdb.set_trace()
                 # result = self.get_sa_result()
                 # while result[1] == 0:
@@ -629,7 +635,10 @@ class eirp_tx(allInitDefinitions):
         print(f"self.stOrDy is {stOrDy}")
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
-
+        self.bb60c.open_device()
+        # pdb.set_trace()
+        # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         # self.rcvD.closeSock()
         # pdb.set_trace()
         # turn_ps_on(0)
@@ -663,7 +672,6 @@ class eirp_tx(allInitDefinitions):
         # ----------------------------------------------------------------------------------
         # -----------------------------------EIRP TEST--------------------------------------
         # ----------------------------------------------------------------------------------
-        self.set_bb_config()
         self.eirp_tx()
 
         # dynamic_antenna(rxtx=4, leftright=1, freq=14000)

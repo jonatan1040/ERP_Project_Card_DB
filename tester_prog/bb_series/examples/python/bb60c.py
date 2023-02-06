@@ -34,6 +34,7 @@ class bb60c_scpi2():
         self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
         self.filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
         # self.filename = pathlib.Path('C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\examples\\python', 'result\\SN_{sn}_date_{dt}')
+        # self.filename = pathlib.Path('C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\bb_series\\examples\\python', 'result\\SN_{sn}_date_{dt}')
         self.filename = str(self.filename).replace('{sn}', get_serial_number())
         self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
         self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
@@ -77,6 +78,7 @@ class bb60c_scpi2():
     def peak_search(self):
         # Get sweep
         # pdb.set_trace()
+        # self.device_initialize()
         self.fetchtrace = bb_api.bb_fetch_trace_32f(self.handle, self.trace_len)
         print(f'self.fetchtrace: {self.fetchtrace}')
         self.trace_max = self.fetchtrace["trace_max"]
