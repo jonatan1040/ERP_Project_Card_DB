@@ -133,11 +133,15 @@ class tcxo_cal(allInitDefinitions):
 
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        time.sleep(10)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
-        self.rcvD.send_receive_order()
+        # self.rcvD.send_receive_order()
         # self.rcvD.send_receive_order()
         # time.sleep(0.5)
         # self.rcvDH.send_receive_order()
@@ -226,7 +230,7 @@ class tcxo_cal(allInitDefinitions):
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
-            # self.bb60c.close_device()
+            self.bb60c.close_device()
             # pdb.set_trace()
 
             print('stop here')
@@ -312,9 +316,13 @@ class tcxo_cal(allInitDefinitions):
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)
             turn_ps_on()
-            time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            # time.sleep(30)
+            time.sleep(10)
+            # from Drivers.test import create_check_sw_hw_pic_regs_class
+            # create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
             self.rcvD.send_receive_order()

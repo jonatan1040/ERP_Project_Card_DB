@@ -288,9 +288,9 @@ class eirp_tx(allInitDefinitions):
 
             # old_ref_level = ref_lvl = -30.0
             # this for loop is for the x axis
-            # self.bb60c.open_device()
+            self.bb60c.open_device()
             # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
-            # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             # self.bb60c.close_device()
             print(f'self.center:{self.center}')
             print(f'self.span:{self.span}')
@@ -312,7 +312,7 @@ class eirp_tx(allInitDefinitions):
                 #     self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, -30.0, 3 * 1e6, 3 * 1e6)
                 # self.bb60c.open_device()
                 # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-                time.sleep(0.1)
+                time.sleep(1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
                 # pdb.set_trace()
@@ -410,6 +410,7 @@ class eirp_tx(allInitDefinitions):
             # this for loop is for the y axis
             # old_ref_level = ref_lvl = 0
             # self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             for ang in xyAxis:
                 time.sleep(3)
                 print(f"changing angle...{ang}")
@@ -421,10 +422,10 @@ class eirp_tx(allInitDefinitions):
                 im.logger.log(logging.INFO, "Read from sa...")
 
                 # result = self.get_sa_result()
-                self.bb60c.open_device()
+                # self.bb60c.open_device()
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
@@ -434,7 +435,7 @@ class eirp_tx(allInitDefinitions):
                 #     result = self.bb60c.peak_search()
                 #     print(f'sa_res max:{result[1]}')
                 self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
-                self.bb60c.close_device()
+                # self.bb60c.close_device()
 
                 # while result[1] == 0:
                 #     # result = self.get_sa_result()
@@ -635,10 +636,10 @@ class eirp_tx(allInitDefinitions):
         print(f"self.stOrDy is {stOrDy}")
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
-        self.bb60c.open_device()
+        # self.bb60c.open_device()
         # pdb.set_trace()
         # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
-        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+        # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         # self.rcvD.closeSock()
         # pdb.set_trace()
         # turn_ps_on(0)
@@ -650,8 +651,8 @@ class eirp_tx(allInitDefinitions):
         # pdb.set_trace()
         # turn_search_mode()
         # pdb.set_trace()
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
         turn_search_mode()
         # pdb.set_trace()
         config_modem_tx()
@@ -688,7 +689,7 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.rotate_absolute(str(self.angle_y))
         # pdb.set_trace()
         # result = self.get_sa_result()
-        self.bb60c.open_device()
+        # self.bb60c.open_device()
         self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         time.sleep(0.1)
         # self.bb60c.device_initialize()

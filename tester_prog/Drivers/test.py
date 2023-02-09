@@ -42,7 +42,7 @@ class get_terminal_packets(allInitDefinitions):
         # self.rcvD = ReceiveData()
         self.rcvD.send_receive_order()
 
-    def get_packets(self, timer=10,get_downlink_snr=False,start_ebno_avg=False):
+    def get_packets(self, timer=10, get_downlink_snr=False, start_ebno_avg=False):
         self.timer = timer
         print("receiving ...")
         self.modemSync_count = 0
@@ -86,9 +86,10 @@ class get_terminal_packets(allInitDefinitions):
             print(f'averaging_ebno_arr:{averaging_ebno_arr}')
             print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
             averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
-            self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
-                                       'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
-                                       'crcT':self.crcT,'dropedT':self.dropedT,'avg_ebno':averaged_ebno,'downlink_snr':self.downlink_snr}
+            self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
+                                       'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
+                                       'crcT': self.crcT, 'dropedT': self.dropedT, 'avg_ebno': averaged_ebno,
+                                       'downlink_snr': self.downlink_snr}
         elif start_ebno_avg and not get_downlink_snr:
             print('her3')
             print(f'averaging_ebno_arr:{averaging_ebno_arr}')
@@ -96,15 +97,15 @@ class get_terminal_packets(allInitDefinitions):
             averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
             self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
                                        'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
-                                       'crcT': self.crcT, 'dropedT': self.dropedT,'avg_ebno':averaged_ebno}
+                                       'crcT': self.crcT, 'dropedT': self.dropedT, 'avg_ebno': averaged_ebno}
         elif get_downlink_snr and not start_ebno_avg:
             self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
                                        'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
-                                       'crcT': self.crcT, 'dropedT': self.dropedT,'downlink_snr':self.downlink_snr}
+                                       'crcT': self.crcT, 'dropedT': self.dropedT, 'downlink_snr': self.downlink_snr}
         else:
-            self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
-                                       'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
-                                       'crcT':self.crcT,'dropedT':self.dropedT}
+            self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
+                                       'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
+                                       'crcT': self.crcT, 'dropedT': self.dropedT}
         # pdb.set_trace()
         return self.terminal_sync_data
 
@@ -124,9 +125,6 @@ class get_terminal_packets(allInitDefinitions):
             self.dropedT = 0
         print(f"self.dropedT:{self.dropedT}")
         print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
-
-
-from Tests.all_init import allInitDefinitions
 
 
 class CheckSwHwPicRegs(allInitDefinitions):
@@ -157,7 +155,7 @@ class CheckSwHwPicRegs(allInitDefinitions):
                 if self.stop_thread:
                     break
         except:
-            im.logger.log(logging.WARNING, "wrong version in SD card ! stop and start again")
+            im.logger.log(logging.WARNING, "restarting rcv_the_packets")
             # tkinter.messagebox.showerror(title="Automation",
             #                              message="wrong version in SD card ! stop and start again.")
 
@@ -204,37 +202,41 @@ class CheckSwHwPicRegs(allInitDefinitions):
         time.sleep(0.5)
         poly_and_enable_status(self.rcvD)
 
-
-def create_check_sw_hw_pic_regs_class():
-    print(f'terminal disconnect')
-    # pdb.set_trace()
-    check_sw_hw_pic_reg = CheckSwHwPicRegs()
-    res = True
-    check_sw_hw_pic_reg.terminal_reconnect()
-    num_of_times = 0
-    while (check_sw_hw_pic_reg.check_sw_hw_pic_regs() != 3) and (num_of_times < 10):
-        res = False
-        print(f"num_of_times rebooting terminal:{num_of_times}")
-        im.logger.log(logging.WARNING, "rebooting terminal")
-        from Tests.commFunctions import turn_ps_on
-        turn_ps_on(0)
-        time.sleep(3)
-        turn_ps_on()
-        time.sleep(25)
-        check_sw_hw_pic_reg.terminal_reconnect()
-        print(f'could not establish connection to terminal')
-        im.logger.log(logging.INFO, "could not establish connection to terminal")
-        num_of_times = num_of_times + 1
-    print(f'connection to terminal established')
-    im.logger.log(logging.INFO, "connection to terminal established")
-
+    def create_check_sw_hw_pic_regs_class(self):
+        from Tests.commFunctions import get_params_file, check_ping_exist
+        print(f'terminal disconnect')
+        # pdb.set_trace()
+        check_ping_exist(get_params_file()["ips"]["unit_ip"])
+        # check_sw_hw_pic_reg = CheckSwHwPicRegs()
+        # res = True
+        # check_sw_hw_pic_reg.terminal_reconnect()
+        # num_of_times = 0
+        # while (check_sw_hw_pic_reg.check_sw_hw_pic_regs() != get_params_file()["pic_regs_info"]['hw_ver']) and (num_of_times < 10):
+        #     res = False
+        #     print(f"num_of_times rebooting terminal:{num_of_times}")
+        #     im.logger.log(logging.WARNING, "rebooting terminal")
+        #     from Tests.commFunctions import turn_ps_on
+        #     turn_ps_on(0)
+        #     time.sleep(3)
+        #     turn_ps_on()
+        #     # time.sleep(35)
+        #     check_sw_hw_pic_reg.terminal_reconnect()
+        #     print(f'could not establish connection to terminal')
+        #     im.logger.log(logging.INFO, "could not establish connection to terminal")
+        #     num_of_times = num_of_times + 1
+        #     check_ping_exist(get_params_file()["ips"]["unit_ip"])
+        print(f'connection to terminal established')
+        im.logger.log(logging.INFO, "connection to terminal established")
+        from Tests.commFunctions import poly_and_enable_status
+        self.rcvD.send_receive_order()
+        poly_and_enable_status(self.rcvD)
 
 # if __name__ == "__main__":
 #     create_check_sw_hw_pic_regs_class()
-    # from Tests.full_link import full_link
-    # fl = full_link()
-    # print(f'11111111{fl.config_tester_card_downlink}')
-    # print(f'22222222{type(fl.config_tester_card_downlink)}')
-    # l = get_terminal_packets(fl.config_tester_card_downlink)
-    # l = get_terminal_packets()
-    # l.get_packets()
+# from Tests.full_link import full_link
+# fl = full_link()
+# print(f'11111111{fl.config_tester_card_downlink}')
+# print(f'22222222{type(fl.config_tester_card_downlink)}')
+# l = get_terminal_packets(fl.config_tester_card_downlink)
+# l = get_terminal_packets()
+# l.get_packets()

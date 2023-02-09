@@ -94,8 +94,8 @@ class all_tests():
         else:
             self.ecos_check = 'pass'
 
-        return jabilecos
         # pdb.set_trace()
+        return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
                                 stOrDy, last_id_in_col, firstPrepLbl, hw_version):
@@ -385,9 +385,13 @@ class all_tests():
         turn_ps_on(0)
         time.sleep(1)
         turn_ps_on()
-        time.sleep(18)
+        # time.sleep(30)
+        time.sleep(10)
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
     def activateAll(self, *guiInputs):
         # what test was chosen:
@@ -545,7 +549,7 @@ class all_tests():
         # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         # turn_ps_on(0)
         # turn_ps_on()
-        # time.sleep(18)
+        # time.sleep(30)
 
         from Tests.commFunctions import PicVresionError, LowpwrCurr, get_has_test_failed,get_product_type
         try:
@@ -889,7 +893,13 @@ class all_tests():
         turn_ps_on(0)
         time.sleep(1)
         turn_ps_on()
-        time.sleep(18)
+        # time.sleep(30)
+        time.sleep(10)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         # GOLDEN UNIT CHECK
         golden_unit_comaper_result = []

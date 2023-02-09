@@ -78,7 +78,7 @@ def burn_sw_version():
 
     while Target_state.NORMAL_CONNECT != target.target_state:
         try:
-            print('1')
+            print('stage 1 burnning sw version')
             packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
@@ -97,7 +97,7 @@ def burn_sw_version():
 
     while Target_state.REBOOT_TO_SWU != target.target_state:
         try:
-            print('2')
+            print('stage 2 burnning sw version')
             packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
             logging.info(f'Uses1           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
@@ -127,11 +127,11 @@ def burn_sw_version():
             # turn_ps_on(0)
             # time.sleep(0.1)
             # turn_ps_on()
-            # time.sleep(18)
+            # time.sleep(30)
             # pdb.set_trace()
             # from Drivers.test import create_check_sw_hw_pic_regs_class
             # create_check_sw_hw_pic_regs_class()
-            print('3.')
+            print('stage 3 burnning sw version')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
                                                              'tester')
@@ -230,7 +230,7 @@ def burn_sw_version():
 
     while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state:
         try:
-            print('5')
+            print('stage 5 burnning sw version')
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)
             logging.info(f'Uses4           :{packed_data.__len__()} bytes')

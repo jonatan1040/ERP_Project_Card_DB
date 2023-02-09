@@ -1749,9 +1749,13 @@ class full_link(allInitDefinitions):
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        time.sleep(10)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         self.config_tester_card_downlink()  # updownconverter emulator
 
@@ -1768,15 +1772,15 @@ class full_link(allInitDefinitions):
         # 
 
         print(f"activate_full_link")
-        poly_and_enable_status(self.rcvD)
+        # poly_and_enable_status(self.rcvD)
 
         # from Tests.commFunctions import create_check_sw_hw_pic_regs_class
         # try:
         #     create_check_sw_hw_pic_regs_class()
         # except:
 
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         # turn_search_mode()
         # config_modem_tx()
@@ -1920,9 +1924,13 @@ class full_link(allInitDefinitions):
             im.logger.log(logging.INFO, "rebooting terminal after downlink")
             turn_ps_on(0)
             turn_ps_on()
-            time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            # time.sleep(30)
+            time.sleep(10)
+            # from Drivers.test import create_check_sw_hw_pic_regs_class
+            # create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             self.rcvD.send_receive_order()
             time.sleep(0.5)
@@ -1940,7 +1948,7 @@ class full_link(allInitDefinitions):
             self.rcvDH.send_hub_receive_order()
             time.sleep(0.5)
 
-            poly_and_enable_status(self.rcvD)
+            # poly_and_enable_status(self.rcvD)
             turn_search_mode()
             # self.create_uplink_ku()
 
@@ -2217,7 +2225,7 @@ class full_link(allInitDefinitions):
             #     im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
             #     turn_ps_on(0)
             #     turn_ps_on()
-            #     time.sleep(18)
+            #     time.sleep(30)
 
         end_time = datetime.now()
         print(end_time)

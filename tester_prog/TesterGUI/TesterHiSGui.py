@@ -30,8 +30,8 @@ class HiSkyTGui():
         self.all_params_docs = []
         self.db_col = mongo_db('testers_config', 'system_parameters')
         set_db_col(self.db_col)
-        self.col_db = self.db_col.get_col_db()[0]
-        self.db_names = self.db_col.get_col_db()[1]
+        self.col_db = self.db_col.get_col_db()
+        self.db_names = self.db_col.get_db_list()
         self.tester_selected = []
         self.tester_params = []
         self.var_holder = {}
@@ -78,9 +78,11 @@ class HiSkyTGui():
         # print(f"fff:{type(dict(params_file_from_db))}")
         # params_file = dict(params_file_from_db)
         for item in params_file_from_db:
-            # print(item['cells'])
-            self.all_params_docs.append(dict(item))
+            if item['_id'] != 1:
+                # print(item['cells'])
+                self.all_params_docs.append(dict(item))
         print(f'self.all_params_docs:{self.all_params_docs}')
+        # pdb.set_trace()
         for item in self.all_params_docs:
             self.tester_names.append([item['name'],item['type']])
             self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
@@ -92,16 +94,25 @@ class HiSkyTGui():
         print(f'self.tester_names:{self.tester_names}')
         print(f'self.tester_names_with_location:{self.tester_names_with_location}')
         db_names = []
+        db_names.append('jabil_tester1')
         for item in self.tester_names_with_location2:
             print(f'item333:{item}')
             for val in self.db_names:
                 print(f'val222:{val}')
                 if val == item:
                     print(f'val333:{val}')
-                    db_names.append(val)
+                    self.db_col.change_to_another_db(item)
+                    collection_list = self.db_col.get_collection_list_of_db()
+                    if'general_tester_data' in collection_list:
+                        db_names.append(val)
         print(f'db_names:{db_names}')
         self.col_db.update_one({'_id':1}, {"$set":{'db_names': db_names}},upsert=True)
-        pdb.set_trace()
+        self.db_col.change_to_another_db_and_col('testers_config', 'system_parameters')
+        # from Drivers.PowerSuplyGPD import turn_ps_output_on
+        # turn_ps_output_on()
+        # from Tests.commFunctions import check_ping_exist
+        # check_ping_exist('192.168.1.5')
+        # pdb.set_trace()
 
     def create_widgets(self):
         # Change the main window icon
@@ -231,7 +242,8 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         # self.unitSnumber.set('29500000000005')
-        self.unitSnumber.set('29200100000086')
+        # self.unitSnumber.set('29200100000086')
+        self.unitSnumber.set('29500000000634')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -727,7 +739,13 @@ class HiSkyTGui():
             # set_params_path(self.testerName.get().lower())
 
         turn_ps_on()
-        time.sleep(18)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        time.sleep(10)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         product_type = get_product_type()
         hw_version = get_hw_version()
@@ -771,9 +789,13 @@ class HiSkyTGui():
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        time.sleep(10)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
         # ecos check

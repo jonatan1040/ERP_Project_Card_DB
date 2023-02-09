@@ -111,15 +111,12 @@ class mongo_db:
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
-        self.dbnames = self.myclient.list_database_names()
-        for item in self.dbnames:
-            print(item)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
         self.col_db = self.mydb[self.col_name]
 
     def get_col_db(self):
-        return [self.col_db,self.dbnames]
+        return self.col_db
 
     def switch_to_other_col(self, another_col_name):
         self.col_name = another_col_name
@@ -139,6 +136,15 @@ class mongo_db:
         self.col_name = another_col_name
         self.col_db = self.mydb[self.col_name]
         return self.col_db
+
+    def get_db_list(self):
+        return self.myclient.list_database_names()
+
+    def get_collection_list_of_db(self):
+        return self.mydb.list_collection_names()
+
+    def get_myclient(self):
+        return self.myclient
 
 
 def set_db_col(db_col):
@@ -355,6 +361,8 @@ def ipus_all():
     im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
     turn_ps_on()
+    # from Drivers.test import create_check_sw_hw_pic_regs_class
+    # create_check_sw_hw_pic_regs_class()
     im.logger.log(logging.INFO, "Turning unit ON with power supply...")
     print("Turning unit ON with power supply...")
     time.sleep(5)
@@ -366,12 +374,14 @@ def ipus_all():
     Engine_GoToHome()
     Hub_Gold_Unit_off()
     turn_search_mode()  # turning search off
+    print(f'before reset testercard ipus_all')
     reset_tester_card()
+    print(f'after reset testercard ipus_all')
     reset_hub_card()
+    print(f'after reset_hub_card ipus_all')
 
 
 def turn_ps_on(onoff=1):
-    from Tests.commFunctions import get_product_type, get_static_or_dynamic
     my_ps = PowerSuplyGPD()
     if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
         my_ps.send_cmd("TRACK2")
@@ -743,6 +753,36 @@ def CheckPingAllAngles(host, n=0):
         RTT = -1
 
     return RTT
+
+
+def check_ping_exist(host):
+    from multiping import MultiPing
+    print(f'check_ping_exist')
+    print(f'list(check_status())[1]:{list(check_status())[1]}')
+    print(f'list(check_status()):{list(check_status())}')
+    no_responses = ['']
+    responses = {}
+    addr = ''
+    rtt = ''
+    while len(no_responses)!=0:
+        # if list(check_status())[1] == 0:
+        turn_ps_on()
+        # Create a MultiPing object to test hosts / addresses
+        mp = MultiPing([host])
+
+        # Send the pings to those addresses
+        mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        responses, no_responses = mp.receive(1)
+    for addr, rtt in responses.items():
+        print(f'responses{addr} got replay in {rtt}')
+    print(f'after list(check_status())[1]:{list(check_status())[1]}')
+    print(f'after list(check_status()):{list(check_status())}')
+    import pdb
+    # pdb.set_trace()
+    return [addr,rtt]
 
 
 def change_tx_state(stat=0):

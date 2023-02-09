@@ -25,9 +25,9 @@ class PowerSuplyGPD:
     def __init__(self):
         from Tests.commFunctions import get_params_file
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
             tkinter.messagebox.showwarning(title="Automation Power Supply",
@@ -89,12 +89,14 @@ def test_control():
 
 def check_status():
     my_ps = PowerSuplyGPD()
-    my_ps.send_cmd("OUT1")
+    # my_ps.send_cmd("OUT1")
     my_ps.send_cmd('STATUS?')
     ans = my_ps.read_data()
     my_ps.close()
     # print(f'ans[5]:{ans[5]}')
     print(f'ans:{ans}')
+    print(f'ans:{type(ans)}')
+    return ans
 
 
 def sum_ch_i():
@@ -143,43 +145,43 @@ def turn_ps_output_on():
 
 
 if __name__ == "__main__":
-    import pdb
-    gpd=PowerSuplyGPD()
-    voltages = []
-    currents = []
-    powers = []
-    for v in range(12,24):
-        # if v >15:
-        # gpd.send_cmd("TRACK2")
-        gpd.send_cmd("OUT1")
-        gpd.send_cmd(f"VSET1:{v}")
-        # else:
-        #     gpd.send_cmd("TRACK1")
-        #     gpd.send_cmd("OUT1")
-        #     gpd.send_cmd(f"VSET1:{v}")
-        time.sleep(3.5)
-        gpd.send_cmd("VOUT1?")
-        # pdb.set_trace()
-        ans = gpd.read_data()
-        print(f'ans:{ans}')
-        voltages.append(float(ans[:-1]))
-        time.sleep(0.5)
-        gpd.send_cmd("IOUT1?")
-        # pdb.set_trace()
-        ans1 = gpd.read_data()
-        print(f'ans1:{ans1}')
-        gpd.send_cmd("IOUT2?")
-        # pdb.set_trace()
-        ans2 = gpd.read_data()
-        print(f'ans2:{ans2}')
-        current_res = float(ans1[:-1]) + float(ans2[:-1])
-        print(f'current_res:{current_res}')
-        currents.append((current_res))
-    for i in range(len(voltages)):
-        # pdb.set_trace()
-        powers.append(voltages[i] * currents[i])
-        print(f'self.voltages[i] * self.currents[i]:{voltages[i] * currents[i]}')
-    print(f'powers:{powers}')
+    # import pdb
+    # gpd=PowerSuplyGPD()
+    # voltages = []
+    # currents = []
+    # powers = []
+    # for v in range(12,24):
+    #     # if v >15:
+    #     # gpd.send_cmd("TRACK2")
+    #     gpd.send_cmd("OUT1")
+    #     gpd.send_cmd(f"VSET1:{v}")
+    #     # else:
+    #     #     gpd.send_cmd("TRACK1")
+    #     #     gpd.send_cmd("OUT1")
+    #     #     gpd.send_cmd(f"VSET1:{v}")
+    #     time.sleep(3.5)
+    #     gpd.send_cmd("VOUT1?")
+    #     # pdb.set_trace()
+    #     ans = gpd.read_data()
+    #     print(f'ans:{ans}')
+    #     voltages.append(float(ans[:-1]))
+    #     time.sleep(0.5)
+    #     gpd.send_cmd("IOUT1?")
+    #     # pdb.set_trace()
+    #     ans1 = gpd.read_data()
+    #     print(f'ans1:{ans1}')
+    #     gpd.send_cmd("IOUT2?")
+    #     # pdb.set_trace()
+    #     ans2 = gpd.read_data()
+    #     print(f'ans2:{ans2}')
+    #     current_res = float(ans1[:-1]) + float(ans2[:-1])
+    #     print(f'current_res:{current_res}')
+    #     currents.append((current_res))
+    # for i in range(len(voltages)):
+    #     # pdb.set_trace()
+    #     powers.append(voltages[i] * currents[i])
+    #     print(f'self.voltages[i] * self.currents[i]:{voltages[i] * currents[i]}')
+    # print(f'powers:{powers}')
     # gpd.send_cmd("TRACK2")
     # gpd.send_cmd(f"VSET4:0")
     # gpd.send_cmd(f"VSET3:0")
@@ -193,7 +195,7 @@ if __name__ == "__main__":
     # gpd.send_cmd(f"VSET2:0")
     # gpd.send_cmd(f"VSET1:27")
     # gpd.send_cmd("OUT1")
-    pdb.set_trace()
+    # pdb.set_trace()
     # gpd.send_cmd(f"VSET1:15")
     # gpd.send_cmd(f"VSET2:15")
     # gpd.send_cmd("OUT1")
@@ -213,8 +215,8 @@ if __name__ == "__main__":
     # test_voltage()
     # check_status()
     # sum_ch_i()
+    turn_ps_output_on()
     # check_status()
-    # turn_ps_output_on()
     # from Tests.commFunctions import turn_ps_on
     # turn_ps_on(0)
     print("Done")

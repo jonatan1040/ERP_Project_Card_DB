@@ -5,12 +5,12 @@ import threading
 import math
 import json
 
-from icd_mt_uda import IcdMtUda
-from idc_swu_udm import SwuUdmProto
+from SWU.icd_mt_uda import IcdMtUda
+from SWU.idc_swu_udm import SwuUdmProto
 
-from target_state import Target, Target_state
-from fileop import DownloadFileOp
-from configuration import Configuration
+from SWU.target_state import Target, Target_state
+from SWU.fileop import DownloadFileOp
+from SWU.configuration import Configuration
 
 comm_end = False
 ka_printout = False
@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration('D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB222\\tester_prog\\SWU\\sw_download.ini')
+        conf = Configuration('C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\SWU\\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)
@@ -158,7 +158,7 @@ if __name__ == '__main__':
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
-                                                                            "KU111.ZIP")  # downloadFile.filename)
+                                                                            "KU999.ZIP")  # downloadFile.filename)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)

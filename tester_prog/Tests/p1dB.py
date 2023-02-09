@@ -61,9 +61,9 @@ class p1db(allInitDefinitions):
         self.status = []
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         from bb_series.examples.python.bb60c import bb60c_scpi2
-        self.bb60c = bb60c_scpi2()
+        # self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point()  # [0,1]
+        self.working_point = [0,1] #get_working_point()  # [0,1]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
 
@@ -281,10 +281,12 @@ class p1db(allInitDefinitions):
         stop = 0
         print(f'tpc_arr:{tpc_arr}')
         print(f'freq:{freq}')
+        # self.bb60c.open_device()
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         for id,val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             set_TPC(val)
-            time.sleep(0.1)
+            time.sleep(0.5)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             # self.all_strck.PICReadWriteMsg["addr"] = 8
@@ -300,8 +302,8 @@ class p1db(allInitDefinitions):
             print(f'val1:{val}')
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
             if stop < 10:
-                self.bb60c.open_device()
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.open_device()
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 # old_ref_level = ref_lvl
                 # if abs(abs(self.result[1]) - abs(self.result[2])) < 10:
                 #     ref_lvl = ref_lvl - abs(10 - abs(abs(self.result[1]) - abs(self.result[2]))) - 10
@@ -315,8 +317,8 @@ class p1db(allInitDefinitions):
                 print(f'sa_res:{sa_res}')
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
                 self.bb60c.plot(f'tpc is {val},freq is {freq}')
-                self.bb60c.close_device()
-                pdb.set_trace()
+                # self.bb60c.close_device()
+                # pdb.set_trace()
                 if id > 0:
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     if delta >= self.tpc_slope:
@@ -397,22 +399,30 @@ class p1db(allInitDefinitions):
         print(start_time)
 
         try:
+            self.bb60c.open_device()
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
                 # reboot terminal befor start
                 turn_ps_on(0)
                 time.sleep(1)
                 turn_ps_on()
-                time.sleep(25)
+                # time.sleep(30)
+                time.sleep(10)
+                # from Drivers.test import create_check_sw_hw_pic_regs_class
+                # create_check_sw_hw_pic_regs_class()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
 
                 reset_tester_card()
 
                 # turn on tx
-                self.rcvD.send_receive_order()
-                time.sleep(0.1)
-                poly_and_enable_status(self.rcvD)
-                from Drivers.test import create_check_sw_hw_pic_regs_class
-                create_check_sw_hw_pic_regs_class()
+                # self.rcvD.send_receive_order()
+                # time.sleep(0.1)
+                # poly_and_enable_status(self.rcvD)
+                # from Drivers.test import create_check_sw_hw_pic_regs_class
+                # create_check_sw_hw_pic_regs_class()
                 time.sleep(0.1)
                 turn_search_mode()
                 time.sleep(0.1)
@@ -468,6 +478,7 @@ class p1db(allInitDefinitions):
 
             print(f'self.all_freq_sa_res1: {self.all_freq_sa_res}')
             print(f'self.rf_temp_arr1: {self.rf_temp_arr}')
+            self.bb60c.close_device()
             first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr = self.create_sa_res_for_all_freqs(self.all_freq_sa_res[0], self.all_freq_sa_res[1], self.all_freq_sa_res[2])
             print(f'first_sa_freq_arr: {first_sa_freq_arr}')
             print(f'second_sa_freq_arr: {second_sa_freq_arr}')
@@ -644,9 +655,13 @@ class p1db(allInitDefinitions):
             turn_ps_on(0)
             time.sleep(0.1)
             turn_ps_on()
-            time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            # time.sleep(30)
+            time.sleep(10)
+            # from Drivers.test import create_check_sw_hw_pic_regs_class
+            # create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # reconnect to terminal and hub
             self.rcvD.send_receive_order()
@@ -696,7 +711,7 @@ class p1db(allInitDefinitions):
             # turn_ps_on(0)
             # turn_ps_on()
             # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-            # time.sleep(18)
+            # time.sleep(30)
             self.my_eng.close_engine()
             im.logger.log(logging.INFO, "p1db test finished")
             # pdb.set_trace()

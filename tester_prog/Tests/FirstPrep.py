@@ -73,6 +73,14 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "thread rcv started...")
         try:
             for [data, addr] in self.rcvD.start_receiving():
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 0
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                # time.sleep(time_to_wait)
+                # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
+                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                self.all_strck.PICReadWriteMsg["addr"] = 1
+                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
                 # logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 if self.get_pic_regs:
@@ -85,7 +93,7 @@ class firstPrep(allInitDefinitions):
                 if self.stop_thread:
                     break
         except struct.error:
-            im.logger.log(logging.INFO, "wrong version in SD card ! stop and start again.")
+            im.logger.log(logging.INFO, f"restarting rcv_the_packets {struct.error}")
             # tkinter.messagebox.showerror(title="Automation",
             #                              message="wrong version in SD card ! stop and start again.")
 
@@ -94,21 +102,21 @@ class firstPrep(allInitDefinitions):
             self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
         elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # tx_hw
             self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
-            self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
-            self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
-            self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
-            self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
-            self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
+        #     self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
+        #     self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
+        #     self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
+        #     self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+        #     self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
     def update_sw_version(self):
         print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
         if self.rcvD.all_strck.get_ver_status["data"] != 0:
-            self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
+            # self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
             print(f"self.sw_version5:{self.rcvD.all_strck.get_ver_status['data']}")
             print(f"self.sw_version4:{self.sw_version}")
             self.stop_thread = True
@@ -238,15 +246,14 @@ class firstPrep(allInitDefinitions):
                 self.all_strck.MAX2112RegMsg["addr"] = 0
                 self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
                 time.sleep(time_to_wait)
-
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 0
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 1
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
+                # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+                # self.all_strck.PICReadWriteMsg["addr"] = 0
+                # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                # time.sleep(time_to_wait)
+                # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+                # self.all_strck.PICReadWriteMsg["addr"] = 1
+                # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                # time.sleep(time_to_wait)
 
                 if self.stop_thread:
                     break
@@ -518,8 +525,8 @@ class firstPrep(allInitDefinitions):
         #         self.rcvD.updateFeildsFromInputMsg()
         #         # if wait_for_optcode and data[0] == wait_for_optcode:
         #         #     return self.rcvD
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
@@ -589,9 +596,13 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        time.sleep(10)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
@@ -694,8 +705,9 @@ class firstPrep(allInitDefinitions):
             print('start burnning version')
             swu_init = MongoConn()
             swu_init.upload_terminal_version_file_to_mongo()
+            pdb.set_trace()
             swu_init.download_terminal_version_file_to_mongo()
-            # pdb.set_trace()
+            pdb.set_trace()
             try:
                 burn_sw_version()
                 print(f'burnning process finished successfully. current version is: {self.sw_version}')
@@ -753,6 +765,7 @@ class firstPrep(allInitDefinitions):
         t5.start()
         t6 = threading.Thread(target=self.send_packets)
         t6.start()
+        # pdb.set_trace()
         time.sleep(10)  # here should wait 1 minutes
         self.get_pic_regs = False
         # t1.join()
@@ -798,9 +811,13 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        time.sleep(10)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)

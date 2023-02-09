@@ -25,6 +25,7 @@ class VoltageSweepTest(allInitDefinitions):
         self.my_ps.close()
 
     def test_in_range(self, product_type):
+        import TesterGUI.init_gui as im
         im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {datetime.now()}! ")
 
         self.voltageStatus.set("Execution")

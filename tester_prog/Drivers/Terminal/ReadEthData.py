@@ -313,8 +313,10 @@ class ReceiveData:
                 "opcode": params_var[0],
                 "cmd": params_var[1],
                 "addr": params_var[2],
-                "data": params_var[3]  # 0x7 is ON, 0x3 is OFF
+                "data": params_var[3],  # 0x7 is ON, 0x3 is OFF
             }
+            print(f'decimal: {params_var[3]}')
+            print(f'hexxxx: {hex(params_var[3])}')
             logging.info(self.all_strck.PICReadWriteMsg)
 
         elif self.data[0] == 173:
