@@ -123,8 +123,9 @@ class gpsfix(allInitDefinitions):
 
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
             poly_and_enable_status(self.rcvD)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
             # print("rebooting unit...")
             # send_reboot()
             # print("wait for unit to wake up...")

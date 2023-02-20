@@ -1,6 +1,6 @@
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
-
+import TesterGUI.init_gui as im
 
 class VoltageSweepTest(allInitDefinitions):
     def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl):

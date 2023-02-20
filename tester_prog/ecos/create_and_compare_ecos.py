@@ -126,12 +126,12 @@ class MongoEcos():
         # self.collection = None
         self.mydb = ''
         self.jabilXML = ''
-        # self.tester_params = get_params_file()
+        self.tester_params = get_params_file()
         from Tests.commFunctions import get_db_col,mongo_db
         # self.db_col = get_db_col()
         self.g = mongo_db('testers_config','system_parameters')
-        self.db_col = self.g.get_col_db()[0]
-        self.tester_params = self.db_col.find_one({'_id':ObjectId('637b3df05e509646863a6a83')})
+        # self.db_col = self.g.get_col_db()[0]
+        # self.tester_params = self.db_col.find_one({'_id':ObjectId('637b3df05e509646863a6a83')})
         # try:
             # self.mydb = self.db_col.change_to_another_db('testers_config')
             # self.MONGO_DB_PASSWORD = "MG841752!"
@@ -191,9 +191,10 @@ class CreateJabilEcos():
         # self.for_jabil_log_file = get_params_file()["for_jabil_log_file"]
         # self.hisky_eco = self.db.get_hisky_eco_from_db()
         # self.jabil_ecos_from_hisky_copy = self.hisky_eco.copy()
-        self.g = mongo_db('testers_config', 'system_parameters')
-        self.db_col = self.g.get_col_db()[0]
-        self.tester_params = self.db_col.find_one({'_id': ObjectId('637b3df05e509646863a6a83')})
+        # self.g = mongo_db('testers_config', 'system_parameters')
+        # self.db_col = self.g.get_col_db()[0]
+        # self.tester_params = self.db_col.find_one({'_id': ObjectId('637b3df05e509646863a6a83')})
+        self.tester_params = get_params_file()
         self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version retrieved successfully")
@@ -392,8 +393,9 @@ class CreateJabilEcos():
         # turn_ps_on(0)
         # turn_ps_on()
         # time.sleep(18)
-        # from Drivers.test import create_check_sw_hw_pic_regs_class
-        # create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs()
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if not pn_no_matches and not rev_no_match:
             self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})

@@ -1,13 +1,15 @@
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file
+import TesterGUI.init_gui as im
 
 
 class GetVersion(allInitDefinitions):
     def __init__(self):
         # self.rcvD = ReceiveData()
-
+        self.version = '1.0.0'
+        print(f"self.version:{self.version}")
         self.stop_thread = False
-        self.time_to_test = get_params_file()["tests"][0]["firstPrep"]["time_to_test"]
+        self.time_to_test = 0.1
         super().__init__()
 
     def rcv_the_packets(self):
@@ -37,19 +39,16 @@ class GetVersion(allInitDefinitions):
             self.rcv_the_packets()
 
     def updatePicRegs(self):
-        if self.rcvD.all_strck.bundelVersion["data"] != 0:
-            self.version = self.rcvD.all_strck.bundelVersion["data"]
-            print(f"self.version:{self.version}")
+        if self.rcvD.all_strck.get_ver_status["data"] != 0:
+            self.version = self.rcvD.all_strck.get_ver_status["data"]
+            self.stop_thread=True
+            print(f"self.version1:{self.version}")
 
     def send_packets(self):
         time_to_wait = 0.5
         while True:
             self.rcvD.send_receive_order()
-            self.all_strck.bundelVersion["opcode"] = self.all_strck.iCD.READ_BUNDEL_VERSION
-            self.all_strck.bundelVersion["cmd"] = self.all_strck.iCD.TX_SPI_READ
-            self.all_strck.bundelVersion["addr"] = 0x3D
-            self.all_strck.bundelVersion["data"] = 0
-            self.sdm.send_the_message("bundelVersion", self.all_strck.bundelVersion)
+            self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
             time.sleep(time_to_wait)
 
 

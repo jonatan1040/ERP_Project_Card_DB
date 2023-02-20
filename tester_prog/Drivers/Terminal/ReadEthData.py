@@ -315,6 +315,7 @@ class ReceiveData:
                 "addr": params_var[2],
                 "data": params_var[3]  # 0x7 is ON, 0x3 is OFF
             }
+            print(f'hex is: {hex(params_var[3])}')
             logging.info(self.all_strck.PICReadWriteMsg)
 
         elif self.data[0] == 173:

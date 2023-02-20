@@ -85,6 +85,9 @@ class Wifi_Connection:
         else:
             print("Terminal wifi with name searched wasn't found.")
 
+    def wifi_disconnect_from_terminal(self):
+        self.iface.disconnect()
+
     def find_hub(self):
         if self.find_ifaces() > 1:
             for n in self.wifi.interfaces():

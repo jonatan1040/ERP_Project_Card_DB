@@ -411,8 +411,9 @@ class p1db(allInitDefinitions):
                 self.rcvD.send_receive_order()
                 time.sleep(0.1)
                 poly_and_enable_status(self.rcvD)
-                from Drivers.test import create_check_sw_hw_pic_regs_class
-                create_check_sw_hw_pic_regs_class()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 time.sleep(0.1)
                 turn_search_mode()
                 time.sleep(0.1)
@@ -645,8 +646,9 @@ class p1db(allInitDefinitions):
             time.sleep(0.1)
             turn_ps_on()
             time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # reconnect to terminal and hub
             self.rcvD.send_receive_order()

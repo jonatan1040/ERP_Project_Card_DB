@@ -1750,8 +1750,9 @@ class full_link(allInitDefinitions):
         time.sleep(2)
         turn_ps_on()
         time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         self.config_tester_card_downlink()  # updownconverter emulator
 
@@ -1775,8 +1776,9 @@ class full_link(allInitDefinitions):
         #     create_check_sw_hw_pic_regs_class()
         # except:
 
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # turn_search_mode()
         # config_modem_tx()
@@ -1921,8 +1923,9 @@ class full_link(allInitDefinitions):
             turn_ps_on(0)
             turn_ps_on()
             time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             self.rcvD.send_receive_order()
             time.sleep(0.5)

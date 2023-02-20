@@ -36,6 +36,12 @@ class tcxo_cal(allInitDefinitions):
 
         self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
         self.rx_freq_max_limit = self.parameters["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
+        self.center = self.parameters["tests"][2]["bb_device_configs"][0]['center']
+        self.span = self.parameters["tests"][2]["bb_device_configs"][0]['span']
+        self.ref_level = self.parameters["tests"][2]["bb_device_configs"][0]['ref_level']
+        self.rbw = self.parameters["tests"][2]["bb_device_configs"][0]['rbw']
+        self.vbw = self.parameters["tests"][2]["bb_device_configs"][0]['vbw']
+        self.sweep_time = self.parameters["tests"][2]["bb_device_configs"][0]['sweep_time']
         # self.mybb60csa = bb60c_scpi()
         # from bb_series.examples.python.bb60c import bb60c_scpi2
         # self.bb60c = bb60c_scpi2()
@@ -73,10 +79,10 @@ class tcxo_cal(allInitDefinitions):
         turn_tpc_calib(0)
         turn_lo_calib(0)
         from Tests.commFunctions import set_TPC
-        set_TPC(11)
+        set_TPC(3,'tcxo')
 
         # open_Tx_pic()
-        change_tx_state(2)
+        # change_tx_state(2)
         # if self.prodType == "Ku":
         #     self.unit_Freq = 14000
         # pdb.set_trace()
@@ -101,6 +107,7 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.PICReadWriteMsg["data"] = 0x708
         self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
         time.sleep(1)
+        change_tx_state(2)
 
     def get_sa_result(self):
         try:
@@ -131,11 +138,12 @@ class tcxo_cal(allInitDefinitions):
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
 
-        turn_ps_on(0)
-        turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # turn_ps_on(0)
+        # turn_ps_on()
+        # time.sleep(18)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         self.rcvD.send_receive_order()
         # self.rcvD.send_receive_order()
@@ -186,10 +194,10 @@ class tcxo_cal(allInitDefinitions):
             self.config_uut()
             time.sleep(0.5)
 
-            ref_lvl = -30.0
-            # config sa:
-            span = 20.0 * 1e6
-            expected_freq_in_sa = 3.0
+            # ref_lvl = -30.0
+            # # config sa:
+            # span = 20.0 * 1e6
+            # expected_freq_in_sa = 3.0
             # self.mybb60csa.freq(expected_freq_in_sa * 1e9)
             # time.sleep(0.3)
             # self.mybb60csa.span(span)
@@ -217,7 +225,7 @@ class tcxo_cal(allInitDefinitions):
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             self.bb60c.open_device()
-            self.bb60c.device_configure(expected_freq_in_sa * 1e9, span, ref_lvl,3*1e6,3*1e6)
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             time.sleep(0.1)
             # pdb.set_trace()
             # time.sleep(0.5)
@@ -226,7 +234,7 @@ class tcxo_cal(allInitDefinitions):
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
-            # self.bb60c.close_device()
+            self.bb60c.close_device()
             # pdb.set_trace()
 
             print('stop here')
@@ -253,7 +261,7 @@ class tcxo_cal(allInitDefinitions):
                 # time.sleep(0.5)
                 # sa_results = self.get_sa_result()
                 tkinter.messagebox.showwarning(title="Automation Warning",
-                                               message="TCXO - sa result is under -80 please check system")
+                                               message=f"TCXO - sa result is under {self.rx_freq_max_limit} please check system")
                 self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
             # ref_lvl = sa_results[1] + 25
@@ -262,14 +270,14 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(180)
             # print(f"sa_results1: {sa_results}")
             print(f"sa_results[0]: {sa_results[0]}")
-            print(f"expected_freq_in_sa: {expected_freq_in_sa}")
-            tcxo_res = sa_results[0] - expected_freq_in_sa * 1e9
+            print(f"self.center: {self.center}")
+            tcxo_res = sa_results[0] - self.center
             print(f"tcxo_res: {tcxo_res}")
             default_tx = 14137.757e6
             default_rx = 11086.273e6
             # crystal_freq = 40e6
             # pdb.set_trace()
-            rx_freq_offset = round(float(expected_freq_in_sa * 1e9-(sa_results[0])),2)
+            rx_freq_offset = round(float(self.center-(sa_results[0])),2)
             if abs(rx_freq_offset)>self.rx_freq_max_limit:
                 self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then {self.rx_freq_max_limit}')
             print(f"rx_freq_offset: {rx_freq_offset}")
@@ -277,6 +285,7 @@ class tcxo_cal(allInitDefinitions):
 
             print("Done tcxo cal process !")
             im.logger.log(logging.INFO, "Done tcxo cal process !")
+            # pdb.set_trace()
 
         finally:
             self.stop_thread = True
@@ -311,10 +320,12 @@ class tcxo_cal(allInitDefinitions):
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             turn_ps_on(0)
+            time.sleep(1)
             turn_ps_on()
-            time.sleep(18)
-            from Drivers.test import create_check_sw_hw_pic_regs_class
-            create_check_sw_hw_pic_regs_class()
+            # time.sleep(18)
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
             self.rcvD.send_receive_order()

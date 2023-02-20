@@ -288,7 +288,7 @@ class eirp_tx(allInitDefinitions):
 
             # old_ref_level = ref_lvl = -30.0
             # this for loop is for the x axis
-            # self.bb60c.open_device()
+            self.bb60c.open_device()
             # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
             # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             # self.bb60c.close_device()
@@ -370,7 +370,7 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["pout"].append(int(result[1]))
 
             # self.mybb60csa.ref_lvl(0)
-            # self.bb60c.close_device()
+            self.bb60c.close_device()
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
             print(f"xyAxis: {xyAxis}")
             print(f"pwrList: {pwrList}")
@@ -406,7 +406,7 @@ class eirp_tx(allInitDefinitions):
             if self.hw_version == "V2":
                 xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
-            # self.bb60c.open_device()
+            self.bb60c.open_device()
             # this for loop is for the y axis
             # old_ref_level = ref_lvl = 0
             # self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
@@ -421,7 +421,7 @@ class eirp_tx(allInitDefinitions):
                 im.logger.log(logging.INFO, "Read from sa...")
 
                 # result = self.get_sa_result()
-                self.bb60c.open_device()
+                # self.bb60c.open_device()
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
@@ -479,6 +479,7 @@ class eirp_tx(allInitDefinitions):
                 # self.eirp_dict_dynamic_shift["pout"].append(int(float(result[1])))
 
             # self.mybb60csa.ref_lvl(0)
+            self.bb60c.close_device()
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {borst_y}")
             # pwrList[0] = pwrList[1]-1
             borst_y = xyAxis[pwrList.index(max(pwrList))]
@@ -635,10 +636,10 @@ class eirp_tx(allInitDefinitions):
         print(f"self.stOrDy is {stOrDy}")
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
-        self.bb60c.open_device()
+        # self.bb60c.open_device()
         # pdb.set_trace()
         # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
-        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+        # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
         # self.rcvD.closeSock()
         # pdb.set_trace()
         # turn_ps_on(0)
@@ -650,8 +651,9 @@ class eirp_tx(allInitDefinitions):
         # pdb.set_trace()
         # turn_search_mode()
         # pdb.set_trace()
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         turn_search_mode()
         # pdb.set_trace()
         config_modem_tx()

@@ -23,7 +23,8 @@ class firstPrep(allInitDefinitions):
         self.rx_unitVer_Adr0 = 1
         self.rx_stOdy_Adr1 = 1
         self.sw_version = ''
-        self.get_pic_regs = False
+        self.get_sw_pic_reg = False
+        self.get_hw_pic_reg = False
         self.get_sw_version = False
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
@@ -53,6 +54,7 @@ class firstPrep(allInitDefinitions):
 
         self.ambiant_temp_low = get_params_file()["ambaint_temp"][0]
         self.ambiant_temp_high = get_params_file()["ambaint_temp"][1]
+        self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         super().__init__()
 
         self.pic_read_dict = {
@@ -75,9 +77,21 @@ class firstPrep(allInitDefinitions):
             for [data, addr] in self.rcvD.start_receiving():
                 # logging.debug(f"data {data} addr {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
-                if self.get_pic_regs:
-                    self.updatePicRegs()
+                if self.get_sw_pic_reg:
+                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                    self.all_strck.PICReadWriteMsg["addr"] = 0
+                    self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                    # time.sleep(time_to_wait)
+                    # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
+                    self.update_sw_pic_reg()
+                elif self.get_hw_pic_reg:
+                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                    self.all_strck.PICReadWriteMsg["addr"] = 1
+                    self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                    self.update_hw_pic_reg()
                 elif self.get_sw_version:
+                    self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
+                    print(f"version is: {self.all_strck.get_ver_status['data']}")
                     self.update_sw_version()
                 # if time.time() - ctime > 10:
                 #     self.update_batstat_excel()
@@ -85,178 +99,203 @@ class firstPrep(allInitDefinitions):
                 if self.stop_thread:
                     break
         except struct.error:
-            im.logger.log(logging.INFO, "wrong version in SD card ! stop and start again.")
+            im.logger.log(logging.INFO, f"restarting rcv_the_packets {struct.error}")
             # tkinter.messagebox.showerror(title="Automation",
             #                              message="wrong version in SD card ! stop and start again.")
 
-    def updatePicRegs(self):
-        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0:  # tx_sw
+    def update_sw_pic_reg(self):
+        if self.tx_unitVer_Adr0 != 1 and self.get_sw_pic_reg:
+            self.stop_thread = True
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0 and self.get_sw_pic_reg:  # tx_sw
             self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # tx_hw
+            self.tx_unitVer_Adr0 = int(hex(self.tx_unitVer_Adr0).split('0x')[1])
+            print(f'updatePicRegs self.tx_unitVer_Adr0:{self.tx_unitVer_Adr0}')
+            print(f'updatePicRegs type self.tx_unitVer_Adr0:{type(self.tx_unitVer_Adr0)}')
+
+    def update_hw_pic_reg(self):
+        if self.tx_stOdy_Adr1 != 1 and self.get_hw_pic_reg:
+            self.stop_thread = True
+        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1 and self.get_hw_pic_reg:  # tx_hw
             self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
-            self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
-            self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
-            self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
-            self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
-            self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+            self.tx_stOdy_Adr1 = int(hex(self.tx_stOdy_Adr1).split('0x')[1])
+            print(f'updatePicRegs self.tx_stOdy_Adr1:{self.tx_stOdy_Adr1}')
+            print(f'updatePicRegs type self.tx_stOdy_Adr1:{type(self.tx_stOdy_Adr1)}')
+
+    # def updatePicRegs(self):
+    #     if self.tx_stOdy_Adr1 != 1 and self.tx_stOdy_Adr1 != 1 and self.get_pic_regs:
+    #         self.stop_thread = True
+    #     elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0 and self.get_pic_regs:  # tx_sw
+    #         self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #         self.tx_unitVer_Adr0 = int(hex(self.tx_unitVer_Adr0).split('0x')[1])
+    #         print(f'updatePicRegs self.tx_unitVer_Adr0:{self.tx_unitVer_Adr0}')
+    #         print(f'updatePicRegs type self.tx_unitVer_Adr0:{type(self.tx_unitVer_Adr0)}')
+    #     elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1 and self.get_pic_regs:  # tx_hw
+    #         self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #         self.tx_stOdy_Adr1 = int(hex(self.tx_stOdy_Adr1).split('0x')[1])
+    #         print(f'updatePicRegs self.tx_stOdy_Adr1:{self.tx_stOdy_Adr1}')
+    #         print(f'updatePicRegs type self.tx_stOdy_Adr1:{type(self.tx_stOdy_Adr1)}')
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
+        #     self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
+        #     self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
+        #     self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
+        #     self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+        #     self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
     def update_sw_version(self):
         print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
-        if self.rcvD.all_strck.get_ver_status["data"] != 0:
+        if self.rcvD.all_strck.get_ver_status["data"] != 0 and self.get_sw_version:
             self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
             print(f"self.sw_version5:{self.rcvD.all_strck.get_ver_status['data']}")
             print(f"self.sw_version4:{self.sw_version}")
             self.stop_thread = True
             print(f"end time of thread is:{datetime.now().strftime('%H%M%S')}")
 
-    def update_batstat_excel(self):
-        batTemp = []
-        if self.rcvD.all_strck.batParamRep["voltage"] != 0:
-            remainingCapacity = self.rcvD.all_strck.batParamRep["remainingCapacity"]
-            fullChargeCapacity = self.rcvD.all_strck.batParamRep["fullChargeCapacity"]
-            BatCapacityInPercent = (float(remainingCapacity / 1000) * 100) / (float(fullChargeCapacity / 1000))
-            tempBat = self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15
-            batCurrent = self.rcvD.all_strck.batParamRep["current"] / 1000
-
-            if self.curTest:
-                if self.pwrCntr > 2:
-                    raise LowpwrCurr("Current in unit with battery is too low.")
-                if batCurrent < -0.5:
-                    self.pwrCntr += 1
-                    tkinter.messagebox.showwarning(title="Automation",
-                                                   message="Please check unit is properly connected to power connector.")
-                if self.hw_version != "V2":
-                    if tempBat > 40:
-                        batCurrent = round(batCurrent)
-                        if batCurrent != 0:
-                            self.status.append(f"bat current {batCurrent} != 0")
-                    else:
-                        if batCurrent > 1 or batCurrent < 0:
-                            self.status.append(
-                                f"bat Current {batCurrent} is out of range (although temp of bat {tempBat} <= 40)")
-
-            #  -------------  Temp tolerance checks for current test : ---------
-            if self.curTest:
-                if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
-                    self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-                if self.rcvD.all_strck.batParamRep["digTemp"] > 62 or self.rcvD.all_strck.batParamRep["digTemp"] < 20:
-                    self.status.append(f"curTest dig Temp {self.rcvD.all_strck.batParamRep['digTemp']} out of range")
-                if (
-                        self.RfTemp_Adr8 > 65 or self.RfTemp_Adr8 < 20) and self.RfTemp_Adr8 != 255 and self.RfTemp_Adr8 != 0:
-                    self.status.append(f"curTest RF Temp {self.RfTemp_Adr8} out of range")
-                if self.hw_version != "V2":
-                    if tempBat > 50 or tempBat < 20:
-                        self.status.append(f"curTest temp Bat {tempBat} out of range")
-
-                # --- battery voltage tollerance ----
-                if self.hw_version != "V2":
-                    if self.rcvD.all_strck.batParamRep["voltage"] / 1000 < 10 or self.rcvD.all_strck.batParamRep[
-                        "voltage"] / 1000 > 12.8:
-                        self.status.append(
-                            f"battery voltage {self.rcvD.all_strck.batParamRep['voltage'] / 1000} is out of range")
-
-                #  -------------  Temp tolerance checks for temperatur test : ---------
-                if self.rcvD.all_strck.batParamRep["digTemp"] > 80 or self.rcvD.all_strck.batParamRep["digTemp"] < 20:
-                    self.status.append(f"TempTest dig Temp {self.rcvD.all_strck.batParamRep['digTemp']} out of range")
-                if (
-                        self.RfTemp_Adr8 > 80 or self.RfTemp_Adr8 < 20) and self.RfTemp_Adr8 != 255 and self.RfTemp_Adr8 != 0:
-                    self.status.append(f"TempTest RF Temp {self.RfTemp_Adr8} out of range")
-                if self.hw_version != "V2":
-                    if batCurrent < -3.7:
-                        self.status.append(f"TempTest bat Current {batCurrent} out of range")
-
-                # --- battery voltage tollerance ----
-                if self.hw_version != "V2":
-                    if self.rcvD.all_strck.batParamRep["voltage"] / 1000 > 12.8:
-                        self.status.append(
-                            f"TempTest battery voltage {self.rcvD.all_strck.batParamRep['voltage'] / 1000} "
-                            f"is out of range")
-
-            if self.TempTest:
-                batTemp.append(self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15)
-                if batCurrent < 0:
-                    self.cur_negative_test = True
-
-                if self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15 > min(batTemp):
-                    self.temp_rais_test = True
-
-            # add data to arrays:
-            self.volt_arr.append(self.rcvD.all_strck.batParamRep["voltage"] / 1000)
-            self.curr_arr.append(batCurrent)
-            self.runtime2empty.append(self.rcvD.all_strck.batParamRep["runTimeToEmpty"])
-            self.avgtime2full.append(self.rcvD.all_strck.batParamRep["avgTimeToFull"])
-            self.bat_precent.append(BatCapacityInPercent)
-            self.bat_temp.append(self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15)
-            self.digital_temp.append(self.rcvD.all_strck.batParamRep["digTemp"])
-            self.rf_temp.append(self.RfTemp_Adr8)
-
-            self.ws1.append([self.rcvD.all_strck.batParamRep["voltage"] / 1000, batCurrent,
-                             self.rcvD.all_strck.batParamRep["runTimeToEmpty"],
-                             self.rcvD.all_strck.batParamRep["avgTimeToFull"],
-                             BatCapacityInPercent, self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15,
-                             self.rcvD.all_strck.batParamRep["digTemp"], self.RfTemp_Adr8])
-
-    def send_packets(self):
-        time_to_wait = 0.5
-        while True:
-            self.rcvD.send_receive_order()
-            # read rf temp
-            if self.get_pic_regs:
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 8
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                # read SW VER
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 0
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 1
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                # read A2D pa sense in
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 2
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                # read A2D pa sense out
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 3
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
-                antPwrCtrl()
-                time.sleep(time_to_wait)
-                self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                self.all_strck.MAX2112RegMsg["addr"] = 0
-                self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
-                time.sleep(time_to_wait)
-
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 0
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-                self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
-                self.all_strck.PICReadWriteMsg["addr"] = 1
-                self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                time.sleep(time_to_wait)
-
-                if self.stop_thread:
-                    break
-            # read get version from terminal
-            elif self.get_sw_version:
-                self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
-                time.sleep(time_to_wait)
-                print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
-                if self.stop_thread:
-                    break
+    # def update_batstat_excel(self):
+    #     batTemp = []
+    #     if self.rcvD.all_strck.batParamRep["voltage"] != 0:
+    #         remainingCapacity = self.rcvD.all_strck.batParamRep["remainingCapacity"]
+    #         fullChargeCapacity = self.rcvD.all_strck.batParamRep["fullChargeCapacity"]
+    #         BatCapacityInPercent = (float(remainingCapacity / 1000) * 100) / (float(fullChargeCapacity / 1000))
+    #         tempBat = self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15
+    #         batCurrent = self.rcvD.all_strck.batParamRep["current"] / 1000
+    #
+    #         if self.curTest:
+    #             if self.pwrCntr > 2:
+    #                 raise LowpwrCurr("Current in unit with battery is too low.")
+    #             if batCurrent < -0.5:
+    #                 self.pwrCntr += 1
+    #                 tkinter.messagebox.showwarning(title="Automation",
+    #                                                message="Please check unit is properly connected to power connector.")
+    #             if self.hw_version != "V2":
+    #                 if tempBat > 40:
+    #                     batCurrent = round(batCurrent)
+    #                     if batCurrent != 0:
+    #                         self.status.append(f"bat current {batCurrent} != 0")
+    #                 else:
+    #                     if batCurrent > 1 or batCurrent < 0:
+    #                         self.status.append(
+    #                             f"bat Current {batCurrent} is out of range (although temp of bat {tempBat} <= 40)")
+    #
+    #         #  -------------  Temp tolerance checks for current test : ---------
+    #         if self.curTest:
+    #             if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+    #                 self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #             if self.rcvD.all_strck.batParamRep["digTemp"] > 62 or self.rcvD.all_strck.batParamRep["digTemp"] < 20:
+    #                 self.status.append(f"curTest dig Temp {self.rcvD.all_strck.batParamRep['digTemp']} out of range")
+    #             if (
+    #                     self.RfTemp_Adr8 > 65 or self.RfTemp_Adr8 < 20) and self.RfTemp_Adr8 != 255 and self.RfTemp_Adr8 != 0:
+    #                 self.status.append(f"curTest RF Temp {self.RfTemp_Adr8} out of range")
+    #             if self.hw_version != "V2":
+    #                 if tempBat > 50 or tempBat < 20:
+    #                     self.status.append(f"curTest temp Bat {tempBat} out of range")
+    #
+    #             # --- battery voltage tollerance ----
+    #             if self.hw_version != "V2":
+    #                 if self.rcvD.all_strck.batParamRep["voltage"] / 1000 < 10 or self.rcvD.all_strck.batParamRep[
+    #                     "voltage"] / 1000 > 12.8:
+    #                     self.status.append(
+    #                         f"battery voltage {self.rcvD.all_strck.batParamRep['voltage'] / 1000} is out of range")
+    #
+    #             #  -------------  Temp tolerance checks for temperatur test : ---------
+    #             if self.rcvD.all_strck.batParamRep["digTemp"] > 80 or self.rcvD.all_strck.batParamRep["digTemp"] < 20:
+    #                 self.status.append(f"TempTest dig Temp {self.rcvD.all_strck.batParamRep['digTemp']} out of range")
+    #             if (
+    #                     self.RfTemp_Adr8 > 80 or self.RfTemp_Adr8 < 20) and self.RfTemp_Adr8 != 255 and self.RfTemp_Adr8 != 0:
+    #                 self.status.append(f"TempTest RF Temp {self.RfTemp_Adr8} out of range")
+    #             if self.hw_version != "V2":
+    #                 if batCurrent < -3.7:
+    #                     self.status.append(f"TempTest bat Current {batCurrent} out of range")
+    #
+    #             # --- battery voltage tollerance ----
+    #             if self.hw_version != "V2":
+    #                 if self.rcvD.all_strck.batParamRep["voltage"] / 1000 > 12.8:
+    #                     self.status.append(
+    #                         f"TempTest battery voltage {self.rcvD.all_strck.batParamRep['voltage'] / 1000} "
+    #                         f"is out of range")
+    #
+    #         if self.TempTest:
+    #             batTemp.append(self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15)
+    #             if batCurrent < 0:
+    #                 self.cur_negative_test = True
+    #
+    #             if self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15 > min(batTemp):
+    #                 self.temp_rais_test = True
+    #
+    #         # add data to arrays:
+    #         self.volt_arr.append(self.rcvD.all_strck.batParamRep["voltage"] / 1000)
+    #         self.curr_arr.append(batCurrent)
+    #         self.runtime2empty.append(self.rcvD.all_strck.batParamRep["runTimeToEmpty"])
+    #         self.avgtime2full.append(self.rcvD.all_strck.batParamRep["avgTimeToFull"])
+    #         self.bat_precent.append(BatCapacityInPercent)
+    #         self.bat_temp.append(self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15)
+    #         self.digital_temp.append(self.rcvD.all_strck.batParamRep["digTemp"])
+    #         self.rf_temp.append(self.RfTemp_Adr8)
+    #
+    #         self.ws1.append([self.rcvD.all_strck.batParamRep["voltage"] / 1000, batCurrent,
+    #                          self.rcvD.all_strck.batParamRep["runTimeToEmpty"],
+    #                          self.rcvD.all_strck.batParamRep["avgTimeToFull"],
+    #                          BatCapacityInPercent, self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15,
+    #                          self.rcvD.all_strck.batParamRep["digTemp"], self.RfTemp_Adr8])
+    #
+    # def send_packets(self):
+    #     time_to_wait = 0.5
+    #     while True:
+    #         self.rcvD.send_receive_order()
+    #         # read rf temp
+    #         if self.get_pic_regs:
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.PICReadWriteMsg["addr"] = 8
+    #             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             time.sleep(time_to_wait)
+    #             # read SW VER
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.PICReadWriteMsg["addr"] = 0
+    #             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             time.sleep(time_to_wait)
+    #             # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.PICReadWriteMsg["addr"] = 1
+    #             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             time.sleep(time_to_wait)
+    #             # read A2D pa sense in
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.PICReadWriteMsg["addr"] = 2
+    #             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             time.sleep(time_to_wait)
+    #             # read A2D pa sense out
+    #             self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.PICReadWriteMsg["addr"] = 3
+    #             self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             time.sleep(time_to_wait)
+    #             antPwrCtrl()  # make sure tx is SAVE mode and pic is responding
+    #             antPwrCtrl()
+    #             time.sleep(time_to_wait)
+    #             self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #             self.all_strck.MAX2112RegMsg["addr"] = 0
+    #             self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
+    #             time.sleep(time_to_wait)
+    #             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+    #             # self.all_strck.PICReadWriteMsg["addr"] = 0
+    #             # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             # time.sleep(time_to_wait)
+    #             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.RX_SPI_READ
+    #             # self.all_strck.PICReadWriteMsg["addr"] = 1
+    #             # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #             # time.sleep(time_to_wait)
+    #
+    #             if self.stop_thread:
+    #                 break
+    #         # read get version from terminal
+    #         elif self.get_sw_version:
+    #             self.rcvD.send_the_message('get_ver_status', self.rcvD.all_strck.get_ver_status)
+    #             time.sleep(time_to_wait)
+    #             print(f"version is: {self.rcvD.all_strck.get_ver_status['data']}")
+    #             if self.stop_thread:
+    #                 break
 
     def get_temp_sens_temp(self):
         pcs = PcSensor()
@@ -518,8 +557,8 @@ class firstPrep(allInitDefinitions):
         #         self.rcvD.updateFeildsFromInputMsg()
         #         # if wait_for_optcode and data[0] == wait_for_optcode:
         #         #     return self.rcvD
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
@@ -589,9 +628,13 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
+        # time.sleep(30)
+        # time.sleep(10)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
         time.sleep(0.5)
@@ -603,7 +646,8 @@ class firstPrep(allInitDefinitions):
         # connect wifi and ping to wifi
         print("Try to connect to terminal wifi")
         im.logger.log(logging.INFO, "Try to connect to terminal wifi")
-        checkWifi()
+        myWifi_arr = checkWifi()
+        myWifi = myWifi_arr[1]
         print("Terminal wifi network connected")
         im.logger.log(logging.INFO, "Terminal wifi network connected")
         # round_ping_eth = -1
@@ -622,6 +666,7 @@ class firstPrep(allInitDefinitions):
         if round_ping_eth == -1 or round_ping_wifi == -1:
             status = "Fail"
 
+        myWifi.wifi_disconnect_from_terminal()
         # save ping to db
         ping_stat_dict = {
             "location": get_tester_db_name(),
@@ -676,28 +721,32 @@ class firstPrep(allInitDefinitions):
         print("checking SW version")
         im.logger.log(logging.INFO, "checking SW version")
         self.get_sw_version = True
+        # pdb.set_trace()
         t1 = threading.Thread(target=self.rcv_the_packets)
         t1.start()
-        t2 = threading.Thread(target=self.send_packets)
-        t2.start()
-        time.sleep(10)  # here should wait 1 minutes
+        # t2 = threading.Thread(target=self.send_packets)
+        # t2.start()
+        # time.sleep(10)  # here should wait 1 minutes
+        t1.join()
         self.get_sw_version = False
-        # t1.join()
         # t2.join()
+        # pdb.set_trace()
 
         # burnning NMS sw version to terminal
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
         if get_params_file()['paths']['sw_version'] != self.sw_version:
             from SW.burn_version_to_terminal import MongoConn
-            from SW.main import burn_sw_version
+            from SW.main import BurnSwVersion
             print('start burnning version')
             swu_init = MongoConn()
             swu_init.upload_terminal_version_file_to_mongo()
+            # pdb.set_trace()
             swu_init.download_terminal_version_file_to_mongo()
             # pdb.set_trace()
             try:
-                burn_sw_version()
+                b = BurnSwVersion()
+                b.burn_sw_version()
                 print(f'burnning process finished successfully. current version is: {self.sw_version}')
                 im.logger.log(logging.INFO,
                               f'burnning process finished successfully. current version is: {self.sw_version}')
@@ -713,12 +762,14 @@ class firstPrep(allInitDefinitions):
             # pdb.set_trace()
             t3 = threading.Thread(target=self.rcv_the_packets)
             t3.start()
-            t4 = threading.Thread(target=self.send_packets)
-            t4.start()
-            time.sleep(10)  # here should wait 1 minutes
+            t3.join()
+            # t4 = threading.Thread(target=self.send_packets)
+            # t4.start()
+            # time.sleep(10)  # here should wait 1 minutes
             self.get_sw_version = False
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
+            # pdb.set_trace()
             if get_params_file()['paths']['sw_version'] != self.sw_version:
                 self.status.append(
                     f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
@@ -744,20 +795,29 @@ class firstPrep(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(sw_version_burned_dict)
 
-        # getting pic regs 0,1
+        # getting pic regs 0
         self.stop_thread = False
-        print("waiting for getting PICregs")
-        im.logger.log(logging.INFO, "waiting for getting PICregs")
-        self.get_pic_regs = True
-        t5 = threading.Thread(target=self.rcv_the_packets)
-        t5.start()
-        t6 = threading.Thread(target=self.send_packets)
-        t6.start()
-        time.sleep(10)  # here should wait 1 minutes
-        self.get_pic_regs = False
-        # t1.join()
-        # t2.join()
-        self.stop_thread = True
+        print("waiting for getting PICreg 0")
+        im.logger.log(logging.INFO, "waiting for getting PICreg 0")
+        self.get_sw_pic_reg = True
+        t1 = threading.Thread(target=self.rcv_the_packets)
+        t1.start()
+        t1.join()
+        self.get_sw_pic_reg = False
+
+        # getting pic regs 1
+        self.stop_thread = False
+        print("waiting for getting PICreg 1")
+        im.logger.log(logging.INFO, "waiting for getting PICreg 1")
+        self.get_hw_pic_reg = True
+        t2 = threading.Thread(target=self.rcv_the_packets)
+        t2.start()
+        t2.join()
+        self.get_hw_pic_reg = False
+        # pdb.set_trace()
+
+        # self.stop_thread = True
+        # pdb.set_trace()
 
         # check cpld version
         if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
@@ -775,7 +835,7 @@ class firstPrep(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
-        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": 0.04,
+        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
                   "RFtemp": self.RfTemp_Adr8,
                   "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
         db3.change_mtd2_file(**kwargs)
@@ -798,10 +858,14 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
         turn_ps_on()
-        time.sleep(18)
-        from Drivers.test import create_check_sw_hw_pic_regs_class
-        create_check_sw_hw_pic_regs_class()
-
+        # time.sleep(30)
+        # time.sleep(10)
+        # from Drivers.test import create_check_sw_hw_pic_regs_class
+        # create_check_sw_hw_pic_regs_class()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
         self.rcvD.send_receive_order()
         time.sleep(0.5)
         self.rcvDH.send_receive_order()
