@@ -11,6 +11,7 @@ class Configuration:
         # self.config.read(config_file)
         try:
             self.target_ip_addr = get_params_file()["ips"]["unit_ip"]
+            print(f'self.target_ip_addr:{self.target_ip_addr}')
             # self.target_ip_addr = self.config.get('general_params','target_ip_addr')
         except Exception as e:
             raise Exception(f'Cant find target_ip_addr in DB')

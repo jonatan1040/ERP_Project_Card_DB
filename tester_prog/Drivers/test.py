@@ -204,29 +204,34 @@ class CheckSwHwPicRegs(allInitDefinitions):
         time.sleep(0.5)
         poly_and_enable_status(self.rcvD)
 
-
-def create_check_sw_hw_pic_regs_class():
-    print(f'terminal disconnect')
-    # pdb.set_trace()
-    check_sw_hw_pic_reg = CheckSwHwPicRegs()
-    res = True
-    check_sw_hw_pic_reg.terminal_reconnect()
-    num_of_times = 0
-    while (check_sw_hw_pic_reg.check_sw_hw_pic_regs() != 3) and (num_of_times < 10):
-        res = False
-        print(f"num_of_times rebooting terminal:{num_of_times}")
-        im.logger.log(logging.WARNING, "rebooting terminal")
-        from Tests.commFunctions import turn_ps_on
-        turn_ps_on(0)
-        time.sleep(3)
-        turn_ps_on()
-        time.sleep(25)
-        check_sw_hw_pic_reg.terminal_reconnect()
-        print(f'could not establish connection to terminal')
-        im.logger.log(logging.INFO, "could not establish connection to terminal")
-        num_of_times = num_of_times + 1
-    print(f'connection to terminal established')
-    im.logger.log(logging.INFO, "connection to terminal established")
+    def create_check_sw_hw_pic_regs_class(self):
+        from Tests.commFunctions import get_params_file, check_ping_exist
+        print(f'terminal disconnect')
+        # pdb.set_trace()
+        check_ping_exist(get_params_file()["ips"]["unit_ip"])
+        # check_sw_hw_pic_reg = CheckSwHwPicRegs()
+        # res = True
+        # check_sw_hw_pic_reg.terminal_reconnect()
+        # num_of_times = 0
+        # while (check_sw_hw_pic_reg.check_sw_hw_pic_regs() != get_params_file()["pic_regs_info"]['hw_ver']) and (num_of_times < 10):
+        #     res = False
+        #     print(f"num_of_times rebooting terminal:{num_of_times}")
+        #     im.logger.log(logging.WARNING, "rebooting terminal")
+        #     from Tests.commFunctions import turn_ps_on
+        #     turn_ps_on(0)
+        #     time.sleep(3)
+        #     turn_ps_on()
+        #     # time.sleep(35)
+        #     check_sw_hw_pic_reg.terminal_reconnect()
+        #     print(f'could not establish connection to terminal')
+        #     im.logger.log(logging.INFO, "could not establish connection to terminal")
+        #     num_of_times = num_of_times + 1
+        #     check_ping_exist(get_params_file()["ips"]["unit_ip"])
+        print(f'connection to terminal established')
+        im.logger.log(logging.INFO, "connection to terminal established")
+        from Tests.commFunctions import poly_and_enable_status
+        self.rcvD.send_receive_order()
+        poly_and_enable_status(self.rcvD)
 
 
 # if __name__ == "__main__":

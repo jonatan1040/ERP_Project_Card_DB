@@ -5,16 +5,16 @@ import threading
 import math
 import json
 
-from icd_mt_uda import IcdMtUda
-from idc_swu_udm import SwuUdmProto
+from SWU.icd_mt_uda import IcdMtUda
+from SWU.idc_swu_udm import SwuUdmProto
 
-from target_state import Target, Target_state
-from fileop import DownloadFileOp
-from configuration import Configuration
+from SWU.target_state import Target, Target_state
+from SWU.fileop import DownloadFileOp
+from SWU.configuration import Configuration
 
 comm_end = False
 ka_printout = False
-
+import pdb
 ka_lock = threading.Lock()
 
 
@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration('D:\\PycharmProjects\\mvp\\ERP_Project_Card_DB222\\tester_prog\\SWU\\sw_download.ini')
+        conf = Configuration('C:\\Users\\3265883\\Desktop\\jonatan\\latest_project\\ERP_Project_Card_DB\\tester_prog\\SWU\\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)
@@ -88,7 +88,7 @@ if __name__ == '__main__':
             time.sleep(1)
 
     while Target_state.REBOOT_TO_SWU != target.target_state:
-        print('SW version reboot to enter swu mode')
+        print('SW version reboot to enter swu mode') #do reboot
         try:
             packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -117,6 +117,7 @@ if __name__ == '__main__':
         print('SW version swu init')
         try:
             time.sleep(2)
+            # pdb.set_trace()
             packed_data = SwuUdmProto.encode_connect_message(target.message_counter, 1, 20000, 20001, bytes(8),
                                                              'tester')
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -156,6 +157,7 @@ if __name__ == '__main__':
         print('SW version transfer package file')
         try:
             time.sleep(2)
+            pdb.set_trace()
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
                                                                             "KU111.ZIP")  # downloadFile.filename)
@@ -177,7 +179,7 @@ if __name__ == '__main__':
     for i in range(1, total_num_of_pkt+1):
         read_bytes = downloadFile.read_data()
         logging.info(f'Read {i} got {len(read_bytes)}')
-
+        pdb.set_trace()
         try:
             packed_data = SwuUdmProto.encode_file_stream_message(target.message_counter,i,total_num_of_pkt,read_bytes)
             # logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -201,6 +203,7 @@ if __name__ == '__main__':
         print('SW version transfer package finished')
         try:
             time.sleep(2)
+            pdb.set_trace()
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')

@@ -1,4 +1,4 @@
-# -*- coding: utf-8 -*-
+
 
 # This example configures the receiver for a basic sweep and
 # plots the sweep. The x-axis frequency is derived from the start_freq
@@ -107,6 +107,7 @@ class bb60c_scpi2():
         name = f'{name},self.trace_max is {str(max(self.trace_max))}.png'
         plt.plot(self.freqs, self.trace_max)
         name2 = pathlib.Path(self.filename, name).as_posix()
+        print(f'name2:{name2}')
         # pdb.set_trace()
         plt.savefig(name2)
         plt.clf()

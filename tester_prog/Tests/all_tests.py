@@ -386,8 +386,9 @@ class all_tests():
         time.sleep(1)
         turn_ps_on()
         time.sleep(18)
-        # from Drivers.test import create_check_sw_hw_pic_regs_class
-        # create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs()
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
     def activateAll(self, *guiInputs):
         # what test was chosen:

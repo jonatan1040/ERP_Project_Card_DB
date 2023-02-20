@@ -330,6 +330,7 @@ class ReceiveHubData:
         elif self.data[0] == 170:
             logging.info(f"PICReadWriteMsg length is {len(self.data)}")
             params_var = unpack(self.strFormats["PICReadWriteMsg"], self.data)
+            print(f'170 - params_var: {params_var}')
             self.all_strck.PICReadWriteMsg = {
                 "opcode": params_var[0],
                 "cmd": params_var[1],

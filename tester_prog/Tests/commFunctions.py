@@ -111,15 +111,12 @@ class mongo_db:
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
-        self.dbnames = self.myclient.list_database_names()
-        for item in self.dbnames:
-            print(item)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
         self.col_db = self.mydb[self.col_name]
 
     def get_col_db(self):
-        return [self.col_db,self.dbnames]
+        return self.col_db
 
     def switch_to_other_col(self, another_col_name):
         self.col_name = another_col_name
@@ -140,6 +137,14 @@ class mongo_db:
         self.col_db = self.mydb[self.col_name]
         return self.col_db
 
+    def get_db_list(self):
+        return self.myclient.list_database_names()
+
+    def get_collection_list_of_db(self):
+        return self.mydb.list_collection_names()
+
+    def get_myclient(self):
+        return self.myclient
 
 def set_db_col(db_col):
     global db_col1
@@ -381,7 +386,7 @@ def turn_ps_on(onoff=1):
         my_ps.send_cmd(f"VSET1:15")
         my_ps.send_cmd(f"OUT{onoff}")
     elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
-        my_ps.send_cmd("TRACK1")
+        my_ps.send_cmd("TRACK2")
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
         my_ps.send_cmd(f"VSET2:0")
@@ -396,7 +401,9 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=2)
     time.sleep(0.5)
     ctrl_relay(chNum=1, openOclose=1)
-    time.sleep(120)
+    # time.sleep(120)
+    print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
+    check_ping_exist(get_params_file()["ips"]["hub_ip"],'any')
     print(f'reset to hub...')
 
 
@@ -473,7 +480,7 @@ def checkWifi():
                 print(f"connected to {net}")
                 im.logger.log(logging.INFO, f"connected to {net}")
                 times_trying = 0
-                return 1
+                return [1, myWifi]
         except:
             print("Exception occured, trying again.")
             im.logger.log(logging.ERROR, "Exception occured, trying again.")
@@ -745,6 +752,53 @@ def CheckPingAllAngles(host, n=0):
     return RTT
 
 
+def check_ping_exist(host,type='terminal'):
+    from multiping import MultiPing
+    import pdb
+    print(f'check_ping_exist')
+    print(f'list(check_status())[5]:{list(check_status())[5]}')
+    print(f'list(check_status()):{list(check_status())}')
+    mp = MultiPing([host])
+
+    # Send the pings to those addresses
+    mp.send()
+
+    # With a 1 second timout, wait for responses (may return sooner if all
+    # results are received).
+    responses, no_responses = mp.receive(1)
+    # pdb.set_trace()
+    # no_responses = ['']
+    # responses = {}
+    addr = ''
+    rtt = ''
+    while len(no_responses)!=0:
+        print(f'len(no_responses):{len(no_responses)}')
+        print(f'type:{type}')
+        print(f'list(check_status())[51]:{list(check_status())[5]}')
+        status = int(list(check_status())[5])
+        # pdb.set_trace()
+        if type=='terminal' and status == 0:
+            turn_ps_on()
+            print(f'inside list(check_status())[1]:{list(check_status())[5]}')
+            # pdb.set_trace()
+        # Create a MultiPing object to test hosts / addresses
+        mp = MultiPing([host])
+
+        # Send the pings to those addresses
+        mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        responses, no_responses = mp.receive(1)
+    for addr, rtt in responses.items():
+        print(f'responses{addr} got replay in {rtt}')
+    print(f'after list(check_status())[5]:{list(check_status())[5]}')
+    print(f'after list(check_status()):{list(check_status())}')
+    import pdb
+    # pdb.set_trace()
+    return [addr,rtt]
+
+
 def change_tx_state(stat=0):
     # turn Tx off
     if stat == 0:
@@ -842,21 +896,35 @@ def iq_config_stablity():
     time.sleep(0.5)
 
 
-def set_TPC(tpc_indx):
+def set_TPC(tpc_indx,test_name=''):
     global productType
     if productType == "Ka":
         tpc71val = TPC_VEC[tpc_indx][0]
         tpcPIC4val = TPC_VEC[tpc_indx][1]
-    elif productType == "Ku" and stOrDy == 'dynamic':
-        tpc71val = TPC_VEC_KU[tpc_indx][0]
-        tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
-    elif productType == "Ku" and stOrDy == 'static':
-        tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
-        tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
+    elif test_name == 'tcxo':
+        if productType == "Ku" and stOrDy == 'dynamic':
+            tpc71val = 0x00
+            tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
+        elif productType == "Ku" and stOrDy == 'static':
+            tpc71val = 0x00
+            tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
+    elif test_name != 'tcxo':
+        if productType == "Ku" and stOrDy == 'dynamic':
+            tpc71val = TPC_VEC_KU[tpc_indx][0]
+            tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
+        elif productType == "Ku" and stOrDy == 'static':
+            tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
+            tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
     else:
         tpc71val = TPC_VEC[tpc_indx][0]
         tpcPIC4val = TPC_VEC[tpc_indx][1]
         print("no hw version was chosen...")
+        print(f'tpc71val:{tpc71val}')
+        print(f'tpcPIC4val:{tpcPIC4val}')
+        # tpc71val = hex(tpc71val)
+        # tpcPIC4val = hex(tpcPIC4val)
+        print(f'hex tpc71val1:{tpc71val}')
+        print(f'hex tpcPIC4val1:{tpcPIC4val}')
 
     print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
     # send the tpc message:
@@ -1458,7 +1526,7 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
-    # turn_ps_on(0)
+    turn_ps_on(0)
     # turn_ps_on()
     # turn_ps_output_on()
     # checkWifi()
@@ -1471,7 +1539,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
-    reset_tester_card()
+    #reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
     # poly_and_enable_status(self.rcvD)

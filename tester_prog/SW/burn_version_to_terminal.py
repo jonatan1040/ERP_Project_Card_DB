@@ -14,8 +14,10 @@ class MongoConn:
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_upload"])
         self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["swu_download"])
         self.db_col = get_db_col()
+        self.db_names = self.db_col.get_db_list()
         try:
-            self.mydb = self.db_col.change_to_another_db('testers_config', self.file_name)
+            # self.mydb1 = self.db_col.get_myclient()
+            self.mydb = self.db_col.change_to_another_db(self.file_name)
             # self.MONGO_DB_PASSWORD = "MG841752!"
             # self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
             # self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
@@ -25,7 +27,7 @@ class MongoConn:
             print("Error in mongo connection:", e)
 
     def upload_terminal_version_file_to_mongo(self):
-        if self.mydb.fs.files.find_one({'filename': self.file_name}):
+        if self.file_name in self.db_names:
             print("File already exist")
         else:
             self.upload_file_path_object.parent.mkdir(parents=True, exist_ok=True)
@@ -36,6 +38,8 @@ class MongoConn:
                 file_location = pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip')
                 file_data = open(file_location, "rb")
                 data = file_data.read()
+                # import pdb
+                # pdb.set_trace()
                 fs = gridfs.GridFS(self.mydb)
                 fs.put(data, filename=self.file_name)
                 print("Upload Completed")
