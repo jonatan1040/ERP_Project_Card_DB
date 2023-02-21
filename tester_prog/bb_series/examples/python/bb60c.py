@@ -108,10 +108,10 @@ class bb60c_scpi2():
         plt.plot(self.freqs, self.trace_max)
         name2 = pathlib.Path(self.filename, name).as_posix()
         print(f'name2:{name2}')
-        # pdb.set_trace()
         plt.savefig(name2)
         plt.clf()
         # plt.show()
+        # pdb.set_trace()
 
     def close_device(self):
         # Device no longer needed, close it

@@ -377,6 +377,7 @@ def ipus_all():
 
 def turn_ps_on(onoff=1):
     from Tests.commFunctions import get_product_type, get_static_or_dynamic
+    import pdb
     my_ps = PowerSuplyGPD()
     if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
         my_ps.send_cmd("TRACK2")
@@ -392,6 +393,7 @@ def turn_ps_on(onoff=1):
         my_ps.send_cmd(f"VSET2:0")
         my_ps.send_cmd(f"VSET1:25")
         my_ps.send_cmd(f"OUT{onoff}")
+        # pdb.set_trace()
     my_ps.close()
 
 
@@ -774,13 +776,14 @@ def check_ping_exist(host,type='terminal'):
     while len(no_responses)!=0:
         print(f'len(no_responses):{len(no_responses)}')
         print(f'type:{type}')
-        print(f'list(check_status())[51]:{list(check_status())[5]}')
-        status = int(list(check_status())[5])
-        # pdb.set_trace()
-        if type=='terminal' and status == 0:
-            turn_ps_on()
-            print(f'inside list(check_status())[1]:{list(check_status())[5]}')
+        if type == 'terminal':
+            print(f'list(check_status())[51]:{list(check_status())[5]}')
+            status = int(list(check_status())[5])
             # pdb.set_trace()
+            if status == 0:
+                pdb.set_trace()
+                turn_ps_on()
+                print(f'inside list(check_status())[1]:{list(check_status())[5]}')
         # Create a MultiPing object to test hosts / addresses
         mp = MultiPing([host])
 
