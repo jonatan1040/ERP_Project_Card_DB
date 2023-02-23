@@ -288,7 +288,7 @@ class eirp_tx(allInitDefinitions):
 
             # old_ref_level = ref_lvl = -30.0
             # this for loop is for the x axis
-            self.bb60c.open_device()
+            # self.bb60c.open_device()
             # self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, ref_lvl, 3 * 1e6, 3 * 1e6)
             # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             # self.bb60c.close_device()
@@ -298,6 +298,8 @@ class eirp_tx(allInitDefinitions):
             print(f'self.vbw:{self.vbw}')
             # result = self.bb60c.peak_search()
             # pdb.set_trace()
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+
             for ang in xyAxis:
                 # time.sleep(3)
                 print(f"changing angle...{ang}")
@@ -311,13 +313,27 @@ class eirp_tx(allInitDefinitions):
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3.0 * 1e9, 100.0 * 1e6, -30.0, 3 * 1e6, 3 * 1e6)
                 # self.bb60c.open_device()
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
                 # pdb.set_trace()
+
                 result = self.bb60c.peak_search()
-                print(f'eirp result:{result}')
+                print(f'eirp_result:{result}')
+                print(f'eirp_result[1]:{result[1]}')
+
+                while result[1] != result[3]:
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.1)
+                    result = self.bb60c.peak_search()
+                print(f'eirp_result2:{result}')
+                print(f'eirp_result[1]2:{result[1]}')
+
+                # pdb.set_trace()
                 # while result[1] < -45:
                 #     result = self.bb60c.peak_search()
                 #     print(f'sa_res max:{result[1]}')
@@ -410,7 +426,8 @@ class eirp_tx(allInitDefinitions):
             # this for loop is for the y axis
             # old_ref_level = ref_lvl = 0
             # self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
-            pdb.set_trace()
+            # pdb.set_trace()
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             for ang in xyAxis:
                 time.sleep(3)
                 print(f"changing angle...{ang}")
@@ -425,12 +442,23 @@ class eirp_tx(allInitDefinitions):
                 # self.bb60c.open_device()
                 # if old_ref_level != ref_lvl:
                 #     self.bb60c.device_configure(3 * 1e9, 20 * 1e6, ref_lvl, 1 * 1e6, 1 * 1e6)
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
                 result = self.bb60c.peak_search()
                 print(f'eirp result:{result}')
+
+                while result[1] != result[3]:
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.1)
+                    result = self.bb60c.peak_search()
+                print(f'eirp_result2:{result}')
+                print(f'eirp_result[1]2:{result[1]}')
+
                 # while result[1] < -40:
                 #     result = self.bb60c.peak_search()
                 #     print(f'sa_res max:{result[1]}')
@@ -480,7 +508,7 @@ class eirp_tx(allInitDefinitions):
                 # self.eirp_dict_dynamic_shift["pout"].append(int(float(result[1])))
 
             # self.mybb60csa.ref_lvl(0)
-            self.bb60c.close_device()
+            # self.bb60c.close_device()
             logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {borst_y}")
             # pwrList[0] = pwrList[1]-1
             borst_y = xyAxis[pwrList.index(max(pwrList))]
@@ -606,13 +634,17 @@ class eirp_tx(allInitDefinitions):
             right_side_min = min(pwrList2)
             print(f"right_side_min:{right_side_min}")
 
+            print(f"left_lobe_max: {float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))}")
+            print(f"right_lobe_max: {float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))}")
+            print(f"main_lobe_max: {self.angle_x_arr[self.pw_x]}")
+
             left_lobe_max = float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))
             right_lobe_max = float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))
             main_lobe_max = self.angle_x_arr[self.pw_x]
 
-            print(f"left_lobe_max: {left_lobe_max}")
-            print(f"right_lobe_max: {right_lobe_max}")
-            print(f"main_lobe_max: {main_lobe_max}")
+            print(f"left_lobe_max2: {left_lobe_max}")
+            print(f"right_lobe_max2: {right_lobe_max}")
+            print(f"main_lobe_max2: {main_lobe_max}")
 
             self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
             self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
@@ -662,7 +694,7 @@ class eirp_tx(allInitDefinitions):
         # checkWifi()
         start_time = datetime.now()
         self.ws4.append(["start at", start_time])
-        # self.bb60c.open_device()
+        self.bb60c.open_device()
 
         # if stOrDy != 1:
         dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0])
@@ -692,16 +724,28 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.rotate_absolute(str(self.angle_y))
             # pdb.set_trace()
             # result = self.get_sa_result()
-            self.bb60c.open_device()
+            # self.bb60c.open_device()
+
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             time.sleep(0.1)
             # self.bb60c.device_initialize()
             # time.sleep(0.1)
             result = self.bb60c.peak_search()
+
+            while result[1] != result[3]:
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                #                             self.sweep_time)
+                time.sleep(0.1)
+                # self.bb60c.device_initialize()
+                # time.sleep(0.1)
+                result = self.bb60c.peak_search()
+            print(f'eirp_result2:{result}')
+            print(f'eirp_result[1]2:{result[1]}')
+
             self.bb60c.plot(f'res in working point')
             print(f'eirp result:{result}')
             # pdb.set_trace()
-            self.bb60c.close_device()
+            # self.bb60c.close_device()
             print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
             print(f'self.angle_x_arr:{self.angle_x_arr}')
             print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
@@ -799,7 +843,7 @@ class eirp_tx(allInitDefinitions):
 
         # if stOrDy != 1:
         #     self.check_pointing()
-        # self.bb60c.close_device()
+        self.bb60c.close_device()
         self.ws4.append(["", "The test result is:"])
         print(f"self.status:{self.status}")
         if len(self.status) > 0:

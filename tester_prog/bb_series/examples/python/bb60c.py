@@ -89,7 +89,8 @@ class bb60c_scpi2():
                 self.max_trace_index = i
         print(f'self.max_trace_index:{self.max_trace_index}')
         # print(f'index is:{self.trace_max.index(max(self.trace_max))}')
-        print(f'self.trace_max2:{max(self.trace_max)}')
+        print(f'max(self.trace_max):{max(self.trace_max)}')
+        print(f'min(self.trace_max):{min(self.trace_max)}')
         self.freqs = [self.start + i * self.bin_size for i in range(self.trace_len)]
         print(f'self.freqs:{self.freqs}')
         center_freq_index = min(range(len(self.freqs)), key=lambda i: abs(self.freqs[i] - 3000000000.0))

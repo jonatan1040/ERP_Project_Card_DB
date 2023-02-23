@@ -26,6 +26,8 @@ class firstPrep(allInitDefinitions):
         self.get_sw_pic_reg = False
         self.get_hw_pic_reg = False
         self.get_sw_version = False
+        self.get_cpld_version = False
+        self.cpld_reg_val = 0
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
         self.RfTemp_Adr8 = 0
@@ -73,26 +75,45 @@ class firstPrep(allInitDefinitions):
         ctime = time.time()
         print("thread rcv started...")
         im.logger.log(logging.INFO, "thread rcv started...")
+        count=0
         try:
             for [data, addr] in self.rcvD.start_receiving():
                 # logging.debug(f"data {data} addr {addr}")
+                # print(f"(data, addr) is {data} , {addr}")
                 self.rcvD.updateFeildsFromInputMsg()
                 if self.get_sw_pic_reg:
-                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                    self.all_strck.PICReadWriteMsg["addr"] = 0
-                    self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                    if count == 0:
+                        self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                        self.all_strck.PICReadWriteMsg["addr"] = 0
+                        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                        count = count+1
                     # time.sleep(time_to_wait)
                     # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
-                    self.update_sw_pic_reg()
+                    else:
+                        self.update_sw_pic_reg()
                 elif self.get_hw_pic_reg:
-                    self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                    self.all_strck.PICReadWriteMsg["addr"] = 1
-                    self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                    self.update_hw_pic_reg()
+                    if count == 0:
+                        self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                        self.all_strck.PICReadWriteMsg["addr"] = 1
+                        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+                        count = count+1
+                    else:
+                        self.update_hw_pic_reg()
                 elif self.get_sw_version:
-                    self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
-                    print(f"version is: {self.all_strck.get_ver_status['data']}")
-                    self.update_sw_version()
+                    if count == 0:
+                        self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
+                        print(f"version is: {self.all_strck.get_ver_status['data']}")
+                        count = count + 1
+                    else:
+                        self.update_sw_version()
+                elif self.get_cpld_version:
+                    if count == 0:
+                        self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+                        self.all_strck.MAX2112RegMsg["addr"] = 0
+                        self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
+                        count = count + 1
+                    else:
+                        self.check_cpld_ver()
                 # if time.time() - ctime > 10:
                 #     self.update_batstat_excel()
                 #     ctime = time.time()
@@ -309,15 +330,12 @@ class firstPrep(allInitDefinitions):
     def check_cpld_ver(self):
         print(f"self.rcvD.all_strck.MAX2112RegMsg['data']2:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
         print(f"self.rcvD.all_strck.MAX2112RegMsg['data']3:{type(self.rcvD.all_strck.MAX2112RegMsg['data'])}")
+        if self.rcvD.all_strck.MAX2112RegMsg['data'] != 255 and self.get_cpld_version:
+            self.cpld_reg_val = self.rcvD.all_strck.MAX2112RegMsg['data']
+            print(f"self.rcvD.all_strck.MAX2112RegMsg['data']:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
+            print(f"self.cpld_reg_val:{self.cpld_reg_val}")
+            self.stop_thread = True
 
-        # checking MAX2112 reg is 80 in hex = 128 in decimal
-        self.cpld_reg_val = self.rcvD.all_strck.MAX2112RegMsg['data']
-        if self.cpld_reg_val != 128:
-            self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
-        else:
-            print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-            im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-        self.pic_read_dict['cpld_reg'] = self.cpld_reg_val
 
     # def sendReboot(self):
     #
@@ -821,7 +839,23 @@ class firstPrep(allInitDefinitions):
 
         # check cpld version
         if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
-            self.check_cpld_ver()
+            self.stop_thread = False
+            print("waiting for getting cpld version")
+            im.logger.log(logging.INFO, "waiting for getting cpld version")
+            self.get_cpld_version = True
+            t2 = threading.Thread(target=self.rcv_the_packets)
+            t2.start()
+            t2.join()
+            self.get_cpld_version = False
+
+            # self.check_cpld_ver()
+            # checking MAX2112 reg is 80 in hex = 128 in decimal
+            if self.cpld_reg_val != 128:
+                self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+            else:
+                print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+            self.pic_read_dict['cpld_reg'] = self.cpld_reg_val
         else:
             del self.pic_read_dict['cpld_reg']
 

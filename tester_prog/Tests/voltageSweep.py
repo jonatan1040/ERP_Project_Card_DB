@@ -63,7 +63,7 @@ class VoltageSweepTest(allInitDefinitions):
         #     self.my_ps.send_cmd("OUT1")
         #
         # pdb.set_trace()
-        # from Tests.commFunctions import get_product_type,get_static_or_dynamic
+        from Tests.commFunctions import get_params_file,check_ping_exist
         for v in range(self.min_voltage, self.max_voltage + 1):
             try:
                 # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
@@ -71,13 +71,19 @@ class VoltageSweepTest(allInitDefinitions):
                 # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
                 #     self.my_ps.send_cmd("TRACK1")
                 # pdb.set_trace()
-                self.my_ps.send_cmd("OUT1")
+                self.my_ps.send_cmd("OUT0")
                 self.my_ps.send_cmd(f"VSET1:{v}")
-                time.sleep(3.5)
+                time.sleep(0.5)
+                self.my_ps.send_cmd("OUT1")
+                # pdb.set_trace()
+                self.my_ps.close()
+                check_ping_exist(get_params_file()["ips"]["unit_ip"])
+                self.my_ps = PowerSuplyGPD()
                 self.my_ps.send_cmd("VOUT1?")
                 # pdb.set_trace()
                 ans = self.my_ps.read_data()
                 print(f'ans:{ans}')
+                # pdb.set_trace()
                 self.voltages.append(float(ans[:-1]))
                 time.sleep(0.5)
                 self.my_ps.send_cmd("IOUT1?")

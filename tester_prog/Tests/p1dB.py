@@ -281,6 +281,18 @@ class p1db(allInitDefinitions):
         stop = 0
         print(f'tpc_arr:{tpc_arr}')
         print(f'freq:{freq}')
+
+        self.bb60c.open_device()
+        # r = []
+        # while len(r) < 50:
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+        #     time.sleep(0.1)
+        #     # self.bb60c.device_initialize()
+        #     # time.sleep(0.1)
+        #     r.append(self.bb60c.peak_search())
+        #     print(f'r:{r}')
+        # print(f'r2:{r}')
+
         for id,val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             set_TPC(val)
@@ -300,14 +312,25 @@ class p1db(allInitDefinitions):
             print(f'val1:{val}')
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
             if stop < 10:
-                self.bb60c.open_device()
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.open_device()
+                # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 # old_ref_level = ref_lvl
                 # if abs(abs(self.result[1]) - abs(self.result[2])) < 10:
                 #     ref_lvl = ref_lvl - abs(10 - abs(abs(self.result[1]) - abs(self.result[2]))) - 10
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
+
+                while sa_res[1] != sa_res[3]:
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    # time.sleep(0.1)
+                    sa_res = self.bb60c.peak_search()
+                print(f'eirp_result2:{sa_res}')
+                print(f'eirp_result[1]2:{sa_res[1]}')
+
                 # while sa_res[1] < -40:
                 #     sa_res = self.bb60c.peak_search()
                 #     print(f'sa_res max:{sa_res[1]}')
@@ -315,11 +338,11 @@ class p1db(allInitDefinitions):
                 print(f'sa_res:{sa_res}')
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
                 self.bb60c.plot(f'tpc is {val},freq is {freq}')
-                self.bb60c.close_device()
-                pdb.set_trace()
+                # self.bb60c.close_device()
+                # pdb.set_trace()
                 if id > 0:
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
-                    if delta >= self.tpc_slope:
+                    if delta >= 0.4:
                         stop = stop + 1
                         if p1db_selected_tpc is None:
                             p1db_selected_tpc = val
@@ -340,6 +363,8 @@ class p1db(allInitDefinitions):
         # self.stop_thread = True
         # t1.join()
         # t2.join()
+        self.bb60c.close_device()
+
         print(f'p1db_selected_tpc:{p1db_selected_tpc}')
         print(f'raw_sa_res_arr:{raw_sa_res_arr}')
         print(f'tpc_arr:{tpc_arr}')
@@ -403,7 +428,10 @@ class p1db(allInitDefinitions):
                 turn_ps_on(0)
                 time.sleep(1)
                 turn_ps_on()
-                time.sleep(25)
+                # time.sleep(25)
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
                 reset_tester_card()
 
@@ -645,7 +673,7 @@ class p1db(allInitDefinitions):
             turn_ps_on(0)
             time.sleep(0.1)
             turn_ps_on()
-            time.sleep(18)
+            # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
