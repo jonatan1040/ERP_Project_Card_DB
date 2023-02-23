@@ -67,7 +67,6 @@ def poly_and_enable_status(rcvd):
 
 p1db_tpc_result_for_tx_cal = []
 
-
 # def set_p1db_tpc_result(p1db_tpc_result):
 #     global p1db_tpc_result_for_tx_cal
 #     p1db_tpc_result_for_tx_cal = p1db_tpc_result
@@ -90,6 +89,7 @@ db_col1 = ''
 eco_part_number = ''
 eco_rev = ''
 
+
 def get_db_collection_names():
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
                         "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version",  # 3-5
@@ -101,7 +101,7 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned","jabil_system_tester_review"  # 31-33
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review"  # 31-33
                         ]
     return collection_names
 
@@ -110,7 +110,7 @@ class mongo_db:
     def __init__(self, db_name, col_name):
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
-        self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+        self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
         self.col_db = self.mydb[self.col_name]
@@ -131,7 +131,7 @@ class mongo_db:
 
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
-        self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
+        self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         self.col_name = another_col_name
         self.col_db = self.mydb[self.col_name]
@@ -145,6 +145,7 @@ class mongo_db:
 
     def get_myclient(self):
         return self.myclient
+
 
 def set_db_col(db_col):
     global db_col1
@@ -252,6 +253,7 @@ def get_hw_version():
 def set_params_file(param_file):
     global params_file
     params_file = param_file
+
 
 # def set_params_file():
 #     global params_file
@@ -405,7 +407,7 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=1)
     # time.sleep(120)
     print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    check_ping_exist(get_params_file()["ips"]["hub_ip"],'any')
+    check_ping_exist(get_params_file()["ips"]["hub_ip"], 'any')
     print(f'reset to hub...')
 
 
@@ -754,7 +756,7 @@ def CheckPingAllAngles(host, n=0):
     return RTT
 
 
-def check_ping_exist(host,type='terminal'):
+def check_ping_exist(host, type='terminal'):
     from multiping import MultiPing
     import pdb
     print(f'check_ping_exist')
@@ -773,7 +775,7 @@ def check_ping_exist(host,type='terminal'):
     # responses = {}
     addr = ''
     rtt = ''
-    while len(no_responses)!=0:
+    while len(no_responses) != 0:
         print(f'len(no_responses):{len(no_responses)}')
         print(f'type:{type}')
         if type == 'terminal':
@@ -781,7 +783,7 @@ def check_ping_exist(host,type='terminal'):
             status = int(list(check_status())[5])
             # pdb.set_trace()
             if status == 0:
-                pdb.set_trace()
+                # pdb.set_trace()
                 turn_ps_on()
                 print(f'inside list(check_status())[1]:{list(check_status())[5]}')
         # Create a MultiPing object to test hosts / addresses
@@ -793,13 +795,16 @@ def check_ping_exist(host,type='terminal'):
         # With a 1 second timout, wait for responses (may return sooner if all
         # results are received).
         responses, no_responses = mp.receive(1)
-    for addr, rtt in responses.items():
-        print(f'responses{addr} got replay in {rtt}')
+    i = 0
+    if i < 7:
+        i += 1
+        for addr, rtt in responses.items():
+            print(f'responses{addr} got replay in {rtt}')
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
     import pdb
     # pdb.set_trace()
-    return [addr,rtt]
+    return [addr, rtt]
 
 
 def change_tx_state(stat=0):
@@ -899,7 +904,7 @@ def iq_config_stablity():
     time.sleep(0.5)
 
 
-def set_TPC(tpc_indx,test_name=''):
+def set_TPC(tpc_indx, test_name=''):
     global productType
     if productType == "Ka":
         tpc71val = TPC_VEC[tpc_indx][0]
@@ -1542,7 +1547,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
-    #reset_tester_card()
+    # reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
     # poly_and_enable_status(self.rcvD)

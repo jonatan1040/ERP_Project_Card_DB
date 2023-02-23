@@ -1749,7 +1749,7 @@ class full_link(allInitDefinitions):
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
-        time.sleep(18)
+        # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -1922,7 +1922,7 @@ class full_link(allInitDefinitions):
             im.logger.log(logging.INFO, "rebooting terminal after downlink")
             turn_ps_on(0)
             turn_ps_on()
-            time.sleep(18)
+            # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
