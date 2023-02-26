@@ -20,6 +20,7 @@ import TesterGUI.init_gui as im
 # import queue
 import json
 from Tests.commFunctions import mongo_db,set_db_col
+from Tests.commFunctions import get_db_collection_names
 
 
 class HiSkyTGui():
@@ -28,7 +29,8 @@ class HiSkyTGui():
         self.debugger_testers = []
         self.production_testers = []
         self.all_params_docs = []
-        self.db_col = mongo_db('testers_config', 'system_parameters')
+        self.collection_names = get_db_collection_names()
+        self.db_col = mongo_db(self.collection_names[35], self.collection_names[34])
         set_db_col(self.db_col)
         self.col_db = self.db_col.get_col_db()
         self.db_names = self.db_col.get_db_list()
@@ -290,8 +292,7 @@ class HiSkyTGui():
         # self.camera_button.image = cameraImg1
 
     def create_db_doc_id(self):
-        from Tests.commFunctions import set_id_for_db_doc,get_db_collection_names,get_tester_db_name
-        self.collection_names = get_db_collection_names()
+        from Tests.commFunctions import set_id_for_db_doc,get_tester_db_name
         # pdb.set_trace()
         col = self.db_col.change_to_another_db_and_col(get_tester_db_name(),self.collection_names[14])
         print(f'create_db_doc_id:{col}')
@@ -717,19 +718,52 @@ class HiSkyTGui():
         print(f'self.testerName:{self.testerName}')
 
         # save relevent DBs for dashboard app
-        db_names = ['jabil_tester1']
-        for item in self.tester_names_with_location2:
-            print(f'item333:{item}')
-            for val in self.db_names:
-                print(f'val222:{val}')
-                if val == item:
-                    self.db_col.change_to_another_db(item)
-                    collection_list = self.db_col.get_collection_list_of_db()
-                    print(f'val333:{val}')
-                    if 'general_tester_data' in collection_list:
-                        db_names.append(val)
-        print(f'db_names:{db_names}')
-        self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+        col_name = self.collection_names[34]
+        self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+        db_names_exist_in_db = self.col_db.count_documents({'_id':1})
+        # for item in db_names:
+        #     print(f'item:{item}')
+        print(f'db_names_exist_in_db:{db_names_exist_in_db}')
+        # pdb.set_trace()
+        if db_names_exist_in_db == 0:
+            db_names = ['jabil_tester1']
+            for item in self.tester_names_with_location2:
+                print(f'item333:{item}')
+                for val in self.db_names:
+                    print(f'val222:{val}')
+                    if val == item:
+                        self.db_col.change_to_another_db(item)
+                        collection_list = self.db_col.get_collection_list_of_db()
+                        print(f'val333:{val}')
+                        if 'general_tester_data' in collection_list:
+                            db_names.append(val)
+            print(f'db_names:{db_names}')
+            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+        elif db_names_exist_in_db == 1:
+            existing_db_names = self.col_db.find({'_id': 1})
+            existing_db_name = ''
+            for item in existing_db_names:
+                print(f'item:{item}')
+                existing_db_name = item
+            print(f'd:{existing_db_name}')
+            db_names = existing_db_name['db_names']
+            print(f'db_names:{db_names}')
+            for item in self.tester_names_with_location2:
+                print(f'item333:{item}')
+                for val in self.db_names:
+                    print(f'val222:{val}')
+                    if val == item and val not in existing_db_name['db_names']:
+                        self.db_col.change_to_another_db(item)
+                        collection_list = self.db_col.get_collection_list_of_db()
+                        print(f'val333:{val}')
+                        if 'general_tester_data' in collection_list:
+                            db_names.append(val)
+            print(f'db_names:{db_names}')
+            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+        else:
+            print('there is more then one db_names doc in db,only one doc of db_names allowed in db')
+        # pdb.set_trace()
+
 
         # get params from db
         # JabilEcos = ''

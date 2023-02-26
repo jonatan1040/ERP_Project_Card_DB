@@ -75,7 +75,7 @@ class firstPrep(allInitDefinitions):
         ctime = time.time()
         print("thread rcv started...")
         im.logger.log(logging.INFO, "thread rcv started...")
-        count=0
+        count = 0
         try:
             for [data, addr] in self.rcvD.start_receiving():
                 # logging.debug(f"data {data} addr {addr}")
@@ -83,24 +83,27 @@ class firstPrep(allInitDefinitions):
                 self.rcvD.updateFeildsFromInputMsg()
                 if self.get_sw_pic_reg:
                     if count == 0:
+                        self.rcvD.send_receive_order()
                         self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                         self.all_strck.PICReadWriteMsg["addr"] = 0
                         self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                        count = count+1
+                        count = count + 1
                     # time.sleep(time_to_wait)
                     # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
                     else:
                         self.update_sw_pic_reg()
                 elif self.get_hw_pic_reg:
                     if count == 0:
+                        self.rcvD.send_receive_order()
                         self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                         self.all_strck.PICReadWriteMsg["addr"] = 1
                         self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                        count = count+1
+                        count = count + 1
                     else:
                         self.update_hw_pic_reg()
                 elif self.get_sw_version:
                     if count == 0:
+                        self.rcvD.send_receive_order()
                         self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
                         print(f"version is: {self.all_strck.get_ver_status['data']}")
                         count = count + 1
@@ -108,6 +111,7 @@ class firstPrep(allInitDefinitions):
                         self.update_sw_version()
                 elif self.get_cpld_version:
                     if count == 0:
+                        self.rcvD.send_receive_order()
                         self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
                         self.all_strck.MAX2112RegMsg["addr"] = 0
                         self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
@@ -155,16 +159,16 @@ class firstPrep(allInitDefinitions):
     #         self.tx_stOdy_Adr1 = int(hex(self.tx_stOdy_Adr1).split('0x')[1])
     #         print(f'updatePicRegs self.tx_stOdy_Adr1:{self.tx_stOdy_Adr1}')
     #         print(f'updatePicRegs type self.tx_stOdy_Adr1:{type(self.tx_stOdy_Adr1)}')
-        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
-        #     self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
-        #     self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
-        #     self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
-        #     self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
-        #     self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:  # rx_sw
+    #     self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1:  # rx_hw
+    #     self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 2:
+    #     self.paInVolt_Adr2 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 3:
+    #     self.paOutVolt_Adr3 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+    #     self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
     def update_sw_version(self):
         print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
@@ -335,7 +339,6 @@ class firstPrep(allInitDefinitions):
             print(f"self.rcvD.all_strck.MAX2112RegMsg['data']:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
             print(f"self.cpld_reg_val:{self.cpld_reg_val}")
             self.stop_thread = True
-
 
     # def sendReboot(self):
     #
@@ -523,7 +526,7 @@ class firstPrep(allInitDefinitions):
     #     f2.close()
 
     def activate(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                                stOrDy, last_id_in_col, firstPrepLbl, hw_version):
+                 stOrDy, last_id_in_col, firstPrepLbl, hw_version):
         im.logger.log(logging.INFO, f"First Prep Test Started at {datetime.now()}! ")
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
@@ -535,7 +538,7 @@ class firstPrep(allInitDefinitions):
         self.stOrDy = stOrDy
         id_general = last_id_in_col
         self.hw_version = firstPrepLbl
-        self.pic_read_dict["_id"]= id_general
+        self.pic_read_dict["_id"] = id_general
 
         # self.IsUnitStaticXL = True
         self.me.setSerialno(unitSnumber)
@@ -859,8 +862,6 @@ class firstPrep(allInitDefinitions):
         else:
             del self.pic_read_dict['cpld_reg']
 
-
-
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
         # change params in mtd2 file
@@ -948,8 +949,8 @@ class firstPrep(allInitDefinitions):
         print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
         print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
-        self.pic_read_dict['tx_version_sw']=self.tx_unitVer_Adr0
-        self.pic_read_dict['tx_version_hw']=self.tx_stOdy_Adr1
+        self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
+        self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
 
         if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")

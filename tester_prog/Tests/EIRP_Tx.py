@@ -609,59 +609,106 @@ class eirp_tx(allInitDefinitions):
             pass
 
     def side_lobes(self):
-        peak_index = self.pw_x
-        print(f"peak_index:{peak_index}")
-        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
-        print(f"lobe xyAxis: {xyAxis}")
+        # peak_index = self.pw_x
+        # print(f"peak_index:{peak_index}")
+        # xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        # print(f"lobe xyAxis: {xyAxis}")
+        #
+        # left_side = peak_index - 20
+        # if peak_index - 20 < 0:
+        #     left_side = 0
+        # print(f"left_side: {left_side}")
+        #
+        # right_side = peak_index + 20
+        # if peak_index + 20 > len(self.angle_x_arr):
+        #     right_side = len(self.angle_x_arr)
+        # print(f"right_side: {right_side}")
+        #
+        # pwrList1 = self.angle_x_arr[left_side:peak_index]
+        # print(f"pwrList1:{pwrList1}")
+        # pwrList2 = self.angle_x_arr[peak_index:right_side]
+        # print(f"pwrList2:{pwrList2}")
+        # if len(pwrList1) != 0 and len(pwrList2) != 0:
+        #     left_side_min = min(pwrList1)
+        #     print(f"left_side_min:{left_side_min}")
+        #     right_side_min = min(pwrList2)
+        #     print(f"right_side_min:{right_side_min}")
+        #
+        #     print(f"left_lobe_max: {float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))}")
+        #     print(f"right_lobe_max: {float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))}")
+        #     print(f"main_lobe_max: {self.angle_x_arr[self.pw_x]}")
+        #
+        #     left_lobe_max = float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))
+        #     right_lobe_max = float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))
+        #     main_lobe_max = self.angle_x_arr[self.pw_x]
+        #
+        #     print(f"left_lobe_max2: {left_lobe_max}")
+        #     print(f"right_lobe_max2: {right_lobe_max}")
+        #     print(f"main_lobe_max2: {main_lobe_max}")
+        #
+        #     self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
+        #     self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
+        #
+        #     print(f"main_to_left_lobe: {self.main_to_left_lobe}")
+        #     print(f"main_to_right_lobe: {self.main_to_right_lobe}")
+        #
+        #     print(f"self.side_lobes_delta: {self.side_lobes_delta}")
+        #     if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
+        #         self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
+        #                            f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+        # else:
+        #     print("can not find peaks of side lobs, please close gui and rerun tests")
+        #     im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
+        #     # tkinter.messagebox.showerror(title="eirp test - side lobs peaks issue",
+        #     #                              message="can not find peaks of side lobs, please close gui and rerun tests")
+        #     pass
+        import numpy as np
+        import matplotlib.pyplot as plt
+        pwrList = self.angle_x_arr
+        a = np.diff(np.sign(np.diff(pwrList))).nonzero()[0] + 1 #min+max indexes
+        b = (np.diff(np.sign(np.diff(pwrList))) > 0).nonzero()[0] + 1 #min indexes
+        c = (np.diff(np.sign(np.diff(pwrList))) < 0).nonzero()[0] + 1 #max indexes
+        print(f"a: {a}")
+        print(f"b: {b}")
+        print(f"c: {c}")
+        print(f"pwrList: {pwrList}")
+        pwrList_max = []
+        for item in c:
+            pwrList_max.append(pwrList[item])
+        print(f"pwrList_max: {pwrList_max}")
+        max_power_index = pwrList_max.index(max(pwrList_max))
+        try:
+            if max_power_index >= 1:
+                print(f"pwrList_max[max_power_index-1]: {pwrList_max[max_power_index-1]}")
+                print(f"pwrList_max[max_power_index]: {pwrList_max[max_power_index]}")
+                print(f"pwrList_max[max_power_index+1]: {pwrList_max[max_power_index+1]}")
 
-        left_side = peak_index - 20
-        if peak_index - 20 < 0:
-            left_side = 0
-        print(f"left_side: {left_side}")
+            # pdb.set_trace()
+            # if len(c) == 3:
+                left_lobe_max = pwrList_max[max_power_index-1]
+                main_lobe_max = pwrList_max[max_power_index]
+                right_lobe_max = pwrList_max[max_power_index+1]
 
-        right_side = peak_index + 20
-        if peak_index + 20 > len(self.angle_x_arr):
-            right_side = len(self.angle_x_arr)
-        print(f"right_side: {right_side}")
+                print(f"left_lobe_max2: {left_lobe_max}")
+                print(f"right_lobe_max2: {right_lobe_max}")
+                print(f"main_lobe_max2: {main_lobe_max}")
 
-        pwrList1 = self.angle_x_arr[left_side:peak_index]
-        print(f"pwrList1:{pwrList1}")
-        pwrList2 = self.angle_x_arr[peak_index:right_side]
-        print(f"pwrList2:{pwrList2}")
-        if len(pwrList1) != 0 and len(pwrList2) != 0:
-            left_side_min = min(pwrList1)
-            print(f"left_side_min:{left_side_min}")
-            right_side_min = min(pwrList2)
-            print(f"right_side_min:{right_side_min}")
+                self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
+                self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
 
-            print(f"left_lobe_max: {float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))}")
-            print(f"right_lobe_max: {float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))}")
-            print(f"main_lobe_max: {self.angle_x_arr[self.pw_x]}")
+                print(f"self.side_lobes_delta: {self.side_lobes_delta}")
+                if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
+                    self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
+                                       f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+            else:
+                print("can not find peaks of side lobs, please close gui and rerun tests")
+                im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
+                # tkinter.messagebox.showerror(title="eirp test - side lobs peaks issue",
+                #                              message="can not find peaks of side lobs, please close gui and rerun tests")
+                self.status.append(f'found to many peaks values in pwrList len is {len(pwrList)} should be 3,pwrList values are {pwrList}')
+        except ValueError:
+            print(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
 
-            left_lobe_max = float(max(self.angle_x_arr[0:self.angle_x_arr.index(left_side_min)]))
-            right_lobe_max = float(max(self.angle_x_arr[self.angle_x_arr.index(right_side_min):len(self.angle_x_arr)]))
-            main_lobe_max = self.angle_x_arr[self.pw_x]
-
-            print(f"left_lobe_max2: {left_lobe_max}")
-            print(f"right_lobe_max2: {right_lobe_max}")
-            print(f"main_lobe_max2: {main_lobe_max}")
-
-            self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
-            self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
-
-            print(f"main_to_left_lobe: {self.main_to_left_lobe}")
-            print(f"main_to_right_lobe: {self.main_to_right_lobe}")
-
-            print(f"self.side_lobes_delta: {self.side_lobes_delta}")
-            if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-                self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
-                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
-        else:
-            print("can not find peaks of side lobs, please close gui and rerun tests")
-            im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
-            # tkinter.messagebox.showerror(title="eirp test - side lobs peaks issue",
-            #                              message="can not find peaks of side lobs, please close gui and rerun tests")
-            pass
 
     def activate(self, stOrDy):
         im.logger.log(logging.INFO, f"Eirp TX Test Started at {datetime.now()}! ")
@@ -813,8 +860,8 @@ class eirp_tx(allInitDefinitions):
             # self.eirp_tx_dict_main["versift_tested"] = "-10"
             self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
 
-            self.lobe_width()
-            self.side_lobes()
+            # self.lobe_width()
+            # self.side_lobes()
 
             # self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
             self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
