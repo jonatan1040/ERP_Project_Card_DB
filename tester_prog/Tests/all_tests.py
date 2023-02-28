@@ -93,7 +93,6 @@ class all_tests():
             set_has_test_failed(True)
         else:
             self.ecos_check = 'pass'
-
         return jabilecos
         # pdb.set_trace()
 
@@ -221,15 +220,35 @@ class all_tests():
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type)
         self.gpsFixT.activate(self.last_id_in_col)
 
-    def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
-        import Tests.full_link as fL
+    # def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
+    #     import Tests.full_link as fL
+    #     from Tests.commFunctions import turn_search_mode
+    #     turn_search_mode()  # turning search off
+    #
+    #     self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col,
+    #                                  product_type, hw_version)
+    #     # self.fullLink.create_link()
+    #     self.fullLink.activate_full_link()
+
+    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version):
+        import Tests.downlink as dL
         from Tests.commFunctions import turn_search_mode
         turn_search_mode()  # turning search off
 
-        self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col,
+        self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
                                      product_type, hw_version)
-        # self.fullLink.create_link()
-        self.fullLink.activate_full_link()
+        # self.downLink.create_link()
+        self.downLink.activate_down_link()
+
+    def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
+        import Tests.uplink as uL
+        from Tests.commFunctions import turn_search_mode
+        turn_search_mode()  # turning search off
+
+        self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
+                                     product_type, hw_version)
+        # self.upLink.create_link()
+        self.upLink.activate_up_link()
 
     def write_general_data_db(self):
         # print(self.mycol)
@@ -400,7 +419,7 @@ class all_tests():
         TxCal = guiInputs[5]
         EirpRx = guiInputs[6]
         RxGainNF = guiInputs[7]
-        full_link = guiInputs[8]
+        down_link = guiInputs[8]
         gps_fix_test = guiInputs[9]
         testType = guiInputs[10]
         testerName = guiInputs[11]
@@ -419,7 +438,7 @@ class all_tests():
         TxCalStatus = guiInputs[19]
         EirpRxStatus = guiInputs[20]
         RxGainNFStatus = guiInputs[21]
-        full_linkStatus = guiInputs[22]
+        down_linkStatus = guiInputs[22]
         gpsfixStatus = guiInputs[23]
         passFailGen = guiInputs[24]
 
@@ -441,7 +460,7 @@ class all_tests():
         eirpRxLbl = guiInputs[35]
         rxGainNFLbl = guiInputs[36]
         gpsFixLbl = guiInputs[37]
-        fullLinkLbl = guiInputs[38]
+        downLinkLbl = guiInputs[38]
         generalResLbl = guiInputs[39]
         voltageSweepLbl = guiInputs[40]
         voltageSweepStatus = guiInputs[41]
@@ -450,6 +469,9 @@ class all_tests():
         # jabil_eco_status = guiInputs[44]
         isjabil = guiInputs[44]
         # testVoltagecheck = guiInputs[45]
+        up_linkStatus = guiInputs[45]
+        upLinkLbl = guiInputs[46]
+        up_link = guiInputs[47]
 
         try:
             # check if spike is open then close it
@@ -569,10 +591,12 @@ class all_tests():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
             if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
-            if full_link and not get_has_test_failed():
-                self.full_link(full_linkStatus, fullLinkLbl, product_type, hw_version)
+            if down_link and not get_has_test_failed():
+                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
+            if up_link and not get_has_test_failed():
+                self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
-                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not full_link:
+                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not up_link:
                 print("No test was chosen. Choose a test and try again.")
                 im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
         except PicVresionError as err:
@@ -744,15 +768,25 @@ class all_tests():
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mvoltage_swep"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
-        if full_linkStatus.get().lower() == "fail":
-            self.tests_failed.append("full_link")
+        if down_linkStatus.get().lower() == "fail":
+            self.tests_failed.append("down_link")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mfull_link"] = "qF"
+                newvalues["tests_status"]["Mdown_link"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
-        elif full_linkStatus.get().lower() == "pass":
-            self.tests_passed.append("full_link")
+        elif down_linkStatus.get().lower() == "pass":
+            self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mfull_link"] = "qP"
+                newvalues["tests_status"]["Mdown_link"] = "qP"
+                # self.mycol.update_one(myquery, newvalues)
+        if up_linkStatus.get().lower() == "fail":
+            self.tests_failed.append("up_link")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mup_link"] = "qF"
+                # self.mycol.update_one(myquery, newvalues)
+        elif up_linkStatus.get().lower() == "pass":
+            self.tests_passed.append("up_link")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mup_link"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
         # pdb.set_trace()
@@ -780,7 +814,7 @@ class all_tests():
             print(f"self.tests_passed:{self.tests_passed}")
             print(f"len(self.tests_passed):{len(self.tests_passed)}")
             print(
-                f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, full_link, gps_fix_test, voltage_sweep}")
+                f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
             if mac_serial_exist == '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
                 # pdb.set_trace()
                 mac_address = mac_obj.add_mac(get_serial_number())

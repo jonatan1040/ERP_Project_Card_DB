@@ -8,8 +8,8 @@ class GetJabilXML:
         self.SN = serial_number  # 29200100000100
 
     def get_data_from_serial_number(self):
-        # service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
-        service = r'http://itmarm0dev41/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
+        service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
+        # service = r'http://itmarm0dev41/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
         payload = {'SerialNumber': {self.SN}}
         # POST with parameters
         self.r = requests.post(service, data=payload)
