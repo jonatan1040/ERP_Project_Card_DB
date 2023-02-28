@@ -25,24 +25,24 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    from Tests.commFunctions import get_params_file
-    parameters = get_params_file()
-
-    sdm = Send_The_Data()
-    # sdm_hub = Send_The_Data(get_params_file()['ips']['hub_ip'])
-    sm_hub = Send_Data()
-
-    # ---------------------------
-    rcvD = ReceiveData()
-    rcvD.send_receive_order()
-
-    def get_rcvD(self, rcvD=None):
-        return rcvD
-    # ---------------------------
-    rcvDH = ReceiveHubData()
-    rcvDH.send_hub_receive_order()
-    rcvDH.send_receive_order()
-    # ---------------------------
+    # from Tests.commFunctions import get_params_file
+    # parameters = get_params_file()
+    #
+    # sdm = Send_The_Data()
+    # # sdm_hub = Send_The_Data(get_params_file()['ips']['hub_ip'])
+    # sm_hub = Send_Data()
+    #
+    # # ---------------------------
+    # rcvD = ReceiveData()
+    # rcvD.send_receive_order()
+    #
+    # def get_rcvD(self, rcvD=None):
+    #     return rcvD
+    # # ---------------------------
+    # rcvDH = ReceiveHubData()
+    # rcvDH.send_hub_receive_order()
+    # rcvDH.send_receive_order()
+    # # ---------------------------
 
     # Excel
     me = MyExcel()

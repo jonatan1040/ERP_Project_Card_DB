@@ -817,7 +817,7 @@ class full_link(allInitDefinitions):
                     f"self.rcvDH.all_strck.modemParamMsg['modemSync']2:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
                 # self.rcvDH.all_strck.modemParamMsg["modemSnr"]:
                 times = 0
-                # self.start_ebno_avg = True
+                # self.sample_uplink_snr = True
                 # self.uplink_averaged_ebno = self.rcv_the_packets_hub()
                 # print(f'self.uplink_averaged_ebno: {self.uplink_averaged_ebno}')
                 # self.start_ebno_avg = False

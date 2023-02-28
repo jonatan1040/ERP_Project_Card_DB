@@ -1,0 +1,1137 @@
+# -*- coding: utf-8 -*-
+"""
+Created on Wed Apr 13 09:52:52 2022
+author: Maor Bouhadana
+version = 1.1
+"""
+
+import socket
+import time
+import os
+import numpy as np
+import struct
+import logging
+import math
+
+
+# def scan_devices(subnet = "192.168.0" , start  = 0  , stop = 254):
+#     print("start scanning...")
+
+#     for i in range(start , stop+1):
+#         ip = subnet+"."+str(i)
+#         soc = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+#         soc.settimeout(10)
+#         try:
+#             print(ip)
+#             soc.connect((ip, 8889))
+#             soc.send("deadbeef63ff9a".encode())
+#             response = soc.recv(1000)
+#             print(response)
+#             # l =  list(response.hex())
+
+#             # while  not ( l[0] == 'c' and l[1] == '9'):
+#             #     response = str(soc.recv(1000))
+#             #     l =  list(response.hex())
+#             # print(ip)
+#             soc.close()
+#         except:
+#             time.sleep(0.01)
+
+#     print("done..")
+
+def convert_sample2power(buffer, bits, volt, impedance):
+    res = 2 ** bits
+    buffer = np.sqrt(buffer) / res
+    buffer = buffer * volt
+    buffer = buffer
+    buffer = buffer / impedance
+    power_vector = 10 * np.log10(buffer) + 30
+    # power_vector = buffer
+    return power_vector
+
+
+def get_power(power_vector):
+    hist = np.histogram(power_vector, int(len(power_vector) / 5))
+    index = np.argmax(hist[0])
+    return hist[1][index]
+
+
+def toHex(val, nbits):
+    return hex((val + (1 << nbits)) % (1 << nbits))
+
+
+def double_to_hex(f):
+    return hex(struct.unpack('<Q', struct.pack('>d', f))[0])
+
+
+def float_to_hex(f):
+    return hex(struct.unpack('<I', struct.pack('>f', f))[0])
+
+
+def s16(value):
+    return -(value & 0x8000) | (value & 0x7fff)
+
+
+class IcdGUIUda:
+    RX_MSG_MODEM_REG_COMMAND = 0x27
+
+    @staticmethod
+    def basic_header_struct():
+        # uint8_t op_code;
+        return struct.Struct('<' + 'B')
+
+    #
+    #  Reply
+    #
+    @staticmethod
+    def decode_header(data: bytes):
+        if len(data) < 1:
+            logging.error(f"data len too short {data.__len__}")
+            raise Exception('Data too short')
+        header = IcdGUIUda.basic_header_struct()
+        return header.unpack(data)
+
+    @staticmethod
+    def decode_modem_reg_command_message(data: bytes):
+        # hdr;
+        # uint8_t        Command;
+        # uint8_t        Address;
+        # uint32_t        Data;
+        s = struct.Struct('<' + 'B' + 'BBI')
+        return s.unpack(data)
+
+    @staticmethod
+    def decode_modem_ver_reg_command_message(data: bytes):
+        # hdr;
+        # uint8_t        Command;
+        # uint8_t        Address;
+        # uint32_t        Data;
+        s = struct.Struct('<' + 'BBI' + 'BBI')
+        return s.unpack(data)
+
+
+class TerminalDevice:
+
+    def __init__(self, IP="192.168.43.1", PORT=8889):
+        self.__ip = IP
+        self.__port = PORT
+        self.__type = "KU"  # KU/KA
+        self.__subtype = "D"
+        self.__rx_version = 4
+        self.__tx_version = 4
+        self.__description = -1
+        self.__connection = -1
+        self.__frequency = 29e9
+        self.__H_point = 0
+        self.__V_point = 0
+
+    ##########################################################
+    ## basic configuration func, relevant for every terminal##
+    ##########################################################
+
+    def set_ip(self, IP):
+        try:
+            self.__ip = IP
+        except:
+            return -1
+        return 1
+
+    def get_ip(self):
+        try:
+            return self.__ip
+        except:
+            return - 1
+
+    def set_tcp_port(self, PORT):
+        try:
+            self.__port = PORT
+        except:
+            return -1
+
+        return 1
+
+    def get_tcp_port(self):
+        try:
+            return self.__port
+        except:
+            return -1
+
+    def set_type(self, TYPE):
+        try:
+            if TYPE == "KU" or TYPE == "KA":
+                self.__type = TYPE
+                return self.__type
+            else:
+                print("illigal type")
+                return -1
+        except:
+            return -1
+
+    def get_type(self):
+        try:
+            return self.__type
+        except:
+            return -1
+
+    def set_subtype(self, TYPE):
+        try:
+            if TYPE == "D" or TYPE == "S":
+                self.__subtype = TYPE
+                return self.__type
+            else:
+                print("illigal type")
+                return -1
+        except:
+            return -1
+
+    def set_version(self, ver):
+        try:
+            if type(ver) == int:
+                self.__version = ver
+        except:
+            return -1
+
+    def set_description(self, Description):
+        try:
+            self.__description = Description
+        except:
+            return -1
+
+    def get_description(self, Description):
+        try:
+            return self.__description
+        except:
+            return - 1
+
+    #######################################################
+    ## connection functions, releveant for every terminal##
+    #######################################################
+    def connect2device(self):
+
+        try:
+            self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.__connection.settimeout(1)
+            self.__connection.connect((self.__ip, self.__port))
+            print("Connected to " + self.__ip)
+            time.sleep(0.5)
+        except:
+            print(
+                "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+            return -1
+        try:
+            self.get_repport()
+            response = self.__connection.recv(1000)
+            # print(response)
+        except:
+
+            print("The device didnt respond")
+            return -1
+        return 1
+
+    def close_connection(self):
+        try:
+            self.__connection.shutdown(socket.SHUT_RDWR)
+            self.__connection.close()
+        except:
+            return -1
+
+        return 1
+
+    def disconnect(self):
+        try:
+            self.__connection.shutdown(socket.SHUT_RDWR)
+            self.__connection.close()
+        except:
+            return -1
+
+        return 1
+
+    def disable_wifi(self):
+        self.__connection.sendall(bytes.fromhex("deadbeefc5c3c0"))
+        time.sleep(1)
+
+    def get_socket_buffer_size(self):
+        try:
+            bufsize = self.__connection.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
+            print("Buffer size :%d" % bufsize)
+            return bufsize
+        except:
+            print("get_socket_buffer_size failed")
+            return -1
+
+    def set_socket_buffer_size(self, buffer_size):
+        try:
+            self.__connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, buffer_size)
+            self.__connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, buffer_size)
+            return self.get_socket_buffer_size()
+            time.sleep(0.5)
+        except:
+            print("set_socket_buffer_size failed")
+            return -1
+
+    def SendCommand(self, cmd, opcode):
+
+        header = hex(int('deadbeef'.upper(), 16))
+        header = header.replace('0x', '')
+
+        op_code = hex(int(opcode.upper().zfill(2), 16))
+        op_code = op_code.replace('0x', '').zfill(2)
+
+        data_size = len(cmd)
+        data = hex(int(cmd, 16))
+        data = data.replace('0x', '')
+
+        data = data.zfill(len(data) % 2 + len(data)).zfill(data_size)
+
+        clc_checksum = 0
+        message = header + op_code + data
+
+        for ch in range(0, len(message), 2):
+            clc_checksum += int(message[ch:ch + 2], 16)
+
+        checksum = hex(clc_checksum & 0xff)
+        checksum = str(checksum).replace('0x', '').zfill(2)
+        # print(message+checksum)
+        message = bytes.fromhex(message + checksum)
+
+        self.__connection.send(message)
+
+        return 1
+
+    def sendData(self, message):
+        try:
+            self.__connection.send(message)
+            return 1
+        except:
+            return -1
+
+    def SendCommand_anoki(self, cmd, opcode):
+        header = hex(int('deadbeef'.upper(), 16))
+        header = header.replace('0x', '')
+        # print(header)
+        # opcode = "1"+opcode
+        op_code = hex(int(opcode, 16))
+        op_code = op_code.replace('0x', '')
+
+        # print(op_code)
+        # print(cmd)
+        cmd = cmd
+        data = hex(int(cmd, 16))
+        data = data.replace('0x', '')
+        if (len(data) % 2 == 1):
+            data = "0" + data
+        data = data.zfill(76)
+
+        clc_checksum = 0
+        message = header + op_code + data
+        for ch in range(0, len(message), 2):
+            clc_checksum += int(message[ch:ch + 2], 16)
+
+        clc_checksum = clc_checksum
+
+        checksum = hex(clc_checksum & 0xff)
+        checksum = str(checksum).replace('0x', '').zfill(2)
+        # print(checksum)
+        # print(len(header+op_code+data+checksum))
+        message = bytes.fromhex(header + op_code + data + checksum)
+        # print(str(message).replace('\\x' , '').replace(' B' , ''))
+
+        response = self.__connection.send(message)
+
+        return response
+
+    #######################
+    ## General functions ##
+    #######################
+
+    def get_repport(self):
+        try:
+            cmd = 'ff'
+            self.SendCommand(cmd, '63')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def stop_track(self):
+        try:
+            cmd = '1d0100'
+            self.SendCommand(cmd, '8f')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def poly_search_disable(self):
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            time.sleep(0.1)
+        except:
+            return -1
+        return 1
+
+    def reg_write_enb(self):
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def disable_tpc(self):
+
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def hub_set_att(self, att):
+
+        message = float_to_hex(att)
+        message = message.replace('0x', '').zfill(8)
+        if (att % 0.5 == 0):
+            message = message + "01"
+        else:
+            message = message + "02"
+
+        message = "deadbeefe20004" + message
+        clc_checksum = 0
+        for ch in range(0, len(message), 2):
+            clc_checksum += int(message[ch:ch + 2], 16)
+        checksum = hex(clc_checksum & 0xff)
+        checksum = str(checksum).replace('0x', '').zfill(2)
+        message = message + checksum
+        print(message)
+        self.__connection.send(bytes.fromhex(message))
+
+    def get_opCode(self, opcode):
+        try:
+
+            res = self.__connection.recv(1000)
+            l = list(res.hex())
+            # print( opcode[0])
+            # print( opcode[1])
+            while not (l[0] == opcode[0] and l[1] == opcode[1]):
+                res = self.__connection.recv(1000)
+                l = list(res.hex())
+            # print(l)
+            massge = []
+            for i in range(int(len(l) / 2)):
+                massge.append(l[i * 2] + l[i * 2 + 1])
+            return massge
+        except:
+            print("get_opCode failed")
+            return -1
+        return 1
+
+    def get_version(self):
+        try:
+            cmd = '01000000000'
+            self.SendCommand(cmd, '99')
+            res = str(self.__connection.recv(1000).hex())
+            while not (res[0] == '9' and res[1] == '9'):
+                cmd = '01000000000'
+                self.SendCommand(cmd, '99')
+                res = str(self.__connection.recv(1000).hex())
+                l = list(res.hex())
+
+            res = res[7:15]
+            self.__version = res[::-1]
+            return self.__version
+        except:
+            return -1
+
+    def get_opcode(self, opcode):
+        try:
+
+            res = self.__connection.recv(1000).hex()
+            res_str = str(res)
+            counter = 0
+            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                res = self.__connection.recv(1000).hex()
+                counter = counter + 1
+                if counter > 5000:
+                    return -1
+                res_str = str(res)
+
+            return res
+        except:
+            return -1
+
+    def get_ver(self, addr):
+        # addr = '0' swu
+        # addr = '1'  fpga
+        ter.SendCommand(addr, '3d')
+        res = self.__connection.recv(1000)
+        res_str = str(res.hex())
+        counter = 0
+        while not (res_str[0] == '3' and res_str[1] == 'd'):
+            res = self.__connection.recv(1000)
+            res_str = str(res.hex())
+            counter = counter + 1
+        ver = ''.join(c for c in res.decode() if c in '.0123456789')
+        print(ver)
+        return ver
+
+    def get_digital_temp(self):
+        res = self.get_opcode("de")
+        if res == -1:
+            print("no return")
+            return -273
+        else:
+
+            if len(res) == 70:
+                res = res[66:70]
+                res = res[2:4] + res[0:2]
+                print(int(res, 16))
+                return int(res, 16)
+            else:
+                print("return not valid")
+                return -273
+
+    def get_imu(self):
+        res = self.get_opcode("c9")
+        if res == -1:
+            print("no return")
+            return -273
+        else:
+
+            if len(res) == 102:
+                # print(len(res))
+                # print(res)
+                imu_roll = res[2:10]
+                imu_littl = bytearray.fromhex(imu_roll)[::-1].hex()
+                imu_final = struct.unpack('!f', bytes.fromhex(imu_littl))[0]
+                imu_pitch = res[10:18]
+                imu_littl_2 = bytearray.fromhex(imu_pitch)[::-1].hex()
+                imu_final_2 = struct.unpack('!f', bytes.fromhex(imu_littl_2))[0]
+                imu_yaw = res[18:26]
+                imu_littl_3 = bytearray.fromhex(imu_yaw)[::-1].hex()
+                imu_final_3 = struct.unpack('!f', bytes.fromhex(imu_littl_3))[0]
+
+                # print(imu)
+                # print(imu_littl)
+                print('imuRoll = ', imu_final)
+                print('imuPitch = ', imu_final_2)
+                print('imuPitch = ', imu_final_3)
+
+                # res = res[66:70]
+                # res = res[2:4] + res[0:2]
+                # print(int(res, 16))
+                # return int(res, 16)
+            else:
+                print("return not valid")
+                return -273
+
+    def get_gps_173(self):
+        res = self.get_opcode("ad")
+        if res == -1:
+            print("no return")
+            return -273
+        else:
+
+            if len(res) == 26:
+                GpsTypeMsg = res[2:4]
+                GpsTypeMsg_littl = bytearray.fromhex(GpsTypeMsg)[::-1].hex()
+                GpsTypeMsg_f = struct.unpack('!B', bytes.fromhex(GpsTypeMsg_littl))[0]
+
+                totalMsg = res[4:6]
+                totalMsg_littl = bytearray.fromhex(totalMsg)[::-1].hex()
+                totalMsg_f = struct.unpack('!B', bytes.fromhex(totalMsg_littl))[0]
+
+                currentMsg = res[6:8]
+                currentMsg_littl = bytearray.fromhex(currentMsg)[::-1].hex()
+                currentMsg_f = struct.unpack('!B', bytes.fromhex(currentMsg_littl))[0]
+
+                satInView = res[8:10]
+                satInView_littl = bytearray.fromhex(satInView)[::-1].hex()
+                satInView_f = struct.unpack('!B', bytes.fromhex(satInView_littl))[0]
+
+                satPos1 = res[10:18]
+                satPos1_littl = bytearray.fromhex(satPos1)[::-1].hex()
+                satPos1_f = struct.unpack('!BBBB', bytes.fromhex(satPos1_littl))[0]
+
+                satSnr1 = res[18:26]
+                satSnr1_littl = bytearray.fromhex(satSnr1)[::-1].hex()
+                satSnr1_f = struct.unpack('!BBBB', bytes.fromhex(satSnr1_littl))[0]
+
+                print('GpsTypeMsg = ', GpsTypeMsg_f)
+                print('totalMsg = ', totalMsg_f)
+                print('currentMsg = ', currentMsg_f)
+                print('satInView = ', satInView_f)
+                print('satPos1 = ', satPos1_f)
+                print('satSnr1 = ', satSnr1_f)
+
+                # return GpsTypeMsg_f
+            else:
+                print("return not valid")
+                return -273
+
+    ##################
+    ## Rx functions ##
+    ##################
+
+    def RX_on(self):
+        try:
+            cmd = '0001'
+            self.SendCommand(cmd, 'a7')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def RX_off(self):
+        try:
+            cmd = '0000'
+            self.SendCommand(cmd, 'a7')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def request_IQ(self):
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+            time.sleep(0.1)
+
+            # self.__connection.sendall(bytes.fromhex("deadbeefaa0004ff0ff4") )
+            # time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def get_EBNO(self):
+        try:
+            massege = self.get_opCode("26")
+            print(massege)
+            if massege[9] == "01":
+                massege[0] = ""
+                for i in massege[1:5]:
+                    massege[0] = i + massege[0]
+                # print(massege[0])
+                print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
+                return struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16
+            else:
+                print("not sync")
+                print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
+                return -15.9
+            time.sleep(0.1)
+        except:
+            print("get_EBNO failed")
+            return -200
+
+    def set_scale(self, SCALE):
+        try:
+            SCALE = str(hex(SCALE)).replace("0x", "").zfill(2)
+            message = "deadbeef270012" + SCALE + "00000000"
+            clc_checksum = 0
+            for ch in range(0, len(message), 2):
+                clc_checksum += int(message[ch:ch + 2], 16)
+            checksum = hex(clc_checksum & 0xff)
+            checksum = str(checksum).replace('0x', '').zfill(2)
+            # print(message + checksum )
+            self.__connection.sendall(bytes.fromhex(message + checksum))
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def get_scale(self):
+        try:
+            cmd = '01120000000000'
+            self.SendCommand(cmd, '27')
+            res = self.__connection.recv(1000)
+            l = list(res.hex())
+            while not (l[0] == '2' and l[1] == '7'):
+                res = self.__connection.recv(1000)
+                l = list(res.hex())
+            # print(l)
+
+            return int(l[6] + l[7], 16)
+        except:
+            print("get_scale failed")
+            return -1
+        return 1
+
+    def set_IQ_resolution(self, bits):
+        try:
+            scale = 32 - bits
+            # print(scale)
+            self.set_scale(scale)
+        except:
+            print("set_IQ_resolution failed")
+            return -1
+        return 1
+
+    def get_IQ_resolution(self):
+        try:
+            # print(self.get_scale())
+            return 32 - int(self.get_scale())
+        except:
+            print("get_IQ_resolution failed")
+            return -1
+
+    def get_IQ(self):
+        try:
+            # self.request_IQ()
+            self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+            res = self.__connection.recv(1000)
+            l = list(res.hex())
+            while not (l[0] == '2' and l[1] == '7'):
+                self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+                res = self.__connection.recv(1000)
+                l = list(res.hex())
+
+            data = IcdGUIUda.decode_modem_reg_command_message(res)
+            print(data[3])
+
+            return data[3]
+
+        except:
+            return -1
+
+    def get_IQ_buffer(self, number_of_sampels):
+
+        buffer = np.zeros(number_of_sampels)
+        for i in range(number_of_sampels):
+            buffer[i] = self.get_IQ()
+            # print(buffer[i])
+            while (np.isnan(buffer[i]) or buffer[i] == 31):
+                buffer[i] = self.get_IQ()
+                # print(buffer[i])
+        return buffer
+
+    def get_Rx_Pic_Reg(self, reg):
+        try:
+            cmd = '03'
+            cmd = cmd + hex(reg).replace('0x', '').zfill(2) + "0000"
+            self.SendCommand(cmd, "aa")
+            return (self.get_opcode("aa"))
+        except:
+            return -1
+        return 1
+
+    def set_Rx_Pic_Reg(self, reg, data):
+        # try:
+        data = hex(data).replace('0x', '').zfill(4)
+        data = data[2::] + data[0:2]
+        cmd = '02'
+        cmd = cmd + hex(reg).replace('0x', '').zfill(2) + data
+        # print(cmd)
+        self.SendCommand(cmd, "aa")
+        # except:
+        #     return -1
+        return 1
+
+    #################
+    ## Tx functions##
+    #################
+    def TX_on(self):
+        try:
+            cmd = '0402'
+            self.SendCommand(cmd, 'a7')
+            time.sleep(1)
+            cmd = '0402'
+            self.SendCommand(cmd, 'a7')
+        except:
+            return -1
+        return 1
+
+    def TX_off(self):
+        try:
+            cmd = '0400'
+            self.SendCommand(cmd, 'a7')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def tx_lo(self):
+
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeef9f00710000000000000048"))
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def set_modem_power(self, power):
+        try:
+            power = int(power)
+            power = str(hex(power)).replace("0x", "").zfill(4)
+            power = power[2::] + power[0:2]
+            # print(power)
+            if len(power) > 4:
+                return -1
+            else:
+                cmd = '0071000000' + power + '0000'
+                self.SendCommand(cmd, '9f')
+                time.sleep(0.1)
+        except:
+            return -1
+        return 1
+
+    def set_modem_power_dbm(self, power_dBm):
+        try:
+            if power_dBm > 5:
+                return -1
+            if self.__type == "KA" and self.__version == 4:
+                configuration = math.e ** ((power_dBm + 71.867) / 7.435)
+                self.set_modem_power(configuration)
+            else:
+                print("type or version is not avialable ")
+                return -1;
+        except:
+            return -1
+        return 1
+
+    def set_if_gain(self, power):
+        try:
+            power = int(power)
+            power = str(hex(power)).replace("0x", "").zfill(4)
+            power = power[2::] + power[0:2]
+            # print(power)
+            if len(power) > 4:
+                return -1
+            else:
+                cmd = '0004' + power
+                self.SendCommand(cmd, 'aa')
+                time.sleep(0.1)
+        except:
+            return -1
+        return 1
+
+    # Only valid for 117 rev 4
+    def ka_set_admv_gain(self, gain_dB):
+        try:
+            if self.__type == "KA" and self.__subtype == "D" and self.__version == 4:
+                if gain_dB > 21 or gain_dB < -5:
+                    return -1
+                Vctrl = (gain_dB + 25.676) / 31.814
+                self.set_if_gain(Vctrl * 1000)
+        except:
+            return -1
+        return 1
+
+    def Ku_pic_get_adrf_power(self):
+        temp = self.pic_get_temprature()
+        # temp = int(0x30)
+        high_temp = 85
+        higer_temp_slop = 0.026
+        higer_temp_beta = 1.05
+        low_temp = 25
+        lower_temp_slop = 0.024
+        lower_temp_beta = 1
+
+        cmd = '010b0000'
+        self.SendCommand(cmd, 'aa')
+        res = self.get_opcode('aa')
+        while res == -1 or res[5] != 'b':
+            self.SendCommand(cmd, 'aa')
+            res = self.get_opcode('aa')
+            # print(res)
+        res = res[8::] + res[6:8]
+        res = int(res, 16) / 1000
+
+        res_high_temp = (res - higer_temp_beta) / higer_temp_slop
+        res_low_temp = (res - lower_temp_beta) / lower_temp_slop
+        # print(res_high_temp)
+        # print(res_low_temp)
+
+        res = res_low_temp + (res_high_temp - res_low_temp) * (temp - low_temp) / (high_temp - low_temp)
+        # print(res)
+        return res
+
+    def ku_pic_get_PA_power(self):
+
+        # if self.__type == "KU" and self.__subtype == "S":
+        cmd = '010c0000'
+        self.SendCommand(cmd, 'aa')
+        res = self.get_opcode('aa')
+        while res == -1:
+            self.SendCommand(cmd, 'aa')
+            res = self.get_opcode('aa')
+
+        res = res[8::] + res[6:8]
+        res = int(res, 16) / 1000
+        print(res)
+        if res < 0.3:
+            res = 0.3
+        # res = (1/78)*(np.sqrt(1560000*(res) - 443459) + 1787)
+        res = (1 / 70) * (np.sqrt(5) * np.sqrt(280000 * res - 77939) + 1495)
+
+        return res
+        # print("not a static KU terminal")
+        # return -100
+
+    def Ku_eneble_PD(self):
+
+        self.__connection.sendall(bytes.fromhex("deadbeefa30003d701b6"))
+        self.__connection.sendall(bytes.fromhex("deadbeefa300060800e9"))
+
+    def Ku_get_hmc_power(self):
+        if self.__type == "KU" and self.__subtype == "S":
+            cmd = '01070000'
+            self.SendCommand(cmd, 'aa')
+            res = self.get_opcode('aa')
+            while res == -1:
+                self.SendCommand(cmd, 'aa')
+                res = self.get_opcode('aa')
+            res = res[8::] + res[6:8]
+            res = int(res, 16) / 1000
+            res = 0.008 * 10 ** (0.08239 * res)
+            return res
+        print("not a static KU terminal")
+        return -100
+
+    def Ku_get_anoki_power(self):
+        self.SendCommand("040000000000000000000000", 'B8')
+        res = self.get_opcode('b8')
+        # print(len(res))
+        opcode = res[0:2]
+        ant_type = res[2:6]
+        pwr = []
+        for i in range(16):
+            pwr.append(res[6 + (i * 4):6 + (i * 4) + 8])
+            # pwr[i] = int(pwr[i][::-1] , 16)
+
+        avg = res[-8::]
+        # avg = int(avg[::-1] , 16)
+        return str(avg)
+
+    def Ku_get_anoki_temp(self):
+        self.SendCommand("0400000000000000", 'B9')
+        res = self.get_opcode('b9')
+        opcode = res[0:2]
+        opcode = opcode[::-1]
+        ant_type = res[2:10]
+        ant_type = ant_type[::-1]
+
+        temp = res[10::]
+        temp = int(temp[::-1], 16)
+
+        return [opcode, ant_type, temp]
+        return res
+
+    def pic_get_temprature(self):
+        self.__connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
+        res = self.get_opcode('aa')
+        if res == -1:
+            self.__connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
+            res = self.get_opcode('aa')
+        try:
+            res = int(res[6:8], 16)
+        except:
+            return -50
+        res = -(res & 0x80) | (res & 0x7f)
+        return res
+
+    def set_scale(self, SCALE):
+        try:
+            SCALE = str(hex(SCALE)).replace("0x", "").zfill(2)
+            message = "deadbeef270012" + SCALE + "00000000"
+            clc_checksum = 0
+            for ch in range(0, len(message), 2):
+                clc_checksum += int(message[ch:ch + 2], 16)
+            checksum = hex(clc_checksum & 0xff)
+            checksum = str(checksum).replace('0x', '').zfill(2)
+            # print(message + checksum )
+            self.__connection.sendall(bytes.fromhex(message + checksum))
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return 1
+
+    def get_angels(self):
+        self.SendCommand("00008040", "ca")
+        massege = self.get_opCode("ca")
+        result = []
+        for i in range(int((len(massege) - 1) / 4)):
+            result.append("")
+
+        for i in range(int(len(result))):
+            for x in range(4):
+                result[i] = massege[1 + 4 * i + x] + result[i]
+            result[i] = struct.unpack('!f', bytes.fromhex(result[i]))[0]
+
+        V_result = result[0:int(len(result) / 2)]
+        H_result = result[int(len(result) / 2)::]
+
+        # for i in range(int(len(result))):
+        #     result.remove()
+        V_result = list(filter((180.0).__ne__, V_result))
+        H_result = list(filter((180.0).__ne__, H_result))
+
+        return [V_result, H_result]
+
+    def get_points(self):
+        massege = self.get_opCode("ce")
+        H = massege[55] + massege[54] + massege[53] + massege[52]
+        V = massege[59] + massege[58] + massege[57] + massege[56]
+
+        H = struct.unpack('!f', bytes.fromhex(H))[0]
+        V = struct.unpack('!f', bytes.fromhex(V))[0]
+
+        return [V, H]
+
+    def set_dynamic_phase(self, rx_tx, freq, ver, hor, left_right):
+        try:
+
+            card_freq = (double_to_hex(freq).lstrip('0x').rstrip('L')).zfill(16)
+            card_ver = (double_to_hex(ver).lstrip('0x').rstrip('L')).zfill(16)
+
+            card_hor = (double_to_hex(hor).lstrip('0x').rstrip('L')).zfill(16)
+            cmd = rx_tx + card_freq + card_ver + card_hor + left_right
+
+            a = self.SendCommand(cmd, 'a6')
+            time.sleep(0.1)
+
+        except:
+            return -1
+        return a
+
+    def set_tx_freq(self, freq):  # ka = 22000 ku = 12000
+        command = '00'
+        try:
+            card_freq = (double_to_hex(freq).lstrip('0x').rstrip('L')).zfill(16)
+            cmd = command + card_freq
+            print(cmd)
+            self.SendCommand(cmd, 'a0')
+            time.sleep(0.1)
+            return 1
+        except:
+            return -1
+        return 1
+
+    def set_rx_freq(self, freq):  # ka = 22000 ku = 12000
+        command = '00'
+        try:
+            card_freq = (double_to_hex(freq).lstrip('0x').rstrip('L')).zfill(16)
+            card_freq = card_freq + "00200b45"
+            cmd = command + card_freq
+            # print(cmd)
+            self.SendCommand(cmd, '9d')
+            time.sleep(0.2)
+            return 1
+        except:
+            return -1
+        return 1
+
+    def set_modem_param1(self):
+        self.__connection.sendall(bytes.fromhex("deadbeef8a000000000000204210000000320000000066"))
+        self.__connection.sendall(bytes.fromhex("deadbeef77000000000000204210000000320000000053"))
+
+    def set_modem_param2(self):
+        self.__connection.sendall(bytes.fromhex("deadbeef8a000000000000b04120000000320000000005"))
+
+    def set_amplifier_level(self, level):
+        gain_index = [100, 200, 300, 400, 500, 600, 700, 800]
+        try:
+            level = int(level)
+            if level > 7 or level < 0:
+                level = 7
+            level = str(gain_index[level - 1]).lstrip('0x').rstrip('L').zfill(3) + "0"
+            cmd = "0004" + level[::-1]
+            self.SendCommand(cmd, 'aa')
+            time.sleep(0.1)
+            return 1
+        except:
+            return -1
+        return 1
+
+    def get_register_170(self, register):
+        self.SendCommand(f"010{register}0000", 'aa')
+        res = self.get_opcode('aa')
+        res = res[8::] + res[6:8]
+        res = int(res, 16)
+        print(res)
+        return res
+
+    def get_register_162(self):
+        self.SendCommand("010000", 'a2')
+        res = self.get_opcode('a2')
+        res = res[8::] + res[6:8]
+        res = int(res, 16)
+        print(res)
+        return res
+
+    def set_trans_on(self):
+        self.SendCommand("0000", 'e8')
+        time.sleep(1)
+        self.SendCommand('0001', 'e8')
+        time.sleep(1)
+
+        self.SendCommand('0100', 'e8')
+        res = self.get_opcode('e8')
+        print(res)
+        return res
+
+    def disable_calib(self, *args):
+        try:
+            self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            time.sleep(0.1)
+
+            cmd = '1d0100'
+            self.SendCommand(cmd, '8f')
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            time.sleep(0.1)
+            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            time.sleep(0.1)
+
+            self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            time.sleep(0.1)
+        except:
+            return -1
+        return 1
+
+
+if __name__ == '__main__':
+    ter = TerminalDevice("192.168.1.5")
+    ter.connect2device()
+    # ter.disable_calib()
+    # ter.set_tx_freq(22000)
+    # ter.set_rx_freq(22000)
+    # ter.set_modem_power(0x10)
+    # time.sleep(1)
+    # ter.set_modem_power(0x1000)
+    # time.sleep(1)
+    # ter.TX_on()
+    # time.sleep(0.5)
+    # ter.get_EBNO()
+    # ter.get_digital_temp()
+    # ter.connect2device()
+    # ter.get_imu()
+    # ter.get_ver("0")  # sw
+    # ter.get_ver("1")  # fpga
+    # ter.get_IQ()
+    # print(ter.get_EBNO())
+    # ter.get_gps_173()
+    ter.get_register_170("0") # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    # ter.get_register_162()  # answer 128

@@ -779,6 +779,7 @@ def check_ping_exist(host, type='terminal'):
         print(f'len(no_responses):{len(no_responses)}')
         print(f'type:{type}')
         if type == 'terminal':
+            print(f'pinging terminal to check if live')
             print(f'list(check_status())[51]:{list(check_status())[5]}')
             status = int(list(check_status())[5])
             # pdb.set_trace()
@@ -786,6 +787,8 @@ def check_ping_exist(host, type='terminal'):
                 # pdb.set_trace()
                 turn_ps_on()
                 print(f'inside list(check_status())[1]:{list(check_status())[5]}')
+        else:
+            print(f'pinging hub to check if live')
         # Create a MultiPing object to test hosts / addresses
         mp = MultiPing([host])
 

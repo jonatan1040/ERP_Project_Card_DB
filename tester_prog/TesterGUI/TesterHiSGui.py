@@ -466,18 +466,32 @@ class HiSkyTGui():
 
         # ------------Test 9 ---------
         self.prodtabRowI += 1
-        self.Full_link = tk.IntVar()
-        Test9check = tk.Checkbutton(self.testsFrame, text="Full link"
-                                    , variable=self.Full_link)
-        Test9check.deselect()
-        # Test9check.select()
-        Test9check.configure(state='disabled')
-        Test9check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+        self.down_link = tk.IntVar()
+        downcheck = tk.Checkbutton(self.testsFrame, text="down link"
+                                    , variable=self.down_link)
+        downcheck.deselect()
+        # downcheck.select()
+        downcheck.configure(state='disabled')
+        downcheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
-        self.full_linkStatus = tk.StringVar()
-        self.fullLinkLbl = tk.Label(self.testsFrame, textvariable=self.full_linkStatus)
-        self.fullLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
-        self.full_linkStatus.set('N/A')
+        self.down_linkStatus = tk.StringVar()
+        self.downLinkLbl = tk.Label(self.testsFrame, textvariable=self.down_linkStatus)
+        self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.down_linkStatus.set('N/A')
+
+        self.prodtabRowI += 1
+        self.up_link = tk.IntVar()
+        upcheck = tk.Checkbutton(self.testsFrame, text="up link"
+                                    , variable=self.up_link)
+        upcheck.deselect()
+        # upcheck.select()
+        upcheck.configure(state='disabled')
+        upcheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.up_linkStatus = tk.StringVar()
+        self.upLinkLbl = tk.Label(self.testsFrame, textvariable=self.up_linkStatus)
+        self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.up_linkStatus.set('N/A')
 
         # ------------------ result summary -------------------------
         self.prodtabRowI += 1
@@ -562,7 +576,7 @@ class HiSkyTGui():
         real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
-                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'full_link': self.Full_link}
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'down_link': self.down_link,'up_link': self.up_link}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
             print(f'k:{k},v:{v}')
@@ -640,7 +654,8 @@ class HiSkyTGui():
             self.RxGainNF.set(1)
             self.gps_fix.set(1)
             self.voltage_sweep.set(1)
-            self.Full_link.set(1)
+            self.down_link.set(1)
+            self.up_link.set(1)
         else:
             self.firstprep.set(0)
             self.imuGps.set(0)
@@ -652,7 +667,9 @@ class HiSkyTGui():
             self.RxGainNF.set(0)
             self.gps_fix.set(0)
             self.voltage_sweep.set(0)
-            self.Full_link.set(0)
+            self.down_link.set(0)
+            self.up_link.set(0)
+
 
     def activate_buttons(self):
         s = ttk.Style()
@@ -857,16 +874,16 @@ class HiSkyTGui():
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
-                     self.RxGainNF.get(), self.Full_link.get(), self.gps_fix.get(),  # 7-9
+                     self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
                      self.testType.get(), self.testerName.get().lower(), product_type, st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
-                     self.full_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
+                     self.down_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
                      self.testType, self.testerName, self.unitSnumber, product_type,  # 25-28
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
-                     self.fullLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get() # 42-44
+                     self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(),self.up_linkStatus,self.upLinkLbl,self.up_link.get() # 42-46
                      ]
 
         # add test results to general_tester_data
@@ -882,7 +899,7 @@ class HiSkyTGui():
                                                'p1db': self.p1dB.get(), 'tx_calibration': self.TxCal.get(),
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
-                                               'full_link': self.Full_link.get()}}}
+                                               'down_link': self.down_link.get(),'up_link': self.up_link.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
         if len(self.unitSnumber.get()) < 14:
