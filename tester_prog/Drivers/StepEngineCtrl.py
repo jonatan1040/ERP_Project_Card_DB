@@ -1,3 +1,5 @@
+import pdb
+
 import pymongo
 import serial
 import threading
@@ -10,9 +12,9 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_file
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM4', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM4', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
@@ -339,13 +341,47 @@ def main():
     # bb60c.plot(f'first ')
     # bb60c.close_device()
     # eirp_test(my_eng)
-    # my_eng.set_speed("-6")
-    my_eng.rotate_absolute("20")
+    my_eng.set_speed("10")
+    my_eng.rotate_absolute("0")
     # time.sleep(1)
     # from Tests.commFunctions import Engine_GoToHome
     # Engine_GoToHome()
     # my_eng.rotate_absolute("50")
+    my_eng.change_engine_type()
+    my_eng.rotate_absolute("-6")
+    from Tests.terminal_mobile import TerminalDevice
+    rcvD = TerminalDevice()
+    rcvD.connect2device("192.168.1.5", 8889)
+    rcvD.poly_searchmode_calib()
+    imuYaw_list = []
+    imuPitch_list = []
+    imuRoll_list = []
+    for x in range(20):
+        get_terminal_imu_res = rcvD.get_imu()
+        imuYaw_list.append(get_terminal_imu_res[3])
+        imuPitch_list.append(get_terminal_imu_res[2])
+        imuRoll_list.append(get_terminal_imu_res[1])
+    imuYaw_list_min = min(imuYaw_list)
+    imuYaw_list_max = max(imuYaw_list)
+    imuPitch_list_min = min(imuPitch_list)
+    imuPitch_list_max = max(imuPitch_list)
+    imuRoll_list_min = min(imuRoll_list)
+    imuRoll_list_max = max(imuRoll_list)
+    print(f"imuYaw_list:{imuYaw_list}")
+    print(f"imuPitch_list:{imuPitch_list}")
+    print(f"imuRoll_list:{imuRoll_list}")
+    print(f"imuYaw_min:{imuYaw_list_min}")
+    print(f"imuYaw_max:{imuYaw_list_max}")
+    print(f"imuPitch_list_min:{imuPitch_list_min}")
+    print(f"imuPitch_list_max:{imuPitch_list_max}")
+    print(f"imuRoll_list_min:{imuRoll_list_min}")
+    print(f"imuRoll_list_max:{imuRoll_list_max}")
+    pdb.set_trace()
     # my_eng.change_engine_type()
+    # my_eng.rotate_absolute("-90")
+    # pdb.set_trace()
+    # my_eng.rotate_absolute("90")
+
     # for ang in range(-90, 90, 2):
     #     my_eng.rotate_absolute(str(ang))
     #     time.sleep(0.5)

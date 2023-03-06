@@ -101,7 +101,8 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review",'system_parameters','testers_config'  # 31-35
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
+                        'testers_config'  # 31-35
                         ]
     return collection_names
 
@@ -372,7 +373,7 @@ def ipus_all():
     # connectToHubWifi()
     Engine_GoToHome()
     Hub_Gold_Unit_off()
-    turn_search_mode()  # turning search off
+    # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
     reset_hub_card()
 
@@ -381,20 +382,20 @@ def turn_ps_on(onoff=1):
     from Tests.commFunctions import get_product_type, get_static_or_dynamic
     import pdb
     my_ps = PowerSuplyGPD()
-    if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
-        my_ps.send_cmd("TRACK2")
-        my_ps.send_cmd(f"VSET4:0")
-        my_ps.send_cmd(f"VSET3:0")
-        my_ps.send_cmd(f"VSET2:0")
-        my_ps.send_cmd(f"VSET1:15")
-        my_ps.send_cmd(f"OUT{onoff}")
-    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
-        my_ps.send_cmd("TRACK2")
-        my_ps.send_cmd(f"VSET4:0")
-        my_ps.send_cmd(f"VSET3:0")
-        my_ps.send_cmd(f"VSET2:0")
-        my_ps.send_cmd(f"VSET1:25")
-        my_ps.send_cmd(f"OUT{onoff}")
+    # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+    #     my_ps.send_cmd("TRACK2")
+    #     my_ps.send_cmd(f"VSET4:0")
+    #     my_ps.send_cmd(f"VSET3:0")
+    #     my_ps.send_cmd(f"VSET2:0")
+    #     my_ps.send_cmd(f"VSET1:15")
+    #     my_ps.send_cmd(f"OUT{onoff}")
+    # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+    my_ps.send_cmd("TRACK2")
+    my_ps.send_cmd(f"VSET4:0")
+    my_ps.send_cmd(f"VSET3:0")
+    my_ps.send_cmd(f"VSET2:0")
+    my_ps.send_cmd(f"VSET1:25")
+    my_ps.send_cmd(f"OUT{onoff}")
         # pdb.set_trace()
     my_ps.close()
 
@@ -775,18 +776,27 @@ def check_ping_exist(host, type='terminal'):
     # responses = {}
     addr = ''
     rtt = ''
+    count = 0
     while len(no_responses) != 0:
         print(f'len(no_responses):{len(no_responses)}')
+        print(f'list(check_status()):{list(check_status())}')
         print(f'type:{type}')
         if type == 'terminal':
             print(f'pinging terminal to check if live')
             print(f'list(check_status())[51]:{list(check_status())[5]}')
             status = int(list(check_status())[5])
+            # status1 = int(list(check_status())[0])
+            # status2 = int(list(check_status())[1])
             # pdb.set_trace()
-            if status == 0:
+            print(f'status:{status}')
+            # print(f'status1:{status1}')
+            # if count == 0:
+            if status==0:
                 # pdb.set_trace()
                 turn_ps_on()
-                print(f'inside list(check_status())[1]:{list(check_status())[5]}')
+                print(f'inside list(check_status()):{list(check_status())}')
+                # count += 1
+                print(f'count:{count}')
         else:
             print(f'pinging hub to check if live')
         # Create a MultiPing object to test hosts / addresses
@@ -1543,7 +1553,7 @@ if __name__ == '__main__':
     # checkWifi()
     # set_sdm()
     # rcvD = ReceiveData()
-    # poly_and_enable_status(rcvD)
+    # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
     # ctrl_relay(chNum=1, openOclose=2)
     # ctrl_relay(chNum=2, openOclose=2)
@@ -1553,6 +1563,6 @@ if __name__ == '__main__':
     # reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
-    # poly_and_enable_status(self.rcvD)
+    # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
     print('done')

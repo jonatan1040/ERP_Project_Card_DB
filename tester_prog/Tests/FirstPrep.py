@@ -11,7 +11,8 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 class firstPrep(allInitDefinitions):
     def __init__(self, firstprepStatus, product_type, firstPrepLbl):
         # self.master = win
-        self.stop_thread = False
+        # self.stop_thread = False
+        self.digTemp = 0
         self.temp_change = []
         self.firstPrepStatus = firstprepStatus
         self.firstPrepLabl = firstPrepLbl
@@ -23,9 +24,9 @@ class firstPrep(allInitDefinitions):
         self.rx_unitVer_Adr0 = 1
         self.rx_stOdy_Adr1 = 1
         self.sw_version = ''
-        self.get_sw_pic_reg = False
-        self.get_hw_pic_reg = False
-        self.get_sw_version = False
+        # self.get_sw_pic_reg = False
+        # self.get_hw_pic_reg = False
+        # self.get_sw_version = False
         self.get_cpld_version = False
         self.cpld_reg_val = 0
         self.paInVolt_Adr2 = 0
@@ -71,62 +72,62 @@ class firstPrep(allInitDefinitions):
             "cpld_reg": 0
         }
 
-    def rcv_the_packets(self):
-        ctime = time.time()
-        print("thread rcv started...")
-        im.logger.log(logging.INFO, "thread rcv started...")
-        count = 0
-        try:
-            for [data, addr] in self.rcvD.start_receiving():
-                # logging.debug(f"data {data} addr {addr}")
-                # print(f"(data, addr) is {data} , {addr}")
-                self.rcvD.updateFeildsFromInputMsg()
-                if self.get_sw_pic_reg:
-                    if count == 0:
-                        self.rcvD.send_receive_order()
-                        self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                        self.all_strck.PICReadWriteMsg["addr"] = 0
-                        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                        count = count + 1
-                    # time.sleep(time_to_wait)
-                    # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
-                    else:
-                        self.update_sw_pic_reg()
-                elif self.get_hw_pic_reg:
-                    if count == 0:
-                        self.rcvD.send_receive_order()
-                        self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                        self.all_strck.PICReadWriteMsg["addr"] = 1
-                        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-                        count = count + 1
-                    else:
-                        self.update_hw_pic_reg()
-                elif self.get_sw_version:
-                    if count == 0:
-                        self.rcvD.send_receive_order()
-                        self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
-                        print(f"version is: {self.all_strck.get_ver_status['data']}")
-                        count = count + 1
-                    else:
-                        self.update_sw_version()
-                elif self.get_cpld_version:
-                    if count == 0:
-                        self.rcvD.send_receive_order()
-                        self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-                        self.all_strck.MAX2112RegMsg["addr"] = 0
-                        self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
-                        count = count + 1
-                    else:
-                        self.check_cpld_ver()
-                # if time.time() - ctime > 10:
-                #     self.update_batstat_excel()
-                #     ctime = time.time()
-                if self.stop_thread:
-                    break
-        except struct.error:
-            im.logger.log(logging.INFO, f"restarting rcv_the_packets {struct.error}")
-            # tkinter.messagebox.showerror(title="Automation",
-            #                              message="wrong version in SD card ! stop and start again.")
+    # def rcv_the_packets(self):
+    #     ctime = time.time()
+    #     print("thread rcv started...")
+    #     im.logger.log(logging.INFO, "thread rcv started...")
+    #     count = 0
+    #     try:
+    #         for [data, addr] in self.rcvD.start_receiving():
+    #             # logging.debug(f"data {data} addr {addr}")
+    #             # print(f"(data, addr) is {data} , {addr}")
+    #             self.rcvD.updateFeildsFromInputMsg()
+    #             if self.get_sw_pic_reg:
+    #                 if count == 0:
+    #                     self.rcvD.send_receive_order()
+    #                     self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #                     self.all_strck.PICReadWriteMsg["addr"] = 0
+    #                     self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #                     count = count + 1
+    #                 # time.sleep(time_to_wait)
+    #                 # read static / dynamic - 0x0-static, 0x1-dynamic_ka, 0x2-dynamic_ku
+    #                 else:
+    #                     self.update_sw_pic_reg()
+    #             elif self.get_hw_pic_reg:
+    #                 if count == 0:
+    #                     self.rcvD.send_receive_order()
+    #                     self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #                     self.all_strck.PICReadWriteMsg["addr"] = 1
+    #                     self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #                     count = count + 1
+    #                 else:
+    #                     self.update_hw_pic_reg()
+    #             elif self.get_sw_version:
+    #                 if count == 0:
+    #                     self.rcvD.send_receive_order()
+    #                     self.rcvD.send_the_message('get_ver_status', self.all_strck.get_ver_status)
+    #                     print(f"version is: {self.all_strck.get_ver_status['data']}")
+    #                     count = count + 1
+    #                 else:
+    #                     self.update_sw_version()
+    #             elif self.get_cpld_version:
+    #                 if count == 0:
+    #                     self.rcvD.send_receive_order()
+    #                     self.all_strck.MAX2112RegMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #                     self.all_strck.MAX2112RegMsg["addr"] = 0
+    #                     self.rcvD.send_the_message("MAX2112RegMsg", self.all_strck.MAX2112RegMsg)
+    #                     count = count + 1
+    #                 else:
+    #                     self.check_cpld_ver()
+    #             # if time.time() - ctime > 10:
+    #             #     self.update_batstat_excel()
+    #             #     ctime = time.time()
+    #             if self.stop_thread:
+    #                 break
+    #     except struct.error:
+    #         im.logger.log(logging.INFO, f"restarting rcv_the_packets {struct.error}")
+    #         # tkinter.messagebox.showerror(title="Automation",
+    #         #                              message="wrong version in SD card ! stop and start again.")
 
     def update_sw_pic_reg(self):
         if self.tx_unitVer_Adr0 != 1 and self.get_sw_pic_reg:
@@ -544,7 +545,6 @@ class firstPrep(allInitDefinitions):
         self.me.setSerialno(unitSnumber)
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
-        poly_and_enable_status(self.rcvD)
         # get terminal SW version
         # self.stop_thread = False
         # t1 = threading.Thread(target=self.rcvD.rcv_the_packets)
@@ -737,19 +737,38 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(ambient_temp_dict)
 
         # checking NMS sw version from terminal
-        self.rcvD.all_strck.get_ver_status['data'] = 0
-        self.stop_thread = False
-        print("checking SW version")
-        im.logger.log(logging.INFO, "checking SW version")
-        self.get_sw_version = True
+        # print('start_here')
+        # self.rcvD.connect2device()
+        # self.rcvD.disable_calib()
+        # self.rcvD.get_ver(self.rcvD,"0")  # sw
+        # self.rcvD.get_ver(self.rcvD,"1")  # fpga
+        # import pdb
         # pdb.set_trace()
-        t1 = threading.Thread(target=self.rcv_the_packets)
-        t1.start()
-        # t2 = threading.Thread(target=self.send_packets)
-        # t2.start()
-        # time.sleep(10)  # here should wait 1 minutes
-        t1.join()
-        self.get_sw_version = False
+        # turn_ps_on(0)
+        # turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # self.rcvD.disconnect()
+        # self.rcvD.connect2device('192.168.1.5',8889)
+        # self.rcvD.send_receive_order()
+        # self.rcvD.poly_searchmode_calib()
+        self.sw_version = self.rcvD.get_ver("0")  # sw
+        # self.rcvD.get_ver(self.rcvD,"1")  # fpga
+        # pdb.set_trace()
+        # self.rcvD.all_strck.get_ver_status['data'] = 0
+        # self.stop_thread = False
+        # print("checking SW version")
+        # im.logger.log(logging.INFO, "checking SW version")
+        # self.get_sw_version = True
+        # # pdb.set_trace()
+        # t1 = threading.Thread(target=self.rcv_the_packets)
+        # t1.start()
+        # # t2 = threading.Thread(target=self.send_packets)
+        # # t2.start()
+        # # time.sleep(10)  # here should wait 1 minutes
+        # t1.join()
+        # self.get_sw_version = False
         # t2.join()
         # pdb.set_trace()
 
@@ -776,18 +795,19 @@ class firstPrep(allInitDefinitions):
                 print("sw version burnning process failed!")
                 im.logger.log(logging.ERROR, "sw version burnning process failed!")
             # checking NMS sw version from terminal
-            self.stop_thread = False
-            print("checking SW version")
-            im.logger.log(logging.INFO, "checking SW version")
-            self.get_sw_version = True
-            # pdb.set_trace()
-            t3 = threading.Thread(target=self.rcv_the_packets)
-            t3.start()
-            t3.join()
-            # t4 = threading.Thread(target=self.send_packets)
-            # t4.start()
-            # time.sleep(10)  # here should wait 1 minutes
-            self.get_sw_version = False
+            # self.stop_thread = False
+            # print("checking SW version")
+            # im.logger.log(logging.INFO, "checking SW version")
+            # self.get_sw_version = True
+            # # pdb.set_trace()
+            # t3 = threading.Thread(target=self.rcv_the_packets)
+            # t3.start()
+            # t3.join()
+            # # t4 = threading.Thread(target=self.send_packets)
+            # # t4.start()
+            # # time.sleep(10)  # here should wait 1 minutes
+            # self.get_sw_version = False
+            self.sw_version = self.rcvD.get_ver("0")  # sw
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
             # pdb.set_trace()
@@ -817,24 +837,26 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(sw_version_burned_dict)
 
         # getting pic regs 0
-        self.stop_thread = False
-        print("waiting for getting PICreg 0")
-        im.logger.log(logging.INFO, "waiting for getting PICreg 0")
-        self.get_sw_pic_reg = True
-        t1 = threading.Thread(target=self.rcv_the_packets)
-        t1.start()
-        t1.join()
-        self.get_sw_pic_reg = False
+        self.tx_unitVer_Adr0 = self.rcvD.get_register_170("0")[3]
+        # self.stop_thread = False
+        # print("waiting for getting PICreg 0")
+        # im.logger.log(logging.INFO, "waiting for getting PICreg 0")
+        # self.get_sw_pic_reg = True
+        # t1 = threading.Thread(target=self.rcv_the_packets)
+        # t1.start()
+        # t1.join()
+        # self.get_sw_pic_reg = False
 
         # getting pic regs 1
-        self.stop_thread = False
-        print("waiting for getting PICreg 1")
-        im.logger.log(logging.INFO, "waiting for getting PICreg 1")
-        self.get_hw_pic_reg = True
-        t2 = threading.Thread(target=self.rcv_the_packets)
-        t2.start()
-        t2.join()
-        self.get_hw_pic_reg = False
+        self.tx_stOdy_Adr1 = self.rcvD.get_register_170("1")[3]
+        # self.stop_thread = False
+        # print("waiting for getting PICreg 1")
+        # im.logger.log(logging.INFO, "waiting for getting PICreg 1")
+        # self.get_hw_pic_reg = True
+        # t2 = threading.Thread(target=self.rcv_the_packets)
+        # t2.start()
+        # t2.join()
+        # self.get_hw_pic_reg = False
         # pdb.set_trace()
 
         # self.stop_thread = True
@@ -842,17 +864,19 @@ class firstPrep(allInitDefinitions):
 
         # check cpld version
         if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
-            self.stop_thread = False
-            print("waiting for getting cpld version")
-            im.logger.log(logging.INFO, "waiting for getting cpld version")
-            self.get_cpld_version = True
-            t2 = threading.Thread(target=self.rcv_the_packets)
-            t2.start()
-            t2.join()
-            self.get_cpld_version = False
-
+            self.cpld_reg_val = self.rcvD.get_cpld()[3]
+            # self.stop_thread = False
+            # print("waiting for getting cpld version")
+            # im.logger.log(logging.INFO, "waiting for getting cpld version")
+            # self.get_cpld_version = True
+            # t2 = threading.Thread(target=self.rcv_the_packets)
+            # t2.start()
+            # t2.join()
+            # self.get_cpld_version = False
+            # self.digTemp
             # self.check_cpld_ver()
             # checking MAX2112 reg is 80 in hex = 128 in decimal
+            print(f'self.cpld_reg_val:{self.cpld_reg_val}')
             if self.cpld_reg_val != 128:
                 self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
             else:
@@ -862,8 +886,10 @@ class firstPrep(allInitDefinitions):
         else:
             del self.pic_read_dict['cpld_reg']
 
+        self.RfTemp_Adr8 = self.rcvD.get_register_170('8')[3]
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
-        print(f"self.rcvD.all_strck.batParamRep['digTemp']: {self.rcvD.all_strck.batParamRep['digTemp']}")
+        self.digTemp = self.rcvD.get_register_222()[17]
+        print(f"self.digTemp: {self.digTemp}")
         # change params in mtd2 file
         mtd_to_burn = "2"
         extention_type = get_params_file()["paths"]["mtd2_extention"]
@@ -872,7 +898,7 @@ class firstPrep(allInitDefinitions):
         # db3.download_mtd_file_to_mongo()
         kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
                   "RFtemp": self.RfTemp_Adr8,
-                  "digital": self.rcvD.all_strck.batParamRep["digTemp"]}
+                  "digital": self.digTemp}
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal

@@ -12,6 +12,9 @@ import numpy as np
 import struct
 import logging
 import math
+from Tests.commFunctions import check_ping_exist,get_hw_version
+from Drivers.Terminal.terminalStrucks import *
+
 
 
 # def scan_devices(subnet = "192.168.0" , start  = 0  , stop = 254):
@@ -111,19 +114,20 @@ class IcdGUIUda:
 
 
 class TerminalDevice:
-
-    def __init__(self, IP="192.168.43.1", PORT=8889):
-        self.__ip = IP
-        self.__port = PORT
+    def __init__(self):
+        self.all_strcks = icd_strucks()
+        self.__ip = '192.168.1.5'
+        self.__port = 8889
         self.__type = "KU"  # KU/KA
         self.__subtype = "D"
         self.__rx_version = 4
         self.__tx_version = 4
         self.__description = -1
-        self.__connection = -1
+        # self.__connection = -1
         self.__frequency = 29e9
         self.__H_point = 0
         self.__V_point = 0
+
 
     ##########################################################
     ## basic configuration func, relevant for every terminal##
@@ -206,26 +210,58 @@ class TerminalDevice:
     #######################################################
     ## connection functions, releveant for every terminal##
     #######################################################
-    def connect2device(self):
+    # def connect2device(self):
+    #     from Tests.commFunctions import check_ping_exist
+    #     # self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #     # # self.__connection.settimeout(1)
+    #     # self.__connection.connect((self.__ip, self.__port))
+    #     # print("Connected to " + self.__ip)
+    #     # try:
+    #         # attempt to send and receive wave, otherwise reconnect
+    #     # check_ping_exist(self.__ip)
+    #     # import pdb
+    #     # pdb.set_trace()
+    #     self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #     self.__connection.connect((self.__ip, self.__port))
+    #     print("connection_successful")
+    #     # pdb.set_trace()
+    #     # except:
+    #     #     self.connect2device()
+    #
+    # def device_reconnect(self):
+    #     print("device_reconnect")
+    #     from Tests.commFunctions import check_ping_exist
+    #     try:
+    #         check_ping_exist(self.__ip)
+    #         self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #         self.__connection.connect((self.__ip, self.__port))
+    #     except:
+    #         self.device_reconnect()
 
+    def connect2device(self, IP, PORT):
+        self.__ip = IP
+        self.__port = PORT
         try:
+            check_ping_exist(self.__ip)
             self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.__connection.settimeout(1)
             self.__connection.connect((self.__ip, self.__port))
             print("Connected to " + self.__ip)
             time.sleep(0.5)
-        except:
+        except socket.error as error:
+            print(f'error.errno:{error.errno}')
             print(
                 "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+            self.send_receive_order()
             return -1
-        try:
-            self.get_repport()
-            response = self.__connection.recv(1000)
-            # print(response)
-        except:
-
-            print("The device didnt respond")
-            return -1
+        # try:
+        #     self.send_receive_order()
+        #     response = self.__connection.recv(1000)
+        #     # print(response)
+        # except:
+        #
+        #     print("The device didnt respond")
+        #     return -1
         return 1
 
     def close_connection(self):
@@ -241,6 +277,7 @@ class TerminalDevice:
         try:
             self.__connection.shutdown(socket.SHUT_RDWR)
             self.__connection.close()
+            print('connection is off')
         except:
             return -1
 
@@ -293,7 +330,8 @@ class TerminalDevice:
         checksum = str(checksum).replace('0x', '').zfill(2)
         # print(message+checksum)
         message = bytes.fromhex(message + checksum)
-
+        # import pdb
+        # pdb.set_trace()
         self.__connection.send(message)
 
         return 1
@@ -344,7 +382,7 @@ class TerminalDevice:
     ## General functions ##
     #######################
 
-    def get_repport(self):
+    def send_receive_order(self):
         try:
             cmd = 'ff'
             self.SendCommand(cmd, '63')
@@ -354,47 +392,59 @@ class TerminalDevice:
             return -1
         return 1
 
-    def stop_track(self):
+    def turn_search_mode(self, off=1):
+        print(f'enter_turn_search_mode')
         try:
-            cmd = '1d0100'
+            cmd = f'1d0{off}00'
             self.SendCommand(cmd, '8f')
             time.sleep(0.1)
-
         except:
             return -1
+        print(f'exit_turn_search_mode')
         return 1
 
-    def poly_search_disable(self):
+    def poly_and_enable_status(self):
+        print(f'enter_poly_and_enable_status')
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            self.SendCommand('01000000', '37')
+            # self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
             time.sleep(0.1)
         except:
             return -1
+        self.reg_write_enb()
+        print(f'exit_poly_and_enable_status')
         return 1
 
     def reg_write_enb(self):
+        print(f'enter_reg_write_enb')
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            self.SendCommand('00000000', '5b')
+            # self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
             time.sleep(0.1)
-
+            self.disable_tpc()
         except:
             return -1
+        print(f'exit_reg_write_enb')
         return 1
 
     def disable_tpc(self):
-
+        print(f'enter_disable_tpc')
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
-            time.sleep(0.1)
+            self.SendCommand('00000000', 'b2')
+            self.SendCommand('00000000', 'b6')
+            self.SendCommand('00000000', 'b7')
 
-            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
-            time.sleep(0.1)
-
-            self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
-            time.sleep(0.1)
-
+            # self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            # time.sleep(0.1)
+            #
+            # self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            # time.sleep(0.1)
+            #
+            # self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            # time.sleep(0.1)
         except:
             return -1
+        print(f'exit_disable_tpc')
         return 1
 
     def hub_set_att(self, att):
@@ -453,36 +503,63 @@ class TerminalDevice:
         except:
             return -1
 
-    def get_opcode(self, opcode):
+    def get_opcode1(self, opcode, opcode_counter=20):
         try:
-
             res = self.__connection.recv(1000).hex()
             res_str = str(res)
             counter = 0
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
                 res = self.__connection.recv(1000).hex()
                 counter = counter + 1
-                if counter > 5000:
+                if counter > opcode_counter:
                     return -1
-                res_str = str(res)
-
+                # res_str = str(res)
             return res
         except:
+            return -1
+
+    def get_opcode(self, opcode):
+        try:
+            res = self.__connection.recv(1000)
+            res_str = str(res.hex())
+            counter = 0
+            print(f'get_opcode2:{res}')
+            print(f'res_str2:{res_str}')
+            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                res = self.__connection.recv(1000)
+                res_str = str(res.hex())
+                counter = counter + 1
+                print(f'get_opcode3:{res}')
+                print(f'res_str3:{res_str}')
+                # if counter > opcode_counter:
+                #     return -1
+                # res_str = str(res)
+                # print(f'res_str4:{res_str}')
+            print(f'res_str5:{res_str}')
+            print(f'res:{res}')
+            return res
+        except:
+            # print(f'get_opcode5:{res}')
             return -1
 
     def get_ver(self, addr):
         # addr = '0' swu
         # addr = '1'  fpga
-        ter.SendCommand(addr, '3d')
-        res = self.__connection.recv(1000)
-        res_str = str(res.hex())
-        counter = 0
-        while not (res_str[0] == '3' and res_str[1] == 'd'):
-            res = self.__connection.recv(1000)
-            res_str = str(res.hex())
-            counter = counter + 1
+        import pdb
+        self.SendCommand(addr, '3d')
+        res = self.get_opcode('3d')
+        # res = self.__connection.recv(1000)
+        # res_str = str(res.hex())
+        # counter = 0
+        print(f'get_ver:{res}')
+        # pdb.set_trace()
+        # while not (res_str[0] == '3' and res_str[1] == 'd'):
+        #     res = self.__connection.recv(1000)
+        #     res_str = str(res.hex())
+        #     counter = counter + 1
+        #     print(f'get_ver2:{res}')
         ver = ''.join(c for c in res.decode() if c in '.0123456789')
-        print(ver)
+        print(f'get_ver3:{ver}')
         return ver
 
     def get_digital_temp(self):
@@ -503,81 +580,146 @@ class TerminalDevice:
 
     def get_imu(self):
         res = self.get_opcode("c9")
-        if res == -1:
-            print("no return")
-            return -273
-        else:
-
-            if len(res) == 102:
-                # print(len(res))
-                # print(res)
-                imu_roll = res[2:10]
-                imu_littl = bytearray.fromhex(imu_roll)[::-1].hex()
-                imu_final = struct.unpack('!f', bytes.fromhex(imu_littl))[0]
-                imu_pitch = res[10:18]
-                imu_littl_2 = bytearray.fromhex(imu_pitch)[::-1].hex()
-                imu_final_2 = struct.unpack('!f', bytes.fromhex(imu_littl_2))[0]
-                imu_yaw = res[18:26]
-                imu_littl_3 = bytearray.fromhex(imu_yaw)[::-1].hex()
-                imu_final_3 = struct.unpack('!f', bytes.fromhex(imu_littl_3))[0]
-
-                # print(imu)
-                # print(imu_littl)
-                print('imuRoll = ', imu_final)
-                print('imuPitch = ', imu_final_2)
-                print('imuPitch = ', imu_final_3)
-
-                # res = res[66:70]
-                # res = res[2:4] + res[0:2]
-                # print(int(res, 16))
-                # return int(res, 16)
-            else:
-                print("return not valid")
-                return -273
+        res = struct.unpack(self.all_strcks.strFormats['PointAntStruct_mvp'], res)
+        opcode = res[0],
+        imuRoll = res[1],
+        imuPitch = res[2],
+        imuYaw = res[3],
+        Longitude = res[4],
+        Latitude = res[5],
+        Altitude = res[6],
+        gpsStatus = res[7],
+        mta_hor = res[8],
+        mta_ver = res[9],
+        memsCalib = res[10],
+        # heading = res[11],
+        # mag_X = res[12],
+        # mag_Y = res[13],
+        # mag_Z = res[14],
+        # EbNo = (res[15]) / 16,
+        # FreqEst = res[16]
+        res = [
+            opcode[0],
+            imuRoll[0],
+            imuPitch[0],
+            imuYaw[0],
+            Longitude[0],
+            Latitude[0],
+            Altitude[0],
+            gpsStatus[0],
+            mta_hor[0],
+            mta_ver[0],
+            memsCalib[0],
+            # heading = res[11],
+            # mag_X = res[12],
+            # mag_Y = res[13],
+            # mag_Z = res[14],
+            # EbNo = (res[15]) / 16,
+            # FreqEst = res[16]
+        ]
+        # import pdb
+        # pdb.set_trace()
+        print(f'get_imu:{res}')
+        return res
+        # if res == -1:
+        #     print("no return")
+        #     return -273
+        # else:
+        #
+        #     if len(res) == 102:
+        #         # print(len(res))
+        #         # print(res)
+        #         imu_roll = res[2:10]
+        #         imu_littl = bytearray.fromhex(imu_roll)[::-1].hex()
+        #         imu_final = struct.unpack('!f', bytes.fromhex(imu_littl))[0]
+        #         imu_pitch = res[10:18]
+        #         imu_littl_2 = bytearray.fromhex(imu_pitch)[::-1].hex()
+        #         imu_final_2 = struct.unpack('!f', bytes.fromhex(imu_littl_2))[0]
+        #         imu_yaw = res[18:26]
+        #         imu_littl_3 = bytearray.fromhex(imu_yaw)[::-1].hex()
+        #         imu_final_3 = struct.unpack('!f', bytes.fromhex(imu_littl_3))[0]
+        #
+        #         # print(imu)
+        #         # print(imu_littl)
+        #         print('imuRoll = ', imu_final)
+        #         print('imuPitch = ', imu_final_2)
+        #         print('imuPitch = ', imu_final_3)
+        #
+        #         # res = res[66:70]
+        #         # res = res[2:4] + res[0:2]
+        #         # print(int(res, 16))
+        #         # return int(res, 16)
+        #     else:
+        #         print("return not valid")
+        #         return -273
 
     def get_gps_173(self):
+        import pdb
         res = self.get_opcode("ad")
-        if res == -1:
-            print("no return")
-            return -273
-        else:
-
-            if len(res) == 26:
-                GpsTypeMsg = res[2:4]
-                GpsTypeMsg_littl = bytearray.fromhex(GpsTypeMsg)[::-1].hex()
-                GpsTypeMsg_f = struct.unpack('!B', bytes.fromhex(GpsTypeMsg_littl))[0]
-
-                totalMsg = res[4:6]
-                totalMsg_littl = bytearray.fromhex(totalMsg)[::-1].hex()
-                totalMsg_f = struct.unpack('!B', bytes.fromhex(totalMsg_littl))[0]
-
-                currentMsg = res[6:8]
-                currentMsg_littl = bytearray.fromhex(currentMsg)[::-1].hex()
-                currentMsg_f = struct.unpack('!B', bytes.fromhex(currentMsg_littl))[0]
-
-                satInView = res[8:10]
-                satInView_littl = bytearray.fromhex(satInView)[::-1].hex()
-                satInView_f = struct.unpack('!B', bytes.fromhex(satInView_littl))[0]
-
-                satPos1 = res[10:18]
-                satPos1_littl = bytearray.fromhex(satPos1)[::-1].hex()
-                satPos1_f = struct.unpack('!BBBB', bytes.fromhex(satPos1_littl))[0]
-
-                satSnr1 = res[18:26]
-                satSnr1_littl = bytearray.fromhex(satSnr1)[::-1].hex()
-                satSnr1_f = struct.unpack('!BBBB', bytes.fromhex(satSnr1_littl))[0]
-
-                print('GpsTypeMsg = ', GpsTypeMsg_f)
-                print('totalMsg = ', totalMsg_f)
-                print('currentMsg = ', currentMsg_f)
-                print('satInView = ', satInView_f)
-                print('satPos1 = ', satPos1_f)
-                print('satSnr1 = ', satSnr1_f)
-
-                # return GpsTypeMsg_f
-            else:
-                print("return not valid")
-                return -273
+        # pdb.set_trace()
+        res = struct.unpack(self.all_strcks.strFormats['gpsGgaMsg'], res)
+        opcode = res[0],
+        gpsTypeMsg = res[1]
+        status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+        latitude = res[3]
+        nsIndicator = res[4]  # // North/South Indicator.
+        longitude = res[5]
+        ewIndicator = res[6]  # // East/West Indicator.
+        altitude = res[7]
+        res = [
+            opcode[0],
+            gpsTypeMsg,
+            status,
+            latitude,
+            nsIndicator,
+            longitude,
+            ewIndicator,
+            altitude
+        ]
+        print(f'get_gps_173:{res}')
+        # pdb.set_trace()
+        return res
+        # if res == -1:
+        #     print("no return")
+        #     return -273
+        # else:
+        #
+        #     if len(res) == 26:
+        #         GpsTypeMsg = res[2:4]
+        #         GpsTypeMsg_littl = bytearray.fromhex(GpsTypeMsg)[::-1].hex()
+        #         GpsTypeMsg_f = struct.unpack('!B', bytes.fromhex(GpsTypeMsg_littl))[0]
+        #
+        #         totalMsg = res[4:6]
+        #         totalMsg_littl = bytearray.fromhex(totalMsg)[::-1].hex()
+        #         totalMsg_f = struct.unpack('!B', bytes.fromhex(totalMsg_littl))[0]
+        #
+        #         currentMsg = res[6:8]
+        #         currentMsg_littl = bytearray.fromhex(currentMsg)[::-1].hex()
+        #         currentMsg_f = struct.unpack('!B', bytes.fromhex(currentMsg_littl))[0]
+        #
+        #         satInView = res[8:10]
+        #         satInView_littl = bytearray.fromhex(satInView)[::-1].hex()
+        #         satInView_f = struct.unpack('!B', bytes.fromhex(satInView_littl))[0]
+        #
+        #         satPos1 = res[10:18]
+        #         satPos1_littl = bytearray.fromhex(satPos1)[::-1].hex()
+        #         satPos1_f = struct.unpack('!BBBB', bytes.fromhex(satPos1_littl))[0]
+        #
+        #         satSnr1 = res[18:26]
+        #         satSnr1_littl = bytearray.fromhex(satSnr1)[::-1].hex()
+        #         satSnr1_f = struct.unpack('!BBBB', bytes.fromhex(satSnr1_littl))[0]
+        #
+        #         print('GpsTypeMsg = ', GpsTypeMsg_f)
+        #         print('totalMsg = ', totalMsg_f)
+        #         print('currentMsg = ', currentMsg_f)
+        #         print('satInView = ', satInView_f)
+        #         print('satPos1 = ', satPos1_f)
+        #         print('satSnr1 = ', satSnr1_f)
+        #
+        #         # return GpsTypeMsg_f
+        #     else:
+        #         print("return not valid")
+        #         return -273
 
     ##################
     ## Rx functions ##
@@ -616,21 +758,27 @@ class TerminalDevice:
         return 1
 
     def get_EBNO(self):
+        import pdb
         try:
             massege = self.get_opCode("26")
-            print(massege)
+            print(f'massege:{massege}')
+            # pdb.set_trace()
+            massege[9] = "01"
             if massege[9] == "01":
                 massege[0] = ""
                 for i in massege[1:5]:
                     massege[0] = i + massege[0]
-                # print(massege[0])
+                    print(f'i:{i}')
+                print(f'massege1:{massege}')
                 print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
+                pdb.set_trace()
                 return struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16
             else:
                 print("not sync")
                 print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
                 return -15.9
             time.sleep(0.1)
+            pdb.set_trace()
         except:
             print("get_EBNO failed")
             return -200
@@ -1064,17 +1212,89 @@ class TerminalDevice:
     def get_register_170(self, register):
         self.SendCommand(f"010{register}0000", 'aa')
         res = self.get_opcode('aa')
-        res = res[8::] + res[6:8]
-        res = int(res, 16)
-        print(res)
+        print(f'get_register_170:{res}')
+        import pdb
+        # pdb.set_trace()
+        res = struct.unpack(self.all_strcks.strFormats['PICReadWriteMsg'], res)
+        # res = res[8::] + res[6:8]
+        # res = int(res, 16)
+        opcode = res[0],
+        cmd = res[1],
+        addr = res[2],
+        data = res[3]
+        res = [opcode[0], cmd[0], addr[0], data]
+        print(f'get_register_1702:{res}')
         return res
 
-    def get_register_162(self):
+    def get_register_222(self):
+        # self.SendCommand(f"010{register}0000", 'de')
+        res = self.get_opcode('de')
+        print(f'get_register_222:{res}')
+        import pdb
+        # pdb.set_trace()
+        res = struct.unpack(self.all_strcks.strFormats['batParamRep'], res)
+        # res = res[8::] + res[6:8]
+        # res = int(res, 16)
+        print(f'get_register_2222:{res}')
+        opcode = res[0],
+        tempK = res[1],
+        voltage = res[2],
+        current = res[3],
+        avgCurrent = res[4],
+        remainingCapacity = res[5],
+        fullChargeCapacity = res[6],
+        runTimeToEmpty = res[7],
+        avgTimeToEmpty = res[8],
+        avgTimeToFull = res[9],
+        chargingCurrent = res[10],
+        chargingVoltage = res[11],
+        batteryStatus = res[12],
+        designCapacity = res[13],
+        cellVoltage3 = res[14],
+        cellVoltage2 = res[15],
+        cellVoltage1 = res[16],
+        digTemp = res[17]
+        res = [
+            opcode[0],
+            tempK[0],
+            voltage[0],
+            current[0],
+            avgCurrent[0],
+            remainingCapacity[0],
+            fullChargeCapacity[0],
+            runTimeToEmpty[0],
+            avgTimeToEmpty[0],
+            avgTimeToFull[0],
+            chargingCurrent[0],
+            chargingVoltage[0],
+            batteryStatus[0],
+            designCapacity[0],
+            cellVoltage3[0],
+            cellVoltage2[0],
+            cellVoltage1[0],
+            digTemp]
+        print(f'res3:{res}')
+        # pdb.set_trace()
+        return res
+
+    def get_cpld(self):
+        import pdb
         self.SendCommand("010000", 'a2')
         res = self.get_opcode('a2')
-        res = res[8::] + res[6:8]
-        res = int(res, 16)
-        print(res)
+        print(f'get_cpld:{res}')
+        res = struct.unpack(self.all_strcks.strFormats["MAX2112RegMsg"], res)
+        # pdb.set_trace()
+        # res = res[8::] + res[6:8]
+        # res = int(res, 16)
+        opcode = res[0],
+        cmd = res[1],
+        addr = res[2],
+        data = res[3]
+        res = [opcode[0],
+               cmd[0],
+               addr[0],
+               data]
+        print(f'get_cpld1:{res}')
         return res
 
     def set_trans_on(self):
@@ -1088,34 +1308,59 @@ class TerminalDevice:
         print(res)
         return res
 
-    def disable_calib(self, *args):
+    def config_modem_tx(self,hwVersion='V2'):
+        # hwVersion = get_hw_version()
+        if hwVersion == "V2":
+            self.all_strcks.modemConfigMsg_v2["modType"] = self.all_strcks.iCD.MOD_BPSK
+            self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
+            self.all_strcks.modemConfigMsg_v2["symRate"] = 22
+            self.all_strcks.modemConfigMsg_v2["spreadFact"] = 32
+            self.all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
+            # sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
+            pdb.set_trace()
+            self.SendCommand(self.all_strcks.modemConfigMsg_v2, '8a')
+        elif hwVersion == "V1":
+            self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
+            # sdm.send_the_message("modemConfigMsg", self.all_strcks.modemConfigMsg)
+            self.SendCommand(self.all_strcks.modemConfigMsg_v2, '8a')
+
+    def poly_searchmode_calib(self, *args):
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
-            time.sleep(0.1)
-
-            self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
-            time.sleep(0.1)
-
-            cmd = '1d0100'
-            self.SendCommand(cmd, '8f')
-            time.sleep(0.1)
-
-            self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
-            time.sleep(0.1)
-            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
-            time.sleep(0.1)
-
-            self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
-            time.sleep(0.1)
+            print(f'poly_searchmode_calib')
+            self.poly_and_enable_status()
+            self.turn_search_mode()
+            self.disable_tpc()
+            # self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            # time.sleep(0.1)
+            #
+            # self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            # time.sleep(0.1)
+            #
+            # cmd = '1d0100'
+            # self.SendCommand(cmd, '8f')
+            # time.sleep(0.1)
+            #
+            # self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            # time.sleep(0.1)
+            # self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            # time.sleep(0.1)
+            #
+            # self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            # time.sleep(0.1)
         except:
             return -1
         return 1
 
 
 if __name__ == '__main__':
-    ter = TerminalDevice("192.168.1.5")
-    ter.connect2device()
-    # ter.disable_calib()
+    import pdb
+
+    ter = TerminalDevice()
+    ter.connect2device("192.168.1.5", 8889)
+    # ter.poly_and_enable_status()
+    ter.poly_searchmode_calib()
+    ter.config_modem_tx()
+    pdb.set_trace()
     # ter.set_tx_freq(22000)
     # ter.set_rx_freq(22000)
     # ter.set_modem_power(0x10)
@@ -1127,11 +1372,20 @@ if __name__ == '__main__':
     # ter.get_EBNO()
     # ter.get_digital_temp()
     # ter.connect2device()
-    # ter.get_imu()
-    # ter.get_ver("0")  # sw
+    ter.get_imu()
+    ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
-    # print(ter.get_EBNO())
-    # ter.get_gps_173()
-    ter.get_register_170("0") # reg 0 = 2, reg 1 = 0, reg 4, reg 8
-    # ter.get_register_162()  # answer 128
+    # ter.get_EBNO()
+    # pdb.set_trace()
+    # ter.turn_search_mode('0')
+    # pdb.set_trace()
+    ter.get_gps_173()
+    # while True:
+    ter.get_register_170("0")  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    ter.get_register_170("1")  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    ter.get_register_222()
+    import pdb
+
+    # pdb.set_trace()
+    ter.get_cpld()  # answer 128

@@ -66,7 +66,7 @@ class p1db(allInitDefinitions):
         self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
-
+        self.rcvD.turn_search_mode()
         super().__init__()
 
     def rcv_the_packets(self):
@@ -438,12 +438,12 @@ class p1db(allInitDefinitions):
                 # turn on tx
                 self.rcvD.send_receive_order()
                 time.sleep(0.1)
-                poly_and_enable_status(self.rcvD)
+                self.rcvD.poly_and_enable_status()
                 from Drivers.test import CheckSwHwPicRegs
                 CheckSwHwPicRegs = CheckSwHwPicRegs()
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 time.sleep(0.1)
-                turn_search_mode()
+                self.rcvD.turn_search_mode()
                 time.sleep(0.1)
                 config_modem_tx()
                 time.sleep(0.1)

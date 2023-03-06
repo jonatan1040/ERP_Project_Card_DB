@@ -145,7 +145,7 @@ class tcxo_cal(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
-        self.rcvD.send_receive_order()
+        # self.rcvD.send_receive_order()
         # self.rcvD.send_receive_order()
         # time.sleep(0.5)
         # self.rcvDH.send_receive_order()
@@ -160,8 +160,8 @@ class tcxo_cal(allInitDefinitions):
         # time.sleep(2)
         # self.sdm.send_the_message("write_enable_status", self.sdm.all_strck.write_enable_status)
         # print(f"tcxo isdue:{CheckPingAllAngles(self.unitSnum, 3)}")
-        poly_and_enable_status(self.rcvD)
-        turn_search_mode()  # 1Xd1
+        # self.rcvD.poly_and_enable_status()
+        # self.rcvD.turn_search_mode()  # 1Xd1
         # pdb.set_trace()
         config_modem_tx()
 
@@ -251,8 +251,8 @@ class tcxo_cal(allInitDefinitions):
                 # reset_tester_card()
                 # time.sleep(3)
                 # self.rcvD.send_receive_order()
-                # poly_and_enable_status(self.rcvD)
-                # turn_search_mode()  # 1Xd1
+                # self.rcvD.poly_and_enable_status()
+                # self.rcvD.turn_search_mode()  # 1Xd1
                 # # pdb.set_trace()
                 # config_modem_tx()
                 # print(f"smaller then 80")

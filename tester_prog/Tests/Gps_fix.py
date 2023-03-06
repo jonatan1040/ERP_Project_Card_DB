@@ -122,10 +122,12 @@ class gpsfix(allInitDefinitions):
             self.gpsFixLabl.config(bg="gold2")
 
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
-            poly_and_enable_status(self.rcvD)
+            self.rcvD.poly_and_enable_status()
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+            self.rcvD.turn_search_mode('0')
             # print("rebooting unit...")
             # send_reboot()
             # print("wait for unit to wake up...")

@@ -20,6 +20,7 @@ class TxCalib(allInitDefinitions):
         self.prodType = product_type
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
+        self.rcvD.turn_search_mode()
         # if product_type == "Ka":
         #     self.params_file_path = '../TesterGUI/parameters.json'
         # elif product_type == "Ku":
@@ -61,7 +62,7 @@ class TxCalib(allInitDefinitions):
         self.TxCalStatus.set("Execution")
         self.txCalibLbl.config(bg="gold2")
 
-        poly_and_enable_status(self.rcvD)
+        self.rcvD.poly_and_enable_status()
         dt = datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
@@ -83,7 +84,7 @@ class TxCalib(allInitDefinitions):
         logging.info("turning Tx on...")
         change_tx_state(2)
         open_Tx_pic() # only for static uut
-        turn_search_mode()  # 1d - 1
+        self.rcvD.turn_search_mode()  # 1d - 1
 
         gap_between_tx_cal()
         # calib to default -> off
