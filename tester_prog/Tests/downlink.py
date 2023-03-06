@@ -94,6 +94,7 @@ class down_link(allInitDefinitions):
         self.hub_tx = 1370
         self.hub_rx = get_params_file()["tests"][8]["down_link"]["hub_rx"]
         # self.hub_rx_ku_downconverter = get_params_file()["tests"][8]["down_link"]["hub_rx_ku_downconverter"]
+        self.rcvD.turn_search_mode()
 
         # -------------------------db dictionaries-------------------------------------
         # self.full_link_DL_toTerminal_static = {
@@ -1676,7 +1677,7 @@ class down_link(allInitDefinitions):
     #         # connectToHubWifi()
     #         self.rcvD.send_receive_order()
     #         time.sleep(15)
-    #         turn_search_mode()  # 1d - 1
+    #         self.rcvD.turn_search_mode()  # 1d - 1
     #
     #     def tolerance_limits(self):
     #         print(f"tolerance_limits")
@@ -1769,7 +1770,7 @@ class down_link(allInitDefinitions):
         #
 
         print(f"activate_full_link")
-        poly_and_enable_status(self.rcvD)
+        self.rcvD.poly_and_enable_status()
 
         # from Tests.commFunctions import create_check_sw_hw_pic_regs_class
         # try:
@@ -1780,7 +1781,7 @@ class down_link(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-        # turn_search_mode()
+        # self.rcvD.turn_search_mode()
         # config_modem_tx()
         # print(f"stOrDy is {self.stOrDy}")
         self.dlindx = 0
@@ -1809,7 +1810,7 @@ class down_link(allInitDefinitions):
                  "HW att - Terminal Rx/ HUB Tx", "dig Att - Terminal Tx/ HUB Rx", "dig Temp", "Rf Temp",
                  "Rf anoki tx", "Rf anoki rx"])
 
-        turn_search_mode()  # 1d - 1 #turn search mode off  - 1d1
+        self.rcvD.turn_search_mode()  # 1d - 1 #turn search mode off  - 1d1
         # reset_freq_offset()
 
         # print(f"self.prodType:{self.prodType}")
@@ -1943,8 +1944,8 @@ class down_link(allInitDefinitions):
             # self.rcvDH.send_hub_receive_order()
             # time.sleep(0.5)
             #
-            # poly_and_enable_status(self.rcvD)
-            # turn_search_mode()
+            # self.rcvD.poly_and_enable_status()
+            # self.rcvD.turn_search_mode()
             # # self.create_uplink_ku()
             #
             # # for x in range(3):

@@ -59,6 +59,7 @@ class eirp_tx(allInitDefinitions):
         self.status = []
         self.eirp_dict_dynamic_without_shift = {}
         self.hw_version = hwVer  # "V1" or "V2"
+        self.rcvD.turn_search_mode()
         # db
         self.eirp_dict_dynamic_shift = {
             "_id": self.id_general,
@@ -727,14 +728,14 @@ class eirp_tx(allInitDefinitions):
         # turn_ps_on()
         # time.sleep(25)
         self.rcvD.send_receive_order()
-        poly_and_enable_status(self.rcvD)
+        self.rcvD.poly_and_enable_status()
         # pdb.set_trace()
-        # turn_search_mode()
+        # self.rcvD.turn_search_mode()
         # pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        turn_search_mode()
+        self.rcvD.turn_search_mode()
         # pdb.set_trace()
         config_modem_tx()
         config_modem_rx()

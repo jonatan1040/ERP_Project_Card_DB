@@ -35,7 +35,6 @@ class all_tests():
         # pdb.set_trace()
         self.jabil_folder_path = get_params_file()['paths']['jabil_folder']
         self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
-
         # MONGO_DB_PASSWORD = "MG841752!"
 
         # con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
@@ -151,8 +150,8 @@ class all_tests():
         self.p1.activate(self.last_id_in_col)
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
-        from Tests.commFunctions import turn_search_mode
-        turn_search_mode()  # turning search off
+        # from Tests.commFunctions import turn_search_mode
+        # self.rcvD.turn_search_mode()  # turning search off
         import Tests.TxCal_LO_CWgap as txc
         self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type)
         self.tcv.activate(self.last_id_in_col)
@@ -160,7 +159,7 @@ class all_tests():
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
         from Tests.commFunctions import turn_search_mode, get_has_test_failed
-        turn_search_mode()  # turning search off
+        # turn_search_mode()  # turning search off
         if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
         if p1dB and not get_has_test_failed():
@@ -223,7 +222,7 @@ class all_tests():
     # def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
     #     import Tests.full_link as fL
     #     from Tests.commFunctions import turn_search_mode
-    #     turn_search_mode()  # turning search off
+    #     self.rcvD.turn_search_mode()  # turning search off
     #
     #     self.fullLink = fL.full_link(self.stOrDy, full_linkStatus, fullLinkLbl, self.last_id_in_col,
     #                                  product_type, hw_version)
@@ -232,8 +231,8 @@ class all_tests():
 
     def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version):
         import Tests.downlink as dL
-        from Tests.commFunctions import turn_search_mode
-        turn_search_mode()  # turning search off
+        # from Tests.commFunctions import turn_search_mode
+        # self.rcvD.turn_search_mode()  # turning search off
 
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
                                      product_type, hw_version)
@@ -242,8 +241,8 @@ class all_tests():
 
     def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
         import Tests.uplink as uL
-        from Tests.commFunctions import turn_search_mode
-        turn_search_mode()  # turning search off
+        # from Tests.commFunctions import turn_search_mode
+        # self.rcvD.turn_search_mode()  # turning search off
 
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
                                      product_type, hw_version)
@@ -404,10 +403,10 @@ class all_tests():
         turn_ps_on(0)
         time.sleep(1)
         turn_ps_on()
-        time.sleep(18)
-        # from Drivers.test import CheckSwHwPicRegs
-        # CheckSwHwPicRegs = CheckSwHwPicRegs()
-        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # time.sleep(18)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
     def activateAll(self, *guiInputs):
         # what test was chosen:
@@ -924,7 +923,10 @@ class all_tests():
         turn_ps_on(0)
         time.sleep(1)
         turn_ps_on()
-        time.sleep(18)
+        # time.sleep(18)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # GOLDEN UNIT CHECK
         golden_unit_comaper_result = []

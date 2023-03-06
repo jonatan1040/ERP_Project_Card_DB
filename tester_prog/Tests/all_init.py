@@ -6,7 +6,6 @@ from Drivers.Terminal.SendMsg import *
 from Drivers.Terminal.ReadEthData import *
 from Drivers.Terminal.ReadEth import *
 # from Drivers.Spectrum_bb60c import *
-from bb_series.examples.python.bbdevice.bb_api import *
 from Drivers.plotAchart import *
 import pymongo      # must do in cmd win --- pip install pymongo[srv]
 from pymongo.errors import ConnectionFailure
@@ -25,6 +24,10 @@ class allInitDefinitions():
     all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
+    from Tests.terminal_mobile import TerminalDevice
+    rcvD = TerminalDevice()
+    rcvD.connect2device('192.168.1.5',8889)
+
     # from Tests.commFunctions import get_params_file
     # parameters = get_params_file()
     #
@@ -35,14 +38,14 @@ class allInitDefinitions():
     # # ---------------------------
     # rcvD = ReceiveData()
     # rcvD.send_receive_order()
-    #
+
     # def get_rcvD(self, rcvD=None):
     #     return rcvD
-    # # ---------------------------
-    # rcvDH = ReceiveHubData()
-    # rcvDH.send_hub_receive_order()
-    # rcvDH.send_receive_order()
-    # # ---------------------------
+    # ---------------------------
+    rcvDH = ReceiveHubData()
+    rcvDH.send_hub_receive_order()
+    rcvDH.send_receive_order()
+    # ---------------------------
 
     # Excel
     me = MyExcel()
