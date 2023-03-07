@@ -14,11 +14,13 @@ import pathlib
 # from Drivers.mac_add_assign import mac_management
 
 
-class all_tests():
+class all_tests:
     def __init__(self, gui):
+        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc
+        from Tests.terminal_mobile import TerminalDevice
+        from Drivers.Terminal.terminalStrucks import icd_strucks
         self.terminal_vs_tester_parmas_check = 'fail'
         self.ecos_check = 'fail'
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -28,6 +30,9 @@ class all_tests():
         # self.last_id_in_col = tk.IntVar()
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
+        self.all_strck = icd_strucks()
+        self.rcvD = TerminalDevice(self.all_strck)
+        self.rcvD.connect2device('192.168.1.5', 8889)
         # print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()
@@ -136,8 +141,10 @@ class all_tests():
 
     def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
         import Tests.TCXO_Cal as tcc
-        self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version)
+        self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version,self.all_strck,self.rcvD)
         self.tc.activate(self.last_id_in_col)
+        print(f'self.all_strck:{self.all_strck}')
+        print(f'self.tc.all_strck:{self.tc.all_strck}')
 
     def eirp_tx(self, EirpTxtatus, eirpTxLbl, product_type, hw_version):
         import Tests.EIRP_Tx as eit
@@ -409,6 +416,7 @@ class all_tests():
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
     def activateAll(self, *guiInputs):
+        from Drivers.Terminal.terminalStrucks import icd_strucks
         # what test was chosen:
         firstprep = guiInputs[0]
         imuGps = guiInputs[1]

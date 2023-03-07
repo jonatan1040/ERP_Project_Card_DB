@@ -21,12 +21,12 @@ class allInitDefinitions():
     log = logging.getLogger('start_receiving')
 
     # Terminal
-    all_strck = icd_strucks()
+    # all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    from Tests.terminal_mobile import TerminalDevice
-    rcvD = TerminalDevice()
-    rcvD.connect2device('192.168.1.5',8889)
+    # from Tests.terminal_mobile import TerminalDevice
+    # rcvD = TerminalDevice()
+    # rcvD.connect2device('192.168.1.5',8889)
 
     # from Tests.commFunctions import get_params_file
     # parameters = get_params_file()

@@ -12,6 +12,52 @@ class icd_strucks:
             "setLmxTxFreqMsg": '=BBd',
             "getReportMsg": '=BB',
             "modemConfigMsg": '=Bifii',
+            "modemConfigMsg_v2": '=ifii',
+            "Admv4420FreqMsg": '=BBdf',
+            "ADMV4420RegMsg": '=BBHB',
+            "MAX2112RegMsg": '=BBBB',
+            "antPwrCtrlMsg": '=BB',
+            "clkDacMsg": '=BH',
+            "Lmx2592FreqMsg": '=Bd',
+            "regReadWriteMsg": '=BBBI',
+            "ADMV1013RegMsg": '=BBBH',
+            "phaseSetDynamicMsg": '=BdddB',
+            "PICReadWriteMsg": '=BBH',
+            "MxFEAxiRegMsg": '=BII',
+            "modemRegCommandMsg": '=BBBI',
+            "modemParamMsg": '=BffBf',
+            "dataStatusRepMsg": '=BIIIIIBHI',
+            "batParamRep": '=BHHhhHHHHHHHHHHHHH',
+            "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
+            "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
+            "gpsGgaMsg": '=BBBdcdcd',
+            "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
+            "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
+            "PointAntStruct": '=BffffffbffBfiiiff',
+            "PointAntStruct_mvp": '=BffffffbffBfiii',
+            "ad9364OpRepMsg": '=cBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBffffffffffffiiBBBdddBBBBBBBBBBBBBBBBBBBBBffdddBBBBBBBBBBfffIBB',
+            "setTpcCalibStat": '=i',
+            "setLoCalibStat": '=i',
+            "setFnPllCalib": '=Bi',
+            "sendReboot": '=B',
+            "dynamicAnokiPwr": '=Biiiiiiiiiiiiiiiiii',  # enum in c is 32 bit (4 byte like int)
+            "dynamicAnokiTemp": '=Bii',
+            "CTRLDynamic_t": '=BBI',
+            "tpcToMB": '=Biiiiiiiiiiiiiiiiiiiiiffffffffff',
+            "dynSoftRegMsg": "=BBH",
+            "set_tpc_point": "=BBB",
+            "get_ver_status": "=B",
+            "polygon_update_search": '=Bi',
+            "write_enable_status": '=Bi'
+        }
+
+        self.strFormats_for_read = {
+            "setTxFreqMsg": '=BQQ',
+            "setRxFreqMsg": '=BQQQ',
+            "setTxGainMsg": '=Bf',
+            "setLmxTxFreqMsg": '=BBd',
+            "getReportMsg": '=BB',
+            "modemConfigMsg": '=Bifii',
             "modemConfigMsg_v2": '=BifiiB',
             "Admv4420FreqMsg": '=BBdf',
             "ADMV4420RegMsg": '=BBHB',
@@ -46,7 +92,7 @@ class icd_strucks:
             "tpcToMB": '=Biiiiiiiiiiiiiiiiiiiiiffffffffff',
             "dynSoftRegMsg": "=BBH",
             "set_tpc_point": "=BBB",
-            "get_ver_status": "=BB",
+            "get_ver_status": "=BBBBBBBBBBBBB",
             "polygon_update_search": '=Bi',
             "write_enable_status": '=Bi'
         }
@@ -571,7 +617,7 @@ class icd_strucks:
 
         ##--------------------TX STATIC----------------
         ###---------------------LMX2592----------------
-        self.   Lmx2592FreqMsg = {
+        self.Lmx2592FreqMsg = {
             "opcode": self.iCD.LMX2592_FREQ_SET,
             "cmnd": self.iCD.TX_SPI_WRITE,
             "val": 29098

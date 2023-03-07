@@ -17,7 +17,9 @@ import pdb
 
 
 class tcxo_cal(allInitDefinitions):
-    def __init__(self, TcxoCalStatus, tcxoCalLbl, unitSnum, product_type, hw_version):
+    def __init__(self, TcxoCalStatus, tcxoCalLbl, unitSnum, product_type, hw_version,all_strck,rcvD):
+        self.all_strck=all_strck
+        self.rcvD=rcvD
         self.stop_thread = False
         self.unitSnum = unitSnum
         self.Signal_freq = 26.0
@@ -47,90 +49,99 @@ class tcxo_cal(allInitDefinitions):
         # self.bb60c = bb60c_scpi2()
         super().__init__()
 
-    def rcv_the_packets(self):
-        for [data, addr] in self.rcvD.start_receiving():
-            self.rcvD.updateFeildsFromInputMsg()
-            self.update_temp()
-            if self.stop_thread:
-                break
-
-    def update_temp(self):
-        RfTemp = 0
-        if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
-            RfTemp = self.rcvD.all_strck.PICReadWriteMsg["data"]
-        self.temp = [self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15,
-                     self.rcvD.all_strck.batParamRep["digTemp"], RfTemp]
-
-    def send_packets(self):
-        time_to_wait = 0.5
-        while True:
-            self.rcvD.send_receive_order()
-            # read rf temp
-            self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
-            self.all_strck.PICReadWriteMsg["addr"] = 8
-            self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-            time.sleep(time_to_wait)
-            if self.stop_thread:
-                break
+    # def rcv_the_packets(self):
+    #     for [data, addr] in self.rcvD.start_receiving():
+    #         self.rcvD.updateFeildsFromInputMsg()
+    #         self.update_temp()
+    #         if self.stop_thread:
+    #             break
+    #
+    # def update_temp(self):
+    #     RfTemp = 0
+    #     if self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
+    #         RfTemp = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #     self.temp = [self.rcvD.all_strck.batParamRep["tempK"] / 10 - 273.15,
+    #                  self.rcvD.all_strck.batParamRep["digTemp"], RfTemp]
+    #
+    # def send_packets(self):
+    #     time_to_wait = 0.5
+    #     while True:
+    #         self.rcvD.send_receive_order()
+    #         # read rf temp
+    #         self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
+    #         self.all_strck.PICReadWriteMsg["addr"] = 8
+    #         self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+    #         time.sleep(time_to_wait)
+    #         if self.stop_thread:
+    #             break
 
     def config_uut(self):
         # calib to default -> off
         print('enter config uut')
-        turn_tpc_calib(0)
-        turn_lo_calib(0)
+        self.rcvD.disconnect()
+        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.send_receive_order()
+        # self.rcvD.poly_searchmode_calib()
+        self.rcvD.turn_tpc_calib(0)
+        self.rcvD.turn_lo_calib(0)
         from Tests.commFunctions import set_TPC
-        set_TPC(3,'tcxo')
+        self.rcvD.set_TPC(3,'tcxo')
 
         # open_Tx_pic()
-        # change_tx_state(2)
+        # self.rcvD.change_tx_state(2)
         # if self.prodType == "Ku":
         #     self.unit_Freq = 14000
         # pdb.set_trace()
-        dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
+
+        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
         # pdb.set_trace()
 
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
-        self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
-        time.sleep(1)
+        pdb.set_trace()
+        self.rcvD.send_lmx2592()
+        # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
+        time.sleep(0.1)
         # transmit LO (MB register)
-        print("turn LO on...")
-        im.logger.log(logging.INFO, "turn LO on")
-        self.all_strck.MxFEAxiRegMsg["addr"] = 0x71
-        self.all_strck.MxFEAxiRegMsg["data"] = 0x0
-        self.rcvD.send_the_message("MxFEAxiRegMsg", self.all_strck.MxFEAxiRegMsg)
-        time.sleep(1)
-        # turn off modem (PIC register)
-        print("turn off modem...")
-        im.logger.log(logging.INFO, "turn off modem")
-        self.all_strck.PICReadWriteMsg["opcode"] = self.iCD.PIC_REG_SET_GET
-        self.all_strck.PICReadWriteMsg["addr"] = 4
-        self.all_strck.PICReadWriteMsg["data"] = 0x708
-        self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
-        time.sleep(1)
-        change_tx_state(2)
+        # print("turn LO on...")
+        # im.logger.log(logging.INFO, "turn LO on")
+        # self.all_strck.MxFEAxiRegMsg["addr"] = 0x71
+        # self.all_strck.MxFEAxiRegMsg["data"] = 0x0
+        # # self.rcvD.send_the_message("MxFEAxiRegMsg", self.all_strck.MxFEAxiRegMsg)
+        # self.rcvD.send_MxFEAxiRegMsg()
+        # time.sleep(0.1)
+        # # turn off modem (PIC register)
+        # print("turn off modem...")
+        # im.logger.log(logging.INFO, "turn off modem")
+        # self.all_strck.PICReadWriteMsg["opcode"] = self.iCD.PIC_REG_SET_GET
+        # self.all_strck.PICReadWriteMsg["addr"] = 4
+        # self.all_strck.PICReadWriteMsg["data"] = 0x708
+        # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
+        # self.rcvD.get_PICReadWriteMsg()
+        time.sleep(0.1)
+        self.rcvD.change_tx_state(2)
 
-    def get_sa_result(self):
-        try:
-            result = self.mybb60csa.peak_search()
-            while result == None:
-                time.sleep(5)
-                result = self.get_result_from_sa()
-                time.sleep(5)
-            while result[1] == 0 or result[0] == 0:
-                time.sleep(5)
-                result = self.get_result_from_sa()
-                time.sleep(5)
-            return result
-        except TypeError:
-            print("caught TypeError")
-            time.sleep(8)
-            self.mybb60csa.recover()
-            self.get_sa_result()
-        except:
-            print("caught Exception")
-            time.sleep(8)
-            self.mybb60csa.recover()
-            self.get_sa_result()
+    # def get_sa_result(self):
+    #     try:
+    #         result = self.mybb60csa.peak_search()
+    #         while result == None:
+    #             time.sleep(5)
+    #             result = self.get_result_from_sa()
+    #             time.sleep(5)
+    #         while result[1] == 0 or result[0] == 0:
+    #             time.sleep(5)
+    #             result = self.get_result_from_sa()
+    #             time.sleep(5)
+    #         return result
+    #     except TypeError:
+    #         print("caught TypeError")
+    #         time.sleep(8)
+    #         self.mybb60csa.recover()
+    #         self.get_sa_result()
+    #     except:
+    #         print("caught Exception")
+    #         time.sleep(8)
+    #         self.mybb60csa.recover()
+    #         self.get_sa_result()
 
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
@@ -163,7 +174,7 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.poly_and_enable_status()
         # self.rcvD.turn_search_mode()  # 1Xd1
         # pdb.set_trace()
-        config_modem_tx()
+        self.rcvD.config_modem_tx()
 
         # pdb.set_trace()
         val2Dac = 0
@@ -235,7 +246,7 @@ class tcxo_cal(allInitDefinitions):
             print(f'tcxo sa_results:{sa_results}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
             self.bb60c.close_device()
-            # pdb.set_trace()
+            pdb.set_trace()
 
             print('stop here')
             # pdb.set_trace()
@@ -273,8 +284,8 @@ class tcxo_cal(allInitDefinitions):
             print(f"self.center: {self.center}")
             tcxo_res = sa_results[0] - self.center
             print(f"tcxo_res: {tcxo_res}")
-            default_tx = 14137.757e6
-            default_rx = 11086.273e6
+            # default_tx = 14137.757e6
+            # default_rx = 11086.273e6
             # crystal_freq = 40e6
             # pdb.set_trace()
             rx_freq_offset = round(float(self.center-(sa_results[0])),2)
@@ -288,10 +299,10 @@ class tcxo_cal(allInitDefinitions):
             # pdb.set_trace()
 
         finally:
-            self.stop_thread = True
+            # self.stop_thread = True
             # t1.join()
             # t2.join()
-            change_tx_state(1)
+            self.rcvD.change_tx_state(1)
             # pdb.set_trace()
 
             # change params in mtd2 file
@@ -328,12 +339,12 @@ class tcxo_cal(allInitDefinitions):
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
-            self.rcvD.send_receive_order()
-            time.sleep(0.5)
-            self.rcvDH.send_receive_order()
-            time.sleep(0.5)
-            self.rcvDH.send_hub_receive_order()
-            time.sleep(0.5)
+            # self.rcvD.send_receive_order()
+            # time.sleep(0.5)
+            # self.rcvDH.send_receive_order()
+            # time.sleep(0.5)
+            # self.rcvDH.send_hub_receive_order()
+            # time.sleep(0.5)
             # pdb.set_trace()
 
             print(datetime.now())

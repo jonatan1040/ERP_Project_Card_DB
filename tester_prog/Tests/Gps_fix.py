@@ -32,87 +32,87 @@ class gpsfix(allInitDefinitions):
         super().__init__()
 
     # read imu - roll, pitch, yaw
-    def rcv_the_packets(self):
-        FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
-        logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
-        self.fixedTime = datetime.now()
-        ctime = time.time()
-        try:
-            for [data, addr] in self.rcvD.start_receiving():
-                self.rcvD.updateFeildsFromInputMsg()
-                if time.time() - ctime > 0.1:
-                    self.update_gpsstat()
-                    ctime = time.time()
-                if self.stop_thread:
-                    break
-        except socket.timeout:
-            print(f"timed out, trying again ...")
-            # checkWifi()
-            time.sleep(0.1)
-            self.rcv_the_packets()
-        except ValueError:
-            print("trying to connect to uut again...", ValueError)
-            im.logger.log(logging.WARNING, "trying to connect to uut again...", ValueError)
-            # checkWifi()
-            time.sleep(0.1)
-            self.rcv_the_packets()
-        except:
-            im.logger.log(logging.WARNING, "trying to connect to uut again2...")
-            # checkWifi()
-            time.sleep(0.1)
-            self.rcv_the_packets()
-
-    def update_gpsstat(self):
-        # if self.ang_x is None or self.ang_y is None:
-        #     print(f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
-        #     # im.logger.log(logging.WARNING, f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
-        #     print(f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
-        #     # im.logger.log(logging.WARNING, f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
-        # elif self.rcvD.all_strck.PointAntStruct["imuRoll"] != 0:
-        #
-        #     # print(f"imuRoll is {self.rcvD.all_strck.PointAntStruct['imuRoll']}")
-        #     if self.rcvD.all_strck.gpsGgaMsg["status"] != 0 and not self.isGpsFixed:
-        #         self.isGpsFixed = True
-        #         self.fixedTime = datetime.now()
-        #
-        #     if self.gpsTest:
-        #         # print(f"gps status is: {self.rcvD.all_strck.gpsGgaMsg['status']}")
-        #         if self.rcvD.all_strck.gpsGgaMsg["status"] == 0:
-        #             print(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
-        #             self.status.append(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
-        #             self.gpsTest = False
-        #
-        #     # print("saving to excel...")
-        #     # print to excel every 4 seconds
-        #     if time.time() - self.ctime > 4:
-        #         print(f"gps status is: {self.rcvD.all_strck.gpsGgaMsg['status']}")
-        #         self.ws2.append([float(self.ang_x), float(self.ang_y), self.rcvD.all_strck.PointAntStruct["imuRoll"],
-        #                          self.rcvD.all_strck.PointAntStruct["imuPitch"], self.rcvD.all_strck.PointAntStruct["imuYaw"],
-        #                          self.rcvD.all_strck.gpsGgaMsg["status"], self.rcvD.all_strck.gpsGgaMsg["latitude"],
-        #                          self.rcvD.all_strck.gpsGgaMsg['longitude'] , self.rcvD.all_strck.gpsGgaMsg["altitude"]])
-        #         self.ctime = time.time()
-
-        if self.rcvD.all_strck.gpsGgaMsg['status'] >= 1:
-            print(f"got gps status message {self.rcvD.all_strck.gpsGgaMsg['status']}")
-            self.fixedTime = (datetime.now() - self.fixedTime) / 1000
-            self.stop_thread = True
-
-    def wait_no_con(self):
-        # print("waiting for receiving from unit ...")
-        # while self.rcvD.all_strck.PointAntStruct['imuYaw'] == 0 or self.rcvD.all_strck.PointAntStruct['imuPitch'] == 0:
-        #     time.sleep(1)
-        #     print(f"wating - yaw {self.rcvD.all_strck.PointAntStruct['imuYaw']} pitch {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
-        # print("finished waiting.")
-        i = 0
-        while self.rcvD.all_strck.gpsGgaMsg['status'] == 0:
-            print(f"not getting gps status, retries left {10 - i - 1}")
-            time.sleep(2)
-            i = i + 1
-            if i >= 10:
-                print(f"finished waiting. can not get gps status message")
-                self.status.append(f"can not find gps signal, Gps status is {self.rcvD.all_strck.gpsGgaMsg['status']}")
-                self.stop_thread = True
-                break
+    # def rcv_the_packets(self):
+    #     FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
+    #     logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
+    #     self.fixedTime = datetime.now()
+    #     ctime = time.time()
+    #     try:
+    #         for [data, addr] in self.rcvD.start_receiving():
+    #             self.rcvD.updateFeildsFromInputMsg()
+    #             if time.time() - ctime > 0.1:
+    #                 self.update_gpsstat()
+    #                 ctime = time.time()
+    #             if self.stop_thread:
+    #                 break
+    #     except socket.timeout:
+    #         print(f"timed out, trying again ...")
+    #         # checkWifi()
+    #         time.sleep(0.1)
+    #         self.rcv_the_packets()
+    #     except ValueError:
+    #         print("trying to connect to uut again...", ValueError)
+    #         im.logger.log(logging.WARNING, "trying to connect to uut again...", ValueError)
+    #         # checkWifi()
+    #         time.sleep(0.1)
+    #         self.rcv_the_packets()
+    #     except:
+    #         im.logger.log(logging.WARNING, "trying to connect to uut again2...")
+    #         # checkWifi()
+    #         time.sleep(0.1)
+    #         self.rcv_the_packets()
+    #
+    # def update_gpsstat(self):
+    #     # if self.ang_x is None or self.ang_y is None:
+    #     #     print(f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
+    #     #     # im.logger.log(logging.WARNING, f"type ang_x is {type(self.ang_x)} type ang_y is {type(self.ang_y)}")
+    #     #     print(f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
+    #     #     # im.logger.log(logging.WARNING, f"ang_x is {self.ang_x} ang_y is {self.ang_y}")
+    #     # elif self.rcvD.all_strck.PointAntStruct["imuRoll"] != 0:
+    #     #
+    #     #     # print(f"imuRoll is {self.rcvD.all_strck.PointAntStruct['imuRoll']}")
+    #     #     if self.rcvD.all_strck.gpsGgaMsg["status"] != 0 and not self.isGpsFixed:
+    #     #         self.isGpsFixed = True
+    #     #         self.fixedTime = datetime.now()
+    #     #
+    #     #     if self.gpsTest:
+    #     #         # print(f"gps status is: {self.rcvD.all_strck.gpsGgaMsg['status']}")
+    #     #         if self.rcvD.all_strck.gpsGgaMsg["status"] == 0:
+    #     #             print(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
+    #     #             self.status.append(f"Gps status was {self.rcvD.all_strck.gpsGgaMsg['status']} out of range")
+    #     #             self.gpsTest = False
+    #     #
+    #     #     # print("saving to excel...")
+    #     #     # print to excel every 4 seconds
+    #     #     if time.time() - self.ctime > 4:
+    #     #         print(f"gps status is: {self.rcvD.all_strck.gpsGgaMsg['status']}")
+    #     #         self.ws2.append([float(self.ang_x), float(self.ang_y), self.rcvD.all_strck.PointAntStruct["imuRoll"],
+    #     #                          self.rcvD.all_strck.PointAntStruct["imuPitch"], self.rcvD.all_strck.PointAntStruct["imuYaw"],
+    #     #                          self.rcvD.all_strck.gpsGgaMsg["status"], self.rcvD.all_strck.gpsGgaMsg["latitude"],
+    #     #                          self.rcvD.all_strck.gpsGgaMsg['longitude'] , self.rcvD.all_strck.gpsGgaMsg["altitude"]])
+    #     #         self.ctime = time.time()
+    #
+    #     if self.rcvD.all_strck.gpsGgaMsg['status'] >= 1:
+    #         print(f"got gps status message {self.rcvD.all_strck.gpsGgaMsg['status']}")
+    #         self.fixedTime = (datetime.now() - self.fixedTime) / 1000
+    #         self.stop_thread = True
+    #
+    # def wait_no_con(self):
+    #     # print("waiting for receiving from unit ...")
+    #     # while self.rcvD.all_strck.PointAntStruct['imuYaw'] == 0 or self.rcvD.all_strck.PointAntStruct['imuPitch'] == 0:
+    #     #     time.sleep(1)
+    #     #     print(f"wating - yaw {self.rcvD.all_strck.PointAntStruct['imuYaw']} pitch {self.rcvD.all_strck.PointAntStruct['imuPitch']}")
+    #     # print("finished waiting.")
+    #     i = 0
+    #     while self.rcvD.all_strck.gpsGgaMsg['status'] == 0:
+    #         print(f"not getting gps status, retries left {10 - i - 1}")
+    #         time.sleep(2)
+    #         i = i + 1
+    #         if i >= 10:
+    #             print(f"finished waiting. can not get gps status message")
+    #             self.status.append(f"can not find gps signal, Gps status is {self.rcvD.all_strck.gpsGgaMsg['status']}")
+    #             self.stop_thread = True
+    #             break
 
     def activate(self, id_general):
         try:
@@ -122,7 +122,7 @@ class gpsfix(allInitDefinitions):
             self.gpsFixLabl.config(bg="gold2")
 
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
-            self.rcvD.poly_and_enable_status()
+            # self.rcvD.poly_and_enable_status()
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -146,12 +146,13 @@ class gpsfix(allInitDefinitions):
             start_fix_test = datetime.now()
             self.ctime = time.time()
             print(f"start_fix_test - {start_fix_test}")
-            self.rcvD.send_receive_order()
-            self.stop_thread = False
-            t1 = threading.Thread(target=self.rcv_the_packets)
-            t1.start()
-            time.sleep(2)
-            self.wait_no_con()
+            gps_res = self.rcvD.get_gps_173()
+            # self.rcvD.send_receive_order()
+            # self.stop_thread = False
+            # t1 = threading.Thread(target=self.rcv_the_packets)
+            # t1.start()
+            # time.sleep(2)
+            # self.wait_no_con()
 
             print("starting...")
 
@@ -168,7 +169,7 @@ class gpsfix(allInitDefinitions):
             # time.sleep(20)
             # always read
             # self.stop_thread = True
-            t1.join()
+            # t1.join()
 
             print(f"self.fixedTime - {self.fixedTime}")
             # db
@@ -178,10 +179,10 @@ class gpsfix(allInitDefinitions):
                 "SN": get_serial_number(),
                 'date': datetime.now(),
                 "start_time": start_time,
-                "gps_status": self.rcvD.all_strck.gpsGgaMsg["status"],
-                "longitude": self.rcvD.all_strck.gpsGgaMsg['longitude'],
-                "latitude": self.rcvD.all_strck.gpsGgaMsg['latitude'],
-                "altitude": self.rcvD.all_strck.gpsGgaMsg['altitude'],
+                "gps_status": gps_res[2],
+                "longitude": gps_res[5],
+                "latitude": gps_res[3],
+                "altitude": gps_res[7],
                 "start_fix_test": start_fix_test,
                 "time_fix": f'{self.fixedTime}S',
                 "final_result": "pass",
