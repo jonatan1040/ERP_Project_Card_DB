@@ -886,7 +886,7 @@ class firstPrep(allInitDefinitions):
         else:
             del self.pic_read_dict['cpld_reg']
 
-        self.RfTemp_Adr8 = self.rcvD.get_register_170('8')[3]
+        self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg('8')[3]
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         self.digTemp = self.rcvD.get_register_222()[17]
         print(f"self.digTemp: {self.digTemp}")
