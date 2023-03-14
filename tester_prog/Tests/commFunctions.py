@@ -1,5 +1,6 @@
 # import openpyxl
 import pathlib
+import pdb
 
 from Drivers.Terminal.ReadEthData import ReceiveData
 from openpyxl import load_workbook
@@ -40,19 +41,20 @@ sdmhub = None
 sm = None
 
 
-def set_sdm():
-    global sdm
-    sdm = Send_The_Data()
+# def set_sdm():
+#     global sdm
+#     sdm = Send_The_Data()
 
 
 def set_sdmhub():
     global sdmhub
-    sdmhub = Send_The_Data(get_params_file()["ips"]["hub_ip"])  # get_params_file()["ips"]["hub_ip"]
+    sdmhub = Send_The_Data()  # get_params_file()["ips"]["hub_ip"]
 
 
 def set_sm():
     global sm
-    sm = Send_Data(get_params_file()["ips"]["hub_ip"])
+    sm = Send_Data()
+    # sm = Send_Data(get_params_file()["ips"]["hub_ip"])
 
 
 # sdm = Send_The_Data()  # get_params_file()["ips"]["unit_ip"]
@@ -375,7 +377,7 @@ def ipus_all():
     Hub_Gold_Unit_off()
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
-    reset_hub_card()
+    # reset_hub_card()
 
 
 def turn_ps_on(onoff=1):
@@ -1067,9 +1069,11 @@ def ConfigHubTxFreq(txfreq=1521):
 
 
 def ConfigHubTxAtt(tx_att=45.5):
+    import pdb
     if sm is None:
         set_sm()
     all_strcks.setTxGainMsg["txGain"] = float(tx_att)
+    # pdb.set_trace()
     sm.send_the_message("setTxGainMsg", all_strcks.setTxGainMsg)
     time.sleep(0.3)
 

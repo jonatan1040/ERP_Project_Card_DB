@@ -22,7 +22,7 @@ class Target:
 
     response_to_ping: bool = False
 
-    def __init__(self, ip_addr=TARGET_IP_DEFAULT, port=GUI_TX_RX_PORT_DEFAULT):
+    def __init__(self, ip_addr=TARGET_IP_DEFAULT, port=GUI_TX_RX_PORT_DEFAULT, rcvD=None):
         self.ip_addr = ip_addr
         self.port = port
         self.target_state = Target_state.OFF
@@ -30,6 +30,7 @@ class Target:
         self.udp_init = False
         self.tx_lock = threading.Lock()
         self.rx_lock = threading.Lock()
+        self.rcvD = rcvD
 
     def __ping_target(self):
         current_os = platform.system().lower()
@@ -121,7 +122,7 @@ class Target:
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         return False, None

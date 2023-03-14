@@ -13,7 +13,7 @@ class icd_strucks:
             "getReportMsg": '=BB',
             "modemConfigMsg": '=Bifii',
             "modemConfigMsg_v2": '=ifii',
-            "Admv4420FreqMsg": '=BBdf',
+            "Admv4420FreqMsg": '=Bdf',
             "ADMV4420RegMsg": '=BBHB',
             "MAX2112RegMsg": '=BBBB',
             "antPwrCtrlMsg": '=BB',
@@ -38,7 +38,7 @@ class icd_strucks:
             "ad9364OpRepMsg": '=cBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBBffffffffffffiiBBBdddBBBBBBBBBBBBBBBBBBBBBffdddBBBBBBBBBBfffIBB',
             "setTpcCalibStat": '=i',
             "setLoCalibStat": '=i',
-            "setFnPllCalib": '=Bi',
+            "setFnPllCalib": '=i',
             "sendReboot": '=B',
             "dynamicAnokiPwr": '=Biiiiiiiiiiiiiiiiii',  # enum in c is 32 bit (4 byte like int)
             "dynamicAnokiTemp": '=Bii',

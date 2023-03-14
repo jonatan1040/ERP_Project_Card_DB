@@ -87,7 +87,7 @@ if __name__ == "__main__":
     print(f"model is: {myAtt.read_model()}")
     # at = random.uniform(10.5, 60)
     # print(f"at: {at}")
-    myAtt.set_attenuation(15)
+    # myAtt.set_attenuation(15)
     # myAtt.get_att()
     # myAtt.reconnect()
     a=float(myAtt.get_att())

@@ -14,7 +14,9 @@ import pdb
 
 
 class imuNgps(allInitDefinitions):
-    def __init__(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
+    def __init__(self, imuGpsStatus, product_type, imuGpsLbl, hw_version,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.last_id_in_col = tk.IntVar()
         self.stop_thread = False
         self.ang_x = self.ang_y = 0
@@ -33,6 +35,13 @@ class imuNgps(allInitDefinitions):
         self.db_col = get_db_col()
         self.prodType = get_product_type()
         self.parameters = get_params_file()
+
+        self.imuYaw_list_min = 0
+        self.imuYaw_list_max = 0
+        self.imuPitch_list_min = 0
+        self.imuPitch_list_max = 0
+        self.imuRoll_list_min = 0
+        self.imuRoll_list_max = 0
 
         self.ang_range_x = self.parameters["tests"][1]["imuGps"]["ang_range_x"]
         self.ang_range_y = self.parameters["tests"][1]["imuGps"]["ang_range_y"]
@@ -131,6 +140,10 @@ class imuNgps(allInitDefinitions):
         rangeList = [min_ang, max_ang, step_ang]
         # rangeList = [0]
         lastNumber = rangeList[-1]
+        self.rcvD.disconnect()
+        self.rcvD.connect2device('192.168.1.5',8889)
+        self.rcvD.send_receive_order()
+        self.rcvD.poly_searchmode_calib()
         for ang in rangeList:
             print(f'ang: {ang}')
             self.my_eng.rotate_absolute(str(ang))
@@ -140,6 +153,11 @@ class imuNgps(allInitDefinitions):
             print("waiting for ang to refresh...")
             im.logger.log(logging.INFO, "waiting for ang to refresh...")
             get_imu_res = self.rcvD.get_imu()
+            # self.rcvD.disconnect()
+            # self.rcvD.connect2device('192.168.1.5', 8889)
+            # self.rcvD.send_receive_order()
+            # self.rcvD.poly_searchmode_calib()
+            pdb.set_trace()
             self.imu_yaw_ang.append(get_imu_res[3])
             self.imu_pitch_ang.append(get_imu_res[2])
             self.imu_roll_ang.append(get_imu_res[1])
@@ -302,14 +320,14 @@ class imuNgps(allInitDefinitions):
 
         # self.rcvD.send_receive_order()
         # time.sleep(0.5)
-        self.rcvDH.send_receive_order()
-        time.sleep(0.5)
-        self.rcvDH.send_hub_receive_order()
-        time.sleep(0.5)
+        # self.rcvDH.send_receive_order()
+        # time.sleep(0.5)
+        # self.rcvDH.send_hub_receive_order()
+        # time.sleep(0.5)
 
         # self.rcvD.poly_and_enable_status()
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         try:
@@ -320,13 +338,13 @@ class imuNgps(allInitDefinitions):
             self.my_eng.set_speed(self.speed)
             self.mytestercard.turn_gps()
 
-            self.ws2.append(["time", datetime.now()])
+            # self.ws2.append(["time", datetime.now()])
             im.logger.log(logging.INFO, f"imu test ...")
             print("imu test ...")
             self.my_eng.engineType = "azimuth"
-            self.ws2.append(["imU Test", "azimuth - X axis", ""])
-            self.ws2.append(
-                ["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+            # self.ws2.append(["imU Test", "azimuth - X axis", ""])
+            # self.ws2.append(
+            #     ["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
 
             # self.stop_thread = False
             # t1 = threading.Thread(target=self.rcv_the_packets)
@@ -391,26 +409,26 @@ class imuNgps(allInitDefinitions):
                 im.logger.log(logging.INFO,
                               f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max - self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
 
-            if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
-                self.moveEngine()
-                # self.is_azimuth = False  # stops the yaw_data
-                # always read
-
-                self.ws2.append(["time", datetime.now()])
-                self.my_eng.engineType = "elevation"
-                self.my_eng.rotate_absolute("0")
-                self.my_eng.get_to_home()
-                # self.ws2.append(["imU Test", "elevation - Y axis", ""])
-                # self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
-                #
-                # #move the engine from -90 to +90 (elevation - Y axis)
-                # self.moveEngine()
-                # always read
-
-                # self.stop_thread = True
-                # t1.join()
-                print('the end')
-                self.check_imu()
+            # if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
+            #     self.moveEngine()
+            #     # self.is_azimuth = False  # stops the yaw_data
+            #     # always read
+            #
+            #     self.ws2.append(["time", datetime.now()])
+            #     self.my_eng.engineType = "elevation"
+            #     self.my_eng.rotate_absolute("0")
+            #     self.my_eng.get_to_home()
+            #     # self.ws2.append(["imU Test", "elevation - Y axis", ""])
+            #     # self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+            #     #
+            #     # #move the engine from -90 to +90 (elevation - Y axis)
+            #     # self.moveEngine()
+            #     # always read
+            #
+            #     # self.stop_thread = True
+            #     # t1.join()
+            #     print('the end')
+            #     self.check_imu()
 
             # self.stop_thread = True
             # t1.join()
@@ -449,31 +467,31 @@ class imuNgps(allInitDefinitions):
             if len(self.status) == 0:
                 self.imuGpsStatus.set("Pass")
                 self.imuGpslbl.config(bg="pale green")
-                self.ws2.append(["", "test status is:"])
-                self.ws2.append(["", "Pass"])
+                # self.ws2.append(["", "test status is:"])
+                # self.ws2.append(["", "Pass"])
                 self.imu_status_dict["imu_status"] = "Pass"
             else:
                 self.imuGpsStatus.set("Fail")
                 self.imuGpslbl.config(bg="tomato")
-                self.ws2.append(["", "test status is:"])
-                self.ws2.append(["", "Fail"])
+                # self.ws2.append(["", "test status is:"])
+                # self.ws2.append(["", "Fail"])
                 self.imu_status_dict["imu_status"] = "Fail"
                 set_has_test_failed(True)
 
-            self.ws2.append(["time", datetime.now()])
+            # self.ws2.append(["time", datetime.now()])
             im.logger.log(logging.INFO, "Done imu and gps test ! ")
             print('Done imu test !')
 
         finally:
-            self.ws2.append(["ends of ang:"])
-            self.ws2.append(["imu_x_start", "imu_x_stop", "imu_y_start", "imu_y_stop"])
+            # self.ws2.append(["ends of ang:"])
+            # self.ws2.append(["imu_x_start", "imu_x_stop", "imu_y_start", "imu_y_stop"])
             # "gps_x_start", "gps_x_stop", "gps_y_start", "gps_y_stop"
-            self.ws2.append(self.imu_yaw_ang)
-            if len(self.yaw_data) > 0:
-                self.ws2.append(["imu_x_max", "imu_x_min"])
-                self.ws2.append([max(self.yaw_data), min(self.yaw_data)])
+            # self.ws2.append(self.imu_yaw_ang)
+            # if len(self.yaw_data) > 0:
+                # self.ws2.append(["imu_x_max", "imu_x_min"])
+                # self.ws2.append([max(self.yaw_data), min(self.yaw_data)])
             set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
+            # self.me.saveTheWorkBookWithtimestamp()
             # db
             self.imu_status_dict["_id"] = id_general
             self.imu_status_dict["start_time"] = self.start_time
@@ -491,7 +509,7 @@ class imuNgps(allInitDefinitions):
             self.imu_status_dict["imu_roll_min"] = self.imuRoll_list_min
             self.imu_status_dict["imu_roll_max"] = self.imuRoll_list_max
             self.imu_status_dict["details"] = self.status
-            im.logger.log(logging.INFO, "saving to DB...")
+            # im.logger.log(logging.INFO, "saving to DB...")
             # pdb.set_trace()
             col_name = self.collection_names[15]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

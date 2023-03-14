@@ -9,7 +9,7 @@ from mtd_burn.icd_gui import IcdGui_Req, IcdGui_Req_opcode, IcdGui_Resp, IcdGui_
 from mtd_burn.tpc_target_state import Target_state, Target
 
 
-def burn_mtd_file(download_file_type, download_sw_file):
+def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     # ToDo Add to configuration!!
     segment_size: int = 1000
     conf = ''
@@ -23,8 +23,8 @@ def burn_mtd_file(download_file_type, download_sw_file):
     myformat = "%(asctime)s:%(filename)s:%(lineno)s:%(message)s"
     logging.basicConfig(format=myformat, level=logging.INFO,
                         datefmt="%H:%M:%S")
-
-    target = Target(ip_addr=conf.target_ip_addr, port=conf.target_ip_port)
+    print(f'rcvD:{rcvD}')
+    target = Target(ip_addr=conf.target_ip_addr, port=conf.target_ip_port, rcvD=rcvD)
     target.target_state = Target_state.OFF
 
     ### Test the target IP connectivity first ###
@@ -217,5 +217,5 @@ def burn_mtd_file(download_file_type, download_sw_file):
     print("Done burnning mtd")
 
 
-if __name__ == '__main__':
-    burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')
+# if __name__ == '__main__':
+#     burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')

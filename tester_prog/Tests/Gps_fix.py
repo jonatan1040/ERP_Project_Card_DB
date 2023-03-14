@@ -11,7 +11,9 @@ import json
 
 
 class gpsfix(allInitDefinitions):
-    def __init__(self, GpsfixStatus, gpsFixLbl, product_type):
+    def __init__(self, GpsfixStatus, gpsFixLbl, product_type,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.stop_thread = False
         self.ang_x = self.ang_y = 0
         self.speed = "10"
@@ -124,10 +126,9 @@ class gpsfix(allInitDefinitions):
             im.logger.log(logging.INFO, "Measuring time until gps is obtained.")
             # self.rcvD.poly_and_enable_status()
             from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-            self.rcvD.turn_search_mode('0')
             # print("rebooting unit...")
             # send_reboot()
             # print("wait for unit to wake up...")
@@ -136,6 +137,7 @@ class gpsfix(allInitDefinitions):
             # checkWifi()
             # time.sleep(15)  # for the reading from UUT to refresh
             self.mytestercard.turn_gps()
+            self.rcvD.turn_search_mode('0')
             start_time = datetime.now()
             print(start_time)
             im.logger.log(logging.INFO, f"test gps fix starts at: {start_time}")
@@ -158,11 +160,11 @@ class gpsfix(allInitDefinitions):
 
             im.logger.log(logging.INFO, "starting looking for gps...")
 
-            self.ws2.append(["time", start_time])
+            # self.ws2.append(["time", start_time])
 
-            self.ws2.append(["gps fix Test"])
-            self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)",
-                             "gps Status", "latitude", "longitude", "altitude"])
+            # self.ws2.append(["gps fix Test"])
+            # self.ws2.append(["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)",
+            #                  "gps Status", "latitude", "longitude", "altitude"])
 
             # time.sleep(60)
             # self.gpsTest = True
@@ -193,20 +195,20 @@ class gpsfix(allInitDefinitions):
             if len(self.status) > 0:
                 self.GpsfixStatus.set("Fail")
                 self.gpsFixLabl.config(bg="tomato")
-                self.ws2.append(["", "test status is Fail:"])
-                self.ws2.append(self.status)
+                # self.ws2.append(["", "test status is Fail:"])
+                # self.ws2.append(self.status)
                 gps_status_dict["final_result"] = "Fail"
                 set_has_test_failed(True)
             else:
                 self.GpsfixStatus.set("Pass")
                 self.gpsFixLabl.config(bg="pale green")
-                self.ws2.append(["", "test status is:"])
-                self.ws2.append(["", "Pass"])
+                # self.ws2.append(["", "test status is:"])
+                # self.ws2.append(["", "Pass"])
                 gps_status_dict["final_result"] = "Pass"
 
-            self.ws2.append(["", "started fix test", "fixed Time"])
-            self.ws2.append(["time to fix", start_fix_test, self.fixedTime])
-            self.ws2.append(["time", datetime.now()])
+            # self.ws2.append(["", "started fix test", "fixed Time"])
+            # self.ws2.append(["time to fix", start_fix_test, self.fixedTime])
+            # self.ws2.append(["time", datetime.now()])
             im.logger.log(logging.INFO, "Done gps fix test ! ")
 
             # db
@@ -221,12 +223,12 @@ class gpsfix(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {'gps_test_result': gps_status_dict}}
             mycol.update_one(myquery, newvalues)
-
+            self.rcvD.turn_search_mode()
             print('Done gps fix test !')
 
         finally:
-            self.me.set_product_type(self.prodtype)
-            self.me.saveTheWorkBookWithtimestamp()
+            # self.me.set_product_type(self.prodtype)
+            # self.me.saveTheWorkBookWithtimestamp()
 
             print(datetime.now())
             im.logger.log(logging.INFO, f"Test ends at {datetime.now()}")

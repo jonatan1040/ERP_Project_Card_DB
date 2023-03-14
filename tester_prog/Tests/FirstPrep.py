@@ -9,9 +9,11 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
 
 class firstPrep(allInitDefinitions):
-    def __init__(self, firstprepStatus, product_type, firstPrepLbl):
+    def __init__(self, firstprepStatus, product_type, firstPrepLbl,all_strck,rcvD):
         # self.master = win
         # self.stop_thread = False
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.digTemp = 0
         self.temp_change = []
         self.firstPrepStatus = firstprepStatus
@@ -129,23 +131,23 @@ class firstPrep(allInitDefinitions):
     #         # tkinter.messagebox.showerror(title="Automation",
     #         #                              message="wrong version in SD card ! stop and start again.")
 
-    def update_sw_pic_reg(self):
-        if self.tx_unitVer_Adr0 != 1 and self.get_sw_pic_reg:
-            self.stop_thread = True
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0 and self.get_sw_pic_reg:  # tx_sw
-            self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-            self.tx_unitVer_Adr0 = int(hex(self.tx_unitVer_Adr0).split('0x')[1])
-            print(f'updatePicRegs self.tx_unitVer_Adr0:{self.tx_unitVer_Adr0}')
-            print(f'updatePicRegs type self.tx_unitVer_Adr0:{type(self.tx_unitVer_Adr0)}')
-
-    def update_hw_pic_reg(self):
-        if self.tx_stOdy_Adr1 != 1 and self.get_hw_pic_reg:
-            self.stop_thread = True
-        elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1 and self.get_hw_pic_reg:  # tx_hw
-            self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
-            self.tx_stOdy_Adr1 = int(hex(self.tx_stOdy_Adr1).split('0x')[1])
-            print(f'updatePicRegs self.tx_stOdy_Adr1:{self.tx_stOdy_Adr1}')
-            print(f'updatePicRegs type self.tx_stOdy_Adr1:{type(self.tx_stOdy_Adr1)}')
+    # def update_sw_pic_reg(self):
+    #     if self.tx_unitVer_Adr0 != 1 and self.get_sw_pic_reg:
+    #         self.stop_thread = True
+    #     elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 0 and self.get_sw_pic_reg:  # tx_sw
+    #         self.tx_unitVer_Adr0 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #         self.tx_unitVer_Adr0 = int(hex(self.tx_unitVer_Adr0).split('0x')[1])
+    #         print(f'updatePicRegs self.tx_unitVer_Adr0:{self.tx_unitVer_Adr0}')
+    #         print(f'updatePicRegs type self.tx_unitVer_Adr0:{type(self.tx_unitVer_Adr0)}')
+    #
+    # def update_hw_pic_reg(self):
+    #     if self.tx_stOdy_Adr1 != 1 and self.get_hw_pic_reg:
+    #         self.stop_thread = True
+    #     elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 1 and self.get_hw_pic_reg:  # tx_hw
+    #         self.tx_stOdy_Adr1 = self.rcvD.all_strck.PICReadWriteMsg["data"]
+    #         self.tx_stOdy_Adr1 = int(hex(self.tx_stOdy_Adr1).split('0x')[1])
+    #         print(f'updatePicRegs self.tx_stOdy_Adr1:{self.tx_stOdy_Adr1}')
+    #         print(f'updatePicRegs type self.tx_stOdy_Adr1:{type(self.tx_stOdy_Adr1)}')
 
     # def updatePicRegs(self):
     #     if self.tx_stOdy_Adr1 != 1 and self.tx_stOdy_Adr1 != 1 and self.get_pic_regs:
@@ -171,14 +173,14 @@ class firstPrep(allInitDefinitions):
     # elif self.rcvD.all_strck.PICReadWriteMsg["addr"] == 8:
     #     self.RfTemp_Adr8 = self.rcvD.all_strck.PICReadWriteMsg["data"]
 
-    def update_sw_version(self):
-        print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
-        if self.rcvD.all_strck.get_ver_status["data"] != 0 and self.get_sw_version:
-            self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
-            print(f"self.sw_version5:{self.rcvD.all_strck.get_ver_status['data']}")
-            print(f"self.sw_version4:{self.sw_version}")
-            self.stop_thread = True
-            print(f"end time of thread is:{datetime.now().strftime('%H%M%S')}")
+    # def update_sw_version(self):
+    #     print(f"self.sw_version6: {self.rcvD.all_strck.get_ver_status['data']}")
+    #     if self.rcvD.all_strck.get_ver_status["data"] != 0 and self.get_sw_version:
+    #         self.sw_version = self.rcvD.all_strck.get_ver_status["data"]
+    #         print(f"self.sw_version5:{self.rcvD.all_strck.get_ver_status['data']}")
+    #         print(f"self.sw_version4:{self.sw_version}")
+    #         self.stop_thread = True
+    #         print(f"end time of thread is:{datetime.now().strftime('%H%M%S')}")
 
     # def update_batstat_excel(self):
     #     batTemp = []
@@ -542,7 +544,7 @@ class firstPrep(allInitDefinitions):
         self.pic_read_dict["_id"] = id_general
 
         # self.IsUnitStaticXL = True
-        self.me.setSerialno(unitSnumber)
+        # self.me.setSerialno(unitSnumber)
         print("Hello unit number:  ", unitSnumber)
         im.logger.log(logging.INFO, f"Hello unit number: {unitSnumber} ")
         # get terminal SW version
@@ -583,7 +585,7 @@ class firstPrep(allInitDefinitions):
 
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
-        self.ws1.append(["", "pingEthStatus"])
+        # self.ws1.append(["", "pingEthStatus"])
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
         else:
@@ -591,7 +593,7 @@ class firstPrep(allInitDefinitions):
             self.status.append("ping to eth failed")
             print("ping to eth failed")
             im.logger.log(logging.ERROR, "ping to eth failed")
-        self.ws1.append(["", round_ping_eth, "msec"])
+        # self.ws1.append(["", round_ping_eth, "msec"])
 
         # changing mtd0 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -610,7 +612,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd0 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
         except:
@@ -636,7 +638,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd1 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
         except:
@@ -652,17 +654,17 @@ class firstPrep(allInitDefinitions):
         # time.sleep(30)
         # time.sleep(10)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
 
         self.rcvD.send_receive_order()
-        time.sleep(0.5)
-        self.rcvDH.send_receive_order()
-        time.sleep(0.5)
-        self.rcvDH.send_hub_receive_order()
-        time.sleep(0.5)
+        # time.sleep(0.5)
+        # self.rcvDH.send_receive_order()
+        # time.sleep(0.5)
+        # self.rcvDH.send_hub_receive_order()
+        # time.sleep(0.5)
 
         # connect wifi and ping to wifi
         print("Try to connect to terminal wifi")
@@ -673,7 +675,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, "Terminal wifi network connected")
         # round_ping_eth = -1
         ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
-        self.ws1.append(["", "pingStatus"])
+        # self.ws1.append(["", "pingStatus"])
         if ping_wifi != -1:
             round_ping_wifi = round(ping_wifi * 1000, 5)
         else:
@@ -681,7 +683,7 @@ class firstPrep(allInitDefinitions):
             self.status.append("ping to wifi failed")
             print("ping to wifi failed")
             im.logger.log(logging.ERROR, "ping to wifi failed")
-        self.ws1.append(["", round_ping_wifi, "msec"])
+        # self.ws1.append(["", round_ping_wifi, "msec"])
 
         status = "Pass"
         if round_ping_eth == -1 or round_ping_wifi == -1:
@@ -705,8 +707,8 @@ class firstPrep(allInitDefinitions):
 
         # get temp sensor ambient temp
         self.get_temp_sens_temp()
-        self.ws1.append(["ambient temp", "result"])
-        self.ws1.append(["", self.ambTemp[0]])
+        # self.ws1.append(["ambient temp", "result"])
+        # self.ws1.append(["", self.ambTemp[0]])
 
         print(f"self.ambTemp: {self.ambTemp}")
         print(f"self.ambTemp[0]: {self.ambTemp[0]}")
@@ -747,7 +749,7 @@ class firstPrep(allInitDefinitions):
         # turn_ps_on(0)
         # turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # self.rcvD.disconnect()
         # self.rcvD.connect2device('192.168.1.5',8889)
@@ -837,7 +839,10 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(sw_version_burned_dict)
 
         # getting pic regs 0
-        self.tx_unitVer_Adr0 = self.rcvD.get_register_170("0")[3]
+        self.all_strck.PICReadWriteMsg["cmd"] = 1
+        self.all_strck.PICReadWriteMsg["addr"] = 0
+        self.all_strck.PICReadWriteMsg["data"] = 0
+        self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
         # self.stop_thread = False
         # print("waiting for getting PICreg 0")
         # im.logger.log(logging.INFO, "waiting for getting PICreg 0")
@@ -848,7 +853,10 @@ class firstPrep(allInitDefinitions):
         # self.get_sw_pic_reg = False
 
         # getting pic regs 1
-        self.tx_stOdy_Adr1 = self.rcvD.get_register_170("1")[3]
+        self.all_strck.PICReadWriteMsg["cmd"] = 1
+        self.all_strck.PICReadWriteMsg["addr"] = 1
+        self.all_strck.PICReadWriteMsg["data"] = 0
+        self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
         # self.stop_thread = False
         # print("waiting for getting PICreg 1")
         # im.logger.log(logging.INFO, "waiting for getting PICreg 1")
@@ -886,7 +894,10 @@ class firstPrep(allInitDefinitions):
         else:
             del self.pic_read_dict['cpld_reg']
 
-        self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg('8')[3]
+        self.all_strck.PICReadWriteMsg["cmd"] = 1
+        self.all_strck.PICReadWriteMsg["addr"] = 8
+        self.all_strck.PICReadWriteMsg["data"] = 0
+        self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
         print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
         self.digTemp = self.rcvD.get_register_222()[17]
         print(f"self.digTemp: {self.digTemp}")
@@ -908,7 +919,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -924,15 +935,15 @@ class firstPrep(allInitDefinitions):
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         self.rcvD.send_receive_order()
-        time.sleep(0.5)
-        self.rcvDH.send_receive_order()
-        time.sleep(0.5)
-        self.rcvDH.send_hub_receive_order()
-        time.sleep(0.5)
+        # time.sleep(0.5)
+        # self.rcvDH.send_receive_order()
+        # time.sleep(0.5)
+        # self.rcvDH.send_hub_receive_order()
+        # time.sleep(0.5)
 
         pic_regs_from_params = self.parameters["pic_regs_info"]
         # check sw version match
@@ -963,8 +974,8 @@ class firstPrep(allInitDefinitions):
             im.logger.log(logging.INFO,
                           f"HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
 
-        self.ws1.append(["version_sw", "version_hw"])
-        self.ws1.append([self.tx_unitVer_Adr0, self.tx_stOdy_Adr1])
+        # self.ws1.append(["version_sw", "version_hw"])
+        # self.ws1.append([self.tx_unitVer_Adr0, self.tx_stOdy_Adr1])
         # saving pic regs to db
         # ----------------db-------------------
         im.logger.log(logging.INFO, "saving to DB...")
@@ -981,8 +992,8 @@ class firstPrep(allInitDefinitions):
         if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")
             self.firstPrepLabl.config(bg="tomato")
-            self.ws1.append(["", "test status is"])
-            self.ws1.append(self.status)
+            # self.ws1.append(["", "test status is"])
+            # self.ws1.append(self.status)
             # db
             status_dict = {
                 "location": get_tester_db_name(),
@@ -1004,8 +1015,8 @@ class firstPrep(allInitDefinitions):
         else:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
-            self.ws1.append(["", "test status is"])
-            self.ws1.append(["", "Pass"])
+            # self.ws1.append(["", "test status is"])
+            # self.ws1.append(["", "Pass"])
             # db
             status_dict = {
                 "location": get_tester_db_name(),
@@ -1051,7 +1062,7 @@ class firstPrep(allInitDefinitions):
         #     "pingEthStatus_msec": round_ping_wifi
 
         set_product_type(product_type)
-        self.me.saveTheWorkBookWithtimestamp()
+        # self.me.saveTheWorkBookWithtimestamp()
 
         print(f'Done first prep Test At {datetime.now()}!')
         im.logger.log(logging.INFO, f'Done first prep Test At {datetime.now()}!')

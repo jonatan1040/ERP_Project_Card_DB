@@ -42,71 +42,71 @@ class get_terminal_packets(allInitDefinitions):
         # self.rcvD = ReceiveData()
         self.rcvD.send_receive_order()
 
-    def get_packets(self, timer=10,get_downlink_snr=False,start_ebno_avg=False):
-        self.timer = timer
-        print("receiving ...")
-        self.modemSync_count = 0
-        start = time.time()
-        averaging_ebno_arr = []
-        # self.config_tester_card_downlink()
-        for [data, addr] in self.rcvD.start_receiving():
-            logging.debug(f"data {data[0]} addr {addr}")
-            print(f"data {data} addr {addr}")
-            # logging.info(f"{data[0]}")
-            # self.update_link_params_T()
-            self.rcvD.updateFeildsFromInputMsg()
-            if data[0] == 38:
-                self.strFormats = self.all_strck.strFormats
-                params_var = unpack(self.strFormats["modemParamMsg"], data)
-                # print(f'38 modemParamMsg - {params_var}')
-                # print(f'type(38 modemParamMsg) - {type(params_var)}')
-                # self.all_strck.modemParamMsg["opcode"] = params_var[0]
-                self.modemSnr = params_var[1] / 16  # --- textBox_EbN0_Graph
-                self.rx_freq_offset = params_var[2]
-                self.modemSync = params_var[3]
-                # self.all_strck.modemParamMsg["modemEnN0Rem"] = params_var[4]
-                print(f"self.modemSnr:{self.modemSnr}")
-                print(f"self.modemSync:{self.modemSync}")
-                print(f"self.rx_freq_offset:{self.rx_freq_offset}")
-            if get_downlink_snr:
-                self.downlink_snr = self.rcvD.all_strck.modemParamMsg['modemSnr']
-                print(f'rcv_the_packets_hub self.downlink_snr:{self.downlink_snr}')
-                print(
-                    f'rcv_the_packets_hub self.rcvD.all_strck.modemParamMsg["modemSnr"]:{self.rcvD.all_strck.modemParamMsg["modemSnr"]}')
-            self.update_link_params_T()
-            if start_ebno_avg:
-                print('her1')
-                averaging_ebno_arr.append(self.rcvD.all_strck.modemParamMsg['modemSnr'])
-            end = time.time()
-            if end - start > float(self.timer):
-                print(f"start:{start},end:{end},end-start:{end - start}")
-                break
-        if start_ebno_avg and get_downlink_snr:
-            print('her3')
-            print(f'averaging_ebno_arr:{averaging_ebno_arr}')
-            print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
-            averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
-            self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
-                                       'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
-                                       'crcT':self.crcT,'dropedT':self.dropedT,'avg_ebno':averaged_ebno,'downlink_snr':self.downlink_snr}
-        elif start_ebno_avg and not get_downlink_snr:
-            print('her3')
-            print(f'averaging_ebno_arr:{averaging_ebno_arr}')
-            print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
-            averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
-            self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
-                                       'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
-                                       'crcT': self.crcT, 'dropedT': self.dropedT,'avg_ebno':averaged_ebno}
-        elif get_downlink_snr and not start_ebno_avg:
-            self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
-                                       'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
-                                       'crcT': self.crcT, 'dropedT': self.dropedT,'downlink_snr':self.downlink_snr}
-        else:
-            self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
-                                       'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
-                                       'crcT':self.crcT,'dropedT':self.dropedT}
-        # pdb.set_trace()
-        return self.terminal_sync_data
+    # def get_packets(self, timer=10,get_downlink_snr=False,start_ebno_avg=False):
+    #     self.timer = timer
+    #     print("receiving ...")
+    #     self.modemSync_count = 0
+    #     start = time.time()
+    #     averaging_ebno_arr = []
+    #     # self.config_tester_card_downlink()
+    #     for [data, addr] in self.rcvD.start_receiving():
+    #         logging.debug(f"data {data[0]} addr {addr}")
+    #         print(f"data {data} addr {addr}")
+    #         # logging.info(f"{data[0]}")
+    #         # self.update_link_params_T()
+    #         self.rcvD.updateFeildsFromInputMsg()
+    #         if data[0] == 38:
+    #             self.strFormats = self.all_strck.strFormats
+    #             params_var = unpack(self.strFormats["modemParamMsg"], data)
+    #             # print(f'38 modemParamMsg - {params_var}')
+    #             # print(f'type(38 modemParamMsg) - {type(params_var)}')
+    #             # self.all_strck.modemParamMsg["opcode"] = params_var[0]
+    #             self.modemSnr = params_var[1] / 16  # --- textBox_EbN0_Graph
+    #             self.rx_freq_offset = params_var[2]
+    #             self.modemSync = params_var[3]
+    #             # self.all_strck.modemParamMsg["modemEnN0Rem"] = params_var[4]
+    #             print(f"self.modemSnr:{self.modemSnr}")
+    #             print(f"self.modemSync:{self.modemSync}")
+    #             print(f"self.rx_freq_offset:{self.rx_freq_offset}")
+    #         if get_downlink_snr:
+    #             self.downlink_snr = self.rcvD.all_strck.modemParamMsg['modemSnr']
+    #             print(f'rcv_the_packets_hub self.downlink_snr:{self.downlink_snr}')
+    #             print(
+    #                 f'rcv_the_packets_hub self.rcvD.all_strck.modemParamMsg["modemSnr"]:{self.rcvD.all_strck.modemParamMsg["modemSnr"]}')
+    #         self.update_link_params_T()
+    #         if start_ebno_avg:
+    #             print('her1')
+    #             averaging_ebno_arr.append(self.rcvD.all_strck.modemParamMsg['modemSnr'])
+    #         end = time.time()
+    #         if end - start > float(self.timer):
+    #             print(f"start:{start},end:{end},end-start:{end - start}")
+    #             break
+    #     if start_ebno_avg and get_downlink_snr:
+    #         print('her3')
+    #         print(f'averaging_ebno_arr:{averaging_ebno_arr}')
+    #         print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
+    #         averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
+    #         self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
+    #                                    'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
+    #                                    'crcT':self.crcT,'dropedT':self.dropedT,'avg_ebno':averaged_ebno,'downlink_snr':self.downlink_snr}
+    #     elif start_ebno_avg and not get_downlink_snr:
+    #         print('her3')
+    #         print(f'averaging_ebno_arr:{averaging_ebno_arr}')
+    #         print(f'len(averaging_ebno_arr):{len(averaging_ebno_arr)}')
+    #         averaged_ebno = sum(averaging_ebno_arr) / len(averaging_ebno_arr)
+    #         self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
+    #                                    'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
+    #                                    'crcT': self.crcT, 'dropedT': self.dropedT,'avg_ebno':averaged_ebno}
+    #     elif get_downlink_snr and not start_ebno_avg:
+    #         self.terminal_sync_data = {'modemSync': self.modemSync, 'modemSnr': self.modemSnr,
+    #                                    'rx_freq_offset': self.rx_freq_offset, 'totPacksT': self.totPacksT,
+    #                                    'crcT': self.crcT, 'dropedT': self.dropedT,'downlink_snr':self.downlink_snr}
+    #     else:
+    #         self.terminal_sync_data = {'modemSync':self.modemSync,'modemSnr':self.modemSnr,
+    #                                    'rx_freq_offset':self.rx_freq_offset,'totPacksT':self.totPacksT,
+    #                                    'crcT':self.crcT,'dropedT':self.dropedT}
+    #     # pdb.set_trace()
+    #     return self.terminal_sync_data
 
     def update_link_params_T(self):
         print(f"update_link_params_T")
@@ -130,7 +130,8 @@ from Tests.all_init import allInitDefinitions
 
 
 class CheckSwHwPicRegs(allInitDefinitions):
-    def __init__(self):
+    def __init__(self,rcvD):
+        self.rcvD = rcvD
         self.stop_thread = False
         self.pic_reg_1 = 255
 
@@ -208,7 +209,7 @@ class CheckSwHwPicRegs(allInitDefinitions):
         print(f'terminal disconnect')
         # pdb.set_trace()
         check_ping_exist(get_params_file()["ips"]["unit_ip"])
-        # check_sw_hw_pic_reg = CheckSwHwPicRegs()
+        # check_sw_hw_pic_reg = CheckSwHwPicRegs(self.rcvD)
         # res = True
         # check_sw_hw_pic_reg.terminal_reconnect()
         # num_of_times = 0

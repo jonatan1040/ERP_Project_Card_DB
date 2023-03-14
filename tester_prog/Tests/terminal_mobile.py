@@ -122,7 +122,7 @@ class IcdGUIUda:
 
 
 class TerminalDevice:
-    def __init__(self,all_strck):
+    def __init__(self, all_strck):
         self.all_strcks = all_strck
         self.__ip = '192.168.1.5'
         self.__port = 8889
@@ -541,25 +541,25 @@ class TerminalDevice:
         print(message)
         self.__connection.send(bytes.fromhex(message))
 
-    def get_opCode(self, opcode):
-        try:
-
-            res = self.__connection.recv(1000)
-            l = list(res.hex())
-            # print( opcode[0])
-            # print( opcode[1])
-            while not (l[0] == opcode[0] and l[1] == opcode[1]):
-                res = self.__connection.recv(1000)
-                l = list(res.hex())
-            # print(l)
-            massge = []
-            for i in range(int(len(l) / 2)):
-                massge.append(l[i * 2] + l[i * 2 + 1])
-            return massge
-        except:
-            print("get_opCode failed")
-            return -1
-        return 1
+    # def get_opCode(self, opcode):
+    #     try:
+    #
+    #         res = self.__connection.recv(1000)
+    #         l = list(res.hex())
+    #         # print( opcode[0])
+    #         # print( opcode[1])
+    #         while not (l[0] == opcode[0] and l[1] == opcode[1]):
+    #             res = self.__connection.recv(1000)
+    #             l = list(res.hex())
+    #         # print(l)
+    #         massge = []
+    #         for i in range(int(len(l) / 2)):
+    #             massge.append(l[i * 2] + l[i * 2 + 1])
+    #         return massge
+    #     except:
+    #         print("get_opCode failed")
+    #         return -1
+    #     return 1
 
     def get_version(self):
         try:
@@ -614,7 +614,10 @@ class TerminalDevice:
             print(f'res:{res}')
             return res
         except Exception as e:
+            # from Tests.commFunctions import get_params_file
             print(f'get opcode error:{e, e.args}')
+            # self.connect2device(str(get_params_file()["ips"]['unit_ip']),8889)
+            # self.get_opcode(opcode)
             # print(f'get_opcode5:{res}')
             return -1
 
@@ -628,6 +631,12 @@ class TerminalDevice:
         # pdb.set_trace()
         # self.SendCommand2(message, message_format,hex(self.all_strcks.get_ver_status["opcode"]).replace('0x', '').zfill(8))
         res = self.get_opcode('3d')
+        while res == -1:
+            from Tests.commFunctions import get_params_file
+            self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
+            self.SendCommand(addr, '3d')
+            res = self.get_opcode('3d')
+
         # res = self.__connection.recv(1000)
         # res_str = str(res.hex())
         # counter = 0
@@ -639,7 +648,7 @@ class TerminalDevice:
         #     print(f'get_ver2:{res}')
         ver = ''.join(c for c in res.decode() if c in '.0123456789')
         print(f'get_ver3:{ver}')
-        pdb.set_trace()
+        # pdb.set_trace()
         return ver
 
     def get_digital_temp(self):
@@ -658,7 +667,37 @@ class TerminalDevice:
                 print("return not valid")
                 return -273
 
+    def get_data_packets_status(self):
+        res = self.get_opcode("5a")
+        # pdb.set_trace()
+        res = struct.unpack(self.all_strcks.strFormats_for_read['dataStatusRepMsg'], res)
+        opcode = res[0],
+        sentMsgCnt = res[1],
+        rcvMsgCnt = res[2],
+        crcErrCnt = res[3],
+        properPackCnt = res[4],
+        dropPackCnt = res[5],
+        function = res[6],
+        regDataRead = res[7],
+        rcvBytesCnt = res[8]
+        # pdb.set_trace()
+        res = [
+            opcode[0],
+            sentMsgCnt[0],
+            rcvMsgCnt[0],
+            crcErrCnt[0],
+            properPackCnt[0],
+            dropPackCnt[0],
+            function[0],
+            regDataRead[0],
+            rcvBytesCnt
+        ]
+        # pdb.set_trace()
+        print(f'get_data_packets_status:{res}')
+        return res
+
     def get_imu(self):
+        import pdb
         res = self.get_opcode("c9")
         # pdb.set_trace()
         res = struct.unpack(self.all_strcks.strFormats_for_read['PointAntStruct_mvp'], res)
@@ -699,7 +738,7 @@ class TerminalDevice:
             # FreqEst = res[16]
         ]
         # import pdb
-        pdb.set_trace()
+        # pdb.set_trace()
         print(f'get_imu:{res}')
         return res
         # if res == -1:
@@ -737,9 +776,12 @@ class TerminalDevice:
     def get_gps_173(self):
         import pdb
         res = self.get_opcode("ad")
-        # pdb.set_trace()
+        while str(res).split("\\x")[2] != '01':
+            res = self.get_opcode("ad")
         # res = struct.unpack(self.all_strcks.strFormats_for_read['gpsMsgMsg'], res)
         res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
+        print(f'get_gps_173:{res}')
+        # pdb.set_trace()
         opcode = res[0],
         gpsTypeMsg = res[1]
         status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
@@ -758,7 +800,7 @@ class TerminalDevice:
             ewIndicator,
             altitude
         ]
-        # print(f'get_gps_173:{res}')
+        print(f'get_gps_1731:{res}')
         # pdb.set_trace()
         return res
         # if res == -1:
@@ -839,28 +881,30 @@ class TerminalDevice:
             return -1
         return 1
 
-    def get_EBNO(self):
+    def get_terminal_ebno(self):
         import pdb
         try:
-            massege = self.get_opCode("26")
-            print(f'massege:{massege}')
+            res = self.get_opcode("26")
+            print(f'res:{res}')
             # pdb.set_trace()
-            massege[9] = "01"
-            if massege[9] == "01":
-                massege[0] = ""
-                for i in massege[1:5]:
-                    massege[0] = i + massege[0]
-                    print(f'i:{i}')
-                print(f'massege1:{massege}')
-                print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
-                pdb.set_trace()
-                return struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16
-            else:
-                print("not sync")
-                print(struct.unpack('!f', bytes.fromhex(massege[0]))[0] / 16)
-                return -15.9
-            time.sleep(0.1)
-            pdb.set_trace()
+            res = struct.unpack(self.all_strcks.strFormats_for_read['modemParamMsg'], res)
+            opcode = res[0]
+            modemSnr = res[1]
+            modemEstFreq = res[2]
+            modemSync = res[3]
+            modemEnN0Rem = res[4]
+            # pdb.set_trace()
+            res = [
+                opcode,
+                modemSnr/16,
+                modemEstFreq,
+                modemSync,
+                modemEnN0Rem,
+            ]
+            # import pdb
+            # pdb.set_trace()
+            print(f'get_terminal_ebno:{res}')
+            return res
         except:
             print("get_EBNO failed")
             return -200
@@ -1299,8 +1343,9 @@ class TerminalDevice:
         message = (self.all_strcks.PICReadWriteMsg["cmd"], self.all_strcks.PICReadWriteMsg["addr"],
                    self.all_strcks.PICReadWriteMsg["data"])
         message_format = struct.Struct(self.all_strcks.strFormats['PICReadWriteMsg'])
-        pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
+        # pdb.set_trace()
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
         # self.SendCommand(f"010{register}0000", 'aa')
         res = self.get_opcode('aa')
         print(f'get_PICReadWriteMsg:{res}')
@@ -1400,13 +1445,16 @@ class TerminalDevice:
     def config_modem_tx(self):
         hwVersion = get_hw_version() or "V2"
         struc = None
+        message = ''
         if hwVersion == "V2":
-            self.all_strcks.modemConfigMsg_v2["modType"] = self.all_strcks.iCD.MOD_BPSK
+            # self.all_strcks.modemConfigMsg_v2["modType"] = self.all_strcks.iCD.MOD_BPSK
             self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
-            self.all_strcks.modemConfigMsg_v2["symRate"] = 22
-            self.all_strcks.modemConfigMsg_v2["spreadFact"] = 32
-            self.all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
+            # self.all_strcks.modemConfigMsg_v2["symRate"] = 22
+            # self.all_strcks.modemConfigMsg_v2["spreadFact"] = 32
+            # self.all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
             struc = self.all_strcks.strFormats['modemConfigMsg_v2']
+            message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"])
             # sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
             # pdb.set_trace()
             # message = str(self.all_strcks.modemConfigMsg_v2["modType"]).zfill(8) + \
@@ -1419,19 +1467,48 @@ class TerminalDevice:
             self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
             struc = self.all_strcks.strFormats['modemConfigMsg']
             # sdm.send_the_message("modemConfigMsg", self.all_strcks.modemConfigMsg)
-        # message = str(self.all_strcks.modemConfigMsg_v2["modType"]).zfill(8) + \
-        #           float_to_hex(self.all_strcks.modemConfigMsg_v2["symRate"]).replace('0x', '').zfill(8) + \
-        #           little_endian_hex(hex(self.all_strcks.modemConfigMsg_v2["spreadFact"]).replace('0x', '').zfill(8)) + \
-        #           little_endian_hex(hex(self.all_strcks.modemConfigMsg_v2["preIntrvl"]).replace('0x', '').zfill(8))
-        # pdb.set_trace()
-        message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                   self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"])
+            # message = str(self.all_strcks.modemConfigMsg_v2["modType"]).zfill(8) + \
+            #           float_to_hex(self.all_strcks.modemConfigMsg_v2["symRate"]).replace('0x', '').zfill(8) + \
+            #           little_endian_hex(hex(self.all_strcks.modemConfigMsg_v2["spreadFact"]).replace('0x', '').zfill(8)) + \
+            #           little_endian_hex(hex(self.all_strcks.modemConfigMsg_v2["preIntrvl"]).replace('0x', '').zfill(8))
+            # pdb.set_trace()
+            message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
+                       self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
         message_format = struct.Struct(struc)
         # packed_data = packer.pack(*values)
         # hexx= ''.join(format(x, '02x') for x in packed_data)
         # self.SendCommand(message, hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
         # pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
+
+    def config_modem_rx(self):
+        import pdb
+        hwVersion = get_hw_version() or "V2"
+        struc = None
+        message = ''
+        # pdb.set_trace()
+        if hwVersion == "V2":
+            # self.all_strcks.modemConfigMsg_v2["modType"] = self.all_strcks.iCD.MOD_BPSK
+            self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
+            # self.all_strcks.modemConfigMsg_v2["symRate"] = 22
+            # self.all_strcks.modemConfigMsg_v2["spreadFact"] = 32
+            # self.all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
+            struc = self.all_strcks.strFormats['modemConfigMsg_v2']
+            # sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
+            message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"])
+            # pdb.set_trace()
+        elif hwVersion == "V1":
+            self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
+            struc = self.all_strcks.strFormats['modemConfigMsg']
+            # sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+            message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
+                       self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
+        message_format = struct.Struct(struc)
+        # pdb.set_trace()
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
 
     def change_tx_state(self, stat=0):
         # turn Tx off
@@ -1458,14 +1535,27 @@ class TerminalDevice:
         message_format = struct.Struct(self.all_strcks.strFormats['antPwrCtrlMsg'])
         # self.SendCommand(message,message_format, hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
         # pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.antPwrCtrlMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.antPwrCtrlMsg["opcode"]).replace('0x', '').zfill(8))
         # time.sleep(0.5)
+
+    def turn_rx_off(self):
+        # turn Rx off
+        print("turning rx off...")
+        im.logger.log(logging.INFO, "turning rx off...")
+        # all_strcks.MxFEAxiRegMsg["cmd"] = all_strcks.iCD.TX_SPI_WRITE
+        # all_strcks.MxFEAxiRegMsg["addr"] = 0x17
+        # all_strcks.MxFEAxiRegMsg["data"] = 0x7
+        # sdm.send_the_message("MxFEAxiRegMsg", all_strcks.MxFEAxiRegMsg)
+        # time.sleep(0.5)
+        # antPwrCtrl(antTyp=0, pwrMod=2)
+        self.antPwrCtrl(antTyp=0, pwrMod=0)
 
     def turn_tpc_calib(self, stat=0):
         self.all_strcks.setTpcCalibStat["data"] = stat
         message = str(self.all_strcks.setTpcCalibStat["data"])
         # message_format = struct.Struct(self.all_strcks.strFormats['setTpcCalibStat'])
-        self.SendCommand(message,hex(self.all_strcks.setTpcCalibStat["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand(message, hex(self.all_strcks.setTpcCalibStat["opcode"]).replace('0x', '').zfill(8))
         # pdb.set_trace()
         # time.sleep(0.8)
 
@@ -1474,7 +1564,7 @@ class TerminalDevice:
         message = str(self.all_strcks.setLoCalibStat["data"])
         # message_format = struct.Struct(self.all_strcks.strFormats['setLoCalibStat'])
         # sdm.send_the_message("setLoCalibStat", self.all_strcks.setLoCalibStat)
-        self.SendCommand(message,hex(self.all_strcks.setLoCalibStat["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand(message, hex(self.all_strcks.setLoCalibStat["opcode"]).replace('0x', '').zfill(8))
         # pdb.set_trace()
 
     def set_TPC(self, tpc_indx, test_name=''):
@@ -1519,7 +1609,8 @@ class TerminalDevice:
                    self.all_strcks.PICReadWriteMsg["data"])
         message_format = struct.Struct(self.all_strcks.strFormats['PICReadWriteMsg'])
         # pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
         # sdm.send_the_message("PICReadWriteMsg", self.all_strcks.PICReadWriteMsg)
         # message = (self.all_strcks.PICReadWriteMsg["cmd"],self.all_strcks.PICReadWriteMsg["addr"],self.all_strcks.PICReadWriteMsg["data"])
         # message_format = struct.Struct(self.all_strcks.strFormats['PICReadWriteMsg'])
@@ -1532,7 +1623,8 @@ class TerminalDevice:
         message = (self.all_strcks.MxFEAxiRegMsg["cmd"], self.all_strcks.MxFEAxiRegMsg["addr"],
                    self.all_strcks.MxFEAxiRegMsg["data"])
         message_format = struct.Struct(self.all_strcks.strFormats['MxFEAxiRegMsg'])
-        self.SendCommand2(message, message_format,hex(self.all_strcks.MxFEAxiRegMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.MxFEAxiRegMsg["opcode"]).replace('0x', '').zfill(8))
         time.sleep(0.2)
 
     def dynamic_antenna(self, rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
@@ -1553,17 +1645,30 @@ class TerminalDevice:
                    self.all_strcks.phaseSetDynamicMsg["leftRight"])
         message_format = struct.Struct(self.all_strcks.strFormats['phaseSetDynamicMsg'])
         # pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.phaseSetDynamicMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.phaseSetDynamicMsg["opcode"]).replace('0x', '').zfill(8))
         time.sleep(0.5)
 
     def send_lmx2592(self):
         import pdb
         # self.all_strcks.Lmx2592FreqMsg["val"] = unit_Freq
         # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strcks.Lmx2592FreqMsg)
-        pdb.set_trace()
+        # pdb.set_trace()
         message = (self.all_strcks.Lmx2592FreqMsg["cmnd"], self.all_strcks.Lmx2592FreqMsg["val"])
         message_format = struct.Struct(self.all_strcks.strFormats['Lmx2592FreqMsg'])
-        self.SendCommand2(message, message_format,hex(self.all_strcks.Lmx2592FreqMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.Lmx2592FreqMsg["opcode"]).replace('0x', '').zfill(8))
+
+    def send_Admv4420FreqMsg(self):
+        import pdb
+        # self.all_strcks.Admv4420FreqMsg["val"] = unit_Freq
+        # self.rcvD.send_the_message("Admv4420FreqMsg", self.all_strcks.Admv4420FreqMsg)
+        # pdb.set_trace()
+        message = (self.all_strcks.Admv4420FreqMsg["cmnd"], self.all_strcks.Admv4420FreqMsg["rfFreq"],
+                   self.all_strcks.Admv4420FreqMsg["ifFreq"])
+        message_format = struct.Struct(self.all_strcks.strFormats['Admv4420FreqMsg'])
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.Admv4420FreqMsg["opcode"]).replace('0x', '').zfill(8))
 
     def send_MxFEAxiRegMsg(self):
         import pdb
@@ -1574,7 +1679,19 @@ class TerminalDevice:
                    self.all_strcks.MxFEAxiRegMsg["data"])
         message_format = struct.Struct(self.all_strcks.strFormats['MxFEAxiRegMsg'])
         # pdb.set_trace()
-        self.SendCommand2(message, message_format,hex(self.all_strcks.MxFEAxiRegMsg["opcode"]).replace('0x', '').zfill(8))
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.MxFEAxiRegMsg["opcode"]).replace('0x', '').zfill(8))
+
+    def turn_fn_calib(self):
+        import pdb
+        # message = (self.all_strcks.setFnPllCalib["data"])
+        # message_format = struct.Struct(self.all_strcks.strFormats['setFnPllCalib'])
+        # pdb.set_trace()
+        # self.SendCommand2(message, message_format,hex(self.all_strcks.setFnPllCalib["opcode"]).replace('0x', '').zfill(8))
+        # sdm.send_the_message("setFnPllCalib", all_strcks.setFnPllCalib)
+        opcode = 'b6'
+        message = f'0000000{all_strcks.setFnPllCalib["data"]}'
+        self.SendCommand(message, opcode)
 
     # def send_PICReadWriteMsg(self):
     #     # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
@@ -1611,20 +1728,57 @@ class TerminalDevice:
             return -1
         return 1
 
+    def update_link_params_T(self):
+        self.totPacksT = 0
+        self.crcT = 0
+        self.dropedT = 0
+        while self.totPacksT < 2000:
+            print(f"update_link_params_T")
+            data_packets_status = self.get_data_packets_status()
+            print(f'data_packets_status:{data_packets_status}')
+            self.totPacksT += data_packets_status[2]
+            if self.totPacksT > 65535:
+                self.totPacksT = 0
+            self.crcT += data_packets_status[3]
+            if self.crcT > 65535:
+                self.crcT = 0
+            self.dropedT += data_packets_status[5]
+            if self.dropedT > 65535:
+                self.dropedT = 0
+            print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
+        # if self.stop_thread:
+        #     break
+        print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
+
 
 if __name__ == '__main__':
     import pdb
-    ter = TerminalDevice()
+    from Drivers.Terminal.terminalStrucks import icd_strucks
+    from Tests.commFunctions import ConfigHubTxAtt
+    all_strck = icd_strucks()
+    ter = TerminalDevice(all_strck)
     ter.connect2device("192.168.1.5", 8889)
     # ter.poly_and_enable_status()
     ter.poly_searchmode_calib()
+    # ter.update_link_params_T()
+    # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg_v2["symRate"] = 22
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    # ter.config_modem_tx()
+    # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg_v2["symRate"] = 22
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    # ter.config_modem_rx()
+    # ter.send_Admv4420FreqMsg()
     # ter.dynamic_antenna(rxtx=4, leftright=0)
     # ter.config_modem_tx()
     # ter.turn_tpc_calib()
     # ter.turn_lo_calib()
     # ter.set_TPC(0)
     # ter.dynamic_antenna()
-    ter.send_lmx2592()
+    # ter.send_lmx2592()
     # ter.send_MxFEAxiRegMsg()
     # pdb.set_trace()
     # ter.set_tx_freq(22000)
@@ -1635,14 +1789,16 @@ if __name__ == '__main__':
     # time.sleep(1)
     # ter.TX_on()
     # time.sleep(0.5)
-    # ter.get_EBNO()
+    # ter.get_terminal_ebno()
     # ter.get_digital_temp()
     # ter.connect2device()
     # ter.get_imu()
     # ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
-    # ter.get_EBNO()
+    # ter.get_terminal_ebno()
+    # ter.get_data_packets_status()
+    # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)
     # pdb.set_trace()
@@ -1654,6 +1810,5 @@ if __name__ == '__main__':
     # ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
     # ter.get_register_222()
     # import pdb
-
     # pdb.set_trace()
     # ter.get_cpld()  # answer 128

@@ -16,7 +16,9 @@ from datetime import datetime
 
 class rx_gain_nf(allInitDefinitions):
 
-    def __init__(self, RxGainNFStatus, rxGainNFLbl, id_general, product_type):
+    def __init__(self, RxGainNFStatus, rxGainNFLbl, id_general, product_type,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 
@@ -141,7 +143,11 @@ class rx_gain_nf(allInitDefinitions):
 
         self.config_hub()
         hubTxFreq = 1370
-        config_modem_rx()
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.rcvD.config_modem_rx()
 
         self.stop_thread = False
         t1 = threading.Thread(target=self.rcv_the_packets)
@@ -173,7 +179,11 @@ class rx_gain_nf(allInitDefinitions):
                 dynamic_antenna(rxtx=0, leftright=1, freq=freq_i * 10e3, verShift=0, horShift=0)
                 dynamic_antenna(rxtx=0, leftright=0, freq=freq_i * 10e3, verShift=0, horShift=0)
                 self.config_tester_card(freq_i, hubTxFreq)
-                config_modem_rx()
+                self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+                self.all_strck.modemConfigMsg_v2["symRate"] = 22
+                self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+                self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+                self.rcvD.config_modem_rx()
                 ConfigHubTxAtt(80)
                 while self.i == 0 or self.q == 0:
                     time.sleep(0.0001)

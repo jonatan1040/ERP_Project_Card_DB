@@ -382,7 +382,7 @@ class CreateJabilEcos():
         # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         # try:
-        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
         #     print('mtd2 was changed and burn to terminal')
         #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         # except:
@@ -394,7 +394,7 @@ class CreateJabilEcos():
         # turn_ps_on()
         # time.sleep(18)
         # from Drivers.test import CheckSwHwPicRegs
-        # CheckSwHwPicRegs = CheckSwHwPicRegs()
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if not pn_no_matches and not rev_no_match:

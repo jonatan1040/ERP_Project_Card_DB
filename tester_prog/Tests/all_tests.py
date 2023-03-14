@@ -17,8 +17,12 @@ import pathlib
 class all_tests:
     def __init__(self, gui):
         from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc
-        from Tests.terminal_mobile import TerminalDevice
-        from Drivers.Terminal.terminalStrucks import icd_strucks
+        # from Tests.terminal_mobile import TerminalDevice
+        # from Drivers.Terminal.terminalStrucks import icd_strucks
+        self.rcvD = gui.rcvD
+        # self.rcvDH = gui.rcvDH
+        self.all_strck = gui.all_strck
+        # pdb.set_trace()
         self.terminal_vs_tester_parmas_check = 'fail'
         self.ecos_check = 'fail'
         from Drivers.Spectrum_bb60c import bb60c_scpi
@@ -30,9 +34,9 @@ class all_tests:
         # self.last_id_in_col = tk.IntVar()
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
-        self.all_strck = icd_strucks()
-        self.rcvD = TerminalDevice(self.all_strck)
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        # self.all_strck = icd_strucks()
+        # self.rcvD = TerminalDevice(self.all_strck)
+        # self.rcvD.connect2device('192.168.1.5', 8889)
         # print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()
@@ -118,7 +122,7 @@ class all_tests:
         print(f'hw_version:{hw_version}')
         # im.logger.log(logging.INFO, f"first prep args are {fpArgs}")
         # pdb.set_trace()
-        self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl)
+        self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl,self.all_strck,self.rcvD)
         # pdb.set_trace()
         self.sw_terminal_version = self.fp.activate(firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
                                                     stOrDy, last_id_in_col, firstPrepLbl, hw_version)
@@ -126,13 +130,13 @@ class all_tests:
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
-        self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
+        self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version,self.all_strck,self.rcvD)
         self.ig.activate(self.last_id_in_col)
 
     def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
         if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl)
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl,self.all_strck,self.rcvD)
             self.vt.test_in_range(product_type)
 
     # ==============================
@@ -148,19 +152,19 @@ class all_tests:
 
     def eirp_tx(self, EirpTxtatus, eirpTxLbl, product_type, hw_version):
         import Tests.EIRP_Tx as eit
-        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col, eirpTxLbl, product_type, hw_version)
+        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col, eirpTxLbl, product_type, hw_version,self.all_strck,self.rcvD)
         self.et.activate(self.stOrDy)
 
     def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
         import Tests.p1dB as p1d
-        self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version)
+        self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version,self.all_strck,self.rcvD)
         self.p1.activate(self.last_id_in_col)
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
         # from Tests.commFunctions import turn_search_mode
         # self.rcvD.turn_search_mode()  # turning search off
         import Tests.TxCal_LO_CWgap as txc
-        self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type)
+        self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type,self.all_strck,self.rcvD)
         self.tcv.activate(self.last_id_in_col)
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
@@ -179,7 +183,7 @@ class all_tests:
     # ==============================
     def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
         import Tests.EIRP_Rx as eir
-        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type)
+        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
         try:
             self.er.activate(self.rx_w_pnt)
         except:
@@ -192,7 +196,7 @@ class all_tests:
 
     def rx_gain_nf(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
         try:
             self.gnf.activate(self.rx_w_pnt)
         except:
@@ -204,7 +208,7 @@ class all_tests:
 
     def find_rx_work_pnt(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
@@ -223,7 +227,7 @@ class all_tests:
     def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
         import Tests.Gps_fix as gpfix
 
-        self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type)
+        self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type,self.all_strck,self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
     # def full_link(self, full_linkStatus, fullLinkLbl, product_type, hw_version):
@@ -242,7 +246,7 @@ class all_tests:
         # self.rcvD.turn_search_mode()  # turning search off
 
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version)
+                                     product_type, hw_version,self.all_strck,self.rcvD)
         # self.downLink.create_link()
         self.downLink.activate_down_link()
 
@@ -252,7 +256,7 @@ class all_tests:
         # self.rcvD.turn_search_mode()  # turning search off
 
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version)
+                                     product_type, hw_version,self.all_strck,self.rcvD)
         # self.upLink.create_link()
         self.upLink.activate_up_link()
 
@@ -372,7 +376,7 @@ class all_tests:
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -397,7 +401,7 @@ class all_tests:
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -412,7 +416,7 @@ class all_tests:
         turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
     def activateAll(self, *guiInputs):
@@ -570,7 +574,7 @@ class all_tests:
         # file_name = str(file_name).replace('{num}', mtd_to_burn)
         # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+        # burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
         # print(f"rebooting terminal after mtd2 burn")
         # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         # turn_ps_on(0)
@@ -918,7 +922,7 @@ class all_tests:
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -933,7 +937,7 @@ class all_tests:
         turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # GOLDEN UNIT CHECK
