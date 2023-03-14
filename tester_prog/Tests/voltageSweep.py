@@ -1,10 +1,15 @@
+import time
+
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 
+
 class VoltageSweepTest(allInitDefinitions):
-    def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl):
+    def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl,all_strck,rcvD):
         from Tests.commFunctions import get_db_collection_names,get_db_col
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.my_ps = PowerSuplyGPD()
         self.status = []
         self.voltages = []
@@ -43,7 +48,7 @@ class VoltageSweepTest(allInitDefinitions):
         # # self.my_ps.send_cmd(f"VSET2:15")
         # self.my_ps.send_cmd("OUT1")
         # # self.my_ps.send_cmd("TRACK2")
-        time.sleep(1)
+        # time.sleep(1)
         # pdb.set_trace()
         #
         # from Tests.commFunctions import get_product_type,get_static_or_dynamic
@@ -71,27 +76,32 @@ class VoltageSweepTest(allInitDefinitions):
                 # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
                 #     self.my_ps.send_cmd("TRACK1")
                 # pdb.set_trace()
-                self.my_ps.send_cmd("OUT0")
+                # self.my_ps.send_cmd("OUT0")
                 self.my_ps.send_cmd(f"VSET1:{v}")
-                time.sleep(0.5)
-                self.my_ps.send_cmd("OUT1")
+                # time.sleep(0.5)
+                # self.my_ps.send_cmd("OUT1")
                 # pdb.set_trace()
-                self.my_ps.close()
-                check_ping_exist(get_params_file()["ips"]["unit_ip"])
-                self.my_ps = PowerSuplyGPD()
+                # self.my_ps.close()
+                # check_ping_exist(get_params_file()["ips"]["unit_ip"])
+                # self.my_ps = PowerSuplyGPD()
+                time.sleep(2)
                 self.my_ps.send_cmd("VOUT1?")
+                time.sleep(1)
                 # pdb.set_trace()
                 ans = self.my_ps.read_data()
                 print(f'ans:{ans}')
                 # pdb.set_trace()
                 self.voltages.append(float(ans[:-1]))
-                time.sleep(0.5)
+                time.sleep(1)
                 self.my_ps.send_cmd("IOUT1?")
                 # pdb.set_trace()
+                time.sleep(3)
                 ans1 = self.my_ps.read_data()
+                time.sleep(1)
                 print(f'ans1:{ans1}')
                 self.my_ps.send_cmd("IOUT2?")
                 # pdb.set_trace()
+                time.sleep(2)
                 ans2 = self.my_ps.read_data()
                 print(f'ans2:{ans2}')
                 current_res = float(ans1[:-1]) + float(ans2[:-1])
@@ -110,8 +120,8 @@ class VoltageSweepTest(allInitDefinitions):
         # my_ps.send_cmd("OUT0")
         self.my_ps.send_cmd(f"VSET1:15")
         self.close_connection()
-        self.ws10.append([])
-        self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
+        # self.ws10.append([])
+        # self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
         print(f'self.voltages:{self.voltages}')
         print(f'len self.voltages:{len(self.voltages)}')
         print(f'self.currents:{self.currents}')
@@ -121,7 +131,7 @@ class VoltageSweepTest(allInitDefinitions):
             print(f'self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}')
             # if self.pw_limits['max_pw'] > self.voltages[i] * self.currents[i] > self.pw_limits['min_pw']:
             self.powers.append(self.voltages[i] * self.currents[i])
-            self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
+            # self.ws10.append([self.voltages[i], self.currents[i], self.powers[i]])
         print(f'voltages are {self.voltages}')
         print(f'currents are {self.currents}')
         print(f'powers are {self.powers}')

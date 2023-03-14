@@ -21,10 +21,13 @@ import TesterGUI.init_gui as im
 import json
 from Tests.commFunctions import mongo_db,set_db_col
 from Tests.commFunctions import get_db_collection_names
+from Drivers.Terminal.SendMsg import Send_Data
 
 
 class HiSkyTGui():
     def __init__(self):
+        from Tests.terminal_mobile import TerminalDevice
+        from Drivers.Terminal.terminalStrucks import icd_strucks
         self.tester_names_with_location2 = []
         self.debugger_testers = []
         self.production_testers = []
@@ -50,6 +53,9 @@ class HiSkyTGui():
         self.get_tester_list_from_db()
         self.create_widgets()
         self.tester_selected_name = ''
+        self.all_strck = icd_strucks()
+        self.rcvD = TerminalDevice(self.all_strck)
+        # self.rcvDH = Send_Data()
 
         # from Tests.commFunctions import mongo_db
         # self.db_col = mongo_db('jabil_tester1','system_parameters')
@@ -467,7 +473,7 @@ class HiSkyTGui():
         # ------------Test 9 ---------
         self.prodtabRowI += 1
         self.down_link = tk.IntVar()
-        downcheck = tk.Checkbutton(self.testsFrame, text="down link"
+        downcheck = tk.Checkbutton(self.testsFrame, text="Down Link"
                                     , variable=self.down_link)
         downcheck.deselect()
         # downcheck.select()
@@ -481,7 +487,7 @@ class HiSkyTGui():
 
         self.prodtabRowI += 1
         self.up_link = tk.IntVar()
-        upcheck = tk.Checkbutton(self.testsFrame, text="up link"
+        upcheck = tk.Checkbutton(self.testsFrame, text="Up Link"
                                     , variable=self.up_link)
         upcheck.deselect()
         # upcheck.select()
@@ -801,7 +807,7 @@ class HiSkyTGui():
         time.sleep(0.5)
         # time.sleep(60)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         product_type = get_product_type()
@@ -836,7 +842,7 @@ class HiSkyTGui():
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -857,7 +863,7 @@ class HiSkyTGui():
         # pdb.set_trace()
         # time.sleep(60)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
@@ -906,6 +912,12 @@ class HiSkyTGui():
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
 
+        # from Tests.terminal_mobile import TerminalDevice
+        # from Drivers.Terminal.terminalStrucks import icd_strucks
+        # self.all_strck = icd_strucks()
+        # self.rcvD = TerminalDevice(self.all_strck)
+        self.rcvD.connect2device('192.168.1.5', 8889)
+        # self.rcvDH.disconnect()
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,

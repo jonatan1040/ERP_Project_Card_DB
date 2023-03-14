@@ -74,7 +74,7 @@ class BurnSwVersion:
         turn_ps_on()
         # time.sleep(70)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print(f'after_reboot')
 
@@ -146,7 +146,7 @@ class BurnSwVersion:
         target.flash_tx_socket()
         # time.sleep(30)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         target.close_udp_comm()
@@ -161,7 +161,7 @@ class BurnSwVersion:
                 # time.sleep(18)
                 # pdb.set_trace()
                 # from Drivers.test import CheckSwHwPicRegs
-                # CheckSwHwPicRegs = CheckSwHwPicRegs()
+                # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 print('3.')
                 time.sleep(2)
@@ -198,7 +198,7 @@ class BurnSwVersion:
 
         # time.sleep(30)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
@@ -300,7 +300,7 @@ class BurnSwVersion:
 
         # time.sleep(10)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print('after2')
 
@@ -324,7 +324,7 @@ class BurnSwVersion:
 
         # time.sleep(90)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print('after4')
 

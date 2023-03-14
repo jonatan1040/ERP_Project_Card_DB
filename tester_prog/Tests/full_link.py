@@ -26,7 +26,9 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 #
 #
 class full_link(allInitDefinitions):
-    def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version):
+    def __init__(self, stOrDy, full_linkStatus, fullLinkLbl, id_general, product_type, hw_version,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.hub_att_calib = get_params_file()["tests"][8]["full_link"]["hub_att_calib"]
         self.digital_att_calib = get_params_file()["tests"][8]["full_link"]["digital_att_calib"]
         self.modemSync = 0,
@@ -361,7 +363,7 @@ class full_link(allInitDefinitions):
     #         # time.sleep(0.5)
     #         # config_modem_rx()
     #         # time.sleep(0.5)
-    #         # config_modem_tx()
+    #         # self.rcvD.config_modem_tx()
     #         # if self.prodType == "Ku":
     #         change_tx_state(1)  # making sure that unit tx is off when RX is tested.
     #
@@ -395,7 +397,7 @@ class full_link(allInitDefinitions):
     #         turn_fn_calib()
     #         dynamic_antenna(rxtx=0, leftright=1, freq=self.term_rx, verShift=0, horShift=0)
     #         config_modem_rx()  # sends reset to modem
-    #         config_modem_tx()  # sends reset to modem
+    #         self.rcvD.config_modem_tx()  # sends reset to modem
     #         self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
     #         time.sleep(0.1)
     #         self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
@@ -456,7 +458,7 @@ class full_link(allInitDefinitions):
     #         time.sleep(20)
     #         print("trying to establish downlink...")
     #         im.logger.log(logging.INFO, f"trying to establish downlink...")
-    #         config_modem_tx()
+    #         self.rcvD.config_modem_tx()
     #         config_modem_rx()
     #         self.create_downLink()
     #         time.sleep(20)  # updating modemParamMsg["modemSync"]
@@ -474,7 +476,7 @@ class full_link(allInitDefinitions):
     #         t2.join()
     #
     #         config_modem_rx()
-    #         config_modem_tx()
+    #         self.rcvD.config_modem_tx()
     #         self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
     #         self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
     #
@@ -540,7 +542,11 @@ class full_link(allInitDefinitions):
         dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
 
         config_modem_rx()
-        config_modem_tx()
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.rcvD.config_modem_tx()
         config_Hub_modem_rx()
         config_Hub_modem_tx()
 
@@ -552,7 +558,7 @@ class full_link(allInitDefinitions):
         # print(f"before config_modem_rx")
         #
         # config_modem_rx()  # sends reset to modem
-        # config_modem_tx()  # sends reset to modem
+        # self.rcvD.config_modem_tx()  # sends reset to modem
         # print(f"after config_modem_rx")
         #
 
@@ -691,7 +697,7 @@ class full_link(allInitDefinitions):
         print(f"hub att5: {self.hub_att}")
         change_tx_state(0)  # off not save
         #
-        # # config_modem_tx()
+        # # self.rcvD.config_modem_tx()
         # # config_Hub_modem_rx()
         # #
         # # ConfigHubTxAtt(80.0)
@@ -703,7 +709,7 @@ class full_link(allInitDefinitions):
         #
         #
         #
-        #     # config_modem_tx()
+        #     # self.rcvD.config_modem_tx()
         #     # config_modem_rx()
         #
         #     # print(f"configuring dacval: {self.dacval}")
@@ -736,7 +742,7 @@ class full_link(allInitDefinitions):
         #     # self.config_tester_card_downlink()
         #     print("trying to establish downlink...")
         #     im.logger.log(logging.INFO, f"trying to establish downlink...")
-        #     # config_modem_tx()
+        #     # self.rcvD.config_modem_tx()
         #     # config_modem_rx()
         #     self.create_downLink()
         #     time.sleep(20)  # updating modemParamMsg["modemSync"]
@@ -758,7 +764,7 @@ class full_link(allInitDefinitions):
         #     # t2.join()
         #
         #     # config_modem_rx()
-        #     # config_modem_tx()
+        #     # self.rcvD.config_modem_tx()
         #     # self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
         #     # self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
 
@@ -767,7 +773,11 @@ class full_link(allInitDefinitions):
         dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
         dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
         config_modem_rx()
-        config_modem_tx()
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.rcvD.config_modem_tx()
         turn_fn_calib(0)  # disable fnpll
         turn_tpc_calib(0)  # disable tpc
         turn_lo_calib(0)  # disable lo
@@ -792,7 +802,7 @@ class full_link(allInitDefinitions):
                 f"self.rcvDH.all_strck.modemParamMsg['modemSync']11:{self.rcvDH.all_strck.modemParamMsg['modemSync']}")
             # if self.rcvDH.all_strck.modemParamMsg["modemSync"] != 1:
             self.myAtt.set_attenuation(float(digital_att))
-            # config_modem_tx()
+            # self.rcvD.config_modem_tx()
             # config_Hub_modem_rx()
             #pdb.set_trace()
             self.rcvDH.send_hub_receive_order()
@@ -844,7 +854,7 @@ class full_link(allInitDefinitions):
                         self.start_ebno_avg = False
                         print(f"digital_att4:{digital_att}")
                         self.myAtt.set_attenuation(float(digital_att))
-                    # config_modem_tx()
+                    # self.rcvD.config_modem_tx()
                     # config_Hub_modem_rx()
                     # pdb.set_trace()
                     #     self.start_ebno_avg = True
@@ -994,7 +1004,7 @@ class full_link(allInitDefinitions):
     #     self.all_strck.Admv4420FreqMsg["rfFreq"] = freq_rx
     #     self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
     #     time.sleep(0.1)
-    #     config_modem_tx()
+    #     self.rcvD.config_modem_tx()
     #     config_modem_rx()
     #     config_Hub_modem_tx()
     #     config_Hub_modem_rx()
@@ -1736,7 +1746,7 @@ class full_link(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print(f"rebooting terminal after mtd2 burn")
             im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         except:
@@ -1751,12 +1761,12 @@ class full_link(allInitDefinitions):
         turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         self.config_tester_card_downlink()  # updownconverter emulator
 
-        reset_hub_card()
+        # reset_hub_card()
         reset_tester_card()
 
         # 
@@ -1777,11 +1787,11 @@ class full_link(allInitDefinitions):
         # except:
 
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # self.rcvD.turn_search_mode()
-        # config_modem_tx()
+        # self.rcvD.config_modem_tx()
         # print(f"stOrDy is {self.stOrDy}")
         self.dlindx = 0
 
@@ -1924,7 +1934,7 @@ class full_link(allInitDefinitions):
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             self.rcvD.send_receive_order()
@@ -2180,7 +2190,7 @@ class full_link(allInitDefinitions):
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
             #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #     print('mtd0 was changed and burn to terminal')
             #     im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
             #
@@ -2196,7 +2206,7 @@ class full_link(allInitDefinitions):
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
             #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #     print('mtd1 was changed and burn to terminal')
             #     im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
             #
@@ -2213,7 +2223,7 @@ class full_link(allInitDefinitions):
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
             #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+            #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #
             #     # reboot after mtd file burn
             #     print(f"rebooting terminal after mtd0 and mtd1 burn")

@@ -12,7 +12,9 @@ import json
 
 
 class TxCalib(allInitDefinitions):
-    def __init__(self, TxCalStatus, txCalLbl, product_type):
+    def __init__(self, TxCalStatus, txCalLbl, product_type,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.mybb60csa = bb60c_scpi()
         self.status = []
         self.TxCalStatus = TxCalStatus

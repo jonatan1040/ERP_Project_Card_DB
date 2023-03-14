@@ -81,7 +81,7 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.disconnect()
         self.rcvD.connect2device('192.168.1.5', 8889)
         self.rcvD.send_receive_order()
-        # self.rcvD.poly_searchmode_calib()
+        self.rcvD.poly_searchmode_calib()
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         from Tests.commFunctions import set_TPC
@@ -97,7 +97,7 @@ class tcxo_cal(allInitDefinitions):
         # pdb.set_trace()
 
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
-        pdb.set_trace()
+        # pdb.set_trace()
         self.rcvD.send_lmx2592()
         # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
         time.sleep(0.1)
@@ -153,7 +153,7 @@ class tcxo_cal(allInitDefinitions):
         # turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs()
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         # self.rcvD.send_receive_order()
@@ -174,6 +174,11 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.poly_and_enable_status()
         # self.rcvD.turn_search_mode()  # 1Xd1
         # pdb.set_trace()
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        # self.all_strck.modemConfigMsg_v2["opcode"] = self.all_strck.iCD.IOT_MODEM_CONFIG_TX
+        self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
 
         # pdb.set_trace()
@@ -183,7 +188,7 @@ class tcxo_cal(allInitDefinitions):
         start_time = datetime.now()
         print(start_time)
         im.logger.log(logging.INFO, f"start time: {start_time}")
-        self.ws3.append(["start time", start_time])
+        # self.ws3.append(["start time", start_time])
         try:
             print("config tester card ...")
             im.logger.log(logging.INFO, "config tester card ...")
@@ -236,8 +241,9 @@ class tcxo_cal(allInitDefinitions):
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             self.bb60c.open_device()
+            time.sleep(0.5)
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-            time.sleep(0.1)
+            time.sleep(0.5)
             # pdb.set_trace()
             # time.sleep(0.5)
             # self.bb60c.device_initialize()
@@ -246,18 +252,18 @@ class tcxo_cal(allInitDefinitions):
             print(f'tcxo sa_results:{sa_results}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
             self.bb60c.close_device()
-            pdb.set_trace()
-
-            print('stop here')
             # pdb.set_trace()
 
-            ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
-            if ping_eth != -1:
-                round_ping_eth = round(ping_eth * 1000, 5)
-                print(f"round_ping_eth:{round_ping_eth}")
-            else:
-                print('can not ping')
-            print(f"sa_results: {sa_results}")
+            # print('stop here')
+            # pdb.set_trace()
+
+            # ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
+            # if ping_eth != -1:
+            #     round_ping_eth = round(ping_eth * 1000, 5)
+            #     print(f"round_ping_eth:{round_ping_eth}")
+            # else:
+            #     print('can not ping')
+            # print(f"sa_results: {sa_results}")
             if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                 # reset_tester_card()
                 # time.sleep(3)
@@ -265,7 +271,11 @@ class tcxo_cal(allInitDefinitions):
                 # self.rcvD.poly_and_enable_status()
                 # self.rcvD.turn_search_mode()  # 1Xd1
                 # # pdb.set_trace()
-                # config_modem_tx()
+                # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+                # self.all_strck.modemConfigMsg_v2["symRate"] = 22
+                # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+                # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+                # self.rcvD.config_modem_tx()
                 # print(f"smaller then 80")
                 # pdb.set_trace()
                 # self.config_uut()
@@ -321,7 +331,7 @@ class tcxo_cal(allInitDefinitions):
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 self.me.saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
                 print('mtd2 was changed and burn to terminal')
                 im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
             except:
@@ -335,7 +345,7 @@ class tcxo_cal(allInitDefinitions):
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs()
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
@@ -350,12 +360,12 @@ class tcxo_cal(allInitDefinitions):
             print(datetime.now())
             im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
             im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - start_time}")
-            self.ws3.append(["end time", datetime.now()])
+            # self.ws3.append(["end time", datetime.now()])
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()
             # save results to excel
-            print("saving to excel...")
-            im.logger.log(logging.INFO, "saving to excel...")
+            # print("saving to excel...")
+            # im.logger.log(logging.INFO, "saving to excel...")
             # self.ws3.append(["X", "Y", "clkDac val", "Tpc", "rx_freq_offset", "tx_offset_invert", "Tpc-ref 71",
             #                  "Tpc-PIC reg 4", "Dig Temp", "Rf temp"])
             # self.ws3.append([float(self.ang_x), float(self.ang_y), float(val2Dac), self.tpc_val, rx_freq_offset,
@@ -390,21 +400,22 @@ class tcxo_cal(allInitDefinitions):
             if len(self.status) == 0:
                 self.TcxoCalStatus.set("Pass")
                 self.tcxocalLbl.config(bg="pale green")
-                self.ws3.append(["", "Pass"])
-                self.ws3.append(["", "The status is:"])
-                self.ws3.append(["", "Pass"])
+                # self.ws3.append(["", "Pass"])
+                # self.ws3.append(["", "The status is:"])
+                # self.ws3.append(["", "Pass"])
                 tcxo_cal_dict["status"] = 'Pass'
             else:
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
-                self.ws3.append(["", "Fail"])
-                self.ws3.append(["", "The status is:"])
-                self.ws3.append(self.status)
+                # self.ws3.append(["", "Fail"])
+                # self.ws3.append(["", "The status is:"])
+                # self.ws3.append(self.status)
                 tcxo_cal_dict["status"] = 'Fail'
                 set_has_test_failed(True)
 
-            self.me.set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
+            set_product_type(self.prodType)
+            # self.me.set_product_type(self.prodType)
+            # self.me.saveTheWorkBookWithtimestamp()
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]

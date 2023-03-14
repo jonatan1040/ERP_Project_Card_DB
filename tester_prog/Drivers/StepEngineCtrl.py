@@ -342,7 +342,13 @@ def main():
     # bb60c.close_device()
     # eirp_test(my_eng)
     my_eng.set_speed("10")
+    # my_eng.rotate_absolute("0")
     my_eng.rotate_absolute("0")
+    pdb.set_trace()
+    my_eng.rotate_absolute("0")
+    pdb.set_trace()
+    my_eng.rotate_absolute("0")
+    pdb.set_trace()
     # time.sleep(1)
     # from Tests.commFunctions import Engine_GoToHome
     # Engine_GoToHome()

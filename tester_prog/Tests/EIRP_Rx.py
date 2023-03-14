@@ -16,7 +16,9 @@ import json
 
 
 class eirp_rx(allInitDefinitions):
-    def __init__(self, EirpRxStatus, eirpRxLbl, idGeneral, product_type):
+    def __init__(self, EirpRxStatus, eirpRxLbl, idGeneral, product_type,all_strck,rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.prodType = get_product_type()
         self.parameters = get_params_file()
 

@@ -55,9 +55,9 @@ class bb60c_scpi2():
         print(f'center:{center}')
         print(f'span:{span}')
         print(f'ref_level:{ref_level}')
-        print(f':rbw{rbw}')
-        print(f':vbw{vbw}')
-        print(f':sweep_time{sweep_time}')
+        print(f'rbw:{rbw}')
+        print(f'vbw:{vbw}')
+        print(f'sweep_time:{sweep_time}')
         bb_api.bb_configure_ref_level(self.handle, float(ref_level))
         bb_api.bb_configure_center_span(self.handle, float(center), float(span))
         bb_api.bb_configure_sweep_coupling(self.handle, float(rbw), float(vbw), float(sweep_time), bb_api.BB_RBW_SHAPE_FLATTOP,

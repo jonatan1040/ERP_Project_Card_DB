@@ -1,4 +1,5 @@
 import logging
+import pdb
 import socket
 import time
 import threading
@@ -11,9 +12,9 @@ class ReceiveHubData:
     def __init__(self):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
-        self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 100)
-        self.sock.settimeout(5)
+        # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
+        # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 100)
+        self.sock.settimeout(1)
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
         self.packet_size = 1500
@@ -24,7 +25,7 @@ class ReceiveHubData:
         self.Buf = self.myDatB.build_data_buffer()
 
     def send_receive_order(self, demandOpcodeNum=0xff):
-        from Tests.commFunctions import get_params_file,checkWifi
+        from Tests.commFunctions import get_params_file, checkWifi
         # self.udp_host = get_params_file()["ips"]["hub_ip"]  # Host IP
         self.udp_host = '192.168.1.35'
         self.udp_port = 8889  # specified port to connect
@@ -38,9 +39,8 @@ class ReceiveHubData:
             # checkWifi()
             self.send_receive_order()
 
-
     def send_hub_receive_order(self, demandOpcodeNum=0xff):
-        from Tests.commFunctions import get_params_file,BufBuilder,checkWifi
+        from Tests.commFunctions import get_params_file, BufBuilder, checkWifi
         # self.udp_hub_host = get_params_file()["ips"]["hub_ip"]  # Host IP
         self.udp_hub_host = '192.168.1.35'
         self.udp_hub_port = 8888  # specified port to connect
@@ -63,6 +63,99 @@ class ReceiveHubData:
         logging.info(self.Buf)
         print(f"readeth self.Buf: {self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
+
+    def get_opcode(self, opcode):
+        try:
+            res = self.sock.recv(1000)
+            res_str = str(res.hex())
+            counter = 0
+            print(f'get_opcode2:{res}')
+            print(f'res_str2:{res_str}')
+            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                res = self.sock.recv(1000)
+                res_str = str(res.hex())
+                counter = counter + 1
+                print(f'get_opcode3:{res}')
+                print(f'res_str3:{res_str}')
+                # if counter > opcode_counter:
+                #     return -1
+                # res_str = str(res)
+                # print(f'res_str4:{res_str}')
+            print(f'res_str5:{res_str}')
+            print(f'res:{res}')
+            return res
+        except Exception as e:
+            # from Tests.commFunctions import get_params_file
+            print(f'get opcode error:{e, e.args}')
+            # self.connect2device(str(get_params_file()["ips"]['unit_ip']),8889)
+            # self.get_opcode(opcode)
+            # print(f'get_opcode5:{res}')
+            return -1
+
+    def get_hub_ebno(self):
+        res = self.get_opcode("26")
+        res = unpack(self.all_strck.strFormats_for_read['modemParamMsg'], res)
+        opcode = res[0]
+        modemSnr = res[1]
+        modemEstFreq = res[2]
+        modemSync = res[3]
+        modemEnN0Rem = res[4]
+        # pdb.set_trace()
+        res = [
+            opcode,
+            modemSnr / 16,
+            modemEstFreq,
+            modemSync,
+            modemEnN0Rem,
+        ]
+        # import pdb
+        # pdb.set_trace()
+        print(f'get_terminal_ebno:{res}')
+        return res
+
+    def get_hub_data_packets_status(self):
+        res = self.get_opcode("5a")
+        res = unpack(self.all_strck.strFormats_for_read['dataStatusRepMsg'], res)
+        opcode = res[0],
+        sentMsgCnt = res[1],
+        rcvMsgCnt = res[2],
+        crcErrCnt = res[3],
+        properPackCnt = res[4],
+        dropPackCnt = res[5],
+        function = res[6],
+        regDataRead = res[7],
+        rcvBytesCnt = res[8]
+        # pdb.set_trace()
+        res = [
+            opcode[0],
+            sentMsgCnt[0],
+            rcvMsgCnt[0],
+            crcErrCnt[0],
+            properPackCnt[0],
+            dropPackCnt[0],
+            function[0],
+            regDataRead[0],
+            rcvBytesCnt
+        ]
+        # pdb.set_trace()
+        print(f'get_data_packets_status:{res}')
+        return res
+
+    def connect_to_hub(self):
+        self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+        # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
+        # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
+        # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, 100)
+        self.sock.settimeout(1)
+
+    def disconnect(self):
+        try:
+            self.sock.shutdown(socket.SHUT_RDWR)
+            self.sock.close()
+            print('connection is off')
+        except:
+            return -1
+        return 1
 
     def start_receiving(self):
         logging.info("Listening on udp %s:%s" % (self.host, self.port))
@@ -488,14 +581,16 @@ class for_main:
     #     level=logging.DEBUG)
 
     def rcv_the_packets(self):
+        import pdb
         FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
         # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
         print("receiving ...")
+        pdb.set_trace()
         for [data, addr] in rcvD.start_receiving():
-            logging.debug(f"data {data} addr {addr}")
+            # logging.debug(f"data {data} addr {addr}")
             print(f"data {data} addr {addr}")
-            logging.info(f"{data[0]}")
-            rcvD.updateFeildsFromInputMsg()
+            # logging.info(f"{data[0]}")
+            # rcvD.updateFeildsFromInputMsg()
 
     def send_packets(self):
         time_to_wait = 2
@@ -516,14 +611,36 @@ class for_main:
             time.sleep(time_to_wait)
 
 
-# if __name__ == "__main__":
-#     fm = for_main()
-#     rcvD = ReceiveHubData()
-#     rcvD.send_hub_receive_order()
-#     rcvD.send_receive_order()
-#
-#     t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
-#     t1.start()
+if __name__ == "__main__":
+    import pdb
+    fm = for_main()
+    rcvdH = ReceiveHubData()
+    rcvdH.send_hub_receive_order()  # catlina
+    rcvdH.send_receive_order()  # arm
+    rcvdH.get_hub_ebno()
+    rcvdH.get_hub_data_packets_status()
+    print('stop')
+    rcvdH.disconnect()
+    rcvdH.connect_to_hub()
+    rcvdH.send_hub_receive_order()  # catlina
+    rcvdH.send_receive_order()  # arm
+    rcvdH.get_hub_ebno()
+    rcvdH.get_hub_data_packets_status()
+
+    # def rcv_the_packets():
+    #     FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
+    #     # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
+    #     print("receiving ...")
+    #     for [data, addr] in rcvdH.start_receiving():
+    #         logging.debug(f"data {data} addr {addr}")
+    #         print(f"data {data} addr {addr}")
+    #         logging.info(f"{data[0]}")
+    #         rcvdH.updateFeildsFromInputMsg()
+    #
+    # rcv_the_packets()
+
+    # t1 = threading.Thread(target=fm.rcv_the_packets, daemon=True)
+    # t1.start()
 #     t2 = threading.Thread(target=fm.send_packets, daemon=True)
 #     t2.start()
 #     time.sleep(3)

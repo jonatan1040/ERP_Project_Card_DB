@@ -43,23 +43,23 @@ class allInitDefinitions():
     #     return rcvD
     # ---------------------------
     rcvDH = ReceiveHubData()
-    rcvDH.send_hub_receive_order()
-    rcvDH.send_receive_order()
+    # rcvDH.send_hub_receive_order()
+    # rcvDH.send_receive_order()
     # ---------------------------
 
     # Excel
     me = MyExcel()
-    ws1 = me.ws  # .my_sheet
-    me.change_sheet_title(ws1, "first prep")
-    ws2 = me.create_new_sheet("imuNgps")
-    ws3 = me.create_new_sheet("TCXO cal")
-    ws4 = me.create_new_sheet("EiRP_Tx")
-    ws5 = me.create_new_sheet("p1dB")
-    ws6 = me.create_new_sheet("Tx Cal")
-    ws7 = me.create_new_sheet("EiRP_Rx")
-    ws8 = me.create_new_sheet("Rx_Gain_NF")
-    ws10 = me.create_new_sheet("voltage sweep")
-    ws9 = me.create_new_sheet("full link")
+    # ws1 = me.ws  # .my_sheet
+    # me.change_sheet_title(ws1, "first prep")
+    # ws2 = me.create_new_sheet("imuNgps")
+    # ws3 = me.create_new_sheet("TCXO cal")
+    # ws4 = me.create_new_sheet("EiRP_Tx")
+    # ws5 = me.create_new_sheet("p1dB")
+    # ws6 = me.create_new_sheet("Tx Cal")
+    # ws7 = me.create_new_sheet("EiRP_Rx")
+    # ws8 = me.create_new_sheet("Rx_Gain_NF")
+    # ws10 = me.create_new_sheet("voltage sweep")
+    # ws9 = me.create_new_sheet("full link")
 
     # tester card
     mytestercard = tstC.TestCard()

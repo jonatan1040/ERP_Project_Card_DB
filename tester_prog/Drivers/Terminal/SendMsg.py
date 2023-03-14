@@ -1,3 +1,4 @@
+import pdb
 import socket
 import time
 
@@ -5,7 +6,7 @@ import time
 from Drivers.Terminal.terminalStrucks import *
 from Drivers.Terminal.buildBuf import *
 
-
+#for catlina
 class Send_Data:
     def __init__(self, host_ip='192.168.1.35'):
         from Tests.commFunctions import get_params_file
@@ -17,6 +18,20 @@ class Send_Data:
         self.myB = BufBuilder("setRxFreqMsg", all_strck.setRxFreqMsg)
         self.Buf = self.myB.build_buffer()
 
+    def connect2deviceH(self):
+        from Tests.commFunctions import check_ping_exist
+        try:
+            check_ping_exist(self.udp_host)
+            self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.sock.settimeout(1)
+            self.sock.connect((self.udp_host, self.udp_port))
+            print("Connected to " + self.udp_host)
+            time.sleep(0.5)
+        except socket.error as error:
+            print(f'error.errno:{error.errno}')
+            print(
+                "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+
     def send_the_message(self, msgName, msgStruct):
         self.myB.msgStruct = msgStruct
         self.myB.struct_name = msgName
@@ -24,8 +39,18 @@ class Send_Data:
         #print(self.Buf)
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
+    def disconnect(self):
+        try:
+            self.sock.shutdown(socket.SHUT_RDWR)
+            self.sock.close()
+            print('connection is off')
+        except:
+            return -1
+
+        return 1
 
 if __name__ == "__main__":
+    import pdb
     iCD = Drivers.Terminal.iCDs
     all_strck = icd_strucks()
     sm = Send_Data()
@@ -40,5 +65,13 @@ if __name__ == "__main__":
     all_strck.setTxGainMsg["txGain"] = float(63.5)
     sm.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
 
+    # pdb.set_trace()
+    from Tests.commFunctions import ConfigHubTxAtt
+    ConfigHubTxAtt()
+    # sm.disconnect()
+    # sm.connect2deviceH()
+    # all_strck.setTxGainMsg["txGain"] = float(75.25)
+    # sm.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
+    # pdb.set_trace()
 
 
