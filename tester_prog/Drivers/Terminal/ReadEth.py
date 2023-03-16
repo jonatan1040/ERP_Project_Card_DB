@@ -8,7 +8,7 @@ from Drivers.Terminal.terminalStrucks import *
 from Drivers.Terminal.SendDataMsg import *
 
 
-class ReceiveHubData:
+class ReceiveHubData1:
     def __init__(self):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
@@ -18,9 +18,9 @@ class ReceiveHubData:
         self.all_strck = icd_strucks()
         self.strFormats = self.all_strck.strFormats
         self.packet_size = 1500
-        self.host = ''
+        self.host = '192.168.1.35'
         self.port = 59710  # 59710
-        self.sock.bind((self.host, self.port))
+        # self.sock.bind((self.host, self.port))
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
         self.Buf = self.myDatB.build_data_buffer()
 
@@ -141,7 +141,7 @@ class ReceiveHubData:
         print(f'get_data_packets_status:{res}')
         return res
 
-    def connect_to_hub(self):
+    def open_hub_socket(self):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
         # print(self.sock.getsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR))
         # self.sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)  # SO_BROADCAST  SO_REUSEADDR
@@ -614,14 +614,14 @@ class for_main:
 if __name__ == "__main__":
     import pdb
     fm = for_main()
-    rcvdH = ReceiveHubData()
+    rcvdH = ReceiveHubData1()
     rcvdH.send_hub_receive_order()  # catlina
     rcvdH.send_receive_order()  # arm
     rcvdH.get_hub_ebno()
     rcvdH.get_hub_data_packets_status()
     print('stop')
     rcvdH.disconnect()
-    rcvdH.connect_to_hub()
+    rcvdH.open_hub_socket()
     rcvdH.send_hub_receive_order()  # catlina
     rcvdH.send_receive_order()  # arm
     rcvdH.get_hub_ebno()

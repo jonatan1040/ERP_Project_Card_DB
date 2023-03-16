@@ -34,11 +34,11 @@ class LowpwrCurr(Exception):
     pass
 
 
-all_strcks = icd_strucks()
-my_strFormats = all_strcks.strFormats
-sdm = None
-sdmhub = None
-sm = None
+# all_strcks = icd_strucks()
+# my_strFormats = all_strcks.strFormats
+# sdm = None
+# sdmhub = None
+# sm = None
 
 
 # def set_sdm():
@@ -46,14 +46,14 @@ sm = None
 #     sdm = Send_The_Data()
 
 
-def set_sdmhub():
-    global sdmhub
-    sdmhub = Send_The_Data()  # get_params_file()["ips"]["hub_ip"]
+# def set_sdmhub():
+#     global sdmhub
+#     sdmhub = Send_The_Data()  # get_params_file()["ips"]["hub_ip"]
 
 
-def set_sm():
-    global sm
-    sm = Send_Data()
+# def set_sm():
+#     global sm
+#     sm = Send_Data()
     # sm = Send_Data(get_params_file()["ips"]["hub_ip"])
 
 
@@ -360,7 +360,7 @@ def print_sn():
     print(unitSerialnum)
 
 
-def ipus_all():
+def ipus_all(rcvC,all_strck):
     # global hwVersion
     im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
@@ -374,7 +374,7 @@ def ipus_all():
     # checkWifi()
     # connectToHubWifi()
     Engine_GoToHome()
-    Hub_Gold_Unit_off()
+    Hub_Gold_Unit_off(rcvC,all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
     # reset_hub_card()
@@ -583,8 +583,8 @@ def Engine_GoToHome():
     my_eng.close_engine()
 
 
-def Hub_Gold_Unit_off():
-    ConfigHubTxAtt(80.0)
+def Hub_Gold_Unit_off(rcvC,all_strck):
+    ConfigHubTxAtt(rcvC,all_strck,80.0)
 
 
 def get_unit_path(unitSN):
@@ -1041,41 +1041,41 @@ def send_reboot():
     time.sleep(5)
 
 
-def modemSelCW(val=2):
-    if sdmhub is None:
-        set_sdmhub()
-    all_strcks.modemRegCommandMsg["opcode"] = all_strcks.iCD.MODEM_REGISTER
-    all_strcks.modemRegCommandMsg["cmd"] = 170
-    all_strcks.modemRegCommandMsg["addr"] = 5
-    all_strcks.modemRegCommandMsg["data"] = val  # for MODEM SGNAL value will be 1
-    sdmhub.send_the_message("modemRegCommandMsg", all_strcks.modemRegCommandMsg)
+def modemSelCW(rcvC,all_strck,val=2):
+    # if sdmhub is None:
+    #     set_sdmhub()
+    all_strck.modemRegCommandMsg["opcode"] = all_strck.iCD.MODEM_REGISTER
+    all_strck.modemRegCommandMsg["cmd"] = 170
+    all_strck.modemRegCommandMsg["addr"] = 5
+    all_strck.modemRegCommandMsg["data"] = val  # for MODEM SGNAL value will be 1
+    rcvC.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
     time.sleep(0.3)
 
 
-def ConfigHubRxFreq(rxfreq=3098.5):
-    if sm is None:
-        set_sm()
-    all_strcks.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
-    sm.send_the_message("setRxFreqMsg", all_strcks.setRxFreqMsg)
+def ConfigHubRxFreq(rcvC,all_strck,rxfreq=3098.5):
+    # if sm is None:
+    #     set_sm()
+    all_strck.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
+    rcvC.send_the_message("setRxFreqMsg", all_strck.setRxFreqMsg)
     time.sleep(0.3)
 
 
-def ConfigHubTxFreq(txfreq=1521):
-    if sm is None:
-        set_sm()
-    all_strcks.setTxFreqMsg["txFreq"] = txfreq * 1000000
-    sm.send_the_message("setTxFreqMsg", all_strcks.setTxFreqMsg)
+def ConfigHubTxFreq(rcvC,all_strck,txfreq=1521):
+    # if sm is None:
+    #     set_sm()
+    all_strck.setTxFreqMsg["txFreq"] = txfreq * 1000000
+    rcvC.send_the_message("setTxFreqMsg", all_strck.setTxFreqMsg)
     time.sleep(0.3)
 
 
-def ConfigHubTxAtt(tx_att=45.5):
+def ConfigHubTxAtt(rcvC,all_strck,tx_att=45.5):
     import pdb
-    if sm is None:
-        set_sm()
-    all_strcks.setTxGainMsg["txGain"] = float(tx_att)
+    # if sm is None:
+    #     set_sm()
+    all_strck.setTxGainMsg["txGain"] = float(tx_att)
     # pdb.set_trace()
-    sm.send_the_message("setTxGainMsg", all_strcks.setTxGainMsg)
-    time.sleep(0.3)
+    rcvC.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
+    # pdb.set_trace()
 
 
 def config_modem_tx():
@@ -1110,30 +1110,30 @@ def config_modem_rx():
         sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
 
-def config_Hub_modem_tx():
-    if sdmhub is None:
-        set_sdmhub()
+def config_Hub_modem_tx(rcvDH,all_strck):
+    # if sdmhub is None:
+    #     set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
-        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
-        all_strcks.modemConfigMsg["symRate"] = 22
-        all_strcks.modemConfigMsg["spreadFact"] = 32
-        all_strcks.modemConfigMsg["preIntrvl"] = 50
-    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG_TX
-    sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+        all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
+        all_strck.modemConfigMsg["symRate"] = 22
+        all_strck.modemConfigMsg["spreadFact"] = 32
+        all_strck.modemConfigMsg["preIntrvl"] = 50
+    all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
 
 
-def config_Hub_modem_rx():
-    if sdmhub is None:
-        set_sdmhub()
+def config_Hub_modem_rx(rcvDH,all_strck):
+    # if sdmhub is None:
+    #     set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
-        all_strcks.modemConfigMsg["modType"] = all_strcks.iCD.MOD_BPSK
-        all_strcks.modemConfigMsg["symRate"] = 22
-        all_strcks.modemConfigMsg["spreadFact"] = 32
-        all_strcks.modemConfigMsg["preIntrvl"] = 50
-    all_strcks.modemConfigMsg["opcode"] = all_strcks.iCD.IOT_MODEM_CONFIG
-    sdmhub.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
+        all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
+        all_strck.modemConfigMsg["symRate"] = 22
+        all_strck.modemConfigMsg["spreadFact"] = 32
+        all_strck.modemConfigMsg["preIntrvl"] = 50
+    all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
+    rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
 
 
 # def config_tester_card(freqFrom, freqTo):

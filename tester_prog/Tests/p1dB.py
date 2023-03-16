@@ -299,7 +299,7 @@ class p1db(allInitDefinitions):
         for id,val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             self.rcvD.set_TPC(val)
-            time.sleep(0.1)
+            # time.sleep(0.1)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             # self.all_strck.PICReadWriteMsg["addr"] = 8
@@ -330,9 +330,9 @@ class p1db(allInitDefinitions):
                 while sa_res[1] != sa_res[3]:
                     # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                     #                             self.sweep_time)
-                    time.sleep(0.1)
-                    # self.bb60c.device_initialize()
                     # time.sleep(0.1)
+                    # self.bb60c.device_initialize()
+                    time.sleep(0.1)
                     sa_res = self.bb60c.peak_search()
                 print(f'eirp_result2:{sa_res}')
                 print(f'eirp_result[1]2:{sa_res[1]}')
@@ -439,7 +439,7 @@ class p1db(allInitDefinitions):
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-                reset_tester_card()
+                # reset_tester_card()
 
                 # turn on tx
                 # self.rcvD.send_receive_order()
@@ -450,29 +450,29 @@ class p1db(allInitDefinitions):
                 # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 # time.sleep(0.1)
                 # self.rcvD.turn_search_mode()
-                time.sleep(0.1)
+                # time.sleep(0.1)
                 self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
                 self.all_strck.modemConfigMsg_v2["symRate"] = 22
                 self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
                 self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
                 self.rcvD.config_modem_tx()
-                time.sleep(0.1)
-                self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-                self.all_strck.modemConfigMsg_v2["symRate"] = 22
-                self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
-                self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-                self.rcvD.config_modem_rx()
-                time.sleep(0.1)
+                # time.sleep(0.1)
+                # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+                # self.all_strck.modemConfigMsg_v2["symRate"] = 22
+                # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+                # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+                # self.rcvD.config_modem_rx()
+                # time.sleep(0.1)
                 logging.info("turning Tx on...")
 
                 self.rcvD.turn_tpc_calib(0)
-                time.sleep(0.1)
+                # time.sleep(0.1)
                 self.rcvD.turn_lo_calib(0)
-                time.sleep(0.1)
+                # time.sleep(0.1)
                 self.rcvD.dynamic_antenna()
-                time.sleep(0.1)
-                self.rcvD.set_TPC(30)
-                time.sleep(0.1)
+                # time.sleep(0.1)
+                # self.rcvD.set_TPC(30)
+                # time.sleep(0.1)
 
                 reset_tester_card()
 
@@ -480,7 +480,7 @@ class p1db(allInitDefinitions):
                 # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-                time.sleep(0.1)
+                # time.sleep(0.1)
 
                 self.rcvD.change_tx_state(2)
                 # time.sleep(1)
@@ -579,13 +579,13 @@ class p1db(allInitDefinitions):
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
             if count_passes < 3:
-                self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
+                # self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
                 # pdb.set_trace()
                 set_has_test_failed(True)
             else:
-                self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
+                # self.ws5.append(["Expected >= 53 dBm", "Result Passed"])
                 # self.status.append(f"P = {self.p1db[0]} freq = {freq_i} is ok, >= 53 dBm")
                 self.p1dbStat.set("Pass")
                 self.p1dbLabel.config(bg="pale green")
@@ -694,18 +694,18 @@ class p1db(allInitDefinitions):
 
             # reconnect to terminal and hub
             self.rcvD.send_receive_order()
-            time.sleep(0.5)
-            self.rcvDH.send_receive_order()
-            time.sleep(0.5)
-            self.rcvDH.send_hub_receive_order()
-            time.sleep(0.5)
+            # time.sleep(0.5)
+            # self.rcvDH.send_receive_order()
+            # time.sleep(0.5)
+            # self.rcvDH.send_hub_receive_order()
+            # time.sleep(0.5)
 
             print(datetime.now())
             logging.info(f"stoped at {datetime.now()}")
             im.logger.log(logging.INFO, f"stoped at {datetime.now()}")
             im.logger.log(logging.INFO, f"during of the test: {datetime.now() - start_time}")
-            self.ws5.append(["during of the test", datetime.now() - start_time])
-            self.myAtt.set_attenuation(50.0)
+            # self.ws5.append(["during of the test", datetime.now() - start_time])
+            # self.myAtt.set_attenuation(50.0)
             self.rcvD.change_tx_state(1)
             # self.bb60c.close_device()
             # self.mybb60csa.close_spike()
@@ -724,8 +724,8 @@ class p1db(allInitDefinitions):
             # with open(f'{get_unit_path(self.unitSnum)}/tpc.json', 'w') as json_file:
             #     json.dump(self.tpc_data, json_file, indent=4)
 
-            self.me.set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
+            # self.me.set_product_type(self.prodType)
+            # self.me.saveTheWorkBookWithtimestamp()
 
             # # burn mtd2 file to terminal
             # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file

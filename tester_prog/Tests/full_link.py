@@ -547,8 +547,8 @@ class full_link(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
-        config_Hub_modem_rx()
-        config_Hub_modem_tx()
+        config_Hub_modem_rx(self.rcvDH,self.all_strck)
+        config_Hub_modem_tx(self.rcvDH,self.all_strck)
 
         # Config the UUT Terminal :
         turn_fn_calib(0)  # disable fnpll
@@ -594,7 +594,7 @@ class full_link(allInitDefinitions):
             print(f"self.modemSync:{self.modemSync}")
             print(f"hub att is: {self.hub_att}")
             ConfigHubTxAtt(self.hub_att)
-            config_Hub_modem_tx()
+            config_Hub_modem_tx(self.rcvDH)
             config_modem_rx()
             # pdb.set_trace()
 
@@ -633,7 +633,7 @@ class full_link(allInitDefinitions):
                     self.hub_att = self.hub_att + self.terminal_sync_data['modemSnr']
                     print(f"hub att3: {self.hub_att}")
                     ConfigHubTxAtt(self.hub_att)
-                    config_Hub_modem_tx()
+                    config_Hub_modem_tx(self.rcvDH)
                     config_modem_rx()
                     # pdb.set_trace()
                     # self.rcvD.closeSock()

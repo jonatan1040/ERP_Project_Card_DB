@@ -12,7 +12,7 @@ import numpy as np
 import struct
 import logging
 import math
-from Tests.commFunctions import check_ping_exist, get_hw_version, get_product_type, get_static_or_dynamic, all_strcks
+from Tests.commFunctions import check_ping_exist, get_hw_version, get_product_type, get_static_or_dynamic
 from Drivers.Terminal.terminalStrucks import *
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
@@ -1690,7 +1690,7 @@ class TerminalDevice:
         # self.SendCommand2(message, message_format,hex(self.all_strcks.setFnPllCalib["opcode"]).replace('0x', '').zfill(8))
         # sdm.send_the_message("setFnPllCalib", all_strcks.setFnPllCalib)
         opcode = 'b6'
-        message = f'0000000{all_strcks.setFnPllCalib["data"]}'
+        message = f'0000000{self.all_strcks.setFnPllCalib["data"]}'
         self.SendCommand(message, opcode)
 
     # def send_PICReadWriteMsg(self):
@@ -1796,8 +1796,8 @@ if __name__ == '__main__':
     # ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
-    # ter.get_terminal_ebno()
-    # ter.get_data_packets_status()
+    ter.get_terminal_ebno()
+    ter.get_data_packets_status()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)

@@ -26,7 +26,6 @@ from Drivers.Terminal.SendMsg import Send_Data
 
 class HiSkyTGui():
     def __init__(self):
-        from Tests.terminal_mobile import TerminalDevice
         from Drivers.Terminal.terminalStrucks import icd_strucks
         self.tester_names_with_location2 = []
         self.debugger_testers = []
@@ -54,7 +53,8 @@ class HiSkyTGui():
         self.create_widgets()
         self.tester_selected_name = ''
         self.all_strck = icd_strucks()
-        self.rcvD = TerminalDevice(self.all_strck)
+
+
         # self.rcvDH = Send_Data()
 
         # from Tests.commFunctions import mongo_db
@@ -805,10 +805,12 @@ class HiSkyTGui():
 
         turn_ps_on()
         time.sleep(0.5)
+        from Tests.commFunctions import check_ping_exist,get_params_file
+        check_ping_exist(get_params_file()['ips']['unit_ip'])
         # time.sleep(60)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         product_type = get_product_type()
         hw_version = get_hw_version()
@@ -817,6 +819,12 @@ class HiSkyTGui():
         print(f"get_params_file(): {get_params_file()}")
         print(f'BASE DIR:{BASE_DIR}')
         set_base_dir(BASE_DIR)
+
+        from Tests.terminal_mobile import TerminalDevice
+        from Tests.hub_receive import ReceiveHubData, ReceiveCatlainaData
+        self.rcvD = TerminalDevice(self.all_strck)
+        self.rcvDH = ReceiveHubData(self.all_strck)
+        self.rcvC = ReceiveCatlainaData(self.all_strck)
 
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -917,6 +925,20 @@ class HiSkyTGui():
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)
         self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+        self.rcvDH.hub_send_receive_order()
+        # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
+        # self.rcvC.catalina_send_receive_order()
+        from Tests.commFunctions import ConfigHubTxAtt,config_Hub_modem_tx
+        # pdb.set_trace()
+        from Drivers.Terminal.SendDataMsg import Send_The_Data
+        # sm = Send_Data()
+        # sdm = Send_The_Data()
+        # ConfigHubTxAtt(self.rcvC,self.all_strck, float(50))
+        # config_Hub_modem_tx(self.rcvDH,self.all_strck)
+        # ConfigHubTxFreq(self.rcvC,self.hub_tx)
+        # pdb.set_trace()
+        # self.rcvDH.open_hub_socket()
         # self.rcvDH.disconnect()
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
