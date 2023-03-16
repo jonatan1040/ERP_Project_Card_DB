@@ -26,9 +26,11 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 #
 #
 class down_link(allInitDefinitions):
-    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, id_general, product_type, hw_version, all_strck, rcvD):
+    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, id_general, product_type, hw_version, all_strck, rcvD,rcvDH,rcvC):
         self.all_strck = all_strck
         self.rcvD = rcvD
+        self.rcvDH = rcvDH
+        self.rcvC = rcvC
         self.hub_att_calib = get_params_file()["tests"][8]["down_link"]["hub_att_calib"]
         # self.digital_att_calib = get_params_file()["tests"][8]["down_link"]["digital_att_calib"]
         self.get_terminal_ebno_res = 0
@@ -559,23 +561,23 @@ class down_link(allInitDefinitions):
         # print("this is for benny")
         # time.sleep(180)
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
-        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
+        # self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
 
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
         self.all_strck.modemConfigMsg_v2["symRate"] = 22
         self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_rx()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-        self.rcvD.config_modem_tx()
-        config_Hub_modem_rx()
-        config_Hub_modem_tx()
+        # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        # self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        # self.rcvD.config_modem_tx()
+        # config_Hub_modem_rx()
+        config_Hub_modem_tx(self.rcvDH,self.all_strck)
 
         # Config the UUT Terminal :
-        all_strcks.setFnPllCalib["data"] = 0
+        self.all_strck.setFnPllCalib["data"] = 0
         self.rcvD.turn_fn_calib()  # disable fnpll
         self.rcvD.turn_tpc_calib(0)  # disable tpc
         self.rcvD.turn_lo_calib(0)  # disable lo
@@ -596,15 +598,15 @@ class down_link(allInitDefinitions):
         self.all_strck.Admv4420FreqMsg["rfFreq"] = freq_rx
         self.rcvD.send_Admv4420FreqMsg()
         # self.sdm.send_the_message("Admv4420FreqMsg", self.all_strck.Admv4420FreqMsg)
-        time.sleep(0.1)
+        # time.sleep(0.1)
 
-        ConfigHubRxFreq(self.hub_rx)
-        ConfigHubTxFreq(self.hub_tx)
+        ConfigHubRxFreq(self.rcvC,self.all_strck,self.hub_rx)
+        ConfigHubTxFreq(self.rcvC,self.all_strck,self.hub_tx)
         # self.myAtt.set_attenuation(60.0)
         # print(f"dig att is {self.read_dig_att()}")
 
         self.all_strck.setTxGainMsg["txGain"] = float(80.0)
-        ConfigHubTxAtt()
+        ConfigHubTxAtt(self.rcvC,self.all_strck,float(80))
 
         self.config_tester_card_downlink()  # updownconverter emulator
         #
@@ -627,8 +629,8 @@ class down_link(allInitDefinitions):
             print(f"hub att is: {self.hub_att}")
             # self.all_strck.setTxGainMsg["txGain"] = float(self.hub_att)
             # pdb.set_trace()
-            ConfigHubTxAtt(float(self.hub_att))
-            config_Hub_modem_tx()
+            ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
+            config_Hub_modem_tx(self.rcvDH,self.all_strck)
             self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
             self.all_strck.modemConfigMsg_v2["symRate"] = 22
             self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
@@ -684,13 +686,13 @@ class down_link(allInitDefinitions):
                     self.hub_att = self.hub_att + self.modemSnr
                     print(f"hub att3: {self.hub_att}")
                     # self.all_strck.setTxGainMsg["txGain"] = float(self.hub_att)
-                    ConfigHubTxAtt(float(self.hub_att))
-                    config_Hub_modem_tx()
-                    self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-                    self.all_strck.modemConfigMsg_v2["symRate"] = 22
-                    self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
-                    self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-                    self.rcvD.config_modem_rx()
+                    ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
+                    # config_Hub_modem_tx()
+                    # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+                    # self.all_strck.modemConfigMsg_v2["symRate"] = 22
+                    # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+                    # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+                    # self.rcvD.config_modem_rx()
                     # pdb.set_trace()
                     # self.rcvD.closeSock()
                     # self.rcvD.send_receive_order()
@@ -712,7 +714,7 @@ class down_link(allInitDefinitions):
                     # self.downlink_snr = self.terminal_sync_data['downlink_snr']
                     # self.get_downlink_snr = False
                     # print(f"self.terminal_sync_data: {self.terminal_sync_data}")
-            print('before')
+            # print('before')
             print(f"hub att4: {self.hub_att}")
             # pdb.set_trace()
             if self.modemSync == 1 and -1 < self.modemSnr < 1:
@@ -1289,7 +1291,7 @@ class down_link(allInitDefinitions):
     #             time.sleep(0.1)
 
     def update_link_params_T(self):
-        while self.totPacksT < 2000:
+        while self.totPacksT < 1000:
             print(f"update_link_params_T")
             data_packets_status = self.rcvD.get_data_packets_status()
             print(f'data_packets_status:{data_packets_status}')

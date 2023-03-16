@@ -36,7 +36,7 @@ class Send_Data:
         self.myB.msgStruct = msgStruct
         self.myB.struct_name = msgName
         self.Buf = self.myB.build_buffer()
-        #print(self.Buf)
+        print(self.Buf)
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def disconnect(self):
@@ -46,7 +46,6 @@ class Send_Data:
             print('connection is off')
         except:
             return -1
-
         return 1
 
 if __name__ == "__main__":
@@ -63,11 +62,17 @@ if __name__ == "__main__":
     time.sleep(1)'''
 
     all_strck.setTxGainMsg["txGain"] = float(63.5)
-    sm.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
+    # sm.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
 
     # pdb.set_trace()
     from Tests.commFunctions import ConfigHubTxAtt
-    ConfigHubTxAtt()
+    ConfigHubTxAtt(sm,all_strck,float(30))
+    time.sleep(1)
+    sm.send_the_message("setTxFreqMsg", all_strck.setTxFreqMsg)
+    time.sleep(1)
+    sm.send_the_message("setRxFreqMsg", all_strck.setRxFreqMsg)
+    time.sleep(0.5)
+
     # sm.disconnect()
     # sm.connect2deviceH()
     # all_strck.setTxGainMsg["txGain"] = float(75.25)

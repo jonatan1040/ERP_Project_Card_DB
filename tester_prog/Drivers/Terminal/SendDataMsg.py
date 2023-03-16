@@ -32,10 +32,19 @@ t = time.localtime()
 current_time = time.strftime("%H_%M_%S", t)
 # logging.basicConfig(filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB222/TesterLogs/TesterLogs_{my_date}_{current_time}.txt", level=logging.DEBUG)
 
-# if __name__ == "__main__":
-#     iCD = Drivers.Terminal.iCDs
-#     all_strck = icd_strucks()
-#     sdm = Send_The_Data()
+if __name__ == "__main__":
+    iCD = Drivers.Terminal.iCDs
+    all_strck = icd_strucks()
+    sdm = Send_The_Data()
+
+    # all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg["symRate"] = 22
+    # all_strck.modemConfigMsg["spreadFact"] = 32
+    # all_strck.modemConfigMsg["preIntrvl"] = 50
+    # all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    # sdm.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
+    sdm.send_the_message("setTxFreqMsg", all_strck.setTxFreqMsg)
+    sdm.send_the_message("setRxFreqMsg", all_strck.setRxFreqMsg)
 #
 #     #all_strck.Admv4420FreqMsg["ifFreq"] = 2227
 #     #all_strck.Admv4420FreqMsg["rfFreq"] = 9273

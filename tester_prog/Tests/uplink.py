@@ -26,9 +26,11 @@ from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 #
 #
 class up_link(allInitDefinitions):
-    def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version,all_strck,rcvD):
+    def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version,all_strck,rcvD,rcvDH,rcvC):
         self.all_strck = all_strck
         self.rcvD = rcvD
+        self.rcvDH = rcvDH
+        self.rcvC = rcvC
         # self.hub_att_calib = get_params_file()["tests"][9]["up_link"]["hub_att_calib"]
         self.digital_att_calib = get_params_file()["tests"][9]["up_link"]["digital_att_calib"]
         # self.modemSync = 0,
@@ -100,7 +102,7 @@ class up_link(allInitDefinitions):
             self.term_tx = self.freq_tx
             self.term_rx = self.freq_rx
         self.hub_tx = 1370
-        # self.hub_rx = get_params_file()["tests"][9]["up_link"]["hub_rx"]
+        self.hub_rx = get_params_file()["tests"][8]["down_link"]["hub_rx"]
         self.hub_rx_ku_downconverter = get_params_file()["tests"][9]["up_link"]["hub_rx_ku_downconverter"]
 
         # -------------------------db dictionaries-------------------------------------
@@ -799,8 +801,9 @@ class up_link(allInitDefinitions):
         self.rcvD.change_tx_state(2)
         self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
         self.myAtt.set_attenuation(60.0)
-        ConfigHubTxAtt(89.0)
-
+        ConfigHubTxAtt(self.rcvC,self.all_strck,89.0)
+        ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
+        ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
         # self.create_uplink_ku()
         # pdb.set_trace()
 
@@ -812,24 +815,28 @@ class up_link(allInitDefinitions):
             # if self.modemSync != 1:
             self.myAtt.set_attenuation(float(self.digital_att))
             # self.rcvD.config_modem_tx()
-            # config_Hub_modem_rx()
+            config_Hub_modem_rx(self.rcvDH,self.all_strck)
             # pdb.set_trace()
             # self.rcvDH.send_hub_receive_order()
             # time.sleep(0.1)
             # self.rcvDH.send_receive_order()
             # self.sample_uplink_snr = True
+            # pdb.set_trace()
+
             # self.rcv_the_packets_hub()
             self.rcvDH.disconnect()
-            self.rcvDH.connect_to_hub()
-            self.rcvDH.send_hub_receive_order()  # catlina
-            self.rcvDH.send_receive_order() #arm
+            self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+            self.rcvDH.hub_send_receive_order() #arm
+            # self.rcvC.disconnect()
+            # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
+            # self.rcvC.send_hub_receive_order()  # catlina
             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
             # time.sleep(2)
-            pdb.set_trace()
-            count = 0
-            while count < 10:
-                self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                count = count + 1
+            # pdb.set_trace()
+            # count = 0
+            # while count < 10:
+            #     self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+            #     count = count + 1
             self.modemSnr = self.get_hub_ebno_res[1]
             self.modemEstFreq = self.get_hub_ebno_res[2]
             self.modemSync = self.get_hub_ebno_res[3]
@@ -866,14 +873,13 @@ class up_link(allInitDefinitions):
                         print(f"digital_att4:{self.digital_att}")
                         self.myAtt.set_attenuation(float(self.digital_att))
                         self.rcvDH.disconnect()
-                        self.rcvDH.connect_to_hub()
-                        self.rcvDH.send_hub_receive_order()  # catlina
-                        self.rcvDH.send_receive_order()  # arm
+                        self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+                        self.rcvDH.hub_send_receive_order()  # arm
                         # time.sleep(2)
-                        count = 0
-                        while count < 10:
-                            self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                            count = count + 1
+                        # count = 0
+                        # while count < 10:
+                        self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                        #     count = count + 1
                         self.modemSnr = self.get_hub_ebno_res[1]
                         self.modemEstFreq = self.get_hub_ebno_res[2]
                         self.modemSync = self.get_hub_ebno_res[3]
@@ -893,16 +899,18 @@ class up_link(allInitDefinitions):
             # self.uplink_snr = self.modemSnr
             # print(f'uplink self.uplink_snr3:{self.uplink_snr}')
             self.myAtt.reconnect()
-            self.digital_att = self.myAtt.get_att()
+            self.digital_att = float(self.myAtt.get_att())
             # self.digital_att = float(self.digital_att)
             print(f"digital_att222:{self.digital_att}")
             print(f"digital_att222:{type(self.digital_att)}")
 
             print(f"self.digit_att2: {self.digital_att}")
+
             if self.modemSync == 1 and -1 < self.modemSnr < 1:
                 print(f"self.modemSnrself.uplink_snr21:{self.modemSnr}")
                 self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
+                self.update_link_params_H()
                 if abs(self.modemEstFreq) < self.uplink_rx_freq_offset_limit and \
                         self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.crcH \
                         and self.totPacksH * self.droped_crc_precentage_from_total / 100 > self.dropedH and \
@@ -1334,16 +1342,19 @@ class up_link(allInitDefinitions):
 
     def update_link_params_H(self):
         print(f"update_link_params_H")
-
-        self.totPacksH += self.rcvDH.all_strck.dataStatusRepMsg["rcvMsgCnt"]
-        if self.totPacksH > 65535:
-            self.totPacksH = 0
-        self.crcH += self.rcvDH.all_strck.dataStatusRepMsg["crcErrCnt"]
-        if self.crcH > 65535:
-            self.crcH = 0
-        self.dropedH += self.rcvDH.all_strck.dataStatusRepMsg["dropPackCnt"]
-        if self.dropedH > 65535:
-            self.dropedH = 0
+        while self.totPacksH < 1000:
+            data_packets_status = self.rcvDH.get_hub_data_packets_status()
+            print(f'data_packets_status:{data_packets_status}')
+            self.totPacksH += data_packets_status[2]
+            # if self.totPacksH > 65535:
+            #     self.totPacksH = 0
+            self.crcH += data_packets_status[3]
+            # if self.crcH > 65535:
+            #     self.crcH = 0
+            self.dropedH += data_packets_status[5]
+            # if self.dropedH > 65535:
+            #     self.dropedH = 0
+            print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
         print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
 
     #     def send_packets_hub(self):
@@ -2177,9 +2188,11 @@ class up_link(allInitDefinitions):
         logging.info(f"sum ot time is: {end_time - init_time}")
         # self.ws9.append(["sum ot time:", end_time - init_time])
         self.rcvDH.disconnect()
+        self.rcvC.disconnect()
         print("Done !")
         im.logger.log(logging.INFO, "Done !")
         logging.info("Done !")
+        # pdb.set_trace()
 #
 #     def get_link_Per_terminal(self, during=30):
 #         print(f"get_link_Per_terminal")
@@ -2396,8 +2409,8 @@ class up_link(allInitDefinitions):
 #         print("finishing test...")
 #         im.logger.log(logging.INFO, "finishing test...")
 #         logging.info("finishing test...")
-        self.me.set_product_type(self.prodType)
-        self.me.saveTheWorkBookWithtimestamp()
+#         self.me.set_product_type(self.prodType)
+#         self.me.saveTheWorkBookWithtimestamp()
 #         print(f"end time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 #
 #

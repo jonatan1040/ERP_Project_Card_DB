@@ -42,7 +42,7 @@ class allInitDefinitions():
     # def get_rcvD(self, rcvD=None):
     #     return rcvD
     # ---------------------------
-    rcvDH = ReceiveHubData()
+    # rcvDH = ReceiveHubData()
     # rcvDH.send_hub_receive_order()
     # rcvDH.send_receive_order()
     # ---------------------------

@@ -20,7 +20,8 @@ class all_tests:
         # from Tests.terminal_mobile import TerminalDevice
         # from Drivers.Terminal.terminalStrucks import icd_strucks
         self.rcvD = gui.rcvD
-        # self.rcvDH = gui.rcvDH
+        self.rcvDH = gui.rcvDH
+        self.rcvC = gui.rcvC
         self.all_strck = gui.all_strck
         # pdb.set_trace()
         self.terminal_vs_tester_parmas_check = 'fail'
@@ -246,7 +247,7 @@ class all_tests:
         # self.rcvD.turn_search_mode()  # turning search off
 
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version,self.all_strck,self.rcvD)
+                                     product_type, hw_version,self.all_strck,self.rcvD,self.rcvDH,self.rcvC)
         # self.downLink.create_link()
         self.downLink.activate_down_link()
 
@@ -256,7 +257,7 @@ class all_tests:
         # self.rcvD.turn_search_mode()  # turning search off
 
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version,self.all_strck,self.rcvD)
+                                     product_type, hw_version,self.all_strck,self.rcvD,self.rcvDH,self.rcvC)
         # self.upLink.create_link()
         self.upLink.activate_up_link()
 
@@ -534,7 +535,7 @@ class all_tests:
         #     json.dump(parameters, json_file, indent=4)
 
         from Tests.commFunctions import ipus_all
-        ipus_all()  # restart all equipment for tester
+        ipus_all(self.rcvC,self.all_strck)  # restart all equipment for tester
 
         print("Starting the test...")
         im.logger.log(logging.INFO, "Starting the test...")
@@ -617,6 +618,9 @@ class all_tests:
         # except IndexError as Ierr:
         #    tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
+        self.rcvD.disconnect()
+        self.rcvDH.disconnect()
+        self.rcvC.disconnect()
         # general_result = "Pass"
         # passFailGen.set("Pass")
         # generalResLbl.config(bg="pale green")
