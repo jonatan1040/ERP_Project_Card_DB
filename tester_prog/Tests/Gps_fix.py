@@ -24,7 +24,7 @@ class gpsfix(allInitDefinitions):
         self.gpsTest = False
         self.isGpsFixed = False
         self.ctime = time.time()
-        self.fixedTime = 0
+        # self.fixedTime = 0
         self.prodtype = product_type
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
@@ -173,7 +173,7 @@ class gpsfix(allInitDefinitions):
             # self.stop_thread = True
             # t1.join()
 
-            print(f"self.fixedTime - {self.fixedTime}")
+            # print(f"self.fixedTime - {self.fixedTime}")
             # db
             gps_status_dict = {
                 "_id": id_general,
@@ -186,7 +186,7 @@ class gpsfix(allInitDefinitions):
                 "latitude": gps_res[3],
                 "altitude": gps_res[7],
                 "start_fix_test": start_fix_test,
-                "time_fix": f'{self.fixedTime}S',
+                # "time_fix": f'{self.fixedTime}S',
                 "final_result": "pass",
                 "end_time": datetime.now(),
                 "details": self.status

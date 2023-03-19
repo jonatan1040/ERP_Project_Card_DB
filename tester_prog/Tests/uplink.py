@@ -908,7 +908,7 @@ class up_link(allInitDefinitions):
 
             if self.modemSync == 1 and -1 < self.modemSnr < 1:
                 print(f"self.modemSnrself.uplink_snr21:{self.modemSnr}")
-                self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib
+                self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib - self.modemSnr
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 self.update_link_params_H()
                 if abs(self.modemEstFreq) < self.uplink_rx_freq_offset_limit and \
