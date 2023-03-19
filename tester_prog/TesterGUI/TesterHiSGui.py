@@ -820,8 +820,8 @@ class HiSkyTGui():
         print(f'BASE DIR:{BASE_DIR}')
         set_base_dir(BASE_DIR)
 
-        from Tests.terminal_mobile import TerminalDevice
-        from Tests.hub_receive import ReceiveHubData, ReceiveCatlainaData
+        from Tests.terminal_communication import TerminalDevice
+        from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
         self.rcvD = TerminalDevice(self.all_strck)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
@@ -920,7 +920,7 @@ class HiSkyTGui():
             tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
             return
 
-        # from Tests.terminal_mobile import TerminalDevice
+        # from Tests.terminal_communication import TerminalDevice
         # from Drivers.Terminal.terminalStrucks import icd_strucks
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)

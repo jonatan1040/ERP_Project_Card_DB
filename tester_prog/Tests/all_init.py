@@ -24,7 +24,7 @@ class allInitDefinitions():
     # all_strck = icd_strucks()
     iCD = Drivers.Terminal.iCDs
 
-    # from Tests.terminal_mobile import TerminalDevice
+    # from Tests.terminal_communication import TerminalDevice
     # rcvD = TerminalDevice()
     # rcvD.connect2device('192.168.1.5',8889)
 

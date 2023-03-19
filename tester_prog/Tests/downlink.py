@@ -725,7 +725,7 @@ class down_link(allInitDefinitions):
                 #     print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 #     self.start_ebno_avg = False
                 # pdb.set_trace()
-                self.hub_att_calculated = self.hub_att + self.hub_att_calib
+                self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
                 # self.rcvD.get_data_packets_status()
                 # self.t1.join()

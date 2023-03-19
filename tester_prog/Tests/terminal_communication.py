@@ -1337,6 +1337,8 @@ class TerminalDevice:
 
     def get_PICReadWriteMsg(self):
         import pdb
+        print(f'self.all_strcks.PICReadWriteMsg["cmd"]:{self.all_strcks.PICReadWriteMsg["cmd"]}')
+        print(f'self.all_strcks.PICReadWriteMsg["addr"]:{self.all_strcks.PICReadWriteMsg["addr"]}')
         # self.all_strcks.PICReadWriteMsg["cmd"] = 1
         # self.all_strcks.PICReadWriteMsg["addr"] = 1
         # self.all_strcks.PICReadWriteMsg["data"] = 0
@@ -1345,7 +1347,7 @@ class TerminalDevice:
         message_format = struct.Struct(self.all_strcks.strFormats['PICReadWriteMsg'])
         # pdb.set_trace()
         self.SendCommand2(message, message_format,
-                          hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
+                            hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
         # self.SendCommand(f"010{register}0000", 'aa')
         res = self.get_opcode('aa')
         print(f'get_PICReadWriteMsg:{res}')
@@ -1796,18 +1798,24 @@ if __name__ == '__main__':
     # ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
-    ter.get_terminal_ebno()
-    ter.get_data_packets_status()
+    # ter.get_terminal_ebno()
+    # ter.get_data_packets_status()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)
     # pdb.set_trace()
     # ter.get_gps_173()
     # while True:
-    # all_strcks.PICReadWriteMsg["addr"] = 0
-    # ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    # all_strck.PICReadWriteMsg["addr"] = 0
+    all_strck.PICReadWriteMsg["cmd"] = 3
+    all_strck.PICReadWriteMsg["addr"] = 0
+    all_strck.PICReadWriteMsg["data"] = 0
+    ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
     # all_strcks.PICReadWriteMsg["addr"] = 1
-    # ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    all_strck.PICReadWriteMsg["cmd"] = 3
+    all_strck.PICReadWriteMsg["addr"] = 1
+    all_strck.PICReadWriteMsg["data"] = 0
+    ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
     # ter.get_register_222()
     # import pdb
     # pdb.set_trace()
