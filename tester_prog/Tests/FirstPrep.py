@@ -71,6 +71,14 @@ class firstPrep(allInitDefinitions):
             "tx_version_hw": 101,
             "rx_version_sw": 0,
             "rx_version_hw": 0,
+            # "cpld_reg": 0
+        }
+
+        self.cpld_dict = {
+            "location": get_tester_db_name(),
+            "date": datetime.now(),
+            "SN": get_serial_number(),
+            "_id": get_id_for_db_doc(),
             "cpld_reg": 0
         }
 
@@ -541,7 +549,8 @@ class firstPrep(allInitDefinitions):
         self.stOrDy = stOrDy
         id_general = last_id_in_col
         self.hw_version = firstPrepLbl
-        self.pic_read_dict["_id"] = id_general
+        # self.pic_read_dict["_id"] = id_general
+        # self.cpld_dict["_id"] = id_general
 
         # self.IsUnitStaticXL = True
         # self.me.setSerialno(unitSnumber)
@@ -867,6 +876,37 @@ class firstPrep(allInitDefinitions):
         # self.get_hw_pic_reg = False
         # pdb.set_trace()
 
+        pic_regs_from_params = self.parameters["pic_regs_info"]
+        # check tx sw version match
+        if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
+            self.status.append(
+                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+            print(
+                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+            im.logger.log(logging.INFO,
+                          f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+        else:
+            print(
+                f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+            im.logger.log(logging.INFO,
+                          f"txSW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+
+        # check hw version match
+        if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
+            self.status.append(
+                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+            print(
+                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+            im.logger.log(logging.INFO,
+                          f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+        else:
+            print(
+                f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+            im.logger.log(logging.INFO,
+                          f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+
+        print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+        print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
         # self.stop_thread = True
         # pdb.set_trace()
 
@@ -883,7 +923,7 @@ class firstPrep(allInitDefinitions):
             self.all_strck.PICReadWriteMsg["data"] = 0
             self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
 
-            pic_regs_from_params = self.parameters["pic_regs_info"]
+            # pic_regs_from_params = self.parameters["pic_regs_info"]
             # check rx sw version match
             if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
                 self.status.append(
@@ -912,6 +952,8 @@ class firstPrep(allInitDefinitions):
                 im.logger.log(logging.INFO,
                               f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
 
+        print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+        print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
         # check cpld version
         if get_hw_version().lower() == 'v2' and get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ku':
             self.cpld_reg_val = self.rcvD.get_cpld()[3]
@@ -932,9 +974,14 @@ class firstPrep(allInitDefinitions):
             else:
                 print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
                 im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-            self.pic_read_dict['cpld_reg'] = self.cpld_reg_val
+            self.cpld_dict['cpld_reg'] = self.cpld_reg_val
         else:
-            del self.pic_read_dict['cpld_reg']
+            del self.cpld_dict['cpld_reg']
+
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[36]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.cpld_dict)
 
         self.all_strck.PICReadWriteMsg["cmd"] = 1
         self.all_strck.PICReadWriteMsg["addr"] = 8
@@ -987,35 +1034,6 @@ class firstPrep(allInitDefinitions):
         # self.rcvDH.send_hub_receive_order()
         # time.sleep(0.5)
 
-        pic_regs_from_params = self.parameters["pic_regs_info"]
-        # check tx sw version match
-        if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
-            self.status.append(
-                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-            print(
-                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-            im.logger.log(logging.INFO,
-                          f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-        else:
-            print(
-                f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-            im.logger.log(logging.INFO,
-                          f"txSW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-
-        # check hw version match
-        if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
-            self.status.append(
-                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-            print(
-                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-            im.logger.log(logging.INFO,
-                          f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-        else:
-            print(
-                f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-            im.logger.log(logging.INFO,
-                          f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-
         # self.ws1.append(["version_sw", "version_hw"])
         # self.ws1.append([self.tx_unitVer_Adr0, self.tx_stOdy_Adr1])
         # saving pic regs to db
@@ -1027,6 +1045,8 @@ class firstPrep(allInitDefinitions):
         # # -------------------------------------
         print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
         print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
+        print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+        print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
         print(f"len(self.status) {len(self.status)}")
         self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
         self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
@@ -1081,7 +1101,7 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {
                 'firstprep_test_result': {'ping_result': ping_stat_dict, 'ambient_result': ambient_temp_dict,
-                                          'sw_version_result': sw_version_burned_dict, 'pic_result': self.pic_read_dict,
+                                          'sw_version_result': sw_version_burned_dict, 'rx_communication': self.cpld_dict,'pic_result': self.pic_read_dict,
                                           'status_result': status_dict}}}
             mycol.update_one(myquery, newvalues)
 

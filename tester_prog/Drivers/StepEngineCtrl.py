@@ -12,9 +12,9 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_file
         try:
-            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
-            self.ser = serial.Serial('COM4', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
@@ -343,8 +343,8 @@ def main():
     # eirp_test(my_eng)
     my_eng.set_speed("10")
     # my_eng.rotate_absolute("0")
-    my_eng.rotate_absolute("0")
-    pdb.set_trace()
+    my_eng.rotate_absolute("-10")
+    # pdb.set_trace()
     my_eng.rotate_absolute("0")
     pdb.set_trace()
     my_eng.rotate_absolute("0")
@@ -382,7 +382,7 @@ def main():
     print(f"imuPitch_list_max:{imuPitch_list_max}")
     print(f"imuRoll_list_min:{imuRoll_list_min}")
     print(f"imuRoll_list_max:{imuRoll_list_max}")
-    pdb.set_trace()
+    # pdb.set_trace()
     # my_eng.change_engine_type()
     # my_eng.rotate_absolute("-90")
     # pdb.set_trace()

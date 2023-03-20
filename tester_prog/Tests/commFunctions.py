@@ -103,8 +103,8 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
-                        'testers_config'  # 31-35
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', #31-34
+                        'testers_config','rx_communication'  # 35-36
                         ]
     return collection_names
 
