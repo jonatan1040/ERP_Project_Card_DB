@@ -157,7 +157,7 @@ class MongoEcos():
     def get_jabil_eco_from_db(self):
         from Tests.commFunctions import get_serial_number,get_tester_db_name
         self.col_name = "jabil_ecos"
-        self.db_col = self.g.change_to_another_db_and_col('tester2-IT-jabil',self.col_name)
+        self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(),self.col_name)
         # self.collection = self.mydb[self.col_name]
         return self.db_col.find({'Serial_Number': get_serial_number()}).sort("_id", pymongo.DESCENDING).limit(1)
 
@@ -175,9 +175,18 @@ class MongoEcos():
         elif final_dict['Name'] == "jabil_eco":
             try:
                 self.col_name = "jabil_ecos"
-                self.db_col = self.g.change_to_another_db_and_col('tester2-IT-jabil', self.col_name)
+                self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
                 # self.collection = self.mydb[self.col_name]
                 self.db_col.insert_one(final_dict)
+
+                # add test results to general_tester_data
+                from Tests.commFunctions import get_id_for_db_doc,get_db_collection_names
+                myquery = {"_id": get_id_for_db_doc()}
+                self.collection_names = get_db_collection_names()
+                col_name = self.collection_names[14]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                newvalues = {"$set": {'ecos_test_result': {'ecos_result': final_dict}}}
+                mycol.update_one(myquery, newvalues)
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 

@@ -25,7 +25,7 @@ class all_tests:
         self.all_strck = gui.all_strck
         # pdb.set_trace()
         self.terminal_vs_tester_parmas_check = 'fail'
-        self.ecos_check = 'fail'
+        self.ecos_check = ''
         from Drivers.Spectrum_bb60c import bb60c_scpi
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -100,6 +100,7 @@ class all_tests:
         print(f'ecos_results:{ecos_results}')
         if pn_no_matches or rev_no_match:
             set_has_test_failed(True)
+            self.ecos_check = 'fail'
         else:
             self.ecos_check = 'pass'
         return jabilecos
@@ -668,7 +669,7 @@ class all_tests:
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mecos_check"] = "qF"
+                newvalues["tests_status"]["Fecos_check"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif self.ecos_check.lower() == "pass":
             self.tests_passed.append("ecos_check")
@@ -677,7 +678,7 @@ class all_tests:
         if self.terminal_vs_tester_parmas_check.lower() == "fail":
             self.tests_failed.append("terminal_vs_tester_parmas_check")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mterminal_vs_tester_parmas_check"] = "qF"
+                newvalues["tests_status"]["Fterminal_vs_tester_parmas_check"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif self.terminal_vs_tester_parmas_check.lower() == "pass":
             self.tests_passed.append("terminal_vs_tester_parmas_check")
@@ -686,7 +687,7 @@ class all_tests:
         if firstprepStatus.get().lower() == "fail":
             self.tests_failed.append("firstprep")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mfirst_prep"] = "qF"
+                newvalues["tests_status"]["Ffirst_prep"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif firstprepStatus.get().lower() == "pass":
             self.tests_passed.append("firstprep")
@@ -696,7 +697,7 @@ class all_tests:
         if imuGpsStatus.get().lower() == "fail":
             self.tests_failed.append("imu")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mimu"] = "qF"
+                newvalues["tests_status"]["Fimu"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif imuGpsStatus.get().lower() == "pass":
             self.tests_passed.append("imu")
@@ -706,7 +707,7 @@ class all_tests:
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mtcxo_calibation"] = "qF"
+                newvalues["tests_status"]["Ftcxo_calibation"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif TcxoCalStatus.get().lower() == "pass":
             self.tests_passed.append("TcxoCal")
@@ -716,7 +717,7 @@ class all_tests:
         if EirpTxtatus.get().lower() == "fail":
             self.tests_failed.append("EirpTx")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Meirp_tx"] = "qF"
+                newvalues["tests_status"]["Feirp_tx"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif EirpTxtatus.get().lower() == "pass":
             self.tests_passed.append("EirpTx")
@@ -726,7 +727,7 @@ class all_tests:
         if p1dBStatus.get().lower() == "fail":
             self.tests_failed.append("p1dB")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mp1db"] = "qF"
+                newvalues["tests_status"]["Fp1db"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif p1dBStatus.get().lower() == "pass":
             self.tests_passed.append("p1dB")
@@ -736,7 +737,7 @@ class all_tests:
         if TxCalStatus.get().lower() == "fail":
             self.tests_failed.append("TxCal")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mtx_calibraion"] = "qF"
+                newvalues["tests_status"]["Ftx_calibraion"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif TxCalStatus.get().lower() == "pass":
             self.tests_passed.append("TxCal")
@@ -746,7 +747,7 @@ class all_tests:
         if EirpRxStatus.get().lower() == "fail":
             self.tests_failed.append("EirpRx")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Meirp_rx"] = "qF"
+                newvalues["tests_status"]["Feirp_rx"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif EirpRxStatus.get().lower() == "pass":
             self.tests_passed.append("EirpRx")
@@ -756,7 +757,7 @@ class all_tests:
         if RxGainNFStatus.get().lower() == "fail":
             self.tests_failed.append("RxGainNF")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mrx_gain_an_nf"] = "qF"
+                newvalues["tests_status"]["Frx_gain_an_nf"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif RxGainNFStatus.get().lower() == "pass":
             self.tests_passed.append("RxGainNF")
@@ -766,7 +767,7 @@ class all_tests:
         if voltageSweepStatus.get().lower() == "fail":
             self.tests_failed.append("voltage_sweep")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mgps"] = "qF"
+                newvalues["tests_status"]["Fgps"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif voltageSweepStatus.get().lower() == "pass":
             self.tests_passed.append("voltage_sweep")
@@ -776,7 +777,7 @@ class all_tests:
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mvoltage_swep"] = "qF"
+                newvalues["tests_status"]["Fvoltage_swep"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
@@ -786,7 +787,7 @@ class all_tests:
         if down_linkStatus.get().lower() == "fail":
             self.tests_failed.append("down_link")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mdown_link"] = "qF"
+                newvalues["tests_status"]["Fdown_link"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif down_linkStatus.get().lower() == "pass":
             self.tests_passed.append("down_link")
@@ -796,7 +797,7 @@ class all_tests:
         if up_linkStatus.get().lower() == "fail":
             self.tests_failed.append("up_link")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mup_link"] = "qF"
+                newvalues["tests_status"]["Fup_link"] = "qF"
                 # self.mycol.update_one(myquery, newvalues)
         elif up_linkStatus.get().lower() == "pass":
             self.tests_passed.append("up_link")
@@ -804,10 +805,10 @@ class all_tests:
                 newvalues["tests_status"]["Mup_link"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
-        # pdb.set_trace()
+        pdb.set_trace()
         newvalues = {"$set": newvalues}
         self.mycol.update_one(myquery, newvalues)
-        # pdb.set_trace()
+        pdb.set_trace()
 
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
@@ -817,27 +818,28 @@ class all_tests:
             self.general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
+            pdb.set_trace()
 
-            # SAVING MAC ADDRESS TO DB AND TERMINAL
-            from Tests.commFunctions import get_serial_number, get_params_file
-            from Drivers.mac_add_assign import mac_management
-            mac_obj = mac_management()
-            mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+        # SAVING MAC ADDRESS TO DB AND TERMINAL
+        from Tests.commFunctions import get_serial_number, get_params_file
+        from Drivers.mac_add_assign import mac_management
+        mac_obj = mac_management()
+        mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+        # pdb.set_trace()
+        print(f"mac_serial_exist:{mac_serial_exist}")
+        print(f"isjabil:{isjabil}")
+        print(f"self.tests_passed:{self.tests_passed}")
+        print(f"len(self.tests_passed):{len(self.tests_passed)}")
+        print(
+            f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
+        if mac_serial_exist == '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
             # pdb.set_trace()
-            print(f"mac_serial_exist:{mac_serial_exist}")
-            print(f"isjabil:{isjabil}")
-            print(f"self.tests_passed:{self.tests_passed}")
-            print(f"len(self.tests_passed):{len(self.tests_passed)}")
-            print(
-                f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
-            if mac_serial_exist == '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
-                # pdb.set_trace()
-                mac_address = mac_obj.add_mac(get_serial_number())
-                self.burn_mac_address_to_mtds(mac_address)
-                # pdb.set_trace()
-            elif mac_serial_exist != '' and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']:  # and isjabil == 1:
-                mac_address = mac_serial_exist
-                self.burn_mac_address_to_mtds(mac_address)
+            mac_address = mac_obj.add_mac(get_serial_number())
+            self.burn_mac_address_to_mtds(mac_address)
+            # pdb.set_trace()
+        elif mac_serial_exist != '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
+            mac_address = mac_serial_exist
+            self.burn_mac_address_to_mtds(mac_address)
 
 
         # updating general_data_diction in general_tester_data col in db

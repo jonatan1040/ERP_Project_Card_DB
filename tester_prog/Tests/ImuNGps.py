@@ -60,10 +60,10 @@ class imuNgps(allInitDefinitions):
             "start_time": 1,
             "imu_status": "",
             # "imu_pitch_status": "",
-            "imu_yaw_ang": [],
-            "imu_pitch_ang": [],
-            "imu_roll_ang": [],
-            "imu_error_set": 0,
+            # "imu_yaw_ang": [],
+            # "imu_pitch_ang": [],
+            # "imu_roll_ang": [],
+            # "imu_error_set": 0,
             "imu_error_in_ang_0": self.imu_error_in_ang_0,
             "imu_yaw_min": 0,
             "imu_yaw_max": 0,
@@ -495,10 +495,10 @@ class imuNgps(allInitDefinitions):
             # db
             self.imu_status_dict["_id"] = id_general
             self.imu_status_dict["start_time"] = self.start_time
-            self.imu_status_dict["imu_yaw_ang"] = self.imu_yaw_ang
-            self.imu_status_dict["imu_pitch_ang"] = self.imu_pitch_ang
-            self.imu_status_dict["imu_roll_ang"] = self.imu_roll_ang
-            self.imu_status_dict["imu_error_set"] = self.imu_error
+            # self.imu_status_dict["imu_yaw_ang"] = self.imu_yaw_ang
+            # self.imu_status_dict["imu_pitch_ang"] = self.imu_pitch_ang
+            # self.imu_status_dict["imu_roll_ang"] = self.imu_roll_ang
+            # self.imu_status_dict["imu_error_set"] = self.imu_error
             self.imu_status_dict["imu_error_in_ang_0"] = self.imu_error_in_ang_0
             self.imu_status_dict["end_time"] = datetime.now()
             # pdb.set_trace()
