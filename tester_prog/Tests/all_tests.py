@@ -663,7 +663,7 @@ class all_tests:
         self.tests_passed = []
         myquery = {"_id": self.last_id_in_col}
         newvalues = {"tests_status": {}}
-        pdb.set_trace()
+        # pdb.set_trace()
 
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
