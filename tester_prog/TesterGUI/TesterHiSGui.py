@@ -242,8 +242,8 @@ class HiSkyTGui():
         self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
-        self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('29200100000086')
+        # self.unitSnumber.set('29500000000005')
+        self.unitSnumber.set('29200100000086')
         # self.unitSnumber.set('29500000000634')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()

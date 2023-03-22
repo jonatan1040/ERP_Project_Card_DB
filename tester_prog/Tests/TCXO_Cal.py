@@ -119,6 +119,7 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.get_PICReadWriteMsg()
         time.sleep(0.1)
         self.rcvD.change_tx_state(2)
+        self.rcvD.check_tx_state()
 
     # def get_sa_result(self):
     #     try:

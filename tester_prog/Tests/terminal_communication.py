@@ -1730,6 +1730,14 @@ class TerminalDevice:
             return -1
         return 1
 
+    def check_tx_state(self):
+        tx = True
+        while tx:
+            data_packets_status = self.get_data_packets_status()[1]
+            print(f'data_packets_status:{data_packets_status}')
+            if data_packets_status != 0:
+                tx=False
+
     def update_link_params_T(self):
         self.totPacksT = 0
         self.crcT = 0
@@ -1800,6 +1808,7 @@ if __name__ == '__main__':
     # ter.get_IQ()
     # ter.get_terminal_ebno()
     # ter.get_data_packets_status()
+    ter.check_tx_state()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)
@@ -1807,15 +1816,15 @@ if __name__ == '__main__':
     # ter.get_gps_173()
     # while True:
     # all_strck.PICReadWriteMsg["addr"] = 0
-    all_strck.PICReadWriteMsg["cmd"] = 3
-    all_strck.PICReadWriteMsg["addr"] = 0
-    all_strck.PICReadWriteMsg["data"] = 0
-    ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
-    # all_strcks.PICReadWriteMsg["addr"] = 1
-    all_strck.PICReadWriteMsg["cmd"] = 3
-    all_strck.PICReadWriteMsg["addr"] = 1
-    all_strck.PICReadWriteMsg["data"] = 0
-    ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    # all_strck.PICReadWriteMsg["cmd"] = 3
+    # all_strck.PICReadWriteMsg["addr"] = 0
+    # all_strck.PICReadWriteMsg["data"] = 0
+    # ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
+    # # all_strcks.PICReadWriteMsg["addr"] = 1
+    # all_strck.PICReadWriteMsg["cmd"] = 3
+    # all_strck.PICReadWriteMsg["addr"] = 1
+    # all_strck.PICReadWriteMsg["data"] = 0
+    # ter.get_PICReadWriteMsg()  # reg 0 = 2, reg 1 = 0, reg 4, reg 8
     # ter.get_register_222()
     # import pdb
     # pdb.set_trace()

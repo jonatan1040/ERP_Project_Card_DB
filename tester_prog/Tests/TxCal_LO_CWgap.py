@@ -85,6 +85,7 @@ class TxCalib(allInitDefinitions):
         # turn on tx
         logging.info("turning Tx on...")
         change_tx_state(2)
+        self.rcvD.check_tx_state()
         open_Tx_pic() # only for static uut
         self.rcvD.turn_search_mode()  # 1d - 1
 
