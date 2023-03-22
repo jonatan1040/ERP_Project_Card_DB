@@ -95,7 +95,7 @@ class mac_management(all_init.allInitDefinitions):
                 }
         }
 
-        all_init.im.logger.log(logging.INFO, "saving MAC to DB...")
+        # all_init.im.logger.log(logging.INFO, "saving MAC to DB...")
         self.col_name_mac.update_one(myquery, newvalues)
         change_mac = self.col_name_mac.find_one_and_update(
             myquery,

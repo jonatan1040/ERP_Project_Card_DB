@@ -805,10 +805,10 @@ class all_tests:
                 newvalues["tests_status"]["Mup_link"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
         print(f'newvalues:{newvalues}')
-        pdb.set_trace()
+        # pdb.set_trace()
         newvalues = {"$set": newvalues}
         self.mycol.update_one(myquery, newvalues)
-        pdb.set_trace()
+        # pdb.set_trace()
 
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
@@ -818,7 +818,7 @@ class all_tests:
             self.general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
-            pdb.set_trace()
+            # pdb.set_trace()
 
         # SAVING MAC ADDRESS TO DB AND TERMINAL
         from Tests.commFunctions import get_serial_number, get_params_file

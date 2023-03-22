@@ -54,6 +54,8 @@ class up_link(allInitDefinitions):
         # self.downlink_pass = False
         self.up_linkStatus = up_linkStatus
         self.upLinkLabl = upLinkLbl
+        self.modemSnr_avg = 0
+        self.hub_ebno__flag = True
         # self.stop_terminal_thread = False
         # self.stop_hub_thread = False
         # self.start_ebno_avg = False
@@ -799,6 +801,7 @@ class up_link(allInitDefinitions):
         time.sleep(0.1)
         self.config_tester_card_uplink()
         self.rcvD.change_tx_state(2)
+        self.rcvD.check_tx_state()
         self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
         self.myAtt.set_attenuation(60.0)
         ConfigHubTxAtt(self.rcvC,self.all_strck,89.0)
@@ -905,10 +908,15 @@ class up_link(allInitDefinitions):
             print(f"digital_att222:{type(self.digital_att)}")
 
             print(f"self.digit_att2: {self.digital_att}")
-
             if self.modemSync == 1 and -1 < self.modemSnr < 1:
                 print(f"self.modemSnrself.uplink_snr21:{self.modemSnr}")
-                self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib - self.modemSnr
+                count = 0
+                while self.hub_ebno__flag:
+                    self.modemSnr_avg = self.modemSnr_avg+self.rcvDH.get_hub_ebno()[1]
+                    count += 1
+                    if count > 10:
+                        self.hub_ebno__flag = False
+                self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib - self.modemSnr_avg
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 self.update_link_params_H()
                 if abs(self.modemEstFreq) < self.uplink_rx_freq_offset_limit and \

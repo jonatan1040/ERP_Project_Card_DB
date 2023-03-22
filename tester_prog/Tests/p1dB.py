@@ -483,6 +483,7 @@ class p1db(allInitDefinitions):
                 # time.sleep(0.1)
 
                 self.rcvD.change_tx_state(2)
+                self.rcvD.check_tx_state()
                 # time.sleep(1)
                 print(f'freq_i in loop is: {freq_i}')
 

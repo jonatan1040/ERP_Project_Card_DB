@@ -60,6 +60,8 @@ class down_link(allInitDefinitions):
         # self.stop_terminal_thread = False
         # self.stop_hub_thread = False
         self.start_ebno_avg = False
+        self.modemSnr_avg = 0
+        self.terminal_ebno__flag = True
         # self.start_packet_info = False
         # self.get_uplink_snr = False
         # self.sample_uplink_snr = False
@@ -725,7 +727,13 @@ class down_link(allInitDefinitions):
                 #     print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 #     self.start_ebno_avg = False
                 # pdb.set_trace()
-                self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr
+                count = 0
+                while self.terminal_ebno__flag:
+                    self.modemSnr_avg = self.modemSnr_avg + self.rcvDH.get_terminal_ebno()[1]
+                    count += 1
+                    if count > 10:
+                        self.terminal_ebno__flag = False
+                self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr_avg
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
                 # self.rcvD.get_data_packets_status()
                 # self.t1.join()

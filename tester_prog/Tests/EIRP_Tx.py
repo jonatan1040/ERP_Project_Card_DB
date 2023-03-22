@@ -276,6 +276,7 @@ class eirp_tx(allInitDefinitions):
 
             self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
             self.rcvD.change_tx_state(2)
+            self.rcvD.check_tx_state()
             # time.sleep(5)
             # pdb.set_trace()
             pwrList.clear()
