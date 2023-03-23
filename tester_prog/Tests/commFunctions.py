@@ -381,23 +381,22 @@ def ipus_all(rcvC,all_strck):
 
 
 def turn_ps_on(onoff=1):
-    from Tests.commFunctions import get_product_type, get_static_or_dynamic
     import pdb
     my_ps = PowerSuplyGPD()
-    # if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
-    #     my_ps.send_cmd("TRACK2")
-    #     my_ps.send_cmd(f"VSET4:0")
-    #     my_ps.send_cmd(f"VSET3:0")
-    #     my_ps.send_cmd(f"VSET2:0")
-    #     my_ps.send_cmd(f"VSET1:15")
-    #     my_ps.send_cmd(f"OUT{onoff}")
-    # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
-    my_ps.send_cmd("TRACK2")
-    my_ps.send_cmd(f"VSET4:0")
-    my_ps.send_cmd(f"VSET3:0")
-    my_ps.send_cmd(f"VSET2:0")
-    my_ps.send_cmd(f"VSET1:25")
-    my_ps.send_cmd(f"OUT{onoff}")
+    if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+        my_ps.send_cmd("TRACK2")
+        my_ps.send_cmd(f"VSET4:0")
+        my_ps.send_cmd(f"VSET3:0")
+        my_ps.send_cmd(f"VSET2:0")
+        my_ps.send_cmd(f"VSET1:15")
+        my_ps.send_cmd(f"OUT{onoff}")
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+        my_ps.send_cmd("TRACK2")
+        my_ps.send_cmd(f"VSET4:0")
+        my_ps.send_cmd(f"VSET3:0")
+        my_ps.send_cmd(f"VSET2:0")
+        my_ps.send_cmd(f"VSET1:25")
+        my_ps.send_cmd(f"OUT{onoff}")
         # pdb.set_trace()
     my_ps.close()
 

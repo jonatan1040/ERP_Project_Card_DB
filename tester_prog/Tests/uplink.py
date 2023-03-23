@@ -176,7 +176,7 @@ class up_link(allInitDefinitions):
             "status": "null",
             # "target_EbNo": [],
             "EbNo": [],
-            # "avg_EbNo": [],
+            "avg_EbNo": [],
             "Freq_Offset": [],
             "sync": [],
             "packets_total": [],
@@ -776,6 +776,7 @@ class up_link(allInitDefinitions):
 
     def create_uplink_ku(self):
         print(f"create_uplink_ku")
+        # pdb.set_trace()
         self.rcvD.disconnect()
         self.rcvD.connect2device('192.168.1.5', 8889)
         self.rcvD.send_receive_order()
@@ -916,6 +917,7 @@ class up_link(allInitDefinitions):
                     count += 1
                     if count > 10:
                         self.hub_ebno__flag = False
+                self.modemSnr_avg = self.modemSnr_avg/10
                 self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib - self.modemSnr_avg
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 self.update_link_params_H()
@@ -927,9 +929,14 @@ class up_link(allInitDefinitions):
                     print(f"self.modemEstFreq:{self.modemEstFreq}")
                     print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     print(f"------------UPLINK ESTABLISHED--------------- "
-                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                          f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
-                                                f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                                f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr}, "
+                                                f"modemSnr_avg is: {self.modemSnr_avg}, freq offset is: "
+                                                f"{self.modemEstFreq}, digital_att_calculated is: "
+                                                f"{self.digital_att_calculated}, att is: {self.digital_att}, "
+                                                f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
+                                                f"self.dropedH: {self.dropedH}")
                     self.uplink_pass = True
                 print('break2')
                 break
@@ -1918,12 +1925,16 @@ class up_link(allInitDefinitions):
             # pdb.set_trace()
             if not self.uplink_pass:
                 print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                      f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                      f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                            f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
+                                            f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
+                                            f"digital_att_calculated is :{self.digital_att_calculated}, "
+                                            f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
+                                            f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
 
                 self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 # print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                 #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
                 # im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
@@ -1989,7 +2000,7 @@ class up_link(allInitDefinitions):
             # -------------------------db-------------------------------------
             # self.up_link_UL_toHub_dynamic["target_EbNo"].append(self.EbNo2Test)
             self.up_link_UL_toHub_dynamic["EbNo"].append(float(self.modemSnr))
-            # self.up_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.uplink_averaged_ebno))
+            self.up_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
             self.up_link_UL_toHub_dynamic["Freq_Offset"].append(float(self.modemEstFreq))  # float((self.modemEstFreq / pow(2, 16)) * 40000)
             self.up_link_UL_toHub_dynamic["sync"].append(float(self.modemSync))
             self.up_link_UL_toHub_dynamic["packets_total"].append(float(self.totPacksH))

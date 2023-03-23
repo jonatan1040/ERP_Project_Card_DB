@@ -52,6 +52,7 @@ class eirp_tx(allInitDefinitions):
         self.got_first_working_point = True
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
+        self.count = 0
 
         self.tpc_num = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
@@ -294,11 +295,11 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.check_communication()
             # configuring y axis
 
-            self.my_eng.change_engine_type()
-            self.my_eng.rotate_absolute(str(self.angle_y))
-            self.my_eng.change_engine_type()
+            # self.my_eng.change_engine_type()
+            # self.my_eng.rotate_absolute(str(self.angle_y))
+            # self.my_eng.change_engine_type()
             # change unit angle between -30 to +30:
-
+            self.count += 1
             # old_ref_level = ref_lvl = -30.0
             # this for loop is for the x axis
             # self.bb60c.open_device()
@@ -313,6 +314,15 @@ class eirp_tx(allInitDefinitions):
             # pdb.set_trace()
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             if do_x == 'x':
+                if do_y == '':
+                    print(f'get_working_point()[1]:{get_working_point()[1]}')
+                    self.my_eng.change_engine_type()
+                    self.my_eng.rotate_absolute(str(get_working_point()[1]))
+                    self.my_eng.change_engine_type()
+                else:
+                    self.my_eng.change_engine_type()
+                    self.my_eng.rotate_absolute(str(self.angle_y)) #self.angle_y=0
+                    self.my_eng.change_engine_type()
                 for ang in xyAxis:
                     # time.sleep(3)
                     print(f"changing angle...{ang}")
@@ -578,6 +588,8 @@ class eirp_tx(allInitDefinitions):
             # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             # mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
             self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
+            if do_y == '':
+                self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x,get_working_point()[1]]
         # pdb.set_trace()
         # self.bb60c.close_device()
         # pdb.set_trace()
@@ -707,9 +719,10 @@ class eirp_tx(allInitDefinitions):
                 print(f"left_lobe_max2: {left_lobe_max}")
                 print(f"right_lobe_max2: {right_lobe_max}")
                 print(f"main_lobe_max2: {main_lobe_max}")
-
+                # pdb.set_trace()
                 self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
                 self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
+                # pdb.set_trace()
 
                 print(f"self.side_lobes_delta: {self.side_lobes_delta}")
                 if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
@@ -858,9 +871,9 @@ class eirp_tx(allInitDefinitions):
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
             self.vershift = -10
             print('inside')
-            # pdb.set_trace()
             # self.my_eng.get_to_home()
             self.my_eng.change_engine_type()
+            # pdb.set_trace()
             # self.my_eng.get_to_home()
             self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0], verShift=self.vershift)
             # self.rcvD.turn_tpc_calib(0)
@@ -886,13 +899,13 @@ class eirp_tx(allInitDefinitions):
             # self.side_lobes()
 
             # self.eirp_tx_dict_main["band-width"].append(self.bw_angle)
-            self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
+            self.eirp_dict_dynamic_shift["band-width"] = 0
 
             # self.eirp_tx_dict_main["main_to_left_lobe"].append(self.main_to_left_lobe)
-            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(0)
 
             # self.eirp_tx_dict_main["main_to_right_lobe"].append(self.main_to_right_lobe)
-            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
 
             self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
             im.logger.log(logging.INFO, "saving to DB...")

@@ -796,7 +796,7 @@ class firstPrep(allInitDefinitions):
             swu_init.download_terminal_version_file_to_mongo()
             # pdb.set_trace()
             try:
-                b = BurnSwVersion()
+                b = BurnSwVersion(self.rcvD)
                 b.burn_sw_version()
                 print(f'burnning process finished successfully. current version is: {self.sw_version}')
                 im.logger.log(logging.INFO,

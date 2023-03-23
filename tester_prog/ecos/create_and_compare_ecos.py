@@ -174,19 +174,23 @@ class MongoEcos():
 
         elif final_dict['Name'] == "jabil_eco":
             try:
+                # pdb.set_trace()
                 self.col_name = "jabil_ecos"
                 self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
                 # self.collection = self.mydb[self.col_name]
                 self.db_col.insert_one(final_dict)
+                # pdb.set_trace()
 
                 # add test results to general_tester_data
                 from Tests.commFunctions import get_id_for_db_doc,get_db_collection_names
                 myquery = {"_id": get_id_for_db_doc()}
                 self.collection_names = get_db_collection_names()
-                col_name = self.collection_names[14]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                self.col_name = self.collection_names[14]
+                self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
                 newvalues = {"$set": {'ecos_test_result': {'ecos_result': final_dict}}}
-                mycol.update_one(myquery, newvalues)
+                self.db_col.update_one(myquery, newvalues)
+                # pdb.set_trace()
+
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)
 
