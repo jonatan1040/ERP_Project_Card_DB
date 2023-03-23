@@ -151,7 +151,7 @@ class down_link(allInitDefinitions):
             "status": "null",
             # "target_EbNo": [],
             "EbNo": [],
-            # "avg_EbNo": [],
+            "avg_EbNo": [],
             "Freq_Offset": [],
             "sync": [],
             "packets_total": [],
@@ -553,7 +553,7 @@ class down_link(allInitDefinitions):
 
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
-
+        # pdb.set_trace()
         # ------------------------------------------------------
         # ----------- create Downlink (UUT RX)------------------
         # ------------------------------------------------------
@@ -729,10 +729,11 @@ class down_link(allInitDefinitions):
                 # pdb.set_trace()
                 count = 0
                 while self.terminal_ebno__flag:
-                    self.modemSnr_avg = self.modemSnr_avg + self.rcvDH.get_terminal_ebno()[1]
+                    self.modemSnr_avg = self.modemSnr_avg + self.rcvD.get_terminal_ebno()[1]
                     count += 1
                     if count > 10:
                         self.terminal_ebno__flag = False
+                self.modemSnr_avg = self.modemSnr_avg/10
                 self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr_avg
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
                 # self.rcvD.get_data_packets_status()
@@ -750,9 +751,9 @@ class down_link(allInitDefinitions):
                     print(
                         f"self.terminal_sync_data['totPacksT']: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     print(f"------------DOWNLINK ESTABLISHED--------------- "
-                          f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr}, Ebno is: {self.modemSnr},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                          f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     im.logger.log(logging.INFO, f"------------DOWNLINK ESTABLISHED--------------- "
-                                                f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr}, Ebno is: {self.modemSnr}, hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                                                f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg}, hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     # self.status.append(f"DOWNLINK ESTABLISHED SUCCESSFULLY")
                     self.downlink_pass = True
                     # pdb.set_trace()
@@ -1925,11 +1926,11 @@ class down_link(allInitDefinitions):
         # pdb.set_trace()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                  f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                  f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
             im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr} ,,hub_att_calculated is: {self.hub_att_calculated} att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                                        f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated} att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
             self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                                        f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
             # print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
             #       f"modemSync end is: {self.rcvD.all_strck.modemParamMsg['modemSync']} and EBNO end is: {self.rcvD.all_strck.modemParamMsg['modemSnr']}")
             # im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
@@ -1993,7 +1994,7 @@ class down_link(allInitDefinitions):
             # -------------------------db-------------------------------------
             # self.full_link_DL_toTerminal_dynamic["target_EbNo"].append(self.EbNo2Test)
             self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.modemSnr))
-            # self.full_link_DL_toTerminal_dynamic["avg_EbNo"].append(float(self.downlink_averaged_ebno))
+            self.full_link_DL_toTerminal_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
             self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
             self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.modemSync))
             self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))

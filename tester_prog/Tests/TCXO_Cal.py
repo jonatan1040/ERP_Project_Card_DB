@@ -33,6 +33,8 @@ class tcxo_cal(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.prodType = product_type
+        self.rx_freq_offset = 0
+        self.tx_offset_invert = 0
 
         self.parameters = get_params_file()
 
@@ -184,8 +186,7 @@ class tcxo_cal(allInitDefinitions):
 
         # pdb.set_trace()
         val2Dac = 0
-        rx_freq_offset = 0
-        tx_offset_invert = 0
+
         start_time = datetime.now()
         print(start_time)
         im.logger.log(logging.INFO, f"start time: {start_time}")
@@ -251,6 +252,8 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.5)
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
+            self.pout = sa_results[1]
+            print(f'self.pout:{self.pout}')
             self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
             self.bb60c.close_device()
             # pdb.set_trace()
@@ -299,10 +302,10 @@ class tcxo_cal(allInitDefinitions):
             # default_rx = 11086.273e6
             # crystal_freq = 40e6
             # pdb.set_trace()
-            rx_freq_offset = round(float(self.center-(sa_results[0])),2)
-            if abs(rx_freq_offset)>self.rx_freq_max_limit:
-                self.status.append(f'rx_freq_offset is {rx_freq_offset},should be less then {self.rx_freq_max_limit}')
-            print(f"rx_freq_offset: {rx_freq_offset}")
+            self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
+            if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
+                self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
+            print(f"self.rx_freq_offset: {self.rx_freq_offset}")
             val2Dac = 0
 
             print("Done tcxo cal process !")
@@ -321,7 +324,7 @@ class tcxo_cal(allInitDefinitions):
             mtd_to_burn = "2"
             extention_type = get_params_file()["paths"]["mtd2_extention"]
             db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"dac_val": val2Dac, "rx_freq_offset": rx_freq_offset, "tx_offset_invert": tx_offset_invert}
+            kwargs = {"dac_val": val2Dac, "rx_freq_offset": self.rx_freq_offset, "tx_offset_invert": self.tx_offset_invert}
             db3.change_mtd2_file(**kwargs)
 
             # burn mtd2 file to terminal
@@ -385,8 +388,9 @@ class tcxo_cal(allInitDefinitions):
                 # "y": float(self.ang_y),
                 "clkDac val": float(val2Dac),
                 "tpc": self.tpc_val,
-                "rx_freq_offset": rx_freq_offset,
-                "tx_offset_invert": tx_offset_invert,
+                "rx_freq_offset": self.rx_freq_offset,
+                "pout": float(self.pout),
+                "tx_offset_invert": self.tx_offset_invert,
                 # "Tpc-ref 71": self.iCD.TPC_VEC[self.tpc_val][0],
                 # "Tpc-PIC reg 4": self.iCD.TPC_VEC[self.tpc_val][1],
                 # "dig_temp": self.temp[1],

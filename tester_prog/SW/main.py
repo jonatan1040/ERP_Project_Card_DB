@@ -14,9 +14,10 @@ from SW.target_state import Target, Target_state
 
 
 class BurnSwVersion:
-    def __init__(self):
+    def __init__(self,rcvD):
         self.comm_end = False
         self.ka_printout = False
+        self.rcvD = rcvD
 
         self.ka_lock = threading.Lock()
 

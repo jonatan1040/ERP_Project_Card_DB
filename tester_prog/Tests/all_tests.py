@@ -89,6 +89,7 @@ class all_tests:
             self.terminal_vs_tester_parmas_check = 'pass'
         else:
             set_has_test_failed(True)
+            self.terminal_vs_tester_parmas_check = 'fail'
 
     # check jabil eco against hisky eco
     def check_ecos(self):
@@ -590,6 +591,7 @@ class all_tests:
             self.jabil_ecos_obj = ''
             if isjabil and not get_has_test_failed():
                 self.jabil_ecos_obj = self.check_ecos()
+                print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
@@ -665,6 +667,7 @@ class all_tests:
         myquery = {"_id": self.last_id_in_col}
         newvalues = {"tests_status": {}}
         # pdb.set_trace()
+        print(f'self.jabil_ecos_obj2:{self.jabil_ecos_obj}')
 
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
@@ -841,20 +844,27 @@ class all_tests:
             mac_address = mac_serial_exist
             self.burn_mac_address_to_mtds(mac_address)
 
-
+        # pdb.set_trace()
         # updating general_data_diction in general_tester_data col in db
+        from Tests.commFunctions import get_tester_db_name
+        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         newvalues = {"$set": {"Final_test_result": self.general_result}}
+        # pdb.set_trace()
         self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"Tests_failed": self.tests_failed}}
+        # pdb.set_trace()
         self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"Test_Date_end": f"{datetime.now()}"}}
+        # pdb.set_trace()
         self.mycol.update_one(myquery, newvalues)
         # newvalues = {"$set": {"Status": f"{self.general_result}"}}
         # self.mycol.update_one(myquery, newvalues)
 
         print(f'jabil_eco_status:{self.jabil_ecos_obj}')
+        # pdb.set_trace()
         if self.jabil_ecos_obj != '':
             # updating jabil_system_tester_review dict in jabil_system_tester_review col in db
+            self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
             newvalues = {"$set": {"Test_Date_end": f"]{datetime.now().strftime('%Y-%m-%d %H:%M:%S')}"}}
             self.mycol.update_one(myquery, newvalues)
             newvalues = {"$set": {"MSW": f"d{self.sw_terminal_version}"}}
