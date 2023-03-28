@@ -726,7 +726,7 @@ class eirp_tx(allInitDefinitions):
 
                 print(f"self.side_lobes_delta: {self.side_lobes_delta}")
                 if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-                    self.status.append(f'side lobes distance to main lobe should be less then {self.side_lobes_delta},'
+                    self.status.append(f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
                                        f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
             else:
                 print("can not find peaks of side lobs, please close gui and rerun tests")
