@@ -259,8 +259,9 @@ class TerminalDevice:
             print(f'error.errno:{error.errno}')
             print(
                 "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
-            self.send_receive_order()
-            return -1
+            self.disconnect()
+            self.connect2device(IP, PORT)
+            # return -1
         # try:
         #     self.send_receive_order()
         #     response = self.__connection.recv(1000)
@@ -633,6 +634,7 @@ class TerminalDevice:
         res = self.get_opcode('3d')
         while res == -1:
             from Tests.commFunctions import get_params_file
+            self.disconnect()
             self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
@@ -700,6 +702,7 @@ class TerminalDevice:
         import pdb
         res = self.get_opcode("c9")
         # pdb.set_trace()
+        print(f'imu res:{res}')
         res = struct.unpack(self.all_strcks.strFormats_for_read['PointAntStruct_mvp'], res)
         opcode = res[0],
         imuRoll = res[1],
