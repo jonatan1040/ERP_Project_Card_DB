@@ -346,7 +346,7 @@ class eirp_tx(allInitDefinitions):
                     print(f'eirp_result:{result}')
                     print(f'eirp_result[1]:{result[1]}')
 
-                    while result[1] != result[3]:
+                    while abs(result[1] - result[3]) > 0.5:
                         # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                         #                             self.sweep_time)
                         # time.sleep(0.1)
