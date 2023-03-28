@@ -299,6 +299,8 @@ class p1db(allInitDefinitions):
         for id,val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             self.rcvD.set_TPC(val)
+            self.rcvD.change_tx_state(2)
+            self.rcvD.check_tx_state()
             # time.sleep(0.1)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
@@ -482,8 +484,8 @@ class p1db(allInitDefinitions):
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
                 # time.sleep(0.1)
 
-                self.rcvD.change_tx_state(2)
-                self.rcvD.check_tx_state()
+                # self.rcvD.change_tx_state(2)
+                # self.rcvD.check_tx_state()
                 # time.sleep(1)
                 print(f'freq_i in loop is: {freq_i}')
 

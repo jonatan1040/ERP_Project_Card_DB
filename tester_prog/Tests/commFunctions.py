@@ -389,15 +389,16 @@ def turn_ps_on(onoff=1):
         my_ps.send_cmd(f"VSET3:0")
         my_ps.send_cmd(f"VSET2:0")
         my_ps.send_cmd(f"VSET1:15")
-        my_ps.send_cmd(f"OUT{onoff}")
+        # my_ps.send_cmd(f"OUT{onoff}")
     elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
         my_ps.send_cmd("TRACK2")
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
         my_ps.send_cmd(f"VSET2:0")
         my_ps.send_cmd(f"VSET1:25")
-        my_ps.send_cmd(f"OUT{onoff}")
+    my_ps.send_cmd(f"OUT{onoff}")
         # pdb.set_trace()
+    print(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
