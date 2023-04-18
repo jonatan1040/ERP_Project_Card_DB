@@ -326,15 +326,19 @@ class p1db(allInitDefinitions):
                 # if abs(abs(self.result[1]) - abs(self.result[2])) < 10:
                 #     ref_lvl = ref_lvl - abs(10 - abs(abs(self.result[1]) - abs(self.result[2]))) - 10
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
+                self.rcvD.change_tx_state(2)
+                self.rcvD.check_tx_state()
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
 
-                while sa_res[1] != sa_res[3]:
+                while abs(sa_res[1] - sa_res[3]) > 1:
                     # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                     #                             self.sweep_time)
                     # time.sleep(0.1)
                     # self.bb60c.device_initialize()
                     time.sleep(0.1)
+                    self.rcvD.change_tx_state(2)
+                    self.rcvD.check_tx_state()
                     sa_res = self.bb60c.peak_search()
                 print(f'eirp_result2:{sa_res}')
                 print(f'eirp_result[1]2:{sa_res[1]}')
@@ -434,7 +438,7 @@ class p1db(allInitDefinitions):
             for freq_i in self.freq_s:
                 # reboot terminal befor start
                 turn_ps_on(0)
-                time.sleep(1)
+                time.sleep(2)
                 turn_ps_on()
                 # time.sleep(25)
                 from Drivers.test import CheckSwHwPicRegs
@@ -688,7 +692,7 @@ class p1db(allInitDefinitions):
                 print("burn mtd2 failed")
                 im.logger.log(logging.ERROR, "burn mtd2 failed")
             turn_ps_on(0)
-            time.sleep(0.1)
+            time.sleep(2)
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs

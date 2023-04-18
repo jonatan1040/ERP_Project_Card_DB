@@ -1,0 +1,5 @@
+0- none
+0x02- start
+0x03- repeated start
+0x04- stop
+0x06- start and stop (recommended)

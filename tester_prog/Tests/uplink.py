@@ -15,6 +15,7 @@ from Drivers.Terminal.ReadEthData import *
 import tkinter.messagebox
 from Tests.all_init import *
 import pdb
+import datetime
 
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
@@ -172,7 +173,7 @@ class up_link(allInitDefinitions):
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "date": datetime.now(),
+            "date": datetime.datetime.now(),
             "status": "null",
             # "target_EbNo": [],
             "EbNo": [],
@@ -264,7 +265,7 @@ class up_link(allInitDefinitions):
         # calib to default -> off
         # turn_tpc_calib(1)
         # turn_lo_calib(1)
-        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+        print(f"start time:{datetime.datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 
     #
     #     def read_dig_att(self):
@@ -792,6 +793,7 @@ class up_link(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
+        self.all_strck.setFnPllCalib["data"] = 0
         self.rcvD.turn_fn_calib()  # disable fnpll
         self.rcvD.turn_tpc_calib(0)  # disable tpc
         self.rcvD.turn_lo_calib(0)  # disable lo
@@ -801,13 +803,14 @@ class up_link(allInitDefinitions):
         self.rcvD.send_lmx2592()
         time.sleep(0.1)
         self.config_tester_card_uplink()
-        self.rcvD.change_tx_state(2)
-        self.rcvD.check_tx_state()
-        self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
+        config_Hub_modem_rx(self.rcvDH, self.all_strck)
         self.myAtt.set_attenuation(60.0)
-        ConfigHubTxAtt(self.rcvC,self.all_strck,89.0)
+        ConfigHubTxAtt(self.rcvC,self.all_strck,float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
+        self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
+        self.rcvD.change_tx_state(2)
+        self.rcvD.check_tx_state()
         # self.create_uplink_ku()
         # pdb.set_trace()
 
@@ -819,7 +822,7 @@ class up_link(allInitDefinitions):
             # if self.modemSync != 1:
             self.myAtt.set_attenuation(float(self.digital_att))
             # self.rcvD.config_modem_tx()
-            config_Hub_modem_rx(self.rcvDH,self.all_strck)
+            # config_Hub_modem_rx(self.rcvDH,self.all_strck)
             # pdb.set_trace()
             # self.rcvDH.send_hub_receive_order()
             # time.sleep(0.1)
@@ -834,6 +837,9 @@ class up_link(allInitDefinitions):
             # self.rcvC.disconnect()
             # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
             # self.rcvC.send_hub_receive_order()  # catlina
+            self.rcvD.change_tx_state(2)
+            self.rcvD.check_tx_state()
+            time.sleep(1)
             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
             # time.sleep(2)
             # pdb.set_trace()
@@ -882,6 +888,9 @@ class up_link(allInitDefinitions):
                         # time.sleep(2)
                         # count = 0
                         # while count < 10:
+                        self.rcvD.change_tx_state(2)
+                        self.rcvD.check_tx_state()
+                        time.sleep(1)
                         self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
                         #     count = count + 1
                         self.modemSnr = self.get_hub_ebno_res[1]
@@ -892,7 +901,7 @@ class up_link(allInitDefinitions):
                         print(f"self.modemEstFreq1:{self.modemEstFreq}")
                         print(f"self.modemSync1:{self.modemSync}")
                         print(f"self.modemEnN0Rem1:{self.modemEnN0Rem}")
-                        # pdb.set_trace()
+
                     else:
                         print(f"self.modemSnr8:{self.modemSnr}")
                         # pdb.set_trace()
@@ -913,12 +922,15 @@ class up_link(allInitDefinitions):
                 print(f"self.modemSnrself.uplink_snr21:{self.modemSnr}")
                 count = 0
                 while self.hub_ebno__flag:
+                    self.rcvD.change_tx_state(2)
+                    self.rcvD.check_tx_state()
+                    time.sleep(1)
                     self.modemSnr_avg = self.modemSnr_avg+self.rcvDH.get_hub_ebno()[1]
                     count += 1
                     if count > 10:
                         self.hub_ebno__flag = False
                 self.modemSnr_avg = self.modemSnr_avg/10
-                self.digital_att_calculated = float(self.digital_att) - self.digital_att_calib - self.modemSnr_avg
+                self.digital_att_calculated = float(self.digital_att) + self.digital_att_calib - self.modemSnr_avg
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                 self.update_link_params_H()
                 if abs(self.modemEstFreq) < self.uplink_rx_freq_offset_limit and \
@@ -1357,7 +1369,9 @@ class up_link(allInitDefinitions):
 
     def update_link_params_H(self):
         print(f"update_link_params_H")
-        while self.totPacksH < 1000:
+        start_time = datetime.datetime.now()
+        time_diff = 0
+        while self.totPacksH < 1000 and time_diff < 60:
             data_packets_status = self.rcvDH.get_hub_data_packets_status()
             print(f'data_packets_status:{data_packets_status}')
             self.totPacksH += data_packets_status[2]
@@ -1369,6 +1383,7 @@ class up_link(allInitDefinitions):
             self.dropedH += data_packets_status[5]
             # if self.dropedH > 65535:
             #     self.dropedH = 0
+            time_diff = int((datetime.datetime.now() - start_time).total_seconds())
             print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
         print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
 
@@ -1679,7 +1694,7 @@ class up_link(allInitDefinitions):
     #                 self.status.append(f"KU - tx fail dig att {self.cur_digatt} < 33.")
     #
     def activate_up_link(self):
-        im.logger.log(logging.INFO, f"up Link Test Started at {datetime.now()}! ")
+        im.logger.log(logging.INFO, f"up Link Test Started at {datetime.datetime.now()}! ")
 
         self.up_linkStatus.set("Execution")
         self.upLinkLabl.config(bg="gold2")
@@ -1757,7 +1772,7 @@ class up_link(allInitDefinitions):
         # print(f"stOrDy is {self.stOrDy}")
         self.dlindx = 0
 
-        dt = datetime.now().strftime('%d-%m-%Y')
+        dt = datetime.datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
@@ -1766,7 +1781,7 @@ class up_link(allInitDefinitions):
 
         # self.reboot_units() #turn search mode off  - 1d1
 
-        init_time = datetime.now()
+        init_time = datetime.datetime.now()
         print(init_time)
         im.logger.log(logging.INFO, f"activate_up_link starts at {init_time}")
         logging.info(init_time)
@@ -1893,6 +1908,7 @@ class up_link(allInitDefinitions):
             print(f"rebooting terminal before uplink")
             im.logger.log(logging.INFO, "rebooting terminal before uplink")
             turn_ps_on(0)
+            time.sleep(2)
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
@@ -1908,6 +1924,7 @@ class up_link(allInitDefinitions):
 
             reset_tester_card()
 
+            # self.rcvD.send_receive_order()
             # self.rcvD.send_receive_order()
             # time.sleep(0.5)
             # self.rcvDH.send_receive_order()
@@ -2197,7 +2214,7 @@ class up_link(allInitDefinitions):
             #     turn_ps_on()
             #     time.sleep(18)
 
-        end_time = datetime.now()
+        end_time = datetime.datetime.now()
         print(end_time)
         im.logger.log(logging.INFO, f"ends at {end_time}")
         logging.info(end_time)

@@ -35,7 +35,7 @@ class HiSkyTGui():
         self.db_col = mongo_db(self.collection_names[35], self.collection_names[34])
         set_db_col(self.db_col)
         self.col_db = self.db_col.get_col_db()
-        self.db_names = self.db_col.get_db_list()
+        # self.db_names = self.db_col.get_db_list()
         self.tester_selected = []
         self.tester_params = []
         self.var_holder = {}
@@ -244,7 +244,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         # self.unitSnumber.set('29500000000005')
         # self.unitSnumber.set('29200100000086')
-        self.unitSnumber.set('29500000000634')
+        self.unitSnumber.set('29500000000876')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -740,51 +740,52 @@ class HiSkyTGui():
                                          textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
 
-        # save relevent DBs for dashboard app
-        col_name = self.collection_names[34]
-        self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
-        db_names_exist_in_db = self.col_db.count_documents({'_id':1})
-        # for item in db_names:
-        #     print(f'item:{item}')
-        print(f'db_names_exist_in_db:{db_names_exist_in_db}')
-        # pdb.set_trace()
-        if db_names_exist_in_db == 0:
-            db_names = ['jabil_tester1']
-            for item in self.tester_names_with_location2:
-                print(f'item333:{item}')
-                for val in self.db_names:
-                    print(f'val222:{val}')
-                    if val == item:
-                        self.db_col.change_to_another_db(item)
-                        collection_list = self.db_col.get_collection_list_of_db()
-                        print(f'val333:{val}')
-                        if 'general_tester_data' in collection_list:
-                            db_names.append(val)
-            print(f'db_names:{db_names}')
-            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
-        elif db_names_exist_in_db == 1:
-            existing_db_names = self.col_db.find({'_id': 1})
-            existing_db_name = ''
-            for item in existing_db_names:
-                print(f'item:{item}')
-                existing_db_name = item
-            print(f'd:{existing_db_name}')
-            db_names = existing_db_name['db_names']
-            print(f'db_names:{db_names}')
-            for item in self.tester_names_with_location2:
-                print(f'item333:{item}')
-                for val in self.db_names:
-                    print(f'val222:{val}')
-                    if val == item and val not in existing_db_name['db_names']:
-                        self.db_col.change_to_another_db(item)
-                        collection_list = self.db_col.get_collection_list_of_db()
-                        print(f'val333:{val}')
-                        if 'general_tester_data' in collection_list:
-                            db_names.append(val)
-            print(f'db_names:{db_names}')
-            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
-        else:
-            print('there is more then one db_names doc in db,only one doc of db_names allowed in db')
+        # # save relevent DBs for dashboard app
+        # col_name = self.collection_names[34]
+        # self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+        # db_names_exist_in_db = self.col_db.count_documents({'_id':1})
+        # # for item in db_names:
+        # #     print(f'item:{item}')
+        # print(f'db_names_exist_in_db:{db_names_exist_in_db}')
+        # # pdb.set_trace()
+        # # db_names = []
+        # # if db_names_exist_in_db == 0:
+        # db_names = ['jabil_tester1']
+        # for item in self.tester_names_with_location2:
+        #     print(f'item333:{item}')
+        #     for val in self.db_names:
+        #         print(f'val222:{val}')
+        #         if val == item:
+        #             self.db_col.change_to_another_db(item)
+        #             collection_list = self.db_col.get_collection_list_of_db()
+        #             print(f'val333:{val}')
+        #             if 'general_tester_data' in collection_list:
+        #                 db_names.append(val)
+        # print(f'db_names:{db_names}')
+        # self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+        # elif db_names_exist_in_db == 1:
+        #     existing_db_names = self.col_db.find({'_id': 1})
+        #     existing_db_name = ''
+        #     for item in existing_db_names:
+        #         print(f'item:{item}')
+        #         existing_db_name = item
+        #     print(f'd:{existing_db_name}')
+        #     db_names = existing_db_name['db_names']
+        #     print(f'db_names:{db_names}')
+        #     for item in self.tester_names_with_location2:
+        #         print(f'item333:{item}')
+        #         for val in self.db_names:
+        #             print(f'val222:{val}')
+        #             if val == item and val not in existing_db_name['db_names']:
+        #                 self.db_col.change_to_another_db(item)
+        #                 collection_list = self.db_col.get_collection_list_of_db()
+        #                 print(f'val333:{val}')
+        #                 if 'general_tester_data' in collection_list:
+        #                     db_names.append(val)
+        #     print(f'db_names:{db_names}')
+        #     self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+        # else:
+        #     print('there is more then one db_names doc in db,only one doc of db_names allowed in db')
         # pdb.set_trace()
 
 
@@ -804,7 +805,7 @@ class HiSkyTGui():
             # set_params_path(self.testerName.get().lower())
 
         turn_ps_on()
-        time.sleep(0.5)
+        time.sleep(2)
         from Tests.commFunctions import check_ping_exist,get_params_file
         check_ping_exist(get_params_file()['ips']['unit_ip'])
         # time.sleep(60)
@@ -863,7 +864,7 @@ class HiSkyTGui():
         turn_ps_on(0)
         # check_status()
         # pdb.set_trace()
-        time.sleep(1)
+        time.sleep(2)
         # check_status()
         # pdb.set_trace()
         turn_ps_on()
@@ -968,6 +969,9 @@ class HiSkyTGui():
         # is_test_stoped = tkinter.messagebox.askyesno(title='Restart GUI', message='Do you want to restart GUI?')
         # print(f"is_test_stoped:{is_test_stoped}")
         # if is_test_stoped:
+        from Tests.commFunctions import turn_ps_on
+        turn_ps_on(0)
+        time.sleep(2)
         self.win.destroy()
         # tgui = HiSkyTGui()
         # tgui.win.mainloop()
