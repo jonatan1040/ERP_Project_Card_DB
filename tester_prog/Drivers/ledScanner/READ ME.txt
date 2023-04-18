@@ -1,0 +1,38 @@
+הסבר על קבצי הפייתון בתיקייה:
+מפורט גם במסמך WORD
+
+ft_function
+is a ctypes wrapper for the LibFT260.dll. meaning it wraps the LibFT260 "master"
+commands. in "main" it is imported and used.
+
+main
+is my project for writing and reading data in i2c to LTR303ALS-PCB188. but its important functions can be used in other projects. the important functions:
+
+*open_device_with_settings(path_to_LibFTdll, FT260_Vid, FT260_Pid, FT260_Clock_Rate)*
+this function opens the FTDI with i2c communication and returns is as "device" to be used later (for reading and writing). this function also defines DIO7 as GPIO Input and not OUTPUT (which is its wakeup default).
+this function is to be used like so:
+device = open_device_with_settings(path_to_LibFTdll, FT260_Vid, FT260_Pid, FT260_Clock_Rate).
+Parameters:
+path_to_LibFTdll- the path to the .dll. I put the dll in a folder in this location (in my project its in the venv). To use this function the user needs to put in the correct path to the dll.
+FT260_VID& FT260_PID are hardware properties given to HID devices- can be found it in device manager- but should be the same across for FT260: 
+FT260_Vid = 0x0403
+FT260_Pid = 0x6030
+FT260_Clock_Rate is the clock you want for your i2c communication in KHz. valid range is 60-3400.
+
+*write_and_read_register(device, slave_address, flag, register_address, bytes_to_read=1, number_of_times_to_write_data=1, timeout=1)*
+This function’s purpose is to read a 8-bit register address. To do that the FTDI must first write to that same register, so this function also writes 8-bits.
+Parameters:
+Device- the FT260 device as saved by open_device_with_settings.
+Slave address (Hexadecimal int)- the 7-bit slave address of the device the FTDI is connected to. The FTDI appends on its own an 8th bit for READ/WRITE.
+Flag (Hexadecimal int)- the FT260 flag to be used. In this folder is a .txt with the flag description- I recommend to always use 0x06 (start and stop) or the FTDI gets stuck.
+Register_address (Hexadecimal int)- the 8-bit register address to write/read
+bytes_to_read (int)- the numbers of bytes to read from the register. 1 byte = 8 bit. 
+number_of_times_to_write_data (int)- how many times to write the data to the connected device, for LTR303ALS once was enough.
+Timeout (int)- amount of seconds the FTDI will try to read data from the register before timeout.
+
+*write_register_command*
+This function writes data to a register address. Meaning to a certain register it sends 8-bits of “command”. This function does not read from the register, only writes. As it is this function writes 8-bit data, it can be changed to 16/32 (not tested because I worked with slave that needs 8-bit).
+Parameters:
+Device, slave_address, flag- like the last function.
+Register_address (Hexadecimal int)- the first 8 bits in the write sequence.
+Command (Hexadecimal int): - the 8-bit data to send to that register.

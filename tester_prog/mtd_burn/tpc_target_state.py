@@ -118,7 +118,7 @@ class Target:
         except Exception as e:
             logging.error(f"Recive err {e}")
             turn_ps_on(0)
-            time.sleep(0.1)
+            time.sleep(2)
             turn_ps_on()
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs

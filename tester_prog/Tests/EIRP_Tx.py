@@ -341,7 +341,8 @@ class eirp_tx(allInitDefinitions):
                     # self.bb60c.device_initialize()
                     # time.sleep(0.1)
                     # pdb.set_trace()
-
+                    self.rcvD.change_tx_state(2)
+                    self.rcvD.check_tx_state()
                     result = self.bb60c.peak_search()
                     print(f'eirp_result:{result}')
                     print(f'eirp_result[1]:{result[1]}')
@@ -352,6 +353,8 @@ class eirp_tx(allInitDefinitions):
                         # time.sleep(0.1)
                         # self.bb60c.device_initialize()
                         # time.sleep(0.1)
+                        self.rcvD.change_tx_state(2)
+                        self.rcvD.check_tx_state()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
                     print(f'eirp_result[1]2:{result[1]}')
@@ -470,15 +473,19 @@ class eirp_tx(allInitDefinitions):
                     # time.sleep(0.1)
                     # self.bb60c.device_initialize()
                     # time.sleep(0.1)
+                    self.rcvD.change_tx_state(2)
+                    self.rcvD.check_tx_state()
                     result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
 
-                    while result[1] != result[3]:
+                    while abs(result[1] - result[3]) > 0.5:
                         # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                         #                             self.sweep_time)
                         # time.sleep(0.1)
                         # self.bb60c.device_initialize()
                         # time.sleep(0.1)
+                        self.rcvD.change_tx_state(2)
+                        self.rcvD.check_tx_state()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
                     print(f'eirp_result[1]2:{result[1]}')
@@ -812,14 +819,18 @@ class eirp_tx(allInitDefinitions):
             time.sleep(0.1)
             # self.bb60c.device_initialize()
             # time.sleep(0.1)
+            self.rcvD.change_tx_state(2)
+            self.rcvD.check_tx_state()
             result = self.bb60c.peak_search()
 
-            while result[1] != result[3]:
+            while abs(result[1] - result[3]) > 0.5:
                 # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                 #                             self.sweep_time)
                 time.sleep(0.1)
                 # self.bb60c.device_initialize()
                 # time.sleep(0.1)
+                self.rcvD.change_tx_state(2)
+                self.rcvD.check_tx_state()
                 result = self.bb60c.peak_search()
             print(f'eirp_result2:{result}')
             print(f'eirp_result[1]2:{result[1]}')

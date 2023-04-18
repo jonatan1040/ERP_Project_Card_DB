@@ -72,6 +72,7 @@ class BurnSwVersion:
 
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
+        time.sleep(2)
         turn_ps_on()
         # time.sleep(70)
         from Drivers.test import CheckSwHwPicRegs

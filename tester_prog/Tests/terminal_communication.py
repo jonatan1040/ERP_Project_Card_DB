@@ -1767,12 +1767,13 @@ class TerminalDevice:
 if __name__ == '__main__':
     import pdb
     from Drivers.Terminal.terminalStrucks import icd_strucks
-    from Tests.commFunctions import ConfigHubTxAtt
-    all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck)
-    ter.connect2device("192.168.1.5", 8889)
+    from Tests.commFunctions import ConfigHubTxAtt,check_ping_exist
+    check_ping_exist('192.168.1.35')
+    # all_strck = icd_strucks()
+    # ter = TerminalDevice(all_strck)
+    # ter.connect2device("192.168.1.5", 8889)
     # ter.poly_and_enable_status()
-    ter.poly_searchmode_calib()
+    # ter.poly_searchmode_calib()
     # ter.update_link_params_T()
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
     # all_strck.modemConfigMsg_v2["symRate"] = 22
@@ -1811,7 +1812,7 @@ if __name__ == '__main__':
     # ter.get_IQ()
     # ter.get_terminal_ebno()
     # ter.get_data_packets_status()
-    ter.check_tx_state()
+    # ter.check_tx_state()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)

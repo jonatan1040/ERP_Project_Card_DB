@@ -254,7 +254,7 @@ class MongoConn_mtd:
             mtd2['cells'][0]['system info']['mac_address'] = str(mac_address)
             print(f"mtd2:{mtd2['cells'][0]['system info']['mac_address']}")
             im.logger.log(logging.INFO, f"mac_address in mtd2 file was changed to: {mac_address}")
-            print(f"v in mtd2 file was changed to: {mac_address}")
+            print(f"mac_address in mtd2 file was changed to: {mac_address}")
         if digital_serial_number is not None:
             mtd2['cells'][0]['system info']['digital_serial_number'] = str(digital_serial_number)
             print(f"mtd2:{mtd2['cells'][0]['system info']['digital_serial_number']}")

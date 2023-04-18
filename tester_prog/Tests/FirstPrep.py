@@ -659,6 +659,7 @@ class firstPrep(allInitDefinitions):
         print(f"rebooting terminal after mtd1 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         turn_ps_on(0)
+        time.sleep(2)
         turn_ps_on()
         # time.sleep(30)
         # time.sleep(10)
@@ -1018,6 +1019,7 @@ class firstPrep(allInitDefinitions):
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         turn_ps_on(0)
+        time.sleep(2)
         turn_ps_on()
         # time.sleep(30)
         # time.sleep(10)
@@ -1073,6 +1075,7 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(status_dict)
 
             turn_ps_on(0)
+            time.sleep(2)
             tkinter.messagebox.showwarning(title="Automation",
                                            message="first prep faild. system is not good send terminal to debug")
             set_has_test_failed(True)

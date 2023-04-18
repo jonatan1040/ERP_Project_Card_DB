@@ -22,6 +22,7 @@ import json
 import os
 import numpy as np
 import pymongo
+import datetime
 
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
@@ -54,7 +55,7 @@ class LowpwrCurr(Exception):
 # def set_sm():
 #     global sm
 #     sm = Send_Data()
-    # sm = Send_Data(get_params_file()["ips"]["hub_ip"])
+# sm = Send_Data(get_params_file()["ips"]["hub_ip"])
 
 
 # sdm = Send_The_Data()  # get_params_file()["ips"]["unit_ip"]
@@ -103,8 +104,9 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', #31-34
-                        'testers_config','rx_communication'  # 35-36
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
+                        # 31-34
+                        'testers_config', 'rx_communication'  # 35-36
                         ]
     return collection_names
 
@@ -360,11 +362,12 @@ def print_sn():
     print(unitSerialnum)
 
 
-def ipus_all(rcvC,all_strck):
+def ipus_all(rcvC, all_strck):
     # global hwVersion
     im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
     turn_ps_on()
+    time.sleep(2)
     im.logger.log(logging.INFO, "Turning unit ON with power supply...")
     print("Turning unit ON with power supply...")
     time.sleep(5)
@@ -374,7 +377,7 @@ def ipus_all(rcvC,all_strck):
     # checkWifi()
     # connectToHubWifi()
     Engine_GoToHome()
-    Hub_Gold_Unit_off(rcvC,all_strck)
+    Hub_Gold_Unit_off(rcvC, all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
     # reset_hub_card()
@@ -397,7 +400,7 @@ def turn_ps_on(onoff=1):
         my_ps.send_cmd(f"VSET2:0")
         my_ps.send_cmd(f"VSET1:25")
     my_ps.send_cmd(f"OUT{onoff}")
-        # pdb.set_trace()
+    # pdb.set_trace()
     print(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
@@ -583,8 +586,8 @@ def Engine_GoToHome():
     my_eng.close_engine()
 
 
-def Hub_Gold_Unit_off(rcvC,all_strck):
-    ConfigHubTxAtt(rcvC,all_strck,80.0)
+def Hub_Gold_Unit_off(rcvC, all_strck):
+    ConfigHubTxAtt(rcvC, all_strck, 80.0)
 
 
 def get_unit_path(unitSN):
@@ -765,6 +768,7 @@ def check_ping_exist(host, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
+    no_ping = True
     mp = MultiPing([host])
 
     # Send the pings to those addresses
@@ -779,10 +783,16 @@ def check_ping_exist(host, type='terminal'):
     addr = ''
     rtt = ''
     count = 0
+    start_time = datetime.datetime.now()
+    # while len(no_responses) != 0 and no_ping is True:
     while len(no_responses) != 0:
         print(f'len(no_responses):{len(no_responses)}')
         print(f'list(check_status()):{list(check_status())}')
         print(f'type:{type}')
+        end_time = datetime.datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
         if type == 'terminal':
             print(f'pinging terminal to check if live')
             print(f'list(check_status())[51]:{list(check_status())[5]}')
@@ -793,14 +803,20 @@ def check_ping_exist(host, type='terminal'):
             print(f'status:{status}')
             # print(f'status1:{status1}')
             # if count == 0:
-            if status==0:
+            if status == 0 or time_diff_arr > 1:
                 # pdb.set_trace()
                 turn_ps_on()
+                time.sleep(2)
                 print(f'inside list(check_status()):{list(check_status())}')
                 # count += 1
                 print(f'count:{count}')
+                start_time = datetime.datetime.now()
         else:
             print(f'pinging hub to check if live')
+            if time_diff_arr > 3:
+                reset_hub_card()
+                # no_ping = False
+
         # Create a MultiPing object to test hosts / addresses
         mp = MultiPing([host])
 
@@ -1041,7 +1057,7 @@ def send_reboot():
     time.sleep(5)
 
 
-def modemSelCW(rcvC,all_strck,val=2):
+def modemSelCW(rcvC, all_strck, val=2):
     # if sdmhub is None:
     #     set_sdmhub()
     all_strck.modemRegCommandMsg["opcode"] = all_strck.iCD.MODEM_REGISTER
@@ -1052,7 +1068,7 @@ def modemSelCW(rcvC,all_strck,val=2):
     time.sleep(0.3)
 
 
-def ConfigHubRxFreq(rcvC,all_strck,rxfreq=3098.5):
+def ConfigHubRxFreq(rcvC, all_strck, rxfreq=3098.5):
     # if sm is None:
     #     set_sm()
     all_strck.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
@@ -1060,7 +1076,7 @@ def ConfigHubRxFreq(rcvC,all_strck,rxfreq=3098.5):
     time.sleep(0.3)
 
 
-def ConfigHubTxFreq(rcvC,all_strck,txfreq=1521):
+def ConfigHubTxFreq(rcvC, all_strck, txfreq=1521):
     # if sm is None:
     #     set_sm()
     all_strck.setTxFreqMsg["txFreq"] = txfreq * 1000000
@@ -1068,7 +1084,7 @@ def ConfigHubTxFreq(rcvC,all_strck,txfreq=1521):
     time.sleep(0.3)
 
 
-def ConfigHubTxAtt(rcvC,all_strck,tx_att=45.5):
+def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
     import pdb
     # if sm is None:
     #     set_sm()
@@ -1110,7 +1126,7 @@ def config_modem_rx():
         sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
 
-def config_Hub_modem_tx(rcvDH,all_strck):
+def config_Hub_modem_tx(rcvDH, all_strck):
     # if sdmhub is None:
     #     set_sdmhub()
     global hwVersion
@@ -1123,7 +1139,7 @@ def config_Hub_modem_tx(rcvDH,all_strck):
     rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
 
 
-def config_Hub_modem_rx(rcvDH,all_strck):
+def config_Hub_modem_rx(rcvDH, all_strck):
     # if sdmhub is None:
     #     set_sdmhub()
     global hwVersion

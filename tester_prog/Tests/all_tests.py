@@ -35,6 +35,7 @@ class all_tests:
         # self.last_id_in_col = tk.IntVar()
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
+        self.mac_address=''
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)
         # self.rcvD.connect2device('192.168.1.5', 8889)
@@ -43,6 +44,8 @@ class all_tests:
         # self.mybb60csa.close_spike()
         # self.mybb60csa.close_device()
         # pdb.set_trace()
+        self.tester_names_with_location2 = gui.tester_names_with_location2
+        # self.db_names = gui.db_names
         self.jabil_folder_path = get_params_file()['paths']['jabil_folder']
         self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
         # MONGO_DB_PASSWORD = "MG841752!"
@@ -397,6 +400,7 @@ class all_tests:
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         kwargs = {"mac_address": mac_address}
         db3.change_mtd2_file(**kwargs)
+        # pdb.set_trace()
 
         # burn mtd2 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -414,13 +418,16 @@ class all_tests:
         # reboot after mtd file burn
         print(f"rebooting terminal after mtd0 and mtd1 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        # pdb.set_trace()
         turn_ps_on(0)
-        time.sleep(1)
+        time.sleep(2)
         turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
+
 
     def activateAll(self, *guiInputs):
         from Drivers.Terminal.terminalStrucks import icd_strucks
@@ -497,6 +504,33 @@ class all_tests:
 
             self.write_general_data_db()
             # self.write_general_data_db()
+            # from Tests.commFunctions import change_to_another_db_and_col
+            # self.db_col = change_to_another_db_and_col(self.collection_names[35], self.collection_names[34])
+            self.db_names = self.db_col.get_db_list()
+            print(f'self.db_namesgggg:{self.db_names}')
+            # save relevent DBs for dashboard app
+            col_name = self.collection_names[34]
+            self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+            db_names_exist_in_db = self.col_db.count_documents({'_id': 1})
+            # for item in db_names:
+            #     print(f'item:{item}')
+            print(f'db_names_exist_in_db:{db_names_exist_in_db}')
+            # pdb.set_trace()
+            # db_names = []
+            # if db_names_exist_in_db == 0:
+            db_names = ['jabil_tester1']
+            for item in self.tester_names_with_location2:
+                print(f'item333:{item}')
+                for val in self.db_names:
+                    print(f'val222:{val}')
+                    if val == item:
+                        self.db_col.change_to_another_db(item)
+                        collection_list = self.db_col.get_collection_list_of_db()
+                        print(f'val333:{val}')
+                        if 'general_tester_data' in collection_list:
+                            db_names.append(val)
+            print(f'db_names:{db_names}')
+            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
 
 
             jabil_system_tester_review = {
@@ -837,12 +871,21 @@ class all_tests:
             f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
         if mac_serial_exist == '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
             # pdb.set_trace()
-            mac_address = mac_obj.add_mac(get_serial_number())
-            self.burn_mac_address_to_mtds(mac_address)
+            self.mac_address = mac_obj.add_mac(get_serial_number())
+            self.burn_mac_address_to_mtds(self.mac_address)
             # pdb.set_trace()
         elif mac_serial_exist != '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
-            mac_address = mac_serial_exist
-            self.burn_mac_address_to_mtds(mac_address)
+            self.mac_address = mac_serial_exist
+            self.burn_mac_address_to_mtds(self.mac_address)
+
+        # add test results to general_tester_data
+        from Tests.commFunctions import get_tester_db_name,get_id_for_db_doc
+        myquery = {"_id": get_id_for_db_doc()}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {
+            'mac_address': self.mac_address}}
+        mycol.update_one(myquery, newvalues)
 
         # pdb.set_trace()
         # updating general_data_diction in general_tester_data col in db
@@ -931,6 +974,7 @@ class all_tests:
         db3.download_mtd_file_to_mongo()
         kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
         db3.change_mtd2_file(**kwargs)
+        # pdb.set_trace()
 
         # burn mtd2 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -949,12 +993,13 @@ class all_tests:
         print(f"rebooting terminal after mtd0 and mtd1 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
         turn_ps_on(0)
-        time.sleep(1)
+        time.sleep(2)
         turn_ps_on()
         # time.sleep(18)
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
 
         # GOLDEN UNIT CHECK
         golden_unit_comaper_result = []
@@ -1060,7 +1105,7 @@ class all_tests:
         # from TesterGUI.TesterHiSGui import Tgui
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
-
+        time.sleep(2)
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')
 
