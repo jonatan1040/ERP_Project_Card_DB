@@ -206,7 +206,7 @@ class CheckSwHwPicRegs(allInitDefinitions):
 
     def create_check_sw_hw_pic_regs_class(self):
         from Tests.commFunctions import get_params_file, check_ping_exist
-        print(f'terminal disconnect')
+        # print(f'terminal disconnect')
         # pdb.set_trace()
         check_ping_exist(get_params_file()["ips"]["unit_ip"])
         # check_sw_hw_pic_reg = CheckSwHwPicRegs(self.rcvD)
@@ -227,12 +227,12 @@ class CheckSwHwPicRegs(allInitDefinitions):
         #     im.logger.log(logging.INFO, "could not establish connection to terminal")
         #     num_of_times = num_of_times + 1
         #     check_ping_exist(get_params_file()["ips"]["unit_ip"])
-        print(f'connection to terminal established')
-        im.logger.log(logging.INFO, "connection to terminal established")
         self.rcvD.disconnect()
         self.rcvD.connect2device('192.168.1.5', 8889)
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
+        print(f'connection to terminal established')
+        im.logger.log(logging.INFO, "connection to terminal established")
         # from Tests.commFunctions import poly_and_enable_status
         # self.rcvD.send_receive_order()
         # self.rcvD.poly_and_enable_status()

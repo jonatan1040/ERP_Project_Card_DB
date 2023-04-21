@@ -246,14 +246,19 @@ class TerminalDevice:
     #         self.device_reconnect()
 
     def connect2device(self, IP, PORT):
+        import pdb
         self.__ip = IP
         self.__port = PORT
         try:
-            check_ping_exist(self.__ip)
+            # check_ping_exist(self.__ip)
+            # from Drivers.test import CheckSwHwPicRegs
+            # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
             self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.__connection.settimeout(1)
             self.__connection.connect((self.__ip, self.__port))
             print("Connected to " + self.__ip)
+            # pdb.set_trace()
             time.sleep(0.5)
         except socket.error as error:
             print(f'error.errno:{error.errno}')
@@ -626,16 +631,19 @@ class TerminalDevice:
         # addr = '0' swu
         # addr = '1'  fpga
         import pdb
+        from Tests.commFunctions import get_params_file
+        # self.disconnect()
+        # self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
         self.SendCommand(addr, '3d')
         # message = int(addr)
         # message_format = struct.Struct(self.all_strcks.strFormats['get_ver_status'])
         # pdb.set_trace()
         # self.SendCommand2(message, message_format,hex(self.all_strcks.get_ver_status["opcode"]).replace('0x', '').zfill(8))
         res = self.get_opcode('3d')
+        # pdb.set_trace()
         while res == -1:
-            from Tests.commFunctions import get_params_file
-            self.disconnect()
-            self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
+            # self.disconnect()
+            # self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
 
