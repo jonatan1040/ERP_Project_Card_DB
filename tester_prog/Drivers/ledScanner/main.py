@@ -1,14 +1,15 @@
-import datetime
+import struct
 from time import *
-from ft_function import *
-from datetime import *
+# from ft_function import *
 import subprocess
+import datetime
+from Drivers.ledScanner.ft_function import FTlib
 from Tests.commFunctions import get_base_dir
 import pathlib
 
 # devcon_path = "C:\Windows\System32\devcon.exe"
 print(f'get_base_dir():{get_base_dir()}')
-path_to_LibFTdll = r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
+path_to_LibFTdll = r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
 FT260_Vid = 0x0403
 FT260_Pid = 0x6030
 FT260_Clock_Rate = 100  # by default in khz (60-3400)
@@ -49,15 +50,15 @@ def write_and_read_register(device, slave_address, flag, register_address, bytes
     :param number_of_times_to_write_data: int
     :param timeout: int, secs for read timeout resulting in fail
     """
-    start_time = datetime.now()
-    end_time = start_time + timedelta(seconds=timeout)
+    start_time = datetime.datetime.now()
+    end_time = start_time + datetime.timedelta(seconds=timeout)
     packstr = ['>', 'B']
     for i in range(number_of_times_to_write_data):
         device.ftI2cWrite(slave_address, flag, struct.pack("".join(packstr), register_address))
     wait = True
     while wait:
         result = device.ftI2cRead(slave_address, flag, bytes_to_read)
-        time_now = datetime.now()
+        time_now = datetime.datetime.now()
         if result != b'':
             wait = False
             return result
@@ -147,11 +148,14 @@ def calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_in
 def get_lux(device, slave_address, flag, control_command, measure_command):
 
     meow = True
+    start_time = datetime.datetime.now()
+    time_diff = 0
     while meow:
         channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
-        if truth_factor == 1:
+        time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+        if truth_factor == 1 or time_diff > 10:
             meow = False
-    for i in range(1000):
+    for i in range(10):
         channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
         if truth_factor == 1:
             lux = calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time)

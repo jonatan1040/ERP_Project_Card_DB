@@ -785,6 +785,7 @@ class firstPrep(allInitDefinitions):
         # pdb.set_trace()
 
         # burnning NMS sw version to terminal
+        self.sw_version=-1
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
         if get_params_file()['paths']['sw_version'] != self.sw_version:
@@ -799,9 +800,6 @@ class firstPrep(allInitDefinitions):
             try:
                 b = BurnSwVersion(self.rcvD)
                 b.burn_sw_version()
-                print(f'burnning process finished successfully. current version is: {self.sw_version}')
-                im.logger.log(logging.INFO,
-                              f'burnning process finished successfully. current version is: {self.sw_version}')
             except:
                 self.status.append("sw version burnning process failed!")
                 print("sw version burnning process failed!")
@@ -811,7 +809,7 @@ class firstPrep(allInitDefinitions):
             # print("checking SW version")
             # im.logger.log(logging.INFO, "checking SW version")
             # self.get_sw_version = True
-            # # pdb.set_trace()
+            # pdb.set_trace()
             # t3 = threading.Thread(target=self.rcv_the_packets)
             # t3.start()
             # t3.join()
@@ -819,7 +817,21 @@ class firstPrep(allInitDefinitions):
             # # t4.start()
             # # time.sleep(10)  # here should wait 1 minutes
             # self.get_sw_version = False
+            # pdb.set_trace()
+            self.rcvD.disconnect()
+            self.rcvD.connect2device('192.168.1.5', 8889)
+            self.rcvD.send_receive_order()
+            self.rcvD.poly_searchmode_calib()
+            # self.all_strck.PICReadWriteMsg["cmd"] = 1
+            # self.all_strck.PICReadWriteMsg["addr"] = 0
+            # self.all_strck.PICReadWriteMsg["data"] = 0
+            # self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+            # print(f'self.tx_unitVer_Adr0fffff:{self.tx_unitVer_Adr0}')
+            # pdb.set_trace()
             self.sw_version = self.rcvD.get_ver("0")  # sw
+            print(f'burnning process finished successfully. current version is: {self.sw_version}')
+            im.logger.log(logging.INFO,
+                          f'burnning process finished successfully. current version is: {self.sw_version}')
             print(f"last version install: {self.sw_version}")
             print('finish burnning version')
             # pdb.set_trace()

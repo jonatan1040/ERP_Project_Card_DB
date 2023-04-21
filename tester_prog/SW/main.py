@@ -301,6 +301,9 @@ class BurnSwVersion:
         print('after1')
 
         # time.sleep(10)
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -331,6 +334,7 @@ class BurnSwVersion:
         print('after4')
 
         self.comm_end = True
+        # self.comm_end = False
         print('after5')
 
         x.join()
