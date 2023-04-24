@@ -286,7 +286,7 @@ class tcxo_cal(allInitDefinitions):
                 # time.sleep(0.5)
                 # sa_results = self.get_sa_result()
                 tkinter.messagebox.showwarning(title="Automation Warning",
-                                               message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} please check system")
+                                               message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
                 self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
             # ref_lvl = sa_results[1] + 25
