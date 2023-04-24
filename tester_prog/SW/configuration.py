@@ -24,7 +24,7 @@ class Configuration:
 
         try:
             self.download_sw_file = pathlib.Path(get_base_dir(),get_params_file()['paths']['swu_download']+'.zip').as_posix()
-            print(f"this is self.download_sw_file:{self.download_sw_file}")
+            print(f"this is self.download_sw_file:{self.download_sw_file}") # D:\PycharmProjects\mvp\ERP_Project_Card_DB\burn_versions\download\KU9992.zip
             # self.download_sw_file = self.config.get('release_params','sw_app_file')
         except Exception as e:
             raise Exception(f'Cant find sw_app_file in folder {self.download_sw_file}')

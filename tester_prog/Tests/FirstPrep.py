@@ -785,9 +785,10 @@ class firstPrep(allInitDefinitions):
         # pdb.set_trace()
 
         # burnning NMS sw version to terminal
-        self.sw_version=-1
+        # self.sw_version=-1
         print(f"before burnning sw_version: {self.sw_version}")
         print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+        # pdb.set_trace()
         if get_params_file()['paths']['sw_version'] != self.sw_version:
             from SW.burn_version_to_terminal import MongoConn
             from SW.main import BurnSwVersion

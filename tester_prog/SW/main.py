@@ -15,11 +15,13 @@ from SW.target_state import Target, Target_state
 
 class BurnSwVersion:
     def __init__(self,rcvD):
+        import pdb
         self.comm_end = False
         self.ka_printout = False
         self.rcvD = rcvD
 
         self.ka_lock = threading.Lock()
+        # pdb.set_trace()
 
     def thread_status_function(self,name,target):
         while not self.comm_end:
@@ -36,7 +38,10 @@ class BurnSwVersion:
                     # logging.info(f'decoded data: {status_resp_decoded_data}')
                     if self.ka_printout:
                         dict = json.loads(status_resp_decoded_data[4])
-                        print(json.dumps(dict, indent = 4, sort_keys=True))
+                        print(json.dumps(dict, indent=4, sort_keys=True))
+                        x = json.dumps(dict, indent=4, sort_keys=True)
+                        print(x)
+                        exit(0)
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
             finally:
@@ -44,17 +49,23 @@ class BurnSwVersion:
                 time.sleep(2)
 
     def burn_sw_version(self):
-        try:
-            conf = Configuration()
-        except Exception as e:
-            print(e)
-            exit(-1)
-
-        print(f"conf.target_ip_addr: {conf.target_ip_addr}")
-        print(f"conf.download_sw_file: {conf.download_sw_file}")
-        filename = conf.download_sw_file.split('/')[-1]
-        print(f"this is the filename: {filename}")
-
+        # try:
+        # conf = Configuration(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\ZviSW\sw_download.ini')
+        # pdb.set_trace()
+        conf = Configuration()
+        # except Exception as e:
+        #     print(e)
+        #     exit(-1)
+        print(f"conf.target_ip_addr: {conf.target_ip_addr}")  # '192.168.1.5'
+        print(
+            f"conf.download_sw_file: {conf.download_sw_file}")  # 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\burn_versions\download\KU9992.zip'
+        filename = conf.download_sw_file.split('/')[-1].upper()
+        print(f"this is the filename: {filename}")  # 'KU9992.ZIP'
+        # print(f"conf.target_ip_addr: {conf.target_ip_addr}")
+        # print(f"conf.download_sw_file: {conf.download_sw_file}")
+        # filename = conf.download_sw_file.split('/')[-1]
+        # print(f"this is the filename: {filename}")
+        # pdb.set_trace()
         myformat = "%(asctime)s:%(filename)s:%(lineno)s:%(message)s"
         logging.basicConfig(format=myformat, level=logging.INFO,
                             datefmt="%H:%M:%S")
@@ -71,13 +82,14 @@ class BurnSwVersion:
         #     time.sleep(5)
 
         from Tests.commFunctions import turn_ps_on
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
+        # pdb.set_trace()
         # time.sleep(70)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print(f'after_reboot')
 
         while Target_state.NORMAL_CONNECT != target.target_state:
@@ -147,6 +159,7 @@ class BurnSwVersion:
         time.sleep(3)
         target.flash_tx_socket()
         # time.sleep(30)
+        # pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -198,10 +211,11 @@ class BurnSwVersion:
         x = threading.Thread(target=self.thread_status_function, args=('Status', target))
         x.start()
 
-        # time.sleep(30)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        time.sleep(30)
+        # pdb.set_trace()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
         downloadFile.get_file_size()
@@ -300,13 +314,14 @@ class BurnSwVersion:
         self.ka_printout = True
         print('after1')
 
-        # time.sleep(10)
+        time.sleep(10)
         # turn_ps_on(0)
         # time.sleep(2)
         # turn_ps_on()
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print('after2')
 
         # while Target_state.REBOOT_TO_SWU != target.target_state:
@@ -327,7 +342,8 @@ class BurnSwVersion:
         #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
         print('after3')
 
-        # time.sleep(90)
+        time.sleep(90)
+        # pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -358,3 +374,27 @@ class BurnSwVersion:
         #             logging.info(f'decoded data: {decoded_data}')
         #     except Exception as e:
         #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
+
+
+if __name__ == '__main__':
+    from Tests.terminal_communication import TerminalDevice
+    from Drivers.Terminal.terminalStrucks import icd_strucks
+    import pdb
+    all_strck = icd_strucks()
+    rcvD = TerminalDevice(all_strck)
+    rcvD.disconnect()
+    rcvD.connect2device('192.168.1.5', 8889)
+    rcvD.send_receive_order()
+    rcvD.poly_searchmode_calib()
+    rcvD.get_ver("0")
+    pdb.set_trace()
+    b = BurnSwVersion(rcvD)
+    b.burn_sw_version()
+    rcvD.disconnect()
+    rcvD.connect2device('192.168.1.5', 8889)
+    rcvD.send_receive_order()
+    rcvD.poly_searchmode_calib()
+    rcvD.get_ver("0")
+    # pdb.set_trace()
+
+
