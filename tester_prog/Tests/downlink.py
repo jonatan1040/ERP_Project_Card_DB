@@ -727,6 +727,7 @@ class down_link(allInitDefinitions):
                 #     print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 #     self.start_ebno_avg = False
                 # pdb.set_trace()
+                change_tx_state(0)
                 count = 0
                 while self.terminal_ebno__flag:
                     self.modemSnr_avg = self.modemSnr_avg + self.rcvD.get_terminal_ebno()[1]
@@ -777,11 +778,11 @@ class down_link(allInitDefinitions):
         #     break
 
         print(f"hub att5: {self.hub_att}")
-        self.rcvD.change_tx_state(0)  # off not save
+        # self.rcvD.change_tx_state(0)  # off not save
         #
         # # self.rcvD.config_modem_tx()
         # # config_Hub_modem_rx()
-        # #
+        #
         # # ConfigHubTxAtt(80.0)
         # # config_Hub_modem_tx()
         # # config_modem_rx()

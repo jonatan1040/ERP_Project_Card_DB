@@ -387,7 +387,7 @@ if __name__ == '__main__':
     rcvD.send_receive_order()
     rcvD.poly_searchmode_calib()
     rcvD.get_ver("0")
-    pdb.set_trace()
+    #pdb.set_trace()
     b = BurnSwVersion(rcvD)
     b.burn_sw_version()
     rcvD.disconnect()
