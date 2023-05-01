@@ -42,11 +42,11 @@ def thread_status_function(name):
 
 
 if __name__ == '__main__':
-    try:
-        conf = Configuration(r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\ZviSW\sw_download.ini')
-    except Exception as e:
-        print(e)
-        exit(-1)
+    # try:
+    conf = Configuration(r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\ZviSW\sw_download.ini')
+    # except Exception as e:
+    #     print(e)
+    #     exit(-1)
 
     print(conf.target_ip_addr)
     print(conf.download_sw_file)
@@ -262,3 +262,5 @@ if __name__ == '__main__':
     #             logging.info(f'decoded data: {decoded_data}')
     #     except Exception as e:
     #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
+
+

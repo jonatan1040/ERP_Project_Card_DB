@@ -250,6 +250,8 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.5)
             # self.bb60c.device_initialize()
             # time.sleep(0.5)
+            self.rcvD.change_tx_state(2)
+            self.rcvD.check_tx_state()
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.pout = sa_results[1]

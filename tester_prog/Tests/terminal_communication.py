@@ -1539,6 +1539,7 @@ class TerminalDevice:
             print("turning tx on...")
             im.logger.log(logging.INFO, "turning tx on...")
             self.antPwrCtrl(antTyp=4, pwrMod=2)
+        time.sleep(0.1)
 
     def antPwrCtrl(self, antTyp=4, pwrMod=1):
         import pdb

@@ -41,6 +41,8 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     ### Connect to the target ###
     while target.target_state != Target_state.CONNECT:
         print('mtd Connect to the target')
+        import pdb
+        # pdb.set_trace()
         try:
             tx_packet = IcdGui_Req(IcdGui_Req_opcode.CONNECT_MSG)
             tx_packet.calculate_checksum()

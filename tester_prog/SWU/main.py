@@ -157,7 +157,7 @@ if __name__ == '__main__':
         print('SW version transfer package file')
         try:
             time.sleep(2)
-            pdb.set_trace()
+            #pdb.set_trace()
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
                                                                             "KU111.ZIP")  # downloadFile.filename)
@@ -179,7 +179,7 @@ if __name__ == '__main__':
     for i in range(1, total_num_of_pkt+1):
         read_bytes = downloadFile.read_data()
         logging.info(f'Read {i} got {len(read_bytes)}')
-        pdb.set_trace()
+        #pdb.set_trace()
         try:
             packed_data = SwuUdmProto.encode_file_stream_message(target.message_counter,i,total_num_of_pkt,read_bytes)
             # logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -203,7 +203,7 @@ if __name__ == '__main__':
         print('SW version transfer package finished')
         try:
             time.sleep(2)
-            pdb.set_trace()
+            #pdb.set_trace()
             packed_data = SwuUdmProto.encode_file_streaming_end_message(target.message_counter)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
