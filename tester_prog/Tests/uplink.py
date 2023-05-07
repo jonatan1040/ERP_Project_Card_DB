@@ -803,18 +803,28 @@ class up_link(allInitDefinitions):
         self.rcvD.send_lmx2592()
         time.sleep(0.1)
         self.config_tester_card_uplink()
-        config_Hub_modem_rx(self.rcvDH, self.all_strck)
         self.myAtt.set_attenuation(60.0)
+        #config_Hub_modem_rx(self.rcvDH, self.all_strck)
         ConfigHubTxAtt(self.rcvC,self.all_strck,float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
-        self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
+        self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
-        self.rcvD.check_tx_state()
+        counter = 0
+        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            self.rcvD.change_tx_state(2)
+            counter = counter + 1
+
+        self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
+
+        counter = 0
+        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            self.rcvD.change_tx_state(2)
+            counter = counter + 1
         # self.create_uplink_ku()
         # pdb.set_trace()
 
-        for self.digital_att in range(30, -10, -10):
+        for self.digital_att in range(40, -10, -10):
             # self.stop_terminal_thread = False
             print(f"self.digital_att: {self.digital_att}")
             print(
@@ -834,12 +844,20 @@ class up_link(allInitDefinitions):
             self.rcvDH.disconnect()
             self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
             self.rcvDH.hub_send_receive_order() #arm
+            #config_Hub_modem_rx(self.rcvDH, self.all_strck)
             # self.rcvC.disconnect()
             # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
             # self.rcvC.send_hub_receive_order()  # catlina
-            self.rcvD.change_tx_state(2)
-            self.rcvD.check_tx_state()
-            time.sleep(1)
+            counter = 0
+            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                self.rcvD.change_tx_state(2)
+                counter = counter + 1
+            # self.rcvD.change_tx_state(2)
+            # self.rcvD.check_tx_state()
+            # time.sleep(1)
+            self.rcvDH.disconnect()
+            self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+            self.rcvDH.hub_send_receive_order()  # arm
             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
             # time.sleep(2)
             # pdb.set_trace()
@@ -885,12 +903,21 @@ class up_link(allInitDefinitions):
                         self.rcvDH.disconnect()
                         self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
                         self.rcvDH.hub_send_receive_order()  # arm
+                        #config_Hub_modem_rx(self.rcvDH, self.all_strck)
+
                         # time.sleep(2)
                         # count = 0
                         # while count < 10:
-                        self.rcvD.change_tx_state(2)
-                        self.rcvD.check_tx_state()
+                        # self.rcvD.change_tx_state(2)
+                        # self.rcvD.check_tx_state()
+                        counter = 0
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                            self.rcvD.change_tx_state(2)
+                            counter = counter + 1
                         time.sleep(1)
+                        self.rcvDH.disconnect()
+                        self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+                        self.rcvDH.hub_send_receive_order()  # arm
                         self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
                         #     count = count + 1
                         self.modemSnr = self.get_hub_ebno_res[1]
@@ -922,9 +949,16 @@ class up_link(allInitDefinitions):
                 print(f"self.modemSnrself.uplink_snr21:{self.modemSnr}")
                 count = 0
                 while self.hub_ebno__flag:
-                    self.rcvD.change_tx_state(2)
-                    self.rcvD.check_tx_state()
+                    # self.rcvD.change_tx_state(2)
+                    # self.rcvD.check_tx_state()
+                    counter = 0
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                        self.rcvD.change_tx_state(2)
+                        counter = counter + 1
                     time.sleep(1)
+                    self.rcvDH.disconnect()
+                    self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+                    self.rcvDH.hub_send_receive_order()  # arm
                     self.modemSnr_avg = self.modemSnr_avg+self.rcvDH.get_hub_ebno()[1]
                     count += 1
                     if count > 10:
@@ -1923,6 +1957,7 @@ class up_link(allInitDefinitions):
             # time.sleep(0.5)
 
             reset_tester_card()
+            reset_hub_card()
 
             # self.rcvD.send_receive_order()
             # self.rcvD.send_receive_order()

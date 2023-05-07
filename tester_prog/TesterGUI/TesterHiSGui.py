@@ -244,7 +244,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
         # self.unitSnumber.set('29500000000005')
         # self.unitSnumber.set('29200100000086')
-        # self.unitSnumber.set('29500000000884')
+        self.unitSnumber.set('29500000000885')
         textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -966,9 +966,54 @@ class HiSkyTGui():
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
 
+        the_title1 = 'Warning message'
+        the_message1 = 'Wait for tester to finish all processes (mtd2 burn)'
+        tkinter.messagebox.showinfo(title=the_title1, message=the_message1)
+        # change mtd2
+        # change params in mtd2 file
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        from Tests.commFunctions import base_dir, turn_ps_on, get_params_file
+        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
+        db3.change_mtd2_file(**kwargs)
+        # pdb.set_trace()
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            print('mtd2 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        except:
+            print("burn mtd2 failed")
+            im.logger.log(logging.ERROR, "burn mtd1 failed")
+
+        # reboot after mtd file burn
+        print(f"rebooting terminal after mtd0 and mtd1 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        # time.sleep(18)
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
+
         # is_test_stoped = tkinter.messagebox.askyesno(title='Restart GUI', message='Do you want to restart GUI?')
         # print(f"is_test_stoped:{is_test_stoped}")
         # if is_test_stoped:
+        the_title2 = 'Warning message'
+        the_message2 = 'Tester finished all processes, Thanks'
+        tkinter.messagebox.showinfo(title=the_title2, message=the_message2)
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
         time.sleep(2)
