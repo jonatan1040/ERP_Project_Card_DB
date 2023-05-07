@@ -576,7 +576,7 @@ class down_link(allInitDefinitions):
         # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         # self.rcvD.config_modem_tx()
         # config_Hub_modem_rx()
-        config_Hub_modem_tx(self.rcvDH,self.all_strck)
+        # config_Hub_modem_tx(self.rcvDH,self.all_strck)
 
         # Config the UUT Terminal :
         self.all_strck.setFnPllCalib["data"] = 0
@@ -632,13 +632,13 @@ class down_link(allInitDefinitions):
             # self.all_strck.setTxGainMsg["txGain"] = float(self.hub_att)
             # pdb.set_trace()
             ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
-            config_Hub_modem_tx(self.rcvDH,self.all_strck)
+            #pdb.set_trace()
+            # config_Hub_modem_tx(self.rcvDH,self.all_strck)
             self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
             self.all_strck.modemConfigMsg_v2["symRate"] = 22
             self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
             self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
             self.rcvD.config_modem_rx()
-            # pdb.set_trace()
 
             self.rcvD.disconnect()
             self.rcvD.connect2device('192.168.1.5', 8889)
@@ -655,7 +655,7 @@ class down_link(allInitDefinitions):
             print(f"self.modemEstFreq:{self.modemEstFreq}")
             print(f"self.modemSync:{self.modemSync}")
             print(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
-            # pdb.set_trace()
+            #pdb.set_trace()
             # self.rcv_the_packets_terminal(timer=40)
 
             if self.modemSync == 1:
@@ -713,6 +713,7 @@ class down_link(allInitDefinitions):
                     print(f"self.modemEstFreq1:{self.modemEstFreq}")
                     print(f"self.modemSync1:{self.modemSync}")
                     print(f"self.modemEnN0Rem1:{self.modemEnN0Rem}")
+                    # pdb.set_trace()
                     # self.downlink_snr = self.terminal_sync_data['downlink_snr']
                     # self.get_downlink_snr = False
                     # print(f"self.terminal_sync_data: {self.terminal_sync_data}")
@@ -727,7 +728,7 @@ class down_link(allInitDefinitions):
                 #     print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 #     self.start_ebno_avg = False
                 # pdb.set_trace()
-                change_tx_state(0)
+                self.rcvD.change_tx_state(0)
                 count = 0
                 while self.terminal_ebno__flag:
                     self.modemSnr_avg = self.modemSnr_avg + self.rcvD.get_terminal_ebno()[1]

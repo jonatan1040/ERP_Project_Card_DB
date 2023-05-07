@@ -962,44 +962,6 @@ class all_tests:
             shutil.copy(filepath, final_path)
             # filepath.unlink()
 
-        # change mtd2
-        # change params in mtd2 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import base_dir, turn_ps_on,get_params_file
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
-        db3.change_mtd2_file(**kwargs)
-        # pdb.set_trace()
-
-        # burn mtd2 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
-
-        # reboot after mtd file burn
-        print(f"rebooting terminal after mtd0 and mtd1 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        # time.sleep(18)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # pdb.set_trace()
 
         # GOLDEN UNIT CHECK
         golden_unit_comaper_result = []
@@ -1084,14 +1046,18 @@ class all_tests:
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','leiag@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','leiag@hiskysat.com',
+                                                 # 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+                                                 ],
                                message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
                                mail_content=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test.\n"
                                             f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
             elif self.general_result.lower() == 'fail':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','leiag@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'],
+                               receiver_address=['Jonatanm@hiskysat.com','bennyv@hiskysat.com','yoria@hiskysat.com','leiag@hiskysat.com',
+                                                 # 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+                                                 ],
                                message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
                                mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
@@ -1103,9 +1069,9 @@ class all_tests:
         # threading.main_thread()
         # from TesterGUI.TesterHiSGui import Tgui
         # from TesterGUI.TesterHiSGui import Tgui
-        from Tests.commFunctions import turn_ps_on
-        turn_ps_on(0)
-        time.sleep(2)
+        # from Tests.commFunctions import turn_ps_on
+        # turn_ps_on(0)
+        # time.sleep(2)
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')
 

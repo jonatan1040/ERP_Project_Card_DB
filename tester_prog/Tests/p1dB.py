@@ -242,7 +242,7 @@ class p1db(allInitDefinitions):
             self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
-        time.sleep(2)
+
 
     # def get_rf_temp(self):
     #     # lock = Lock()
@@ -299,8 +299,12 @@ class p1db(allInitDefinitions):
         for id,val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             self.rcvD.set_TPC(val)
-            self.rcvD.change_tx_state(2)
-            self.rcvD.check_tx_state()
+            # self.rcvD.change_tx_state(2)
+            # self.rcvD.check_tx_state()
+            counter = 0
+            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                self.rcvD.change_tx_state(2)
+                counter = counter + 1
             # time.sleep(0.1)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
@@ -326,8 +330,12 @@ class p1db(allInitDefinitions):
                 # if abs(abs(self.result[1]) - abs(self.result[2])) < 10:
                 #     ref_lvl = ref_lvl - abs(10 - abs(abs(self.result[1]) - abs(self.result[2]))) - 10
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
-                self.rcvD.change_tx_state(2)
-                self.rcvD.check_tx_state()
+                # self.rcvD.change_tx_state(2)
+                # self.rcvD.check_tx_state()
+                counter = 0
+                while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    self.rcvD.change_tx_state(2)
+                    counter = counter + 1
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
 
@@ -337,8 +345,12 @@ class p1db(allInitDefinitions):
                     # time.sleep(0.1)
                     # self.bb60c.device_initialize()
                     time.sleep(0.1)
-                    self.rcvD.change_tx_state(2)
-                    self.rcvD.check_tx_state()
+                    # self.rcvD.change_tx_state(2)
+                    # self.rcvD.check_tx_state()
+                    counter = 0
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                        self.rcvD.change_tx_state(2)
+                        counter = counter + 1
                     sa_res = self.bb60c.peak_search()
                 print(f'eirp_result2:{sa_res}')
                 print(f'eirp_result[1]2:{sa_res[1]}')
@@ -432,66 +444,41 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"starts at {start_time}")
         logging.info(f"starts at {start_time}")
         print(start_time)
+        from Drivers.test import CheckSwHwPicRegs
+        # reboot terminal befor start
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        self.all_strck.modemConfigMsg_v2["symRate"] = 22
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.rcvD.config_modem_tx()
+
+        self.rcvD.turn_tpc_calib(0)
+        self.rcvD.turn_lo_calib(0)
+        self.rcvD.dynamic_antenna()
 
         try:
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
-                # reboot terminal befor start
-                turn_ps_on(0)
-                time.sleep(2)
-                turn_ps_on()
-                # time.sleep(25)
-                from Drivers.test import CheckSwHwPicRegs
-                CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
-                # reset_tester_card()
-
-                # turn on tx
-                # self.rcvD.send_receive_order()
-                # time.sleep(0.1)
-                # self.rcvD.poly_and_enable_status()
-                # from Drivers.test import CheckSwHwPicRegs
-                # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                # time.sleep(0.1)
-                # self.rcvD.turn_search_mode()
-                # time.sleep(0.1)
-                self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-                self.all_strck.modemConfigMsg_v2["symRate"] = 22
-                self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
-                self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-                self.rcvD.config_modem_tx()
-                # time.sleep(0.1)
-                # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-                # self.all_strck.modemConfigMsg_v2["symRate"] = 22
-                # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
-                # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-                # self.rcvD.config_modem_rx()
-                # time.sleep(0.1)
-                logging.info("turning Tx on...")
-
-                self.rcvD.turn_tpc_calib(0)
-                # time.sleep(0.1)
-                self.rcvD.turn_lo_calib(0)
-                # time.sleep(0.1)
-                self.rcvD.dynamic_antenna()
-                # time.sleep(0.1)
-                # self.rcvD.set_TPC(30)
-                # time.sleep(0.1)
-
+                print(f'freq_i in loop is: {freq_i}')
                 reset_tester_card()
-
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
-                # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-                # time.sleep(0.1)
-
-                # self.rcvD.change_tx_state(2)
-                # self.rcvD.check_tx_state()
-                # time.sleep(1)
-                print(f'freq_i in loop is: {freq_i}')
+                self.rcvD.set_TPC(20)
+                self.rcvD.change_tx_state(2)
+                counter = 0
+                while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    self.rcvD.change_tx_state(2)
+                    print('loop of freq #####################################################################')
+                    print(f'counter in loop is: {counter}')
+                    counter = counter + 1
 
                 # pdb.set_trace()
                 tpc_arr = []
@@ -691,13 +678,13 @@ class p1db(allInitDefinitions):
                 self.status.append("burn mtd2 failed")
                 print("burn mtd2 failed")
                 im.logger.log(logging.ERROR, "burn mtd2 failed")
-            turn_ps_on(0)
-            time.sleep(2)
-            turn_ps_on()
-            # time.sleep(18)
-            from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+           # turn_ps_on(0)
+           # time.sleep(2)
+           # turn_ps_on()
+           # # time.sleep(18)
+           # from Drivers.test import CheckSwHwPicRegs
+           # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+           # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # reconnect to terminal and hub
             self.rcvD.send_receive_order()

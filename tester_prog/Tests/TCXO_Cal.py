@@ -102,7 +102,6 @@ class tcxo_cal(allInitDefinitions):
         # pdb.set_trace()
         self.rcvD.send_lmx2592()
         # self.rcvD.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
-        time.sleep(0.1)
         # transmit LO (MB register)
         # print("turn LO on...")
         # im.logger.log(logging.INFO, "turn LO on")
@@ -119,9 +118,11 @@ class tcxo_cal(allInitDefinitions):
         # self.all_strck.PICReadWriteMsg["data"] = 0x708
         # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
         # self.rcvD.get_PICReadWriteMsg()
-        time.sleep(0.1)
         self.rcvD.change_tx_state(2)
-        self.rcvD.check_tx_state()
+        counter = 0
+        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            self.rcvD.change_tx_state(2)
+            counter = counter + 1
 
     # def get_sa_result(self):
     #     try:
@@ -250,8 +251,12 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.5)
             # self.bb60c.device_initialize()
             # time.sleep(0.5)
-            self.rcvD.change_tx_state(2)
-            self.rcvD.check_tx_state()
+            # self.rcvD.change_tx_state(2)
+            # self.rcvD.check_tx_state()
+            counter = 0
+            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                self.rcvD.change_tx_state(2)
+                counter = counter + 1
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.pout = sa_results[1]
@@ -344,15 +349,15 @@ class tcxo_cal(allInitDefinitions):
                 self.status.append("burn mtd2 failed")
                 print("burn mtd2 failed")
                 im.logger.log(logging.ERROR, "burn mtd1 failed")
-            print(f"rebooting terminal after mtd2 burn")
-            im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-            turn_ps_on(0)
-            time.sleep(2)
-            turn_ps_on()
-            # time.sleep(18)
-            from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+           #print(f"rebooting terminal after mtd2 burn")
+           #im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
+           #turn_ps_on(0)
+           #time.sleep(2)
+           #turn_ps_on()
+           ## time.sleep(18)
+           #from Drivers.test import CheckSwHwPicRegs
+           #CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+           #CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             # pdb.set_trace()
             # self.rcvD.send_receive_order()

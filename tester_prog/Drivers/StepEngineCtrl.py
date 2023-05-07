@@ -343,7 +343,7 @@ def main():
     # eirp_test(my_eng)
     my_eng.set_speed("10")
     # my_eng.rotate_absolute("0")
-    my_eng.rotate_absolute("0")
+    my_eng.rotate_absolute("20")
     # pdb.set_trace()
     # my_eng.rotate_absolute("0")
     # pdb.set_trace()

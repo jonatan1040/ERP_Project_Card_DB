@@ -106,9 +106,13 @@ def sum_ch_i():
     ans1 = my_ps.read_data()
     my_ps.send_cmd("IOUT2?")
     ans2 = my_ps.read_data()
-
     my_ps.close()
-    print(f"I1 - {ans1} , I2 - {ans2} , sum= {float(ans1[:-1]) + float(ans2[:-1])}")
+    sum = float(ans1[:-1]) + float(ans2[:-1])
+    print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    terminal_current = False
+    if sum >= 1.2:
+        terminal_current = True
+    return terminal_current
 
 
 def test_voltage():

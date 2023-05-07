@@ -1539,7 +1539,7 @@ class TerminalDevice:
             print("turning tx on...")
             im.logger.log(logging.INFO, "turning tx on...")
             self.antPwrCtrl(antTyp=4, pwrMod=2)
-        time.sleep(0.1)
+        time.sleep(1)
 
     def antPwrCtrl(self, antTyp=4, pwrMod=1):
         import pdb
@@ -1744,11 +1744,15 @@ class TerminalDevice:
 
     def check_tx_state(self):
         tx = True
-        while tx:
+        counter = 0
+        while tx and counter < 200:
             data_packets_status = self.get_data_packets_status()[1]
             print(f'data_packets_status:{data_packets_status}')
             if data_packets_status != 0:
-                tx=False
+                tx = False
+            counter = counter + 1
+
+        return tx
 
     def update_link_params_T(self):
         self.totPacksT = 0
