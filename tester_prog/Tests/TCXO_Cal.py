@@ -120,7 +120,7 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.get_PICReadWriteMsg()
         self.rcvD.change_tx_state(2)
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
             self.rcvD.change_tx_state(2)
             counter = counter + 1
 
@@ -180,8 +180,8 @@ class tcxo_cal(allInitDefinitions):
         # pdb.set_trace()
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
         # self.all_strck.modemConfigMsg_v2["opcode"] = self.all_strck.iCD.IOT_MODEM_CONFIG_TX
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
 
@@ -256,7 +256,7 @@ class tcxo_cal(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
             sa_results = self.bb60c.peak_search()

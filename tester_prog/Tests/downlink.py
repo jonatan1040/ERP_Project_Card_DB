@@ -31,8 +31,9 @@ class down_link(allInitDefinitions):
         self.rcvD = rcvD
         self.rcvDH = rcvDH
         self.rcvC = rcvC
-        self.hub_att_calib = get_params_file()["tests"][8]["down_link"]["hub_att_calib"]
-        # self.digital_att_calib = get_params_file()["tests"][8]["down_link"]["digital_att_calib"]
+        self.parameters = get_params_file()
+        self.hub_att_calib = self.parameters["tests"][8]["down_link"]["hub_att_calib"]
+        # self.digital_att_calib = self.parameters["tests"][8]["down_link"]["digital_att_calib"]
         self.get_terminal_ebno_res = 0
         self.modemSnr = 0
         self.modemEstFreq = 0
@@ -40,18 +41,18 @@ class down_link(allInitDefinitions):
         self.modemEnN0Rem = 0
         # print(f"start down_link")
         self.prodType = product_type
-        self.freq_tx = get_params_file()["tests"][8]["down_link"]["freq_tx_tested"][0]
-        self.freq_rx = get_params_file()["tests"][8]["down_link"]["freq_rx_tested"][0]
-        # # self.EbNo2Test = get_params_file()["tests"][8]["down_link"]["EbNo_tested"][0]
-        self.droped_crc_precentage_from_total = get_params_file()["tests"][8]["down_link"][
+        self.freq_tx = self.parameters["tests"][8]["down_link"]["freq_tx_tested"][0]
+        self.freq_rx = self.parameters["tests"][8]["down_link"]["freq_rx_tested"][0]
+        # # self.EbNo2Test = self.parameters["tests"][8]["down_link"]["EbNo_tested"][0]
+        self.droped_crc_precentage_from_total = self.parameters["tests"][8]["down_link"][
             "droped_crc_precentage_from_total"]
-        self.downlink_rx_freq_offset_limit = get_params_file()["tests"][8]["down_link"]["downlink_rx_freq_offset_limit"]
-        # self.uplink_rx_freq_offset_limit = get_params_file()["tests"][8]["down_link"]["uplink_rx_freq_offset_limit"]
-        self.hub_att_upper_limit = get_params_file()["tests"][8]["down_link"]["hub_att_upper_limit"]
-        self.hub_att_lower_limit = get_params_file()["tests"][8]["down_link"]["hub_att_lower_limit"]
-        # self.digital_att_upper_limit = get_params_file()["tests"][8]["down_link"]["digital_att_upper_limit"]
-        # self.digital_att_lower_limit = get_params_file()["tests"][8]["down_link"]["digital_att_lower_limit"]
-        # # self.dacval = get_params_file()["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
+        self.downlink_rx_freq_offset_limit = self.parameters["tests"][8]["down_link"]["downlink_rx_freq_offset_limit"]
+        # self.uplink_rx_freq_offset_limit = self.parameters["tests"][8]["down_link"]["uplink_rx_freq_offset_limit"]
+        self.hub_att_upper_limit = self.parameters["tests"][8]["down_link"]["hub_att_upper_limit"]
+        self.hub_att_lower_limit = self.parameters["tests"][8]["down_link"]["hub_att_lower_limit"]
+        # self.digital_att_upper_limit = self.parameters["tests"][8]["down_link"]["digital_att_upper_limit"]
+        # self.digital_att_lower_limit = self.parameters["tests"][8]["down_link"]["digital_att_lower_limit"]
+        # # self.dacval = self.parameters["cells"][3]["general_results"]["tcxo_cal"]["val2dac"]
         # self.digital_att_calculated = 0
         # self.uplink_pass = False
         self.downlink_pass = False
@@ -102,8 +103,8 @@ class down_link(allInitDefinitions):
             self.term_tx = self.freq_tx
             self.term_rx = self.freq_rx
         self.hub_tx = 1370
-        self.hub_rx = get_params_file()["tests"][8]["down_link"]["hub_rx"]
-        # self.hub_rx_ku_downconverter = get_params_file()["tests"][8]["down_link"]["hub_rx_ku_downconverter"]
+        self.hub_rx = self.parameters["tests"][8]["down_link"]["hub_rx"]
+        # self.hub_rx_ku_downconverter = self.parameters["tests"][8]["down_link"]["hub_rx_ku_downconverter"]
         # self.rcvD.turn_search_mode()
 
         # -------------------------db dictionaries-------------------------------------
@@ -233,20 +234,20 @@ class down_link(allInitDefinitions):
         # # connectToHubWifi()
         # time.sleep(3)
 
-        # pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+        # pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
         # while pingToUUT == -1:
         #     tkinter.messagebox.showwarning(title="Aotumation", message="check UUT wifi and press ENTER...")
-        #     pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+        #     pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
         #     time.sleep(0.5)
         #
         # print(f"pingToUUT - {pingToUUT}")
         # im.logger.log(logging.DEBUG, f"pingToUUT - {pingToUUT}")
         # logging.info(f"pingToUUT - {pingToUUT}")
         #
-        # pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+        # pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
         # while pingToHUB == -1:
         #     tkinter.messagebox.showwarning(title="Aotumation", message="check HUB connection and press ENTER...")
-        #     pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+        #     pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
         #     time.sleep(0.5)
         #
         # print(f"pingToHUB - {pingToHUB}")
@@ -464,10 +465,10 @@ class down_link(allInitDefinitions):
     #
     #         time.sleep(0.1)
     #         # read status of link in RX:
-    #         pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+    #         pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
     #         while pingToUUT == -1:
     #             tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-    #             pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+    #             pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
     #             self.config_uut_ka()
     #
     #         print(f"pingToUUT - {pingToUUT}")
@@ -515,10 +516,10 @@ class down_link(allInitDefinitions):
     #         # connectToHubWifi()
     #         time.sleep(1)
     #         dynamic_antenna(rxtx=4, leftright=1, freq=self.term_tx, verShift=0, horShift=0)
-    #         pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+    #         pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
     #         while pingToHUB == -1:
     #             # connectToHubWifi()
-    #             pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+    #             pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
     #             self.config_hub()
     #
     #         print(f"pingToHUB - {pingToHUB}")
@@ -566,8 +567,8 @@ class down_link(allInitDefinitions):
         # self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
 
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_rx()
         # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
@@ -575,8 +576,8 @@ class down_link(allInitDefinitions):
         # self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
         # self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         # self.rcvD.config_modem_tx()
-        # config_Hub_modem_rx()
-        # config_Hub_modem_tx(self.rcvDH,self.all_strck)
+        config_Hub_modem_rx(self.rcvDH,self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
+        config_Hub_modem_tx(self.rcvDH,self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
 
         # Config the UUT Terminal :
         self.all_strck.setFnPllCalib["data"] = 0
@@ -635,8 +636,8 @@ class down_link(allInitDefinitions):
             #pdb.set_trace()
             # config_Hub_modem_tx(self.rcvDH,self.all_strck)
             self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-            self.all_strck.modemConfigMsg_v2["symRate"] = 22
-            self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+            self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+            self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
             self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
             self.rcvD.config_modem_rx()
 
@@ -807,10 +808,10 @@ class down_link(allInitDefinitions):
         #
         #     # time.sleep(0.1)
         #     # read status of link in RX:
-        #     # pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+        #     # pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
         #     # while pingToUUT == -1:
         #     #     tk.messagebox.showwarning(title="Automation", message="check UUT wifi and press ENTER...")
-        #     #     pingToUUT = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)
+        #     #     pingToUUT = CheckPingAllAngles(self.parameters["ips"]["unit_ip"], 5)
         #
         #     # print(f"pingToUUT - {pingToUUT}")
         #     # im.logger.log(logging.INFO, f"pingToUUT - {pingToUUT}")
@@ -1088,10 +1089,10 @@ class down_link(allInitDefinitions):
     #     config_Hub_modem_tx()
     #     config_Hub_modem_rx()
     #
-    #     # pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+    #     # pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
     #     # while pingToHUB == -1:
     #     #     # connectToHubWifi()
-    #     #     pingToHUB = CheckPingAllAngles(get_params_file()["ips"]["hub_ip"], 5)
+    #     #     pingToHUB = CheckPingAllAngles(self.parameters["ips"]["hub_ip"], 5)
     #     #
     #     # print(f"pingToHUB - {pingToHUB}")
     #     # im.logger.log(logging.INFO, f"pingToHUB - {pingToHUB}")
@@ -1814,7 +1815,7 @@ class down_link(allInitDefinitions):
         # from Tests.commFunctions import get_params_file,get_serial_number,base_dir,turn_ps_on
         # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         # mtd_to_burn = "2"
-        # extention_type = get_params_file()["paths"]["mtd2_extention"]
+        # extention_type = self.parameters["paths"]["mtd2_extention"]
         # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         # db3.upload_mtd_file_to_mongo()
         # db3.download_mtd_file_to_mongo()
@@ -1828,10 +1829,10 @@ class down_link(allInitDefinitions):
 
         # # burn mtd2 file to terminal
         # mtd_to_burn = "2"
-        # extention_type = get_params_file()["paths"]["mtd2_extention"]
-        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        # extention_type = self.parameters["paths"]["mtd2_extention"]
+        # file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
         # file_name = str(file_name).replace('{num}', mtd_to_burn)
-        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        # download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
         # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         # try:
         #     self.me.saveMtdFile(file_location)
@@ -1886,7 +1887,7 @@ class down_link(allInitDefinitions):
         self.dlindx = 0
 
         dt = datetime.now().strftime('%d-%m-%Y')
-        filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
+        filename = pathlib.Path(get_base_dir(), self.parameters['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
@@ -2250,7 +2251,7 @@ class down_link(allInitDefinitions):
             # # from Tests.commFunctions import get_params_file, get_base_dir, get_serial_number
             # # if main unit directory doesn't exist
             # dt = datetime.now().strftime('%d-%m-%Y')
-            # filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['plotAchart'])
+            # filename = pathlib.Path(get_base_dir(), self.parameters['paths']['plotAchart'])
             # filename = str(filename).replace('{sn}', get_serial_number())
             # filename = str(filename).replace('{dt}', dt)
             # filename = pathlib.Path(filename)
@@ -2269,15 +2270,15 @@ class down_link(allInitDefinitions):
             #     # change params in mtd0 file
             #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             #     mtd_to_burn = "0"
-            #     extention_type = get_params_file()["paths"]["mtd0_extention"]
+            #     extention_type = self.parameters["paths"]["mtd0_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"macaddr": terminal_new_mac}
             #     db3.change_mtd0_file(**kwargs)
             #
             #     # burn mtd0 file to terminal
-            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #     print('mtd0 was changed and burn to terminal')
@@ -2285,15 +2286,15 @@ class down_link(allInitDefinitions):
             #
             #     # change params in mtd1 file
             #     mtd_to_burn = "1"
-            #     extention_type = get_params_file()["paths"]["mtd1_extention"]
+            #     extention_type = self.parameters["paths"]["mtd1_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"mac_address": terminal_new_mac}
             #     db3.change_mtd1_file(**kwargs)
             #
             #     # burn mtd1 file to terminal
-            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #     print('mtd1 was changed and burn to terminal')
@@ -2302,15 +2303,15 @@ class down_link(allInitDefinitions):
             #     # change params in mtd2 file
             #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
             #     mtd_to_burn = "2"
-            #     extention_type = get_params_file()["paths"]["mtd2_extention"]
+            #     extention_type = self.parameters["paths"]["mtd2_extention"]
             #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
             #     kwargs = {"mac_address": terminal_new_mac}
             #     db3.change_mtd2_file(**kwargs)
             #
             #     # burn mtd2 file to terminal
-            #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            #     file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
             #     file_name = str(file_name).replace('{num}', mtd_to_burn)
-            #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            #     download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
             #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             #
@@ -2519,7 +2520,7 @@ class down_link(allInitDefinitions):
         #         print("terminal part: ")
         #         #checkWifi()
         #         self.stop_terminal_thread = False
-        #         print(f"ping - {CheckPingAllAngles(get_params_file()['ips']['unit_ip'], 5)}")
+        #         print(f"ping - {CheckPingAllAngles(self.parameters['ips']['unit_ip'], 5)}")
         #         time.sleep(1)
         #         t1 = threading.Thread(target=self.rcv_the_packets_terminal)
         #         t1.start()
@@ -2535,7 +2536,7 @@ class down_link(allInitDefinitions):
         #         print("hub part: ")
         #         #connectToHubWifi()
         #         self.stop_hub_thread = False
-        #         print(f"ping - {CheckPingAllAngles(get_params_file()['ips']['hub_ip'], 5)}")
+        #         print(f"ping - {CheckPingAllAngles(self.parameters['ips']['hub_ip'], 5)}")
         #         time.sleep(1)
         #         t3 = threading.Thread(target=self.rcv_the_packets_hub)
         #         t3.start()

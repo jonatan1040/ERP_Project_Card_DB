@@ -1785,6 +1785,7 @@ class TerminalDevice:
             return -1
         return 1
 
+
 if __name__ == '__main__':
     import pdb
     from Drivers.Terminal.terminalStrucks import icd_strucks

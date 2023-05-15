@@ -26,7 +26,7 @@ class PowerSuplyGPD:
         from Tests.commFunctions import get_params_file
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            #self.ser = serial.Serial('COM3', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -100,7 +100,7 @@ def check_status():
     return ans
 
 
-def sum_ch_i():
+def sum_ch_i(check_current):
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("IOUT1?")
     ans1 = my_ps.read_data()
@@ -110,7 +110,7 @@ def sum_ch_i():
     sum = float(ans1[:-1]) + float(ans2[:-1])
     print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
     terminal_current = False
-    if sum >= 1.2:
+    if sum >= check_current:
         terminal_current = True
     return terminal_current
 
