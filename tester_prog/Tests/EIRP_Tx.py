@@ -221,7 +221,7 @@ class eirp_tx(allInitDefinitions):
         # pdb.set_trace()
         # self.rcvD.check_tx_state()
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
             self.rcvD.change_tx_state(2)
             counter = counter + 1
 
@@ -288,17 +288,17 @@ class eirp_tx(allInitDefinitions):
             self.mytestercard.turn_on_amp_to_sa()
 
             if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (22 * 32 * 1.5 * 1000))
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
             elif self.prodType == "Ku":
                 if self.antena_type == 'dynamic':
                     self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6)
                 elif self.antena_type == 'static':
-                    self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (22 * 32 * 1.5 * 1000))
+                    self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
             # self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
             # time.sleep(5)
@@ -367,7 +367,7 @@ class eirp_tx(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
                     result = self.bb60c.peak_search()
@@ -383,7 +383,7 @@ class eirp_tx(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                             self.rcvD.change_tx_state(2)
                             counter = counter + 1
                         result = self.bb60c.peak_search()
@@ -507,7 +507,7 @@ class eirp_tx(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
                     result = self.bb60c.peak_search()
@@ -522,7 +522,7 @@ class eirp_tx(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                             self.rcvD.change_tx_state(2)
                             counter = counter + 1
                         result = self.bb60c.peak_search()
@@ -809,8 +809,8 @@ class eirp_tx(allInitDefinitions):
         # self.rcvD.turn_search_mode()
         # pdb.set_trace()
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
         # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
@@ -859,7 +859,7 @@ class eirp_tx(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
             result = self.bb60c.peak_search()
@@ -873,7 +873,7 @@ class eirp_tx(allInitDefinitions):
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                     self.rcvD.change_tx_state(2)
                     counter = counter + 1
                 result = self.bb60c.peak_search()

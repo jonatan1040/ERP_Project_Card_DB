@@ -40,6 +40,7 @@ class up_link(allInitDefinitions):
         # print(f"start up_link")
         self.prodType = product_type
         self.antena_type = get_static_or_dynamic()
+        self.parameters = get_params_file()
         self.freq_tx = get_params_file()["tests"][9]["up_link"]["freq_tx_tested"][0]
         self.freq_rx = get_params_file()["tests"][9]["up_link"]["freq_rx_tested"][0]
         # # self.EbNo2Test = get_params_file()["tests"][9]["up_link"]["EbNo_tested"][0]
@@ -790,8 +791,8 @@ class up_link(allInitDefinitions):
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
         self.rcvD.config_modem_rx()
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
         self.all_strck.setFnPllCalib["data"] = 0
@@ -805,7 +806,8 @@ class up_link(allInitDefinitions):
         time.sleep(0.1)
         self.config_tester_card_uplink()
         self.myAtt.set_attenuation(60.0)
-        #config_Hub_modem_rx(self.rcvDH, self.all_strck)
+        config_Hub_modem_tx(self.rcvDH, self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
+        config_Hub_modem_rx(self.rcvDH, self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
         ConfigHubTxAtt(self.rcvC,self.all_strck,float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
@@ -813,14 +815,14 @@ class up_link(allInitDefinitions):
         self.rcvD.signal_select('00508026c2061d')
         self.rcvD.change_tx_state(2)
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
             self.rcvD.change_tx_state(2)
             counter = counter + 1
 
         self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
 
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
             self.rcvD.change_tx_state(2)
             counter = counter + 1
         # self.create_uplink_ku()
@@ -851,7 +853,7 @@ class up_link(allInitDefinitions):
             # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
             # self.rcvC.send_hub_receive_order()  # catlina
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
             # self.rcvD.change_tx_state(2)
@@ -913,7 +915,7 @@ class up_link(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                             self.rcvD.change_tx_state(2)
                             counter = counter + 1
                         time.sleep(1)
@@ -954,7 +956,7 @@ class up_link(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
                     time.sleep(1)
@@ -1069,14 +1071,14 @@ class up_link(allInitDefinitions):
         # self.prodType == "Ku":
         # pdb.set_trace()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (22*32*1.5*1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
         elif self.prodType == "Ku":
             # pdb.set_trace()
             if self.antena_type == 'dynamic':
                 self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
                 # pdb.set_trace()
             elif self.antena_type == 'static':
-                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (22*32*1.5*1000))
+                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
                 # pdb.set_trace()
         # pdb.set_trace()
 

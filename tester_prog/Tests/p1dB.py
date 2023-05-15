@@ -240,12 +240,12 @@ class p1db(allInitDefinitions):
         self.mytestercard.turn_on_amp_to_sa()
         # for i in range(2):
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (22*32*1.5*1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
         elif self.prodType == "Ku":
             if self.antena_type == 'dynamic':
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
             elif self.antena_type == 'static':
-                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (22*32*1.5*1000))
+                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
 
     # def get_rf_temp(self):
     #     # lock = Lock()
@@ -305,7 +305,7 @@ class p1db(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
             # time.sleep(0.1)
@@ -336,7 +336,7 @@ class p1db(allInitDefinitions):
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                     self.rcvD.change_tx_state(2)
                     counter = counter + 1
                 sa_res = self.bb60c.peak_search()
@@ -351,7 +351,7 @@ class p1db(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
                     sa_res = self.bb60c.peak_search()
@@ -457,8 +457,8 @@ class p1db(allInitDefinitions):
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = 22
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = 32
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
 
@@ -478,7 +478,7 @@ class p1db(allInitDefinitions):
                 self.rcvD.signal_select('00508026c2061d')
                 self.rcvD.change_tx_state(2)
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                     self.rcvD.change_tx_state(2)
                     print('loop of freq #####################################################################')
                     print(f'counter in loop is: {counter}')

@@ -1126,30 +1126,30 @@ def config_modem_rx():
         sdm.send_the_message("modemConfigMsg", all_strcks.modemConfigMsg)
 
 
-def config_Hub_modem_tx(rcvDH, all_strck):
+def config_Hub_modem_tx(rcvDH, all_strck, symRate, spreadFact):
     # if sdmhub is None:
     #     set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
-        all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
-        all_strck.modemConfigMsg["symRate"] = 22
-        all_strck.modemConfigMsg["spreadFact"] = 32
-        all_strck.modemConfigMsg["preIntrvl"] = 50
-    all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
-    rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
+        all_strck.hub_modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+        all_strck.hub_modemConfigMsg_v2["symRate"] = symRate
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = spreadFact
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = 50
+    all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    rcvDH.send_the_message("hub_modemConfigMsg_v2", all_strck.hub_modemConfigMsg_v2)
 
 
-def config_Hub_modem_rx(rcvDH, all_strck):
+def config_Hub_modem_rx(rcvDH, all_strck, symRate, spreadFact):
     # if sdmhub is None:
     #     set_sdmhub()
     global hwVersion
     if hwVersion == "V2":
-        all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
-        all_strck.modemConfigMsg["symRate"] = 22
-        all_strck.modemConfigMsg["spreadFact"] = 32
-        all_strck.modemConfigMsg["preIntrvl"] = 50
-    all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
-    rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
+        all_strck.hub_modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+        all_strck.hub_modemConfigMsg_v2["symRate"] = symRate
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = spreadFact
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = 50
+    all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
+    rcvDH.send_the_message("hub_modemConfigMsg_v2", all_strck.hub_modemConfigMsg_v2)
 
 
 # def config_tester_card(freqFrom, freqTo):

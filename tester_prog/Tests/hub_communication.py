@@ -25,7 +25,7 @@ class ReceiveHubData:
         self.ip = ip
         self.port = port
         try:
-            check_ping_exist(self.ip)
+            # check_ping_exist(self.ip)
             self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.sock.settimeout(1)
             self.sock.connect((self.ip, self.port))
@@ -245,19 +245,19 @@ if __name__ == "__main__":
     from Drivers.Terminal.terminalStrucks import icd_strucks
     from Tests.commFunctions import ConfigHubTxAtt
     all_strck = icd_strucks()
-    # rcvDH = ReceiveHubData(all_strck,'192.168.1.35')
+    rcvDH = ReceiveHubData(all_strck,'192.168.1.35')
     # rcvC = ReceiveCatlainaData(all_strck)
-    # rcvDH.hub_connect_socket('192.168.1.35',8889)  # catlina
-    # rcvDH.hub_send_receive_order()  # arm
+    rcvDH.hub_connect_socket('192.168.1.35',8889)  # catlina
+    rcvDH.hub_send_receive_order()  # arm
     # rcvC.catalina_connect_socket('192.168.1.35',8888)
     # rcvC.catalina_send_receive_order()
     # all_strck.setTxGainMsg["txGain"] = float(50)
     # rcvC.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
     from Tests.commFunctions import *
     # ConfigHubTxAtt(rcvC, all_strck, float(30))
-    sm = Send_Data()
-    ConfigHubTxFreq(sm,all_strck)
-    ConfigHubRxFreq(sm,all_strck)
+    # sm = Send_Data()
+    # ConfigHubTxFreq(sm,all_strck)
+    # ConfigHubRxFreq(sm,all_strck)
     # all_strck.setRxFreqMsg["rxFreq"] = 1000
     # rcvDH.send_the_message("setRxFreqMsg", {
     #         "opcode": 3,
@@ -271,12 +271,13 @@ if __name__ == "__main__":
     #         "rfBandWith": 15000000,
     #         "txFreq": 3000000000
     #     })
-    # all_strck.modemConfigMsg["modType"] = all_strck.iCD.MOD_BPSK
-    # all_strck.modemConfigMsg["symRate"] = 22
-    # all_strck.modemConfigMsg["spreadFact"] = 32
-    # all_strck.modemConfigMsg["preIntrvl"] = 50
-    # all_strck.modemConfigMsg["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
-    # rcvDH.send_the_message("modemConfigMsg", all_strck.modemConfigMsg)
+    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    all_strck.modemConfigMsg_v2["symRate"] = 22
+    all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    all_strck.modemConfigMsg_v2["codeRate"] = 0
+    all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
     # print('stop')
     # rcvDH.get_hub_ebno()
     # rcvDH.get_hub_data_packets_status()

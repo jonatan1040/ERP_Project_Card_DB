@@ -12,7 +12,8 @@ class icd_strucks:
             "setLmxTxFreqMsg": '=BBd',
             "getReportMsg": '=BB',
             "modemConfigMsg": '=Bifii',
-            "modemConfigMsg_v2": '=ifii',
+            "modemConfigMsg_v2": '=ifii', # =ifii/=BifiiB
+            "hub_modemConfigMsg_v2": '=BifiiB', # =ifii/=BifiiB
             "Admv4420FreqMsg": '=Bdf',
             "ADMV4420RegMsg": '=BBHB',
             "MAX2112RegMsg": '=BBBB',
@@ -145,6 +146,14 @@ class icd_strucks:
             "codeRate": 0  # 0: 1/3, 1: 5/12, 2: 1/2, 3: 2/3
         }
 
+        self.hub_modemConfigMsg_v2 = {
+            "opcode": self.iCD.IOT_MODEM_CONFIG_TX,  # 119 (IOT_MODEM_CONFIG) is for Rx, 138 is for Tx
+            "modType": self.iCD.MOD_OQPSK,
+            "symRate": 40,
+            "spreadFact": 56,
+            "preIntrvl": 50,
+            "codeRate": 0  # 0: 1/3, 1: 5/12, 2: 1/2, 3: 2/3
+        }
         # ----------- for KU unit: --------------------------------------------------
         self.CTRLDynamic_t = {
             "opcode": self.iCD.CPLD_CTRL_GPIO,
