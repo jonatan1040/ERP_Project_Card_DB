@@ -1776,17 +1776,29 @@ class TerminalDevice:
         #     break
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
+    def signal_select(self,cmd='005000000000af'):
+        # cmd = '00508026c2061d' # '00500000000af'
+        try:
+            self.SendCommand(cmd, '27')
+        except:
+            print("signal_select fail")
+            return -1
+        return 1
 
 if __name__ == '__main__':
     import pdb
     from Drivers.Terminal.terminalStrucks import icd_strucks
     from Tests.commFunctions import ConfigHubTxAtt,check_ping_exist
-    check_ping_exist('192.168.1.35')
-    # all_strck = icd_strucks()
-    # ter = TerminalDevice(all_strck)
-    # ter.connect2device("192.168.1.5", 8889)
-    # ter.poly_and_enable_status()
-    # ter.poly_searchmode_calib()
+    # check_ping_exist('192.168.1.35')
+    all_strck = icd_strucks()
+    ter = TerminalDevice(all_strck)
+    ter.connect2device("192.168.1.5", 8889)
+    ter.poly_and_enable_status()
+    ter.poly_searchmode_calib()
+    ter.signal_select('00508026c2061d')
+    # pdb.set_trace()
+    ter.signal_select()
+    # pdb.set_trace()
     # ter.update_link_params_T()
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
     # all_strck.modemConfigMsg_v2["symRate"] = 22

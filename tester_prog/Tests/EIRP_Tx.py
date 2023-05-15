@@ -20,6 +20,7 @@ class eirp_tx(allInitDefinitions):
         self.rcvD = rcvD
         self.prodType = product_type
         self.parameters = get_params_file()
+        self.antena_type = get_static_or_dynamic()
         self.freq_s = self.parameters["tests"][3]["eirp_tx"]["freq_tested"]
         # self.ang_range = self.parameters["tests"][3]["eirp_tx"]["ang_range"]
         self.ang_range_x = self.parameters["tests"][3]["eirp_tx"]["ang_range_x"]
@@ -215,6 +216,7 @@ class eirp_tx(allInitDefinitions):
         im.logger.log(logging.INFO, "TPC at saturation...")
         # self.tpc_num = 0
         self.rcvD.set_TPC(20)
+        self.rcvD.signal_select('00508026c2061d')
         self.rcvD.change_tx_state(2)
         # pdb.set_trace()
         # self.rcvD.check_tx_state()
@@ -285,7 +287,14 @@ class eirp_tx(allInitDefinitions):
             self.mytestercard.recover_connection()
             self.mytestercard.turn_on_amp_to_sa()
 
-            self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
+            if self.prodType == "Ka":
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (22 * 32 * 1.5 * 1000))
+            elif self.prodType == "Ku":
+                if self.antena_type == 'dynamic':
+                    self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6)
+                elif self.antena_type == 'static':
+                    self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (22 * 32 * 1.5 * 1000))
+            # self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0

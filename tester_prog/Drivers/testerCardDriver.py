@@ -95,7 +95,7 @@ class TestCard:
         from Tests.commFunctions import get_params_file
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
-            # self.ser = serial.Serial('COM4', 9600, timeout=1)
+            #self.ser = serial.Serial('COM4', 9600, timeout=1)
             # self.ser = serial.Serial('COM7', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
@@ -173,11 +173,9 @@ class TestCard:
     def config_ka_downconverter(self, rfFreq=29000*1e6, ifFreq=3200*1e6):
         self.reset_downConverterMIXER_ADMV1014()
         self.init_ka_downConverterMIXER_ADMV1014()
-
         self.ser.write(chip.LMX2592downConv_en.encode())
         self.ser.write(chip.mixDwn_Band_Sel_ka.encode())
         self.init_downConverterPLL((rfFreq - ifFreq) / 4, 0x40)
-
         time.sleep(0.5)
 
     def config_ku_downconverter(self, rfFreq=14000*1e6, ifFreq=3200*1e6):
@@ -185,7 +183,10 @@ class TestCard:
         time.sleep(0.2)
         self.ser.write(chip.LMX2592downConv_en.encode())
         self.ser.write(chip.mixDwn_Band_Sel_ku.encode())
-        self.init_downConverterPLL((rfFreq - ifFreq) / 2, 0x80)
+       # if  (rfFreq>=14000*1e6):
+       #  self.init_downConverterPLL((rfFreq - (ifFreq+(22*32*1.5*1000))) / 2, 0x80) # ifFreq+(simbole rate * spread factor * constatnt * meghz to gigahez is the 1000 )
+        # else:
+        self.init_downConverterPLL((rfFreq - ifFreq ) / 2, 0x80) # only in dynamic ku and in tcxo for all type of systems
 
     def init_upConverterMIXER_ADRF6780(self, band='ku'):
         self.ser.write(chip.ADRF6780_rst_en.encode())
@@ -306,15 +307,15 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
-    testCard.turn_gps()
+    # testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
     testCard.turn_on_amp_to_sa()
     # for uplink
     #########################
     # reset_hub_card()
-    # reset_tester_card()
-    # testCard.config_ku_downconverter(rfFreq=13900 * 1e6, ifFreq=3000 * 1e6)
+    reset_tester_card()
+    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6 +(22*32*1.5*1000 ))
     #########################
 
     # for downlink
@@ -325,7 +326,7 @@ if __name__ == '__main__':
     # time.sleep(0.5)
     # testCard.set_upConverterATT2(0)
     # time.sleep(0.5)
-    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
+    #testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     ########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter

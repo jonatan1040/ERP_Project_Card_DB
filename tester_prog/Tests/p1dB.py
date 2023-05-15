@@ -49,6 +49,7 @@ class p1db(allInitDefinitions):
         self.p1db_freqs = []
         self.p1db_Rftemp = []
         self.prodType = get_product_type()
+        self.antena_type = get_static_or_dynamic()
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.freq_s = self.parameters["tests"][4]["p1db"]["freq_tested"]
@@ -239,10 +240,12 @@ class p1db(allInitDefinitions):
         self.mytestercard.turn_on_amp_to_sa()
         # for i in range(2):
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (22*32*1.5*1000))
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
-
+            if self.antena_type == 'dynamic':
+                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+            elif self.antena_type == 'static':
+                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (22*32*1.5*1000))
 
     # def get_rf_temp(self):
     #     # lock = Lock()
@@ -472,6 +475,7 @@ class p1db(allInitDefinitions):
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
                 self.rcvD.set_TPC(20)
+                self.rcvD.signal_select('00508026c2061d')
                 self.rcvD.change_tx_state(2)
                 counter = 0
                 while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):

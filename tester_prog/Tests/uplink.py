@@ -39,6 +39,7 @@ class up_link(allInitDefinitions):
         # self.modemSync_count = 0,
         # print(f"start up_link")
         self.prodType = product_type
+        self.antena_type = get_static_or_dynamic()
         self.freq_tx = get_params_file()["tests"][9]["up_link"]["freq_tx_tested"][0]
         self.freq_rx = get_params_file()["tests"][9]["up_link"]["freq_rx_tested"][0]
         # # self.EbNo2Test = get_params_file()["tests"][9]["up_link"]["EbNo_tested"][0]
@@ -809,6 +810,7 @@ class up_link(allInitDefinitions):
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
         self.rcvD.set_TPC(20)
+        self.rcvD.signal_select('00508026c2061d')
         self.rcvD.change_tx_state(2)
         counter = 0
         while (self.rcvD.check_tx_state() or not (sum_ch_i())) and (counter < 10):
@@ -1065,7 +1067,20 @@ class up_link(allInitDefinitions):
         #     time.sleep(0.5)
         #     self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx * 1e6)
         # self.prodType == "Ku":
-        self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
+        # pdb.set_trace()
+        if self.prodType == "Ka":
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (22*32*1.5*1000))
+        elif self.prodType == "Ku":
+            # pdb.set_trace()
+            if self.antena_type == 'dynamic':
+                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
+                # pdb.set_trace()
+            elif self.antena_type == 'static':
+                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (22*32*1.5*1000))
+                # pdb.set_trace()
+        # pdb.set_trace()
+
+        # self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
 
         # time.sleep(5)
 
