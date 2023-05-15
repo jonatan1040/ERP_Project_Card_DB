@@ -112,7 +112,7 @@ class MongoConn_mtd:
             f.write(str(soup))
 
     def change_mtd1_file(self, password=None, ssid=None, b=None, version=None, udp_rx=None, udp_tx=None
-                         , i=None, gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gpspeed=None):
+                         , i=None, i_val='0', gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gpspeed=None):
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
@@ -180,10 +180,14 @@ class MongoConn_mtd:
             print(f"udp_tx in mtd1 file was changed to: {udp_tx}")
             im.logger.log(logging.INFO, f"udp_tx in mtd1 file was changed to: {udp_tx}")
         if i is not None:
+            import pdb
+            # pdb.set_trace()
             old_tag = getattr(soup, i)
             new_tag = soup.new_tag(i)
-            new_tag.string = '0'
+            # pdb.set_trace()
+            new_tag.string = i_val
             old_tag.replace_with(new_tag)
+            # pdb.set_trace()
             # with open(file, 'w') as f:
             #     f.write(str(soup))
             print(f"i in mtd1 file was changed to: {i}")

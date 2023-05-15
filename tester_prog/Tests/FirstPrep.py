@@ -629,6 +629,7 @@ class firstPrep(allInitDefinitions):
             print("burn mtd0 failed")
             im.logger.log(logging.ERROR, "burn mtd0 failed")
 
+        # pdb.set_trace()
         # changing mtd1 file
         mtd_to_burn = "1"
         extention_type = get_params_file()["paths"]["mtd1_extention"]
@@ -636,7 +637,7 @@ class firstPrep(allInitDefinitions):
         db1.upload_mtd_file_to_mongo()
         db1.download_mtd_file_to_mongo()
         kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
-            , 'i': 'i', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
+            , 'i': 'i','i_val':'1305', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
             , 'fms_gpspeed': 'fms-gpspeed'}
         db1.change_mtd1_file(**kwargs)
 
@@ -668,6 +669,7 @@ class firstPrep(allInitDefinitions):
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
 
         self.rcvD.send_receive_order()
         # time.sleep(0.5)

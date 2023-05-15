@@ -212,6 +212,8 @@ class tcxo_cal(allInitDefinitions):
             # for n in range(2):
             self.config_uut()
             time.sleep(0.5)
+            self.rcvD.signal_select()
+            # pdb.set_trace()
 
             # ref_lvl = -30.0
             # # config sa:
@@ -310,6 +312,7 @@ class tcxo_cal(allInitDefinitions):
             # crystal_freq = 40e6
             # pdb.set_trace()
             self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
+            # self.rx_freq_offset = round(float((sa_results[0])-self.center),2)
             if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
                 self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
             print(f"self.rx_freq_offset: {self.rx_freq_offset}")
