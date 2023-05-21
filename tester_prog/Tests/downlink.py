@@ -727,7 +727,7 @@ class down_link(allInitDefinitions):
                 #     print(f'self.downlink_averaged_ebno2: {self.downlink_averaged_ebno}')
                 #     self.start_ebno_avg = False
                 # pdb.set_trace()
-                change_tx_state(0)
+                self.rcvD.change_tx_state(0)
                 count = 0
                 while self.terminal_ebno__flag:
                     self.modemSnr_avg = self.modemSnr_avg + self.rcvD.get_terminal_ebno()[1]
