@@ -91,7 +91,7 @@ tester_db_name = ''
 db_col1 = ''
 eco_part_number = ''
 eco_rev = ''
-
+ecos_check = ''
 
 def get_db_collection_names():
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
@@ -106,7 +106,7 @@ def get_db_collection_names():
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
                         # 31-34
-                        'testers_config', 'rx_communication'  # 35-36
+                        'testers_config', 'rx_communication','logs_macs_and_burnning_dict'  # 35-37
                         ]
     return collection_names
 
@@ -803,10 +803,11 @@ def check_ping_exist(host, type='terminal'):
             print(f'status:{status}')
             # print(f'status1:{status1}')
             # if count == 0:
-            if status == 0 or time_diff_arr > 1:
+            if status == 0 or time_diff_arr > 3:
                 # pdb.set_trace()
-                turn_ps_on()
+                turn_ps_on(0)
                 time.sleep(2)
+                turn_ps_on()
                 print(f'inside list(check_status()):{list(check_status())}')
                 # count += 1
                 print(f'count:{count}')

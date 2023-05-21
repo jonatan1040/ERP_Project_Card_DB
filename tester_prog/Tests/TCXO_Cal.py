@@ -120,10 +120,10 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.get_PICReadWriteMsg()
         self.rcvD.change_tx_state(2)
         counter = 0
+        # while (not self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
             self.rcvD.change_tx_state(2)
             counter = counter + 1
-
     # def get_sa_result(self):
     #     try:
     #         result = self.mybb60csa.peak_search()
@@ -242,6 +242,7 @@ class tcxo_cal(allInitDefinitions):
 
             # sa_results = self.get_sa_result()
             # print(f'spike sa_result:{sa_results}')
+            # import pdb
             # pdb.set_trace()
             # self.mybb60csa.close_spike()
             # self.mybb60csa.close_device()

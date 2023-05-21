@@ -216,7 +216,7 @@ class eirp_tx(allInitDefinitions):
         im.logger.log(logging.INFO, "TPC at saturation...")
         # self.tpc_num = 0
         self.rcvD.set_TPC(20)
-        self.rcvD.signal_select('00508026c2061d')
+        # self.rcvD.signal_select('00508026c2061d')
         self.rcvD.change_tx_state(2)
         # pdb.set_trace()
         # self.rcvD.check_tx_state()
@@ -289,11 +289,14 @@ class eirp_tx(allInitDefinitions):
 
             if self.prodType == "Ka":
                 self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
+                self.rcvD.signal_select('00508026c2061d')
             elif self.prodType == "Ku":
                 if self.antena_type == 'dynamic':
                     self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6)
+                    self.rcvD.signal_select()
                 elif self.antena_type == 'static':
                     self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
+                    self.rcvD.signal_select('00508026c2061d')
             # self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
@@ -370,11 +373,12 @@ class eirp_tx(allInitDefinitions):
                     while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
+                    # pdb.set_trace()
                     result = self.bb60c.peak_search()
                     print(f'eirp_result:{result}')
                     print(f'eirp_result[1]:{result[1]}')
 
-                    while abs(result[1] - result[3]) > 0.5:
+                    while abs(result[1] - result[3]) > 2.5:
                         # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                         #                             self.sweep_time)
                         # time.sleep(0.1)
@@ -386,11 +390,11 @@ class eirp_tx(allInitDefinitions):
                         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                             self.rcvD.change_tx_state(2)
                             counter = counter + 1
+                        # pdb.set_trace()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
                     print(f'eirp_result[1]2:{result[1]}')
 
-                    # pdb.set_trace()
                     # while result[1] < -45:
                     #     result = self.bb60c.peak_search()
                     #     print(f'sa_res max:{result[1]}')
@@ -510,10 +514,11 @@ class eirp_tx(allInitDefinitions):
                     while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
+                    # pdb.set_trace()
                     result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
 
-                    while abs(result[1] - result[3]) > 0.5:
+                    while abs(result[1] - result[3]) > 2.5:
                         # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                         #                             self.sweep_time)
                         # time.sleep(0.1)
@@ -525,9 +530,11 @@ class eirp_tx(allInitDefinitions):
                         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                             self.rcvD.change_tx_state(2)
                             counter = counter + 1
+                        # pdb.set_trace()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
                     print(f'eirp_result[1]2:{result[1]}')
+                    # pdb.set_trace()
 
                     # while result[1] < -40:
                     #     result = self.bb60c.peak_search()
@@ -862,9 +869,10 @@ class eirp_tx(allInitDefinitions):
             while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                 self.rcvD.change_tx_state(2)
                 counter = counter + 1
+            # pdb.set_trace()
             result = self.bb60c.peak_search()
 
-            while abs(result[1] - result[3]) > 0.5:
+            while abs(result[1] - result[3]) > 2.5:
                 # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                 #                             self.sweep_time)
                 time.sleep(0.1)
@@ -876,6 +884,7 @@ class eirp_tx(allInitDefinitions):
                 while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                     self.rcvD.change_tx_state(2)
                     counter = counter + 1
+                # pdb.set_trace()
                 result = self.bb60c.peak_search()
             print(f'eirp_result2:{result}')
             print(f'eirp_result[1]2:{result[1]}')

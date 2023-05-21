@@ -37,6 +37,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
         time.sleep(3)
 
     logging.info(f"Ping to {target.ip_addr} OK")
+    print(f"Ping to {target.ip_addr} OK")
 
     ### Connect to the target ###
     while target.target_state != Target_state.CONNECT:
@@ -57,12 +58,14 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                         opcode == IcdGui_Resp_opcode.POINT_PARAM_REP.value):
                     target.target_state = Target_state.CONNECT
                     logging.info(f'GUI MSG (opcode {opcode}) received from {target.ip_addr}')
+                    print(f'GUI MSG (opcode {opcode}) received from {target.ip_addr}')
         except Exception as e:
             logging.error(f"Connect to {target.ip_addr}:{target.port} FAIL!! status {e}")
         finally:
             time.sleep(3)
 
     logging.info(f"GUI protocol Connection to {target.ip_addr} OK")
+    print(f"GUI protocol Connection to {target.ip_addr} OK")
 
     ### Send the File Streaming Request ###
     downloadFile = ''
@@ -77,6 +80,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     num_of_pkt = ''
     try:
         logging.info(f'File {downloadFile.get_filename()} size is {downloadFile.get_file_size()}')
+        print(f'File {downloadFile.get_filename()} size is {downloadFile.get_file_size()}')
         num_of_pkt = downloadFile.get_file_size() / downloadFile.get_segment_size()
     except OSError as e:
         # --- ToDo: Process FILE i/O errors!!---#
@@ -97,8 +101,8 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     else:
         segment_size = downloadFile.get_segment_size()
 
-    logging.info(
-        f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
+    logging.info(f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
+    print(f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
 
     tx_packet = IcdGui_Req(IcdGui_Req_opcode.FILE_STREAMING_REQ)
     should_send: bool = True
@@ -121,8 +125,10 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                 opcode = rx_packet.get_opcode()
                 if (opcode == IcdGui_Resp_opcode.FILE_STREAMING_REQ_ACK.value):
                     logging.info(f'UDP reply: {binascii.hexlify(recieved_data, " ")}')
+                    print(f'UDP reply: {binascii.hexlify(recieved_data, " ")}')
                     status = rx_packet.get_status()
                     logging.info(f'Opcode:{opcode} Status:{status.name}')
+                    print(f'Opcode:{opcode} Status:{status.name}')
                     if (status == IcdGui_Resp_status.OK):
                         target.target_state = Target_state.FILE_DOWNLOADING
                     else:
@@ -136,6 +142,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     #            time.sleep(1)
 
     logging.info(f"File {downloadFile.filename} Streaming Request sent OK")
+    print(f"File {downloadFile.filename} Streaming Request sent OK")
 
     ### Stream the file to the target - segment after segment ##
     downloadFile.open_file()
@@ -144,11 +151,12 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
         segment_ok: bool = False
         should_send = True
         while not segment_ok:
-            print('mtd segments is not ok')
+            # print('mtd segments is not ok')
             try:
                 if (should_send):
                     read_bytes = downloadFile.read_data()
                     logging.info(f'Read chunk {tx_segnum} Len:{len(read_bytes)}')
+                    print(f'Read chunk {tx_segnum} Len:{len(read_bytes)}')
                     tx_packet = IcdGui_Req(IcdGui_Req_opcode.FILE_PACKET_TRANSFER)
                     tx_packet.encode_file_stream_message(tx_segnum, len(read_bytes), read_bytes)
                     tx_packet.calculate_checksum()
@@ -164,6 +172,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                     if (opcode == IcdGui_Resp_opcode.FILE_PACKET_TRANSFER_ACK.value):
                         should_send = True
                         logging.info(f'UDP reply: {binascii.hexlify(recieved_data, " ")}')
+                        print(f'UDP reply: {binascii.hexlify(recieved_data, " ")}')
                         status = rx_packet.get_status()
                         if (status == IcdGui_Resp_status.OK):
                             # Is the packet received OK?
@@ -174,12 +183,14 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                             elif rx_segnum == tx_segnum:
                                 # The segment just sent is confirmed OK!
                                 logging.info(f'Segment {tx_segnum} OK')
+                                print(f'Segment {tx_segnum} OK')
                                 tx_segnum += 1
                                 segment_ok = True
                             elif rx_segnum < tx_segnum:
                                 # Retransmission request
                                 tx_segnum = rx_segnum + 1
                                 logging.info(f'Retransmitting segment {tx_segnum}')
+                                print(f'Retransmitting segment {tx_segnum}')
             except Exception as e:
                 # --- ToDo: Process error statuses!!---#
                 logging.error(f"error udp send target {target.ip_addr}: status {e}")
@@ -188,6 +199,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
 
     # Streaming completed OK
     logging.info(f"File Streaming Request completed OK")
+    print(f"File Streaming Request completed OK")
     target.target_state = Target_state.FILE_DOWNLOADING_END
 
     ### Finish the process by sending the End of File Streaming to the target ##
@@ -201,6 +213,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                 target.send_udp(tx_packet.get_bytes())
                 should_send = False
                 logging.info(f"End of File Streaming sent")
+                print(f"End of File Streaming sent")
             recive_ok, recieved_data = target.recive_udp()
             if recive_ok:
                 # There may be the unsolicited GUI reports!!
@@ -210,6 +223,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                     target.target_state = Target_state.OFF  # Back to initial state
                     if (rx_packet.get_status() == IcdGui_Resp_status.OK):
                         logging.info(f"File Transfer DONE OK")
+                        print(f"File Transfer DONE OK")
                     else:
                         logging.error(f"File Transfer finalishing Target returns ERROR({rx_packet.get_status()})!!")
         except Exception as e:

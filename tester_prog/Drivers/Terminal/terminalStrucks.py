@@ -12,7 +12,7 @@ class icd_strucks:
             "setLmxTxFreqMsg": '=BBd',
             "getReportMsg": '=BB',
             "modemConfigMsg": '=Bifii',
-            "modemConfigMsg_v2": '=ifii', # =ifii/=BifiiB
+            "modemConfigMsg_v2": '=ifiiB', # =ifii/=BifiiB
             "hub_modemConfigMsg_v2": '=BifiiB', # =ifii/=BifiiB
             "Admv4420FreqMsg": '=Bdf',
             "ADMV4420RegMsg": '=BBHB',

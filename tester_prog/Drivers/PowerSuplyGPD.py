@@ -115,6 +115,21 @@ def sum_ch_i(check_current):
     return terminal_current
 
 
+def sum_ch_i_original():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("IOUT1?")
+    ans1 = my_ps.read_data()
+    my_ps.send_cmd("IOUT2?")
+    ans2 = my_ps.read_data()
+    my_ps.close()
+    sum = float(ans1[:-1]) + float(ans2[:-1])
+    print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    # terminal_current = False
+    # if sum >= check_current:
+    #     terminal_current = True
+    # return terminal_current
+
+
 def test_voltage():
     voltages = []
     currents = []
@@ -247,8 +262,9 @@ if __name__ == "__main__":
     # test_voltage()
     # check_status()
     # sum_ch_i()
+    sum_ch_i_original()
     # check_status()
-    turn_ps_output_on()
+    # turn_ps_output_on()
     # from Tests.commFunctions import turn_ps_on
     # turn_ps_on(0)
     print("Done")

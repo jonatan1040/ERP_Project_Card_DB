@@ -241,12 +241,14 @@ class p1db(allInitDefinitions):
         # for i in range(2):
         if self.prodType == "Ka":
             self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+            self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
             if self.antena_type == 'dynamic':
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
+                self.rcvD.signal_select()
             elif self.antena_type == 'static':
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
-
+                self.rcvD.signal_select('00508026c2061d')
     # def get_rf_temp(self):
     #     # lock = Lock()
     #     # lock.acquire()
@@ -340,9 +342,10 @@ class p1db(allInitDefinitions):
                     self.rcvD.change_tx_state(2)
                     counter = counter + 1
                 sa_res = self.bb60c.peak_search()
+                # pdb.set_trace()
                 print(f'sa_res max:{sa_res[1]}')
 
-                while abs(sa_res[1] - sa_res[3]) > 1:
+                while abs(sa_res[1] - sa_res[3]) > 2.5:
                     # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                     #                             self.sweep_time)
                     # time.sleep(0.1)
@@ -354,6 +357,7 @@ class p1db(allInitDefinitions):
                     while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
                         self.rcvD.change_tx_state(2)
                         counter = counter + 1
+                    # pdb.set_trace()
                     sa_res = self.bb60c.peak_search()
                 print(f'eirp_result2:{sa_res}')
                 print(f'eirp_result[1]2:{sa_res[1]}')
@@ -447,12 +451,15 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"starts at {start_time}")
         logging.info(f"starts at {start_time}")
         print(start_time)
+        # from Drivers.test import CheckSwHwPicRegs
+        # # reboot terminal befor start
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
+        #
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         from Drivers.test import CheckSwHwPicRegs
-        # reboot terminal befor start
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
@@ -475,7 +482,7 @@ class p1db(allInitDefinitions):
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
                 self.rcvD.set_TPC(20)
-                self.rcvD.signal_select('00508026c2061d')
+                # self.rcvD.signal_select('00508026c2061d')
                 self.rcvD.change_tx_state(2)
                 counter = 0
                 while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):

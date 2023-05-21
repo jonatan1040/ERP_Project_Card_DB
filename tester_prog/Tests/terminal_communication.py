@@ -1467,7 +1467,7 @@ class TerminalDevice:
             # self.all_strcks.modemConfigMsg_v2["preIntrvl"] = 50
             struc = self.all_strcks.strFormats['modemConfigMsg_v2']
             message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"])
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],self.all_strcks.modemConfigMsg_v2["codeRate"])
             # sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
             # pdb.set_trace()
             # message = str(self.all_strcks.modemConfigMsg_v2["modType"]).zfill(8) + \
@@ -1510,7 +1510,7 @@ class TerminalDevice:
             struc = self.all_strcks.strFormats['modemConfigMsg_v2']
             # sdm.send_the_message("modemConfigMsg_v2", all_strcks.modemConfigMsg_v2)
             message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"])
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],self.all_strcks.modemConfigMsg_v2["codeRate"])
             # pdb.set_trace()
         elif hwVersion == "V1":
             self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
@@ -1751,8 +1751,14 @@ class TerminalDevice:
             if data_packets_status != 0:
                 tx = False
             counter = counter + 1
-
         return tx
+
+        # tx = False
+        # data_packets_status = self.get_data_packets_status()[1]
+        # print(f'data_packets_status:{data_packets_status}')
+        # if data_packets_status != 0:
+        #     tx = True
+        # return tx
 
     def update_link_params_T(self):
         self.totPacksT = 0
@@ -1776,7 +1782,7 @@ class TerminalDevice:
         #     break
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
-    def signal_select(self,cmd='005000000000af'):
+    def signal_select(self,cmd='005000000000af'): # cw freq 005000000000af = 0 ,00508026c2061d
         # cmd = '00508026c2061d' # '00500000000af'
         try:
             self.SendCommand(cmd, '27')
@@ -1796,9 +1802,14 @@ if __name__ == '__main__':
     ter.connect2device("192.168.1.5", 8889)
     ter.poly_and_enable_status()
     ter.poly_searchmode_calib()
-    ter.signal_select('00508026c2061d')
+    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    all_strck.modemConfigMsg_v2["symRate"] = 22
+    all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    ter.config_modem_rx()
+    # ter.signal_select('00508026c2061d')
     # pdb.set_trace()
-    ter.signal_select()
+    # ter.signal_select()
     # pdb.set_trace()
     # ter.update_link_params_T()
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK

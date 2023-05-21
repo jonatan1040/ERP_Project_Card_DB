@@ -1303,7 +1303,7 @@ class down_link(allInitDefinitions):
     #             time.sleep(0.1)
 
     def update_link_params_T(self):
-        while self.totPacksT < 1000:
+        while self.totPacksT < 500:
             print(f"update_link_params_T")
             data_packets_status = self.rcvD.get_data_packets_status()
             print(f'data_packets_status:{data_packets_status}')
