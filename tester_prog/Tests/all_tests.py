@@ -266,6 +266,13 @@ class all_tests:
         # self.upLink.create_link()
         self.upLink.activate_up_link()
 
+    def logs_macs_and_burnning(self,logs_macs_and_burnning_status,logs_macs_and_burnning_lbl,product_type, hw_version, isjabil):
+        import Tests.logs_macs_and_burnning as lmb
+
+        self.logsMacsAndBurnning = lmb.logs_macs_and_burnning(self.stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, self.last_id_in_col,
+                                 product_type, hw_version,isjabil, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
+        self.logsMacsAndBurnning.activate_logs_macs_and_burnning()
+
     def write_general_data_db(self):
         # print(self.mycol)
         # x = self.mycol.find_one()
@@ -365,68 +372,68 @@ class all_tests:
             compare_result = True
         return compare_result
 
-    def burn_mac_address_to_mtds(self,mac_address):
-        # change params in mtd0 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        mtd_to_burn = "0"
-        extention_type = get_params_file()["paths"]["mtd0_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        kwargs = {"macaddr": mac_address}
-        db3.change_mtd0_file(**kwargs)
-
-        # burn mtd0 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
-        print('mtd0 was changed and burn to terminal')
-        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-
-        # change params in mtd2 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        kwargs = {"mac_address": mac_address}
-        db3.change_mtd2_file(**kwargs)
-        # pdb.set_trace()
-
-        # burn mtd2 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
-
-        # reboot after mtd file burn
-        print(f"rebooting terminal after mtd0 and mtd1 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
-        # pdb.set_trace()
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        # time.sleep(18)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # pdb.set_trace()
+    # def burn_mac_address_to_mtds(self,mac_address):
+    #     # change params in mtd0 file
+    #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+    #     from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
+    #     from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+    #     mtd_to_burn = "0"
+    #     extention_type = get_params_file()["paths"]["mtd0_extention"]
+    #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+    #     kwargs = {"macaddr": mac_address}
+    #     db3.change_mtd0_file(**kwargs)
+    #
+    #     # burn mtd0 file to terminal
+    #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+    #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+    #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+    #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+    #     try:
+    #         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+    #         print('mtd2 was changed and burn to terminal')
+    #         im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+    #     except:
+    #         print("burn mtd2 failed")
+    #         im.logger.log(logging.ERROR, "burn mtd1 failed")
+    #     print('mtd0 was changed and burn to terminal')
+    #     im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+    #
+    #     # change params in mtd2 file
+    #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+    #     from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
+    #     from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+    #     mtd_to_burn = "2"
+    #     extention_type = get_params_file()["paths"]["mtd2_extention"]
+    #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+    #     kwargs = {"mac_address": mac_address}
+    #     db3.change_mtd2_file(**kwargs)
+    #     # pdb.set_trace()
+    #
+    #     # burn mtd2 file to terminal
+    #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+    #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+    #     download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+    #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+    #     try:
+    #         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+    #         print('mtd2 was changed and burn to terminal')
+    #         im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+    #     except:
+    #         print("burn mtd2 failed")
+    #         im.logger.log(logging.ERROR, "burn mtd1 failed")
+    #
+    #     # reboot after mtd file burn
+    #     print(f"rebooting terminal after mtd0 and mtd1 burn")
+    #     im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd1 burn")
+    #     # pdb.set_trace()
+    #     turn_ps_on(0)
+    #     time.sleep(2)
+    #     turn_ps_on()
+    #     # time.sleep(18)
+    #     from Drivers.test import CheckSwHwPicRegs
+    #     CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+    #     CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+    #     # pdb.set_trace()
 
 
     def activateAll(self, *guiInputs):
@@ -493,6 +500,9 @@ class all_tests:
         up_linkStatus = guiInputs[45]
         upLinkLbl = guiInputs[46]
         up_link = guiInputs[47]
+        logs_macs_and_burnning = guiInputs[48]
+        logs_macs_and_burnning_status = guiInputs[49]
+        logs_macs_and_burnning_lbl = guiInputs[50]
 
         try:
             # check if spike is open then close it
@@ -644,6 +654,8 @@ class all_tests:
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
+            if logs_macs_and_burnning:
+                self.logs_macs_and_burnning(logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, product_type, hw_version, isjabil)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not up_link:
                 print("No test was chosen. Choose a test and try again.")
@@ -652,48 +664,11 @@ class all_tests:
             tkinter.messagebox.showerror(logging.ERROR, f"PIC version error ! can't continue. the reason is:{err}")
         except LowpwrCurr:
             tkinter.messagebox.showerror(logging.ERROR, f"Voltage in unit with battery is too low ! can't continue. ")
-        # except IndexError as Ierr:
-        #    tkinter.messagebox.showerror(logging.ERROR, f"Index error. {Ierr}")
 
-        self.rcvD.disconnect()
-        self.rcvDH.disconnect()
-        self.rcvC.disconnect()
-        # general_result = "Pass"
-        # passFailGen.set("Pass")
-        # generalResLbl.config(bg="pale green")
-        # tests_failed = []
-        # self.tests_passed = ["firstprep","imu","TcxoCal","EirpTx","p1dB","TxCal","EirpRx","RxGainNF","gpsfix","voltage_sweep","full_link"]
-        # if firstprepStatus.get().lower() == "fail" or imuGpsStatus.get().lower() == "fail" \
-        #         or TcxoCalStatus.get().lower() == "fail" or EirpTxtatus.get().lower() == "fail" \
-        #         or p1dBStatus.get().lower() == "fail" or TxCalStatus.get().lower() == "fail" \
-        #         or EirpRxStatus.get().lower() == "fail" or RxGainNFStatus.get().lower() == "fail" \
-        #         or full_linkStatus.get().lower() == "fail" or gpsfixStatus.get().lower() == "fail" \
-        #         or voltageSweepStatus.get().lower() == "fail":
-        #     general_result = "Fail"
-        #     passFailGen.set("Fail")
-        #     generalResLbl.config(bg="tomato")
-        #     if firstprepStatus.get().lower() == "fail":
-        #         tests_failed.append("firstprep")
-        #     if imuGpsStatus.get().lower() == "fail":
-        #         tests_failed.append("imu")
-        #     if TcxoCalStatus.get().lower() == "fail":
-        #         tests_failed.append("TcxoCal")
-        #     if EirpTxtatus.get().lower() == "fail":
-        #         tests_failed.append("EirpTx")
-        #     if p1dBStatus.get().lower() == "fail":
-        #         tests_failed.append("p1dB")
-        #     if TxCalStatus.get().lower() == "fail":
-        #         tests_failed.append("TxCal")
-        #     if EirpRxStatus.get().lower() == "fail":
-        #         tests_failed.append("EirpRx")
-        #     if RxGainNFStatus.get().lower() == "fail":
-        #         tests_failed.append("RxGainNF")
-        #     if full_linkStatus.get().lower() == "fail":
-        #         tests_failed.append("full_link")
-        #     if gpsfixStatus.get().lower() == "fail":
-        #         tests_failed.append("gpsfix")
-        #     if voltageSweepStatus.get().lower() == "fail":
-        #         tests_failed.append("voltage_sweep")
+
+        # self.rcvD.disconnect()
+        # self.rcvDH.disconnect()
+        # self.rcvC.disconnect()
 
         # pdb.set_trace()
         self.tests_failed = []
@@ -701,6 +676,7 @@ class all_tests:
         myquery = {"_id": self.last_id_in_col}
         newvalues = {"tests_status": {}}
         # pdb.set_trace()
+        # self.jabil_ecos_obj='pass'
         print(f'self.jabil_ecos_obj2:{self.jabil_ecos_obj}')
 
         if self.ecos_check.lower() == "fail":
@@ -841,6 +817,15 @@ class all_tests:
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mup_link"] = "qP"
                 # self.mycol.update_one(myquery, newvalues)
+        if logs_macs_and_burnning_status.get().lower() == "fail":
+            self.tests_failed.append("logs_macs_and_burnning")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Flogs_macs_and_burnning"] = "qF"
+                # self.mycol.update_one(myquery, newvalues)
+        elif logs_macs_and_burnning_status.get().lower() == "pass":
+            self.tests_passed.append("logs_macs_and_burnning")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mlogs_macs_and_burnning"] = "qP"
         print(f'newvalues:{newvalues}')
         # pdb.set_trace()
         newvalues = {"$set": newvalues}
@@ -857,35 +842,35 @@ class all_tests:
             generalResLbl.config(bg="pale green")
             # pdb.set_trace()
 
-        # SAVING MAC ADDRESS TO DB AND TERMINAL
-        from Tests.commFunctions import get_serial_number, get_params_file
-        from Drivers.mac_add_assign import mac_management
-        mac_obj = mac_management()
-        mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
-        # pdb.set_trace()
-        print(f"mac_serial_exist:{mac_serial_exist}")
-        print(f"isjabil:{isjabil}")
-        print(f"self.tests_passed:{self.tests_passed}")
-        print(f"len(self.tests_passed):{len(self.tests_passed)}")
-        print(
-            f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
-        if mac_serial_exist == '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
-            # pdb.set_trace()
-            self.mac_address = mac_obj.add_mac(get_serial_number())
-            self.burn_mac_address_to_mtds(self.mac_address)
-            # pdb.set_trace()
-        elif mac_serial_exist != '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
-            self.mac_address = mac_serial_exist
-            self.burn_mac_address_to_mtds(self.mac_address)
+        # # SAVING MAC ADDRESS TO DB AND TERMINAL
+        # from Tests.commFunctions import get_serial_number, get_params_file
+        # from Drivers.mac_add_assign import mac_management
+        # mac_obj = mac_management()
+        # mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+        # # pdb.set_trace()
+        # print(f"mac_serial_exist:{mac_serial_exist}")
+        # print(f"isjabil:{isjabil}")
+        # print(f"self.tests_passed:{self.tests_passed}")
+        # print(f"len(self.tests_passed):{len(self.tests_passed)}")
+        # print(
+        #     f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
+        # if mac_serial_exist == '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
+        #     # pdb.set_trace()
+        #     self.mac_address = mac_obj.add_mac(get_serial_number())
+        #     self.burn_mac_address_to_mtds(self.mac_address)
+        #     # pdb.set_trace()
+        # elif mac_serial_exist != '': #and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
+        #     self.mac_address = mac_serial_exist
+        #     self.burn_mac_address_to_mtds(self.mac_address)
 
-        # add test results to general_tester_data
-        from Tests.commFunctions import get_tester_db_name,get_id_for_db_doc
-        myquery = {"_id": get_id_for_db_doc()}
-        col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {
-            'mac_address': self.mac_address}}
-        mycol.update_one(myquery, newvalues)
+        # # add test results to general_tester_data
+        # from Tests.commFunctions import get_tester_db_name,get_id_for_db_doc
+        # myquery = {"_id": get_id_for_db_doc()}
+        # col_name = self.collection_names[14]
+        # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        # newvalues = {"$set": {
+        #     'mac_address': self.mac_address}}
+        # mycol.update_one(myquery, newvalues)
 
         # pdb.set_trace()
         # updating general_data_diction in general_tester_data col in db

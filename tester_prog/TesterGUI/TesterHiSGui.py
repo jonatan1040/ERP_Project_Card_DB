@@ -19,7 +19,7 @@ import TesterGUI.init_gui as im
 # import pkg_resources.py2_warn
 # import queue
 import json
-from Tests.commFunctions import mongo_db,set_db_col
+from Tests.commFunctions import mongo_db, set_db_col
 from Tests.commFunctions import get_db_collection_names
 from Drivers.Terminal.SendMsg import Send_Data
 
@@ -53,7 +53,6 @@ class HiSkyTGui():
         self.create_widgets()
         self.tester_selected_name = ''
         self.all_strck = icd_strucks()
-
 
         # self.rcvDH = Send_Data()
 
@@ -91,7 +90,7 @@ class HiSkyTGui():
                 self.all_params_docs.append(dict(item))
         print(f'self.all_params_docs:{self.all_params_docs}')
         for item in self.all_params_docs:
-            self.tester_names.append([item['name'],item['type']])
+            self.tester_names.append([item['name'], item['type']])
             self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
             self.tester_names_with_location2.append(item['name'] + '-' + item['location'])
             # self.tester_params = item['cells'][0]['general_parameters']['tester_params']
@@ -201,7 +200,7 @@ class HiSkyTGui():
             else:
                 self.debugger_testers.append(item)
 
-        self.tester_names = self.production_testers+self.debugger_testers
+        self.tester_names = self.production_testers + self.debugger_testers
         # pdb.set_trace()
         for i, tester_name_arr in enumerate(self.tester_names):
             #     print(tester_name)
@@ -214,20 +213,20 @@ class HiSkyTGui():
             if tester_name_arr[1] != 'debugger':
                 self.var_holder[f'{tester_name_arr[0]}'] = tk.IntVar()
                 self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name_arr[0],
-                                                   variable=self.var_holder[f'{tester_name_arr[0]}'],
-                                                   command=self.set_tester_config)
+                                                       variable=self.var_holder[f'{tester_name_arr[0]}'],
+                                                       command=self.set_tester_config)
                 self.Choose_all1check.deselect()
-            # print(f'self.all_params_docs:{self.all_params_docs}')
-            # for item in self.all_params_docs:
-            #     print(f'item:{item}')
-            #     if tester_name == item['name'] and item['type'] == 'debugger':
-            #         self.Choose_all1check.grid_forget()
-            #         # pdb.set_trace()
-            #         self.last_production_index.append(i)
-            #     else:
-            #         # self.Choose_all1check.configure(state='disabled')
-            #         self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
-            # if tester_name_arr[1] != 'debugger':
+                # print(f'self.all_params_docs:{self.all_params_docs}')
+                # for item in self.all_params_docs:
+                #     print(f'item:{item}')
+                #     if tester_name == item['name'] and item['type'] == 'debugger':
+                #         self.Choose_all1check.grid_forget()
+                #         # pdb.set_trace()
+                #         self.last_production_index.append(i)
+                #     else:
+                #         # self.Choose_all1check.configure(state='disabled')
+                #         self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+                # if tester_name_arr[1] != 'debugger':
                 self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
                 # self.last_production_index=i
             # else:
@@ -246,7 +245,7 @@ class HiSkyTGui():
         # self.unitSnumber.set('29200100000086')
         # self.unitSnumber.set('29500000000890')
         self.unitSnumber.set('29500000000876')
-        textbox = ttk.Entry(self.serialNumEntry,textvariable = self.unitSnumber)
+        textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
@@ -299,9 +298,9 @@ class HiSkyTGui():
         # self.camera_button.image = cameraImg1
 
     def create_db_doc_id(self):
-        from Tests.commFunctions import set_id_for_db_doc,get_tester_db_name
+        from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name
         # pdb.set_trace()
-        col = self.db_col.change_to_another_db_and_col(get_tester_db_name(),self.collection_names[14])
+        col = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         print(f'create_db_doc_id:{col}')
         res = list(col.find())
         if not len(res):
@@ -461,7 +460,7 @@ class HiSkyTGui():
         self.prodtabRowI += 1
         self.voltage_sweep = tk.IntVar()
         self.TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
-                                          , variable=self.voltage_sweep)
+                                               , variable=self.voltage_sweep)
         # self.TestVoltagecheck.select()
         self.TestVoltagecheck.deselect()
         self.TestVoltagecheck.configure(state='disabled')
@@ -471,11 +470,11 @@ class HiSkyTGui():
         self.voltageSweepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
         self.voltageSweepStatus.set('N/A')
 
-        # ------------Test 9 ---------
+        # ------------Test Down link ---------------------------------------------
         self.prodtabRowI += 1
         self.down_link = tk.IntVar()
         downcheck = tk.Checkbutton(self.testsFrame, text="Down Link"
-                                    , variable=self.down_link)
+                                   , variable=self.down_link)
         downcheck.deselect()
         # downcheck.select()
         downcheck.configure(state='disabled')
@@ -485,11 +484,11 @@ class HiSkyTGui():
         self.downLinkLbl = tk.Label(self.testsFrame, textvariable=self.down_linkStatus)
         self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
         self.down_linkStatus.set('N/A')
-
+        # ------------Test up link ---------------------------------------------
         self.prodtabRowI += 1
         self.up_link = tk.IntVar()
         upcheck = tk.Checkbutton(self.testsFrame, text="Up Link"
-                                    , variable=self.up_link)
+                                 , variable=self.up_link)
         upcheck.deselect()
         # upcheck.select()
         upcheck.configure(state='disabled')
@@ -499,6 +498,21 @@ class HiSkyTGui():
         self.upLinkLbl = tk.Label(self.testsFrame, textvariable=self.up_linkStatus)
         self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
         self.up_linkStatus.set('N/A')
+
+        # --------------Test logs_and_burnning---------------------------------------------------
+        self.prodtabRowI += 1
+        self.logs_and_burnning = tk.IntVar()
+        logs_and_burnning_check = tk.Checkbutton(self.testsFrame, text="logs_and_burnning"
+                                                 , variable=self.logs_and_burnning)
+        # Test1check.select()
+        logs_and_burnning_check.deselect()
+        logs_and_burnning_check.configure(state='disabled')
+        logs_and_burnning_check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.logs_and_burnning_status = tk.StringVar()
+        self.logs_and_burnning_lbl = tk.Label(self.testsFrame, textvariable=self.logs_and_burnning_status)
+        self.logs_and_burnning_lbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.logs_and_burnning_status.set('N/A')
 
         # ------------------ result summary -------------------------
         self.prodtabRowI += 1
@@ -530,17 +544,17 @@ class HiSkyTGui():
         # print(f'here:{type(show_debugger)}')
         # print(f'self.last_production_index:{self.last_production_index}')
         if show_debugger == 1:
-            for i,val in enumerate(self.tester_names):
+            for i, val in enumerate(self.tester_names):
                 if val[1] == 'debugger':
-                        print('here')
-                        self.var_holder[f'{val[0]}'] = tk.IntVar()
-                        self.Choose_all1check = tk.Checkbutton(self.type_frame, text=val[0],
-                                                               variable=self.var_holder[f'{val[0]}'],
-                                                               command=self.set_tester_config)
-                        self.Choose_all1check.deselect()
-                        self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+                    print('here')
+                    self.var_holder[f'{val[0]}'] = tk.IntVar()
+                    self.Choose_all1check = tk.Checkbutton(self.type_frame, text=val[0],
+                                                           variable=self.var_holder[f'{val[0]}'],
+                                                           command=self.set_tester_config)
+                    self.Choose_all1check.deselect()
+                    self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
         else:
-            for i,val in reversed(list(enumerate(self.tester_names))):
+            for i, val in reversed(list(enumerate(self.tester_names))):
                 if val[1] == 'debugger':
                     print(f'val:{val}')
                     print(f'i:{i}')
@@ -549,7 +563,7 @@ class HiSkyTGui():
 
     def toggle_input_fields_chbxs(self):
         print(f'len(self.tester_selected):{len(self.tester_selected)}')
-        if len(self.tester_selected)>0:
+        if len(self.tester_selected) > 0:
             from Tests.commFunctions import get_params_file
             params = get_params_file()
             # params['product_type']
@@ -583,7 +597,8 @@ class HiSkyTGui():
         real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
-                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'down_link': self.down_link,'up_link': self.up_link}
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'down_link': self.down_link,
+                          'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
             print(f'k:{k},v:{v}')
@@ -663,6 +678,7 @@ class HiSkyTGui():
             self.voltage_sweep.set(1)
             self.down_link.set(1)
             self.up_link.set(1)
+            self.logs_and_burnning.set(1)
         else:
             self.firstprep.set(0)
             self.imuGps.set(0)
@@ -676,7 +692,7 @@ class HiSkyTGui():
             self.voltage_sweep.set(0)
             self.down_link.set(0)
             self.up_link.set(0)
-
+            self.logs_and_burnning.set(0)
 
     def activate_buttons(self):
         s = ttk.Style()
@@ -789,7 +805,6 @@ class HiSkyTGui():
         #     print('there is more then one db_names doc in db,only one doc of db_names allowed in db')
         # pdb.set_trace()
 
-
         # get params from db
         # JabilEcos = ''
         if self.isjabil.get():
@@ -807,7 +822,7 @@ class HiSkyTGui():
 
         turn_ps_on()
         time.sleep(2)
-        from Tests.commFunctions import check_ping_exist,get_params_file
+        from Tests.commFunctions import check_ping_exist, get_params_file
         check_ping_exist(get_params_file()['ips']['unit_ip'])
         # time.sleep(60)
         # from Drivers.test import CheckSwHwPicRegs
@@ -852,7 +867,7 @@ class HiSkyTGui():
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -862,19 +877,19 @@ class HiSkyTGui():
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         from Drivers.PowerSuplyGPD import check_status
-        turn_ps_on(0)
+        # turn_ps_on(0)
         # check_status()
         # pdb.set_trace()
-        time.sleep(2)
+        # time.sleep(2)
         # check_status()
         # pdb.set_trace()
-        turn_ps_on()
+        # turn_ps_on()
         # check_status()
         # pdb.set_trace()
         # time.sleep(60)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
         # ecos check
@@ -899,7 +914,8 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(),self.up_linkStatus,self.upLinkLbl,self.up_link.get() # 42-46
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
+                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl  # 47-50
                      ]
 
         # add test results to general_tester_data
@@ -915,7 +931,8 @@ class HiSkyTGui():
                                                'p1db': self.p1dB.get(), 'tx_calibration': self.TxCal.get(),
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
-                                               'down_link': self.down_link.get(),'up_link': self.up_link.get()}}}
+                                               'down_link': self.down_link.get(), 'up_link': self.up_link.get(),
+                                               'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
         if len(self.unitSnumber.get()) < 14:
@@ -931,7 +948,7 @@ class HiSkyTGui():
         self.rcvDH.hub_send_receive_order()
         # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
         # self.rcvC.catalina_send_receive_order()
-        from Tests.commFunctions import ConfigHubTxAtt,config_Hub_modem_tx
+        from Tests.commFunctions import ConfigHubTxAtt, config_Hub_modem_tx
         # pdb.set_trace()
         from Drivers.Terminal.SendDataMsg import Send_The_Data
         # sm = Send_Data()
@@ -967,44 +984,44 @@ class HiSkyTGui():
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
 
-        the_title1 = 'Warning message'
-        the_message1 = 'Wait for tester to finish all processes (mtd2 burn)'
-        tkinter.messagebox.showinfo(title=the_title1, message=the_message1)
+        # the_title1 = 'Warning message'
+        # the_message1 = 'Wait for tester to finish all processes (mtd2 burn)'
+        # tkinter.messagebox.showinfo(title=the_title1, message=the_message1)
 
-        # change mtd1
-        # change params in mtd1 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import base_dir, turn_ps_on, get_params_file
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-
-        mtd_to_burn = "1"
-        extention_type = get_params_file()["paths"]["mtd1_extention"]
-        db1 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db1.upload_mtd_file_to_mongo()
-        db1.download_mtd_file_to_mongo()
-        kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
-            , 'i': 'i', 'i_val': '0', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
-            , 'fms_gpspeed': 'fms-gpspeed'}
-        db1.change_mtd1_file(**kwargs)
-
-        # pdb.set_trace()
-        # burn mtd1 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            # self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd1 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
-        except:
-            print("burn mtd1 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
-
-        # reboot after mtd file burn
-        print(f"rebooting terminal after mtd1 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
+        # # change mtd1
+        # # change params in mtd1 file
+        # from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        # from Tests.commFunctions import base_dir, turn_ps_on, get_params_file
+        # from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+        #
+        # mtd_to_burn = "1"
+        # extention_type = get_params_file()["paths"]["mtd1_extention"]
+        # db1 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db1.upload_mtd_file_to_mongo()
+        # db1.download_mtd_file_to_mongo()
+        # kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
+        #     , 'i': 'i', 'i_val': '0', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
+        #     , 'fms_gpspeed': 'fms-gpspeed'}
+        # db1.change_mtd1_file(**kwargs)
+        #
+        # # pdb.set_trace()
+        # # burn mtd1 file to terminal
+        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     # self.me.saveMtdFile(file_location)
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+        #     print('mtd1 was changed and burn to terminal')
+        #     im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
+        # except:
+        #     print("burn mtd1 failed")
+        #     im.logger.log(logging.ERROR, "burn mtd1 failed")
+        #
+        # # reboot after mtd file burn
+        # print(f"rebooting terminal after mtd1 burn")
+        # im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         # turn_ps_on(0)
         # time.sleep(2)
         # turn_ps_on()
@@ -1014,48 +1031,48 @@ class HiSkyTGui():
         # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-        # change mtd2
-        # change params in mtd2 file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
-        db3.change_mtd2_file(**kwargs)
-        # pdb.set_trace()
-
-        # burn mtd2 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-        except:
-            print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd2 failed")
-
-        # reboot after mtd file burn
-        print(f"rebooting terminal after mtd1 and mtd2 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd1 and mtd2 burn")
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        # time.sleep(18)
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # pdb.set_trace()
+        # # change mtd2
+        # # change params in mtd2 file
+        # mtd_to_burn = "2"
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
+        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        # kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
+        # db3.change_mtd2_file(**kwargs)
+        # # pdb.set_trace()
+        #
+        # # burn mtd2 file to terminal
+        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+        #     print('mtd2 was changed and burn to terminal')
+        #     im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        # except:
+        #     print("burn mtd2 failed")
+        #     im.logger.log(logging.ERROR, "burn mtd2 failed")
+        #
+        # # reboot after mtd file burn
+        # print(f"rebooting terminal after mtd1 and mtd2 burn")
+        # im.logger.log(logging.INFO, "rebooting terminal after mtd1 and mtd2 burn")
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
+        # # time.sleep(18)
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # # pdb.set_trace()
 
         # is_test_stoped = tkinter.messagebox.askyesno(title='Restart GUI', message='Do you want to restart GUI?')
         # print(f"is_test_stoped:{is_test_stoped}")
         # if is_test_stoped:
-        the_title2 = 'Warning message'
-        the_message2 = 'Tester finished all processes, Thanks'
-        tkinter.messagebox.showinfo(title=the_title2, message=the_message2)
+        # the_title2 = 'Warning message'
+        # the_message2 = 'Tester finished all processes, Thanks'
+        # tkinter.messagebox.showinfo(title=the_title2, message=the_message2)
         from Tests.commFunctions import turn_ps_on
         turn_ps_on(0)
         time.sleep(2)

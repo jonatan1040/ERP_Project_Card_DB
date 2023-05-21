@@ -592,6 +592,10 @@ class firstPrep(allInitDefinitions):
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
 
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
         # self.ws1.append(["", "pingEthStatus"])
@@ -1033,16 +1037,16 @@ class firstPrep(allInitDefinitions):
             im.logger.log(logging.ERROR, "burn mtd1 failed")
         print(f"rebooting terminal after mtd2 burn")
         im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
         # time.sleep(30)
         # time.sleep(10)
         # from Drivers.test import create_check_sw_hw_pic_regs_class
         # create_check_sw_hw_pic_regs_class()
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
         self.rcvD.send_receive_order()
         # time.sleep(0.5)
@@ -1089,10 +1093,19 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(status_dict)
 
-            turn_ps_on(0)
-            time.sleep(2)
-            tkinter.messagebox.showwarning(title="Automation",
-                                           message="first prep faild. system is not good send terminal to debug")
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {
+                'firstprep_test_result': {'ping_result': ping_stat_dict, 'ambient_result': ambient_temp_dict,
+                                          'sw_version_result': sw_version_burned_dict, 'rx_communication': self.cpld_dict,'pic_result': self.pic_read_dict,
+                                          'status_result': status_dict}}}
+            mycol.update_one(myquery, newvalues)
+            # turn_ps_on(0)
+            # time.sleep(2)
+            # tkinter.messagebox.showwarning(title="Automation",
+            #                                message="first prep faild. system is not good send terminal to debug")
             set_has_test_failed(True)
         else:
             self.firstPrepStatus.set("Pass")

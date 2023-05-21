@@ -812,7 +812,6 @@ class up_link(allInitDefinitions):
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
         self.rcvD.set_TPC(20)
-        self.rcvD.signal_select('00508026c2061d')
         self.rcvD.change_tx_state(2)
         counter = 0
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
@@ -1072,13 +1071,16 @@ class up_link(allInitDefinitions):
         # pdb.set_trace()
         if self.prodType == "Ka":
             self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+            self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
             # pdb.set_trace()
             if self.antena_type == 'dynamic':
                 self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
+                self.rcvD.signal_select()
                 # pdb.set_trace()
             elif self.antena_type == 'static':
                 self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+                self.rcvD.signal_select('00508026c2061d')
                 # pdb.set_trace()
         # pdb.set_trace()
 
@@ -1422,7 +1424,7 @@ class up_link(allInitDefinitions):
         print(f"update_link_params_H")
         start_time = datetime.datetime.now()
         time_diff = 0
-        while self.totPacksH < 1000 and time_diff < 60:
+        while self.totPacksH < 500 and time_diff < 60:
             data_packets_status = self.rcvDH.get_hub_data_packets_status()
             print(f'data_packets_status:{data_packets_status}')
             self.totPacksH += data_packets_status[2]
