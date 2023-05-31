@@ -839,7 +839,7 @@ class HiSkyTGui():
 
         from Tests.terminal_communication import TerminalDevice
         from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
-        self.rcvD = TerminalDevice(self.all_strck)
+        self.rcvD = TerminalDevice(self.all_strck,'192.168.1.5', 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
 
@@ -943,7 +943,7 @@ class HiSkyTGui():
         # from Drivers.Terminal.terminalStrucks import icd_strucks
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
         self.rcvDH.hub_send_receive_order()
         # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)

@@ -84,6 +84,7 @@ class up_link(allInitDefinitions):
         # self.hub_att_calculated = 0
         # self.terminal_is_synced = 0
         self.numOfTry = 0
+        self.tpc_val = 11
         # self.ebnoTarget = 0
         # self.cur_att = 80
         # self.dig_temp = 0
@@ -781,7 +782,7 @@ class up_link(allInitDefinitions):
         print(f"create_uplink_ku")
         # pdb.set_trace()
         self.rcvD.disconnect()
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
         self.all_strck.MxFEAxiRegMsg["addr"] = 0x6e
@@ -813,16 +814,22 @@ class up_link(allInitDefinitions):
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
         self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
-        counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
-            self.rcvD.change_tx_state(2)
-            counter = counter + 1
+        # counter = 0
+        # while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+        #     self.rcvD.set_TPC(20)
+        #     self.rcvD.change_tx_state(2)
+        #     time.sleep(3)
+        #     self.rcvD.set_TPC(self.tpc_val)
+        #     counter = counter + 1
+        time.sleep(3)
+        self.rcvD.set_TPC(self.tpc_val)  #[0x122a, 0x7d0]
 
-        self.rcvD.set_TPC(11)  #[0x122a, 0x7d0]
-
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+            self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val)
             counter = counter + 1
         # self.create_uplink_ku()
         # pdb.set_trace()
@@ -852,8 +859,11 @@ class up_link(allInitDefinitions):
             # self.rcvC.catalina_connect_socket('192.168.1.35', 8888)
             # self.rcvC.send_hub_receive_order()  # catlina
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
@@ -914,8 +924,11 @@ class up_link(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                            self.rcvD.set_TPC(20)
                             self.rcvD.change_tx_state(2)
+                            time.sleep(3)
+                            self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
                         time.sleep(1)
                         self.rcvDH.disconnect()
@@ -955,8 +968,11 @@ class up_link(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                        self.rcvD.set_TPC(20)
                         self.rcvD.change_tx_state(2)
+                        time.sleep(3)
+                        self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
                     time.sleep(1)
                     self.rcvDH.disconnect()

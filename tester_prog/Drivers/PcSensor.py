@@ -16,7 +16,7 @@ class PcSensor:
         from Tests.commFunctions import get_params_file
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
             os.startfile(get_params_file()['paths']['pcsensor_run_file_location'])
-            time.sleep(5.5)
+            time.sleep(0.05)
 
     def print_all_proccess(self):
         for p in psutil.process_iter():

@@ -229,7 +229,7 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
         except Exception as e:
             # --- ToDo: Process error statuses!!---#
             logging.error(f"File Transfer finalishing FAIL!! status {e}")
-
+    target.close_udp_comm()
     print("Done burnning mtd")
 
 

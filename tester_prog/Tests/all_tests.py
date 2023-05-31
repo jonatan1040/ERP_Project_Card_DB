@@ -38,7 +38,7 @@ class all_tests:
         self.mac_address=''
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)
-        # self.rcvD.connect2device('192.168.1.5', 8889)
+        # self.rcvD.connect2device()
         # print(f"self.last_id_in_col.get():{self.last_id_in_col.get()}")
         # self.mybb60csa = bb60c_scpi()
         # self.mybb60csa.close_spike()

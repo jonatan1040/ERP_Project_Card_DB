@@ -158,7 +158,7 @@ class BurnSwVersion:
 
         time.sleep(3)
         target.flash_tx_socket()
-        # time.sleep(30)
+        time.sleep(10)
         # pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
@@ -381,9 +381,9 @@ if __name__ == '__main__':
     from Drivers.Terminal.terminalStrucks import icd_strucks
     import pdb
     all_strck = icd_strucks()
-    rcvD = TerminalDevice(all_strck)
+    rcvD = TerminalDevice(all_strck,'192.168.1.5', 8889)
     rcvD.disconnect()
-    rcvD.connect2device('192.168.1.5', 8889)
+    rcvD.connect2device()
     rcvD.send_receive_order()
     rcvD.poly_searchmode_calib()
     rcvD.get_ver("0")
@@ -391,7 +391,7 @@ if __name__ == '__main__':
     b = BurnSwVersion(rcvD)
     b.burn_sw_version()
     rcvD.disconnect()
-    rcvD.connect2device('192.168.1.5', 8889)
+    rcvD.connect2device()
     rcvD.send_receive_order()
     rcvD.poly_searchmode_calib()
     rcvD.get_ver("0")

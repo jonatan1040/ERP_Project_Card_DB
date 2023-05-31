@@ -70,6 +70,7 @@ class p1db(allInitDefinitions):
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
         # self.rcvD.turn_search_mode()
+        self.tpc_val = 20
         self.get_rf_temp=0
         super().__init__()
 
@@ -307,8 +308,11 @@ class p1db(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
+                self.rcvD.set_TPC(self.tpc_val)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(val)
                 counter = counter + 1
             # time.sleep(0.1)
             # # send read message to rf temp
@@ -338,8 +342,11 @@ class p1db(allInitDefinitions):
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
+                    self.rcvD.set_TPC(self.tpc_val)
                     self.rcvD.change_tx_state(2)
+                    time.sleep(3)
+                    self.rcvD.set_TPC(val)
                     counter = counter + 1
                 sa_res = self.bb60c.peak_search()
                 # pdb.set_trace()
@@ -354,8 +361,11 @@ class p1db(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
+                        self.rcvD.set_TPC(self.tpc_val)
                         self.rcvD.change_tx_state(2)
+                        time.sleep(3)
+                        self.rcvD.set_TPC(val)
                         counter = counter + 1
                     # pdb.set_trace()
                     sa_res = self.bb60c.peak_search()
@@ -453,9 +463,9 @@ class p1db(allInitDefinitions):
         print(start_time)
         # from Drivers.test import CheckSwHwPicRegs
         # # reboot terminal befor start
-        # turn_ps_on(0)
-        # time.sleep(2)
-        # turn_ps_on()
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
         #
         # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -481,14 +491,15 @@ class p1db(allInitDefinitions):
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-                self.rcvD.set_TPC(20)
+                self.rcvD.set_TPC(self.tpc_val)
                 # self.rcvD.signal_select('00508026c2061d')
                 self.rcvD.change_tx_state(2)
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                    self.rcvD.set_TPC(self.tpc_val)
                     self.rcvD.change_tx_state(2)
-                    print('loop of freq #####################################################################')
-                    print(f'counter in loop is: {counter}')
+                    time.sleep(3)
+                    self.rcvD.set_TPC(self.tpc_val)
                     counter = counter + 1
 
                 # pdb.set_trace()

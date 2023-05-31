@@ -55,7 +55,7 @@ class eirp_tx(allInitDefinitions):
         self.db_col = get_db_col()
         self.count = 0
 
-        self.tpc_num = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        self.tpc_val = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -220,12 +220,12 @@ class eirp_tx(allInitDefinitions):
         self.rcvD.change_tx_state(2)
         # pdb.set_trace()
         # self.rcvD.check_tx_state()
-        counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
-            self.rcvD.change_tx_state(2)
-            counter = counter + 1
-
-        self.rcvD.set_TPC(self.tpc_num)
+        # counter = 0
+        # while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+        #     self.rcvD.change_tx_state(2)
+        #     counter = counter + 1
+        time.sleep(3)
+        self.rcvD.set_TPC(self.tpc_val)
 
         # self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
         # self.all_strck.modemConfigMsg_v2["symRate"] = 22
@@ -274,6 +274,7 @@ class eirp_tx(allInitDefinitions):
         # self.bb60c.open_device()
         for freq_i in self.freq_s:
             self.all_strck.Lmx2592FreqMsg["val"] = freq_i
+            print(f'self.all_strck.Lmx2592FreqMsg["val"]:{self.all_strck.Lmx2592FreqMsg["val"]}')
             self.rcvD.send_lmx2592()
             # self.sdm.send_the_message("Lmx2592FreqMsg", self.all_strck.Lmx2592FreqMsg)
             # time.sleep(1)
@@ -301,8 +302,11 @@ class eirp_tx(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
             # time.sleep(5)
             # pdb.set_trace()
@@ -370,8 +374,11 @@ class eirp_tx(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                        self.rcvD.set_TPC(20)
                         self.rcvD.change_tx_state(2)
+                        time.sleep(3)
+                        self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
                     # pdb.set_trace()
                     result = self.bb60c.peak_search()
@@ -387,8 +394,11 @@ class eirp_tx(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                            self.rcvD.set_TPC(20)
                             self.rcvD.change_tx_state(2)
+                            time.sleep(3)
+                            self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
                         # pdb.set_trace()
                         result = self.bb60c.peak_search()
@@ -511,8 +521,11 @@ class eirp_tx(allInitDefinitions):
                     # self.rcvD.change_tx_state(2)
                     # self.rcvD.check_tx_state()
                     counter = 0
-                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                    while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                        self.rcvD.set_TPC(20)
                         self.rcvD.change_tx_state(2)
+                        time.sleep(3)
+                        self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
                     # pdb.set_trace()
                     result = self.bb60c.peak_search()
@@ -527,8 +540,11 @@ class eirp_tx(allInitDefinitions):
                         # self.rcvD.change_tx_state(2)
                         # self.rcvD.check_tx_state()
                         counter = 0
-                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                            self.rcvD.set_TPC(20)
                             self.rcvD.change_tx_state(2)
+                            time.sleep(3)
+                            self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
                         # pdb.set_trace()
                         result = self.bb60c.peak_search()
@@ -866,8 +882,11 @@ class eirp_tx(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
             # pdb.set_trace()
             result = self.bb60c.peak_search()
@@ -881,8 +900,11 @@ class eirp_tx(allInitDefinitions):
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
                 counter = 0
-                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+                    self.rcvD.set_TPC(20)
                     self.rcvD.change_tx_state(2)
+                    time.sleep(3)
+                    self.rcvD.set_TPC(self.tpc_val)
                     counter = counter + 1
                 # pdb.set_trace()
                 result = self.bb60c.peak_search()
@@ -1019,7 +1041,7 @@ class eirp_tx(allInitDefinitions):
             "date": datetime.now(),
             "start_time": start_time,
             "uut_freq_MHz": self.freq_s,
-            "tpc_val": self.tpc_num,
+            "tpc_val": self.tpc_val,
             "end_time": stop_time,
             "status": self.eirptxStatus.get(),
             "details": self.status,

@@ -228,7 +228,7 @@ class CheckSwHwPicRegs(allInitDefinitions):
         #     num_of_times = num_of_times + 1
         #     check_ping_exist(get_params_file()["ips"]["unit_ip"])
         self.rcvD.disconnect()
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
         print(f'connection to terminal established')
