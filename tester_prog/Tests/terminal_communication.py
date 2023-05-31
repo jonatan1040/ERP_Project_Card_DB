@@ -122,16 +122,17 @@ class IcdGUIUda:
 
 
 class TerminalDevice:
-    def __init__(self, all_strck):
+    def __init__(self, all_strck,ip,port):
+        self.connection = None
         self.all_strcks = all_strck
-        self.__ip = '192.168.1.5'
-        self.__port = 8889
+        self.__ip = ip or '192.168.1.5'
+        self.__port = port or 8889
         self.__type = "KU"  # KU/KA
         self.__subtype = "D"
         self.__rx_version = 4
         self.__tx_version = 4
         self.__description = -1
-        # self.__connection = -1
+        # self.connection = -1
         self.__frequency = 29e9
         self.__H_point = 0
         self.__V_point = 0
@@ -219,17 +220,17 @@ class TerminalDevice:
     #######################################################
     # def connect2device(self):
     #     from Tests.commFunctions import check_ping_exist
-    #     # self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    #     # # self.__connection.settimeout(1)
-    #     # self.__connection.connect((self.__ip, self.__port))
+    #     # self.connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #     # # self.connection.settimeout(1)
+    #     # self.connection.connect((self.__ip, self.__port))
     #     # print("Connected to " + self.__ip)
     #     # try:
     #         # attempt to send and receive wave, otherwise reconnect
     #     # check_ping_exist(self.__ip)
     #     # import pdb
     #     # pdb.set_trace()
-    #     self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    #     self.__connection.connect((self.__ip, self.__port))
+    #     self.connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #     self.connection.connect((self.__ip, self.__port))
     #     print("connection_successful")
     #     # pdb.set_trace()
     #     # except:
@@ -240,23 +241,22 @@ class TerminalDevice:
     #     from Tests.commFunctions import check_ping_exist
     #     try:
     #         check_ping_exist(self.__ip)
-    #         self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    #         self.__connection.connect((self.__ip, self.__port))
+    #         self.connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    #         self.connection.connect((self.__ip, self.__port))
     #     except:
     #         self.device_reconnect()
 
-    def connect2device(self, IP, PORT):
+    def connect2device(self):
         import pdb
-        self.__ip = IP
-        self.__port = PORT
+
         try:
             # check_ping_exist(self.__ip)
             # from Drivers.test import CheckSwHwPicRegs
             # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-            self.__connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-            self.__connection.settimeout(1)
-            self.__connection.connect((self.__ip, self.__port))
+            self.connection = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+            self.connection.settimeout(1)
+            self.connection.connect((self.__ip, self.__port))
             print("Connected to " + self.__ip)
             # pdb.set_trace()
             time.sleep(0.5)
@@ -265,11 +265,11 @@ class TerminalDevice:
             print(
                 "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
             self.disconnect()
-            self.connect2device(IP, PORT)
+            self.connect2device()
             # return -1
         # try:
         #     self.send_receive_order()
-        #     response = self.__connection.recv(1000)
+        #     response = self.connection.recv(1000)
         #     # print(response)
         # except:
         #
@@ -279,8 +279,8 @@ class TerminalDevice:
 
     def close_connection(self):
         try:
-            self.__connection.shutdown(socket.SHUT_RDWR)
-            self.__connection.close()
+            self.connection.shutdown(socket.SHUT_RDWR)
+            self.connection.close()
         except:
             return -1
 
@@ -288,8 +288,8 @@ class TerminalDevice:
 
     def disconnect(self):
         try:
-            self.__connection.shutdown(socket.SHUT_RDWR)
-            self.__connection.close()
+            self.connection.shutdown(socket.SHUT_RDWR)
+            self.connection.close()
             print('connection is off')
         except:
             return -1
@@ -297,12 +297,12 @@ class TerminalDevice:
         return 1
 
     def disable_wifi(self):
-        self.__connection.sendall(bytes.fromhex("deadbeefc5c3c0"))
+        self.connection.sendall(bytes.fromhex("deadbeefc5c3c0"))
         time.sleep(1)
 
     def get_socket_buffer_size(self):
         try:
-            bufsize = self.__connection.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
+            bufsize = self.connection.getsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF)
             print("Buffer size :%d" % bufsize)
             return bufsize
         except:
@@ -311,8 +311,8 @@ class TerminalDevice:
 
     def set_socket_buffer_size(self, buffer_size):
         try:
-            self.__connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, buffer_size)
-            self.__connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, buffer_size)
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_SNDBUF, buffer_size)
+            self.connection.setsockopt(socket.SOL_SOCKET, socket.SO_RCVBUF, buffer_size)
             return self.get_socket_buffer_size()
             time.sleep(0.5)
         except:
@@ -353,7 +353,7 @@ class TerminalDevice:
         # print(message+checksum)
         message = bytes.fromhex(message + checksum)
         # import pdb
-        self.__connection.send(message)
+        self.connection.send(message)
         # pdb.set_trace()
         return 1
 
@@ -391,13 +391,13 @@ class TerminalDevice:
         # print(message+checksum)
         message = bytes.fromhex(message + checksum)
         # import pdb
-        self.__connection.send(message)
+        self.connection.send(message)
         # pdb.set_trace()
         return 1
 
     def sendData(self, message):
         try:
-            self.__connection.send(message)
+            self.connection.send(message)
             return 1
         except:
             return -1
@@ -433,7 +433,7 @@ class TerminalDevice:
         message = bytes.fromhex(header + op_code + data + checksum)
         # print(str(message).replace('\\x' , '').replace(' B' , ''))
 
-        response = self.__connection.send(message)
+        response = self.connection.send(message)
 
         return response
 
@@ -473,7 +473,7 @@ class TerminalDevice:
         try:
             # pdb.set_trace()
             # self.SendCommand('01000000', '37')
-            # # self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            # # self.connection.sendall(bytes.fromhex("deadbeef370100000070"))
             # time.sleep(0.1)
             opcode = '37'
             message = '01000000'
@@ -489,7 +489,7 @@ class TerminalDevice:
         print(f'enter_reg_write_enb')
         try:
             # self.SendCommand('00000000', '5b')
-            # # self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            # # self.connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
             # time.sleep(0.1)
             opcode = '5b'
             message = '00000000'
@@ -515,13 +515,13 @@ class TerminalDevice:
             opcode = 'b7'
             message = '00000000'
             self.SendCommand(message, opcode)
-            # self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
             # time.sleep(0.1)
             #
-            # self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
             # time.sleep(0.1)
             #
-            # self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
             # time.sleep(0.1)
         except:
             return -1
@@ -545,17 +545,17 @@ class TerminalDevice:
         checksum = str(checksum).replace('0x', '').zfill(2)
         message = message + checksum
         print(message)
-        self.__connection.send(bytes.fromhex(message))
+        self.connection.send(bytes.fromhex(message))
 
     # def get_opCode(self, opcode):
     #     try:
     #
-    #         res = self.__connection.recv(1000)
+    #         res = self.connection.recv(1000)
     #         l = list(res.hex())
     #         # print( opcode[0])
     #         # print( opcode[1])
     #         while not (l[0] == opcode[0] and l[1] == opcode[1]):
-    #             res = self.__connection.recv(1000)
+    #             res = self.connection.recv(1000)
     #             l = list(res.hex())
     #         # print(l)
     #         massge = []
@@ -571,11 +571,11 @@ class TerminalDevice:
         try:
             cmd = '01000000000'
             self.SendCommand(cmd, '99')
-            res = str(self.__connection.recv(1000).hex())
+            res = str(self.connection.recv(1000).hex())
             while not (res[0] == '9' and res[1] == '9'):
                 cmd = '01000000000'
                 self.SendCommand(cmd, '99')
-                res = str(self.__connection.recv(1000).hex())
+                res = str(self.connection.recv(1000).hex())
                 l = list(res.hex())
 
             res = res[7:15]
@@ -586,11 +586,11 @@ class TerminalDevice:
 
     def get_opcode1(self, opcode, opcode_counter=20):
         try:
-            res = self.__connection.recv(1000).hex()
+            res = self.connection.recv(1000).hex()
             res_str = str(res)
             counter = 0
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
-                res = self.__connection.recv(1000).hex()
+                res = self.connection.recv(1000).hex()
                 counter = counter + 1
                 if counter > opcode_counter:
                     return -1
@@ -601,13 +601,13 @@ class TerminalDevice:
 
     def get_opcode(self, opcode):
         try:
-            res = self.__connection.recv(1000)
+            res = self.connection.recv(1000)
             res_str = str(res.hex())
             counter = 0
             print(f'get_opcode2:{res}')
             print(f'res_str2:{res_str}')
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
-                res = self.__connection.recv(1000)
+                res = self.connection.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
@@ -619,13 +619,19 @@ class TerminalDevice:
             print(f'res_str5:{res_str}')
             print(f'res:{res}')
             return res
-        except Exception as e:
-            # from Tests.commFunctions import get_params_file
-            print(f'get opcode error:{e, e.args}')
-            # self.connect2device(str(get_params_file()["ips"]['unit_ip']),8889)
+        except:
+            # import pdb
+            # pdb.set_trace()
+            # self.disconnect()
+            # self.connect2device()
+            # self.poly_and_enable_status()
+            # self.poly_searchmode_calib()
+            # self.connect2device()
+            # pdb.set_trace()
             # self.get_opcode(opcode)
             # print(f'get_opcode5:{res}')
             return -1
+
 
     def get_ver(self, addr):
         # addr = '0' swu
@@ -633,7 +639,7 @@ class TerminalDevice:
         import pdb
         from Tests.commFunctions import get_params_file
         # self.disconnect()
-        # self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
+        # self.connect2device()
         self.SendCommand(addr, '3d')
         # message = int(addr)
         # message_format = struct.Struct(self.all_strcks.strFormats['get_ver_status'])
@@ -643,16 +649,16 @@ class TerminalDevice:
         # pdb.set_trace()
         while res == -1:
             # self.disconnect()
-            # self.connect2device(str(get_params_file()["ips"]['unit_ip']), 8889)
+            # self.connect2device()
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
 
-        # res = self.__connection.recv(1000)
+        # res = self.connection.recv(1000)
         # res_str = str(res.hex())
         # counter = 0
         print(f'get_ver:{res}')
         # while not (res_str[0] == '3' and res_str[1] == 'd'):
-        #     res = self.__connection.recv(1000)
+        #     res = self.connection.recv(1000)
         #     res_str = str(res.hex())
         #     counter = counter + 1
         #     print(f'get_ver2:{res}')
@@ -679,29 +685,32 @@ class TerminalDevice:
 
     def get_data_packets_status(self):
         res = self.get_opcode("5a")
+
         # pdb.set_trace()
-        res = struct.unpack(self.all_strcks.strFormats_for_read['dataStatusRepMsg'], res)
-        opcode = res[0],
-        sentMsgCnt = res[1],
-        rcvMsgCnt = res[2],
-        crcErrCnt = res[3],
-        properPackCnt = res[4],
-        dropPackCnt = res[5],
-        function = res[6],
-        regDataRead = res[7],
-        rcvBytesCnt = res[8]
-        # pdb.set_trace()
-        res = [
-            opcode[0],
-            sentMsgCnt[0],
-            rcvMsgCnt[0],
-            crcErrCnt[0],
-            properPackCnt[0],
-            dropPackCnt[0],
-            function[0],
-            regDataRead[0],
-            rcvBytesCnt
-        ]
+        if res != -1:
+            res = struct.unpack(self.all_strcks.strFormats_for_read['dataStatusRepMsg'], res)
+            print(f'get_data_packets_status:{res}')
+            opcode = res[0],
+            sentMsgCnt = res[1],
+            rcvMsgCnt = res[2],
+            crcErrCnt = res[3],
+            properPackCnt = res[4],
+            dropPackCnt = res[5],
+            function = res[6],
+            regDataRead = res[7],
+            rcvBytesCnt = res[8]
+            # pdb.set_trace()
+            res = [
+                opcode[0],
+                sentMsgCnt[0],
+                rcvMsgCnt[0],
+                crcErrCnt[0],
+                properPackCnt[0],
+                dropPackCnt[0],
+                function[0],
+                regDataRead[0],
+                rcvBytesCnt
+            ]
         # pdb.set_trace()
         print(f'get_data_packets_status:{res}')
         return res
@@ -882,10 +891,10 @@ class TerminalDevice:
 
     def request_IQ(self):
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+            self.connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
             time.sleep(0.1)
 
-            # self.__connection.sendall(bytes.fromhex("deadbeefaa0004ff0ff4") )
+            # self.connection.sendall(bytes.fromhex("deadbeefaa0004ff0ff4") )
             # time.sleep(0.1)
 
         except:
@@ -930,7 +939,7 @@ class TerminalDevice:
             checksum = hex(clc_checksum & 0xff)
             checksum = str(checksum).replace('0x', '').zfill(2)
             # print(message + checksum )
-            self.__connection.sendall(bytes.fromhex(message + checksum))
+            self.connection.sendall(bytes.fromhex(message + checksum))
             time.sleep(0.1)
 
         except:
@@ -941,10 +950,10 @@ class TerminalDevice:
         try:
             cmd = '01120000000000'
             self.SendCommand(cmd, '27')
-            res = self.__connection.recv(1000)
+            res = self.connection.recv(1000)
             l = list(res.hex())
             while not (l[0] == '2' and l[1] == '7'):
-                res = self.__connection.recv(1000)
+                res = self.connection.recv(1000)
                 l = list(res.hex())
             # print(l)
 
@@ -975,12 +984,12 @@ class TerminalDevice:
     def get_IQ(self):
         try:
             # self.request_IQ()
-            self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
-            res = self.__connection.recv(1000)
+            self.connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+            res = self.connection.recv(1000)
             l = list(res.hex())
             while not (l[0] == '2' and l[1] == '7'):
-                self.__connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
-                res = self.__connection.recv(1000)
+                self.connection.sendall(bytes.fromhex("deadbeef27010e000000006e"))
+                res = self.connection.recv(1000)
                 l = list(res.hex())
 
             data = IcdGUIUda.decode_modem_reg_command_message(res)
@@ -1051,10 +1060,10 @@ class TerminalDevice:
     def tx_lo(self):
 
         try:
-            self.__connection.sendall(bytes.fromhex("deadbeef9f00710000000000000048"))
+            self.connection.sendall(bytes.fromhex("deadbeef9f00710000000000000048"))
             time.sleep(0.1)
 
-            self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            self.connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
             time.sleep(0.1)
 
         except:
@@ -1172,8 +1181,8 @@ class TerminalDevice:
 
     def Ku_eneble_PD(self):
 
-        self.__connection.sendall(bytes.fromhex("deadbeefa30003d701b6"))
-        self.__connection.sendall(bytes.fromhex("deadbeefa300060800e9"))
+        self.connection.sendall(bytes.fromhex("deadbeefa30003d701b6"))
+        self.connection.sendall(bytes.fromhex("deadbeefa300060800e9"))
 
     def Ku_get_hmc_power(self):
         if self.__type == "KU" and self.__subtype == "S":
@@ -1220,10 +1229,10 @@ class TerminalDevice:
         return res
 
     def pic_get_temprature(self):
-        self.__connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
+        self.connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
         res = self.get_opcode('aa')
         if res == -1:
-            self.__connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
+            self.connection.sendall(bytes.fromhex("deadbeefaa01080000eb"))
             res = self.get_opcode('aa')
         try:
             res = int(res[6:8], 16)
@@ -1242,7 +1251,7 @@ class TerminalDevice:
             checksum = hex(clc_checksum & 0xff)
             checksum = str(checksum).replace('0x', '').zfill(2)
             # print(message + checksum )
-            self.__connection.sendall(bytes.fromhex(message + checksum))
+            self.connection.sendall(bytes.fromhex(message + checksum))
             time.sleep(0.1)
 
         except:
@@ -1325,11 +1334,11 @@ class TerminalDevice:
         return 1
 
     def set_modem_param1(self):
-        self.__connection.sendall(bytes.fromhex("deadbeef8a000000000000204210000000320000000066"))
-        self.__connection.sendall(bytes.fromhex("deadbeef77000000000000204210000000320000000053"))
+        self.connection.sendall(bytes.fromhex("deadbeef8a000000000000204210000000320000000066"))
+        self.connection.sendall(bytes.fromhex("deadbeef77000000000000204210000000320000000053"))
 
     def set_modem_param2(self):
-        self.__connection.sendall(bytes.fromhex("deadbeef8a000000000000b04120000000320000000005"))
+        self.connection.sendall(bytes.fromhex("deadbeef8a000000000000b04120000000320000000005"))
 
     def set_amplifier_level(self, level):
         gain_index = [100, 200, 300, 400, 500, 600, 700, 800]
@@ -1582,21 +1591,27 @@ class TerminalDevice:
         # pdb.set_trace()
 
     def set_TPC(self, tpc_indx, test_name=''):
-        import pdb
-        productType = 'Ku'
-        stOrDy = 'dynamic'
+        from Tests.commFunctions import get_params_file
+        productType = get_params_file()['product_type']
+        stOrDy = get_params_file()['stORdy']
         tpc71val = 0
         tpcPIC4val = 0
-        if productType == "Ka":
-            tpc71val = TPC_VEC[tpc_indx][0]
-            tpcPIC4val = TPC_VEC[tpc_indx][1]
-        elif test_name == 'tcxo':
+        # if productType == "Ka":
+        #     tpc71val = TPC_VEC[tpc_indx][0]
+        #     tpcPIC4val = TPC_VEC[tpc_indx][1]
+        if test_name == 'tcxo':
             if productType == "Ku" and stOrDy == 'dynamic':
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU[tpc_indx][1]
             elif productType == "Ku" and stOrDy == 'static':
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
+            elif productType == "Ka" and stOrDy == 'dynamic':
+                tpc71val = 0x00
+                tpcPIC4val = TPC_VEC_KA[tpc_indx][1]
+            elif productType == "Ka" and stOrDy == 'static':
+                tpc71val = 0x00
+                tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
         elif test_name != 'tcxo':
             if productType == "Ku" and stOrDy == 'dynamic':
                 tpc71val = TPC_VEC_KU[tpc_indx][0]
@@ -1604,16 +1619,22 @@ class TerminalDevice:
             elif productType == "Ku" and stOrDy == 'static':
                 tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
-        else:
-            tpc71val = TPC_VEC[tpc_indx][0]
-            tpcPIC4val = TPC_VEC[tpc_indx][1]
-            print("no hw version was chosen...")
-            print(f'tpc71val:{tpc71val}')
-            print(f'tpcPIC4val:{tpcPIC4val}')
-            # tpc71val = hex(tpc71val)
-            # tpcPIC4val = hex(tpcPIC4val)
-            print(f'hex tpc71val1:{tpc71val}')
-            print(f'hex tpcPIC4val1:{tpcPIC4val}')
+            elif productType == "Ka" and stOrDy == 'dynamic':
+                tpc71val = TPC_VEC_KA[tpc_indx][0]
+                tpcPIC4val = TPC_VEC_KA[tpc_indx][1]
+            elif productType == "Ka" and stOrDy == 'static':
+                tpc71val = TPC_VEC_KA_STATIC[tpc_indx][0]
+                tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
+        # else:
+        #     tpc71val = TPC_VEC[tpc_indx][0]
+        #     tpcPIC4val = TPC_VEC[tpc_indx][1]
+        #     print("no hw version was chosen...")
+        #     print(f'tpc71val:{tpc71val}')
+        #     print(f'tpcPIC4val:{tpcPIC4val}')
+        #     # tpc71val = hex(tpc71val)
+        #     # tpcPIC4val = hex(tpcPIC4val)
+        #     print(f'hex tpc71val1:{tpc71val}')
+        #     print(f'hex tpcPIC4val1:{tpcPIC4val}')
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
         # send the tpc message:
         self.all_strcks.PICReadWriteMsg["cmd"] = self.all_strcks.iCD.TX_SPI_WRITE
@@ -1721,22 +1742,22 @@ class TerminalDevice:
             self.poly_and_enable_status()
             self.turn_search_mode()
             self.disable_tpc()
-            # self.__connection.sendall(bytes.fromhex("deadbeef370100000070"))
+            # self.connection.sendall(bytes.fromhex("deadbeef370100000070"))
             # time.sleep(0.1)
             #
-            # self.__connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
+            # self.connection.sendall(bytes.fromhex("deadbeef5b0000000093"))
             # time.sleep(0.1)
             #
             # cmd = '1d0100'
             # self.SendCommand(cmd, '8f')
             # time.sleep(0.1)
             #
-            # self.__connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb200000000ea"))
             # time.sleep(0.1)
-            # self.__connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb700000000ef"))
             # time.sleep(0.1)
             #
-            # self.__connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
+            # self.connection.sendall(bytes.fromhex("deadbeefb600000000ee"))
             # time.sleep(0.1)
         except:
             return -1
@@ -1745,11 +1766,20 @@ class TerminalDevice:
     def check_tx_state(self):
         tx = True
         counter = 0
-        while tx and counter < 200:
-            data_packets_status = self.get_data_packets_status()[1]
-            print(f'data_packets_status:{data_packets_status}')
-            if data_packets_status != 0:
-                tx = False
+        while tx and counter < 20:
+            data_packets_status = self.get_data_packets_status()
+            if data_packets_status != -1:
+                print(f'data_packets_status:{data_packets_status[1]}')
+                if data_packets_status[1] != 0:
+                    print(f'data_packets_status2:{data_packets_status[1]}')
+                    tx = False
+            else:
+                self.disconnect()
+                self.connect2device()
+                self.send_receive_order()
+                # self.poly_and_enable_status()
+                self.poly_searchmode_calib()
+                print(f'data_packets_status3:{data_packets_status}')
             counter = counter + 1
         return tx
 
@@ -1798,15 +1828,16 @@ if __name__ == '__main__':
     from Tests.commFunctions import ConfigHubTxAtt,check_ping_exist
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck)
-    ter.connect2device("192.168.1.5", 8889)
-    ter.poly_and_enable_status()
+    ter = TerminalDevice(all_strck,'192.168.1.5', 8889)
+    ter.connect2device()
+    # ter.poly_and_enable_status()
+    ter.send_receive_order()
     ter.poly_searchmode_calib()
-    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    all_strck.modemConfigMsg_v2["symRate"] = 22
-    all_strck.modemConfigMsg_v2["spreadFact"] = 32
-    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-    ter.config_modem_rx()
+    # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg_v2["symRate"] = 22
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    # ter.config_modem_rx()
     # ter.signal_select('00508026c2061d')
     # pdb.set_trace()
     # ter.signal_select()
@@ -1848,8 +1879,10 @@ if __name__ == '__main__':
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
     # ter.get_terminal_ebno()
-    # ter.get_data_packets_status()
-    # ter.check_tx_state()
+    while True:
+        ter.get_ver("0")  # sw
+        ter.get_data_packets_status()
+        # ter.check_tx_state()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)

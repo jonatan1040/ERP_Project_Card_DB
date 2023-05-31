@@ -100,7 +100,7 @@ def check_status():
     return ans
 
 
-def sum_ch_i(check_current):
+def sum_ch_i(tpc_val, test_name=''):
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("IOUT1?")
     ans1 = my_ps.read_data()
@@ -110,6 +110,28 @@ def sum_ch_i(check_current):
     sum = float(ans1[:-1]) + float(ans2[:-1])
     print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
     terminal_current = False
+    check_current = 0
+    from Tests.commFunctions import get_params_file
+    tx_check_current_options = get_params_file()["tx_check_current_options"]
+    if test_name == 'tcxo':
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_tcxo_only"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_tcxo_only"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_tcxo_only"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_tcxo_only"]["tx_check_current"]
+    else:
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static"]["tx_check_current"]
+    print(f'check_current:{check_current}')
     if sum >= check_current:
         terminal_current = True
     return terminal_current
@@ -182,7 +204,7 @@ def turn_ps_output_on():
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("TRACK2")
     my_ps.send_cmd("OUT1")
-    my_ps.send_cmd(f"VSET1:25")
+    my_ps.send_cmd(f"VSET1:15")
     time.sleep(3)
     my_ps.send_cmd('STATUS?')
     ans3 = my_ps.read_data()

@@ -24,7 +24,7 @@ class tcxo_cal(allInitDefinitions):
         self.unitSnum = unitSnum
         self.Signal_freq = 26.0
         self.ang_x = self.ang_y = 0
-        self.tpc_val = 0
+        self.tpc_val = 3
         self.TcxoCalStatus = TcxoCalStatus
         self.tcxocalLbl = tcxoCalLbl
         self.hwVersion = hw_version
@@ -35,7 +35,6 @@ class tcxo_cal(allInitDefinitions):
         self.prodType = product_type
         self.rx_freq_offset = 0
         self.tx_offset_invert = 0
-
         self.parameters = get_params_file()
 
         self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
@@ -81,13 +80,13 @@ class tcxo_cal(allInitDefinitions):
         # calib to default -> off
         print('enter config uut')
         self.rcvD.disconnect()
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         from Tests.commFunctions import set_TPC
-        self.rcvD.set_TPC(3,'tcxo')
+        self.rcvD.set_TPC(self.tpc_val,'tcxo')
 
         # open_Tx_pic()
         # self.rcvD.change_tx_state(2)
@@ -121,8 +120,11 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.change_tx_state(2)
         counter = 0
         # while (not self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
+            self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val,'tcxo')
             counter = counter + 1
     # def get_sa_result(self):
     #     try:
@@ -257,8 +259,11 @@ class tcxo_cal(allInitDefinitions):
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
+                self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(self.tpc_val, 'tcxo')
                 counter = counter + 1
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')

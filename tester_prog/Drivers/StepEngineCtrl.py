@@ -357,7 +357,7 @@ def main():
     # my_eng.rotate_absolute("-6")
     # from Tests.terminal_communication import TerminalDevice
     # rcvD = TerminalDevice()
-    # rcvD.connect2device("192.168.1.5", 8889)
+    # rcvD.connect2device()
     # rcvD.poly_searchmode_calib()
     # imuYaw_list = []
     # imuPitch_list = []

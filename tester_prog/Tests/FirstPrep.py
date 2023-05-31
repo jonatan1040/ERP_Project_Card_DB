@@ -335,8 +335,9 @@ class firstPrep(allInitDefinitions):
 
     def get_temp_sens_temp(self):
         pcs = PcSensor()
+        # pdb.set_trace()
         pcs.check_pc_sensor()
-        time.sleep(5)
+        time.sleep(2)
         pcs.close_temp()
         self.ambTemp = pcs.read_temp()
         pcs.delete_file()
@@ -722,7 +723,9 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(ping_stat_dict)
 
         # get temp sensor ambient temp
+        # pdb.set_trace()
         self.get_temp_sens_temp()
+        # pdb.set_trace()
         # self.ws1.append(["ambient temp", "result"])
         # self.ws1.append(["", self.ambTemp[0]])
 
@@ -768,7 +771,7 @@ class firstPrep(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # self.rcvD.disconnect()
-        # self.rcvD.connect2device('192.168.1.5',8889)
+        # self.rcvD.connect2device()
         # self.rcvD.send_receive_order()
         # self.rcvD.poly_searchmode_calib()
         self.sw_version = self.rcvD.get_ver("0")  # sw
@@ -826,7 +829,7 @@ class firstPrep(allInitDefinitions):
             # self.get_sw_version = False
             # pdb.set_trace()
             self.rcvD.disconnect()
-            self.rcvD.connect2device('192.168.1.5', 8889)
+            self.rcvD.connect2device()
             self.rcvD.send_receive_order()
             self.rcvD.poly_searchmode_calib()
             # self.all_strck.PICReadWriteMsg["cmd"] = 1

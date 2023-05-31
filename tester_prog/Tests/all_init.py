@@ -26,7 +26,7 @@ class allInitDefinitions():
 
     # from Tests.terminal_communication import TerminalDevice
     # rcvD = TerminalDevice()
-    # rcvD.connect2device('192.168.1.5',8889)
+    # rcvD.connect2device()
 
     # from Tests.commFunctions import get_params_file
     # parameters = get_params_file()

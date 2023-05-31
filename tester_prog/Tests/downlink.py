@@ -261,7 +261,7 @@ class down_link(allInitDefinitions):
         # self.rcvDH.send_hub_receive_order()
         # time.sleep(0.5)
         self.rcvD.disconnect()
-        self.rcvD.connect2device('192.168.1.5', 8889)
+        self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
         # set_cw(0)
@@ -620,7 +620,7 @@ class down_link(allInitDefinitions):
         #
         # pdb.set_trace()
         # self.rcvD.disconnect()
-        # self.rcvD.connect2device('192.168.1.5', 8889)
+        # self.rcvD.connect2device()
         # self.rcvD.send_receive_order()
         # self.rcvD.poly_searchmode_calib()
         print("t1.start()")
@@ -642,7 +642,7 @@ class down_link(allInitDefinitions):
             self.rcvD.config_modem_rx()
 
             self.rcvD.disconnect()
-            self.rcvD.connect2device('192.168.1.5', 8889)
+            self.rcvD.connect2device()
             self.rcvD.send_receive_order()
             self.rcvD.poly_searchmode_calib()
             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
@@ -702,7 +702,7 @@ class down_link(allInitDefinitions):
                     # self.get_downlink_snr = True
                     # self.terminal_sync_data = self.get_terminal_packets.get_packets(timer=40,get_downlink_snr=self.get_downlink_snr,start_ebno_avg=self.start_ebno_avg)
                     self.rcvD.disconnect()
-                    self.rcvD.connect2device('192.168.1.5', 8889)
+                    self.rcvD.connect2device()
                     self.rcvD.send_receive_order()
                     self.rcvD.poly_searchmode_calib()
                     self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
@@ -1823,7 +1823,7 @@ class down_link(allInitDefinitions):
         # db3.change_mtd2_file(**kwargs)
 
         # self.rcvD.disconnect()
-        # self.rcvD.connect2device('192.168.1.5',8889)
+        # self.rcvD.connect2device()
         # self.rcvD.send_receive_order()
         # self.rcvD.poly_searchmode_calib()
 

@@ -85,7 +85,7 @@ class ReceiveHubData:
         except Exception as e:
             # from Tests.commFunctions import get_params_file
             print(f'get opcode error:{e, e.args}')
-            # self.connect2device(str(get_params_file()["ips"]['unit_ip']),8889)
+            # self.connect2device()
             # self.get_opcode(opcode)
             # print(f'get_opcode5:{res}')
             return -1

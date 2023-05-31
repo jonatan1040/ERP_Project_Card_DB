@@ -141,7 +141,7 @@ class imuNgps(allInitDefinitions):
         # rangeList = [0]
         lastNumber = rangeList[-1]
         self.rcvD.disconnect()
-        self.rcvD.connect2device('192.168.1.5',8889)
+        self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
         for ang in rangeList:
@@ -154,7 +154,7 @@ class imuNgps(allInitDefinitions):
             im.logger.log(logging.INFO, "waiting for ang to refresh...")
             get_imu_res = self.rcvD.get_imu()
             # self.rcvD.disconnect()
-            # self.rcvD.connect2device('192.168.1.5', 8889)
+            # self.rcvD.connect2device()
             # self.rcvD.send_receive_order()
             # self.rcvD.poly_searchmode_calib()
             pdb.set_trace()
@@ -362,7 +362,7 @@ class imuNgps(allInitDefinitions):
             imuPitch_list = []
             imuRoll_list = []
             self.rcvD.disconnect()
-            self.rcvD.connect2device('192.168.1.5', 8889)
+            self.rcvD.connect2device()
             self.rcvD.send_receive_order()
             self.rcvD.poly_searchmode_calib()
             for zero_ang in range(20):
