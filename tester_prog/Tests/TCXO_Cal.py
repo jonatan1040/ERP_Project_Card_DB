@@ -48,6 +48,7 @@ class tcxo_cal(allInitDefinitions):
         # self.mybb60csa = bb60c_scpi()
         # from bb_series.examples.python.bb60c import bb60c_scpi2
         # self.bb60c = bb60c_scpi2()
+        self.tx_check_arr = []
         super().__init__()
 
     # def rcv_the_packets(self):
@@ -119,6 +120,7 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.get_PICReadWriteMsg()
         self.rcvD.change_tx_state(2)
         counter = 0
+        # pdb.set_trace()
         # while (not self.rcvD.check_tx_state() or not (sum_ch_i(self.parameters["tx_check_current"]))) and (counter < 10):
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
             self.rcvD.set_TPC(20)
@@ -126,6 +128,10 @@ class tcxo_cal(allInitDefinitions):
             time.sleep(3)
             self.rcvD.set_TPC(self.tpc_val,'tcxo')
             counter = counter + 1
+        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter == 10:
+            self.tx_check_arr.append('tx_is_off')
+        else:
+            self.tx_check_arr.append('tx_is_on')
     # def get_sa_result(self):
     #     try:
     #         result = self.mybb60csa.peak_search()
@@ -258,6 +264,22 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(0.5)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
+
+
+            # pdb.set_trace()
+            # self.rcvD.set_TPC(20)
+            # self.rcvD.change_tx_state(2)
+            # time.sleep(3)
+            # a = []
+            # for x in range(37):
+            #     self.rcvD.set_TPC(x, 'tcxo')
+            #     time.sleep(3)
+            #     print(f'tpc val is: {x}')
+            #     a.append(sum_ch_i_original())
+            # print(f'a is: {a}')
+            # pdb.set_trace()
+
+
             counter = 0
             while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
                 self.rcvD.set_TPC(20)
@@ -265,6 +287,10 @@ class tcxo_cal(allInitDefinitions):
                 time.sleep(3)
                 self.rcvD.set_TPC(self.tpc_val, 'tcxo')
                 counter = counter + 1
+            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter == 10:
+                self.tx_check_arr.append('tx_is_off')
+            else:
+                self.tx_check_arr.append('tx_is_on')
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.pout = sa_results[1]
@@ -428,6 +454,11 @@ class tcxo_cal(allInitDefinitions):
             else:
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
+                occurrences = []
+                for index, element in enumerate(self.tx_check_arr):
+                    if element == 'tx_is_off':
+                        self.status.append(
+                            f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
                 # self.ws3.append(["", "Fail"])
                 # self.ws3.append(["", "The status is:"])
                 # self.ws3.append(self.status)

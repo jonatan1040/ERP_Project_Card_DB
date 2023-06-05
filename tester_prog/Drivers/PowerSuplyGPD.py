@@ -132,6 +132,7 @@ def sum_ch_i(tpc_val, test_name=''):
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
             check_current = tx_check_current_options["ka_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static"]["tx_check_current"]
     print(f'check_current:{check_current}')
+    print(f'tpc_val:{tpc_val}')
     if sum >= check_current:
         terminal_current = True
     return terminal_current
@@ -149,7 +150,7 @@ def sum_ch_i_original():
     # terminal_current = False
     # if sum >= check_current:
     #     terminal_current = True
-    # return terminal_current
+    return sum
 
 
 def test_voltage():
@@ -204,7 +205,7 @@ def turn_ps_output_on():
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("TRACK2")
     my_ps.send_cmd("OUT1")
-    my_ps.send_cmd(f"VSET1:15")
+    my_ps.send_cmd(f"VSET1:25")
     time.sleep(3)
     my_ps.send_cmd('STATUS?')
     ans3 = my_ps.read_data()

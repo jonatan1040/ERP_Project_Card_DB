@@ -54,7 +54,7 @@ class eirp_tx(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.count = 0
-
+        self.tx_check_arr = []
         self.tpc_val = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
@@ -301,6 +301,24 @@ class eirp_tx(allInitDefinitions):
             # self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
+            # pdb.set_trace()
+
+
+            # pdb.set_trace()
+            # self.rcvD.set_TPC(20)
+            # self.rcvD.change_tx_state(2)
+            # time.sleep(3)
+            # a = []
+            # for x in range(37):
+            #     self.rcvD.set_TPC(x)
+            #     time.sleep(3)
+            #     print(f'tpc val is: {x}')
+            #     a.append(sum_ch_i_original())
+            # print(f'a is: {a}')
+            # pdb.set_trace()
+
+
+
             counter = 0
             while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
                 self.rcvD.set_TPC(20)
@@ -308,6 +326,10 @@ class eirp_tx(allInitDefinitions):
                 time.sleep(3)
                 self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
+            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                self.tx_check_arr.append('tx_is_off')
+            else:
+                self.tx_check_arr.append('tx_is_on')
             # time.sleep(5)
             # pdb.set_trace()
             pwrList.clear()
@@ -380,6 +402,10 @@ class eirp_tx(allInitDefinitions):
                         time.sleep(3)
                         self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
+                    if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                        self.tx_check_arr.append('tx_is_off')
+                    else:
+                        self.tx_check_arr.append('tx_is_on')
                     # pdb.set_trace()
                     result = self.bb60c.peak_search()
                     print(f'eirp_result:{result}')
@@ -400,6 +426,10 @@ class eirp_tx(allInitDefinitions):
                             time.sleep(3)
                             self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
+                        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                            self.tx_check_arr.append('tx_is_off')
+                        else:
+                            self.tx_check_arr.append('tx_is_on')
                         # pdb.set_trace()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
@@ -527,6 +557,10 @@ class eirp_tx(allInitDefinitions):
                         time.sleep(3)
                         self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
+                    if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                        self.tx_check_arr.append('tx_is_off')
+                    else:
+                        self.tx_check_arr.append('tx_is_on')
                     # pdb.set_trace()
                     result = self.bb60c.peak_search()
                     print(f'eirp result:{result}')
@@ -546,6 +580,10 @@ class eirp_tx(allInitDefinitions):
                             time.sleep(3)
                             self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
+                        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                            self.tx_check_arr.append('tx_is_off')
+                        else:
+                            self.tx_check_arr.append('tx_is_on')
                         # pdb.set_trace()
                         result = self.bb60c.peak_search()
                     print(f'eirp_result2:{result}')
@@ -888,6 +926,10 @@ class eirp_tx(allInitDefinitions):
                 time.sleep(3)
                 self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
+            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                self.tx_check_arr.append('tx_is_off')
+            else:
+                self.tx_check_arr.append('tx_is_on')
             # pdb.set_trace()
             result = self.bb60c.peak_search()
 
@@ -906,6 +948,10 @@ class eirp_tx(allInitDefinitions):
                     time.sleep(3)
                     self.rcvD.set_TPC(self.tpc_val)
                     counter = counter + 1
+                if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                    self.tx_check_arr.append('tx_is_off')
+                else:
+                    self.tx_check_arr.append('tx_is_on')
                 # pdb.set_trace()
                 result = self.bb60c.peak_search()
             print(f'eirp_result2:{result}')
@@ -1018,6 +1064,10 @@ class eirp_tx(allInitDefinitions):
         if len(self.status) > 0:
             self.eirptxStatus.set("Fail")
             self.eirptxLbl.config(bg="tomato")
+            occurrences = []
+            for index, element in enumerate(self.tx_check_arr):
+                if element == 'tx_is_off':
+                    self.status.append(f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
             # self.ws4.append(["", "Fail"])
             # self.ws4.append(["", "The status is:"])
             # self.ws4.append(self.status)

@@ -72,6 +72,7 @@ class p1db(allInitDefinitions):
         # self.rcvD.turn_search_mode()
         self.tpc_val = 20
         self.get_rf_temp=0
+        self.tx_check_arr = []
         super().__init__()
 
     # def rcv_the_packets(self):
@@ -314,6 +315,10 @@ class p1db(allInitDefinitions):
                 time.sleep(3)
                 self.rcvD.set_TPC(val)
                 counter = counter + 1
+            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                self.tx_check_arr.append('tx_is_off')
+            else:
+                self.tx_check_arr.append('tx_is_on')
             # time.sleep(0.1)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
@@ -348,6 +353,10 @@ class p1db(allInitDefinitions):
                     time.sleep(3)
                     self.rcvD.set_TPC(val)
                     counter = counter + 1
+                if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                    self.tx_check_arr.append('tx_is_off')
+                else:
+                    self.tx_check_arr.append('tx_is_on')
                 sa_res = self.bb60c.peak_search()
                 # pdb.set_trace()
                 print(f'sa_res max:{sa_res[1]}')
@@ -367,6 +376,10 @@ class p1db(allInitDefinitions):
                         time.sleep(3)
                         self.rcvD.set_TPC(val)
                         counter = counter + 1
+                    if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                        self.tx_check_arr.append('tx_is_off')
+                    else:
+                        self.tx_check_arr.append('tx_is_on')
                     # pdb.set_trace()
                     sa_res = self.bb60c.peak_search()
                 print(f'eirp_result2:{sa_res}')
@@ -501,7 +514,10 @@ class p1db(allInitDefinitions):
                     time.sleep(3)
                     self.rcvD.set_TPC(self.tpc_val)
                     counter = counter + 1
-
+                if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                    self.tx_check_arr.append('tx_is_off')
+                else:
+                    self.tx_check_arr.append('tx_is_on')
                 # pdb.set_trace()
                 tpc_arr = []
                 if freq_i == self.freq_s[0]:
@@ -598,6 +614,11 @@ class p1db(allInitDefinitions):
                 # self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
+                occurrences = []
+                for index, element in enumerate(self.tx_check_arr):
+                    if element == 'tx_is_off':
+                        self.status.append(
+                            f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
                 # pdb.set_trace()
                 set_has_test_failed(True)
             else:
