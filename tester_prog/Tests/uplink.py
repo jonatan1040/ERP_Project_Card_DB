@@ -99,6 +99,7 @@ class up_link(allInitDefinitions):
         # self.freq_offset_terminal = 0
         self.digital_att = 0
         # self.rcvD.turn_search_mode()
+        self.tx_check_arr = []
 
         # freq definition:
         if product_type == "Ka":
@@ -831,6 +832,10 @@ class up_link(allInitDefinitions):
             time.sleep(3)
             self.rcvD.set_TPC(self.tpc_val)
             counter = counter + 1
+        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+            self.tx_check_arr.append('tx_is_off')
+        else:
+            self.tx_check_arr.append('tx_is_on')
         # self.create_uplink_ku()
         # pdb.set_trace()
 
@@ -865,6 +870,10 @@ class up_link(allInitDefinitions):
                 time.sleep(3)
                 self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
+            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                self.tx_check_arr.append('tx_is_off')
+            else:
+                self.tx_check_arr.append('tx_is_on')
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
             # time.sleep(1)
@@ -930,6 +939,10 @@ class up_link(allInitDefinitions):
                             time.sleep(3)
                             self.rcvD.set_TPC(self.tpc_val)
                             counter = counter + 1
+                        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                            self.tx_check_arr.append('tx_is_off')
+                        else:
+                            self.tx_check_arr.append('tx_is_on')
                         time.sleep(1)
                         self.rcvDH.disconnect()
                         self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
@@ -974,6 +987,10 @@ class up_link(allInitDefinitions):
                         time.sleep(3)
                         self.rcvD.set_TPC(self.tpc_val)
                         counter = counter + 1
+                    if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+                        self.tx_check_arr.append('tx_is_off')
+                    else:
+                        self.tx_check_arr.append('tx_is_on')
                     time.sleep(1)
                     self.rcvDH.disconnect()
                     self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
@@ -2144,6 +2161,11 @@ class up_link(allInitDefinitions):
             if self.uplink_pass == False:
                 self.up_linkStatus.set("Fail")
                 self.upLinkLabl.config(bg="tomato")
+                occurrences = []
+                for index, element in enumerate(self.tx_check_arr):
+                    if element == 'tx_is_off':
+                        self.status.append(
+                            f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
                 # self.ws9.append(["status:", "Fail"])
                 # self.ws9.append(self.status)
                 set_has_test_failed(True)
