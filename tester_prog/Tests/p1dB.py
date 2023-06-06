@@ -522,7 +522,7 @@ class p1db(allInitDefinitions):
                     self.rcvD.set_TPC(self.tpc_val)
                     self.rcvD.change_tx_state(2)
                     time.sleep(3)
-                    self.rcvD.set_TPC(self.tpc_val)
+                    self.rcvD.set_TPC(0)
                     counter = counter + 1
                 if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
                     self.tx_check_arr.append('tx_is_off')

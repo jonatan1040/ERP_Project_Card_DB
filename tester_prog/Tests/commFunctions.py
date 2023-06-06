@@ -825,7 +825,7 @@ def check_ping_exist(host, type='terminal'):
                 # count += 1
                 print(f'count:{count}')
                 start_time = datetime.datetime.now()
-            delete_arp_entry(get_params_file()['ips']['unit_ip'])
+            # delete_arp_entry(get_params_file()['ips']['unit_ip'])
         else:
             print(f'pinging hub to check if live')
             if time_diff_arr > 3:
