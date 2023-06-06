@@ -84,7 +84,16 @@ class up_link(allInitDefinitions):
         # self.hub_att_calculated = 0
         # self.terminal_is_synced = 0
         self.numOfTry = 0
-        self.tpc_val = 11
+        self.tpc_val = 0
+        from Tests.commFunctions import get_product_type,get_static_or_dynamic
+        if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            self.tpc_val = 11
+        elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            self.tpc_val = 5
+        elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            self.tpc_val = 11
+        elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            self.tpc_val = 11
         # self.ebnoTarget = 0
         # self.cur_att = 80
         # self.dig_temp = 0
