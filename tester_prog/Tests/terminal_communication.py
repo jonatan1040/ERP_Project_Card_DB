@@ -1781,6 +1781,7 @@ class TerminalDevice:
                 self.poly_searchmode_calib()
                 print(f'data_packets_status3:{data_packets_status}')
             counter = counter + 1
+            print(f'counter:{counter}')
         return tx
 
         # tx = False

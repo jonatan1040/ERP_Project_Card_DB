@@ -1,7 +1,7 @@
 # import openpyxl
 import pathlib
 import pdb
-
+import subprocess
 from Drivers.Terminal.ReadEthData import ReceiveData
 from openpyxl import load_workbook
 from Drivers.DigAtt64bit import *
@@ -93,6 +93,7 @@ eco_part_number = ''
 eco_rev = ''
 ecos_check = ''
 
+
 def get_db_collection_names():
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
                         "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version",  # 3-5
@@ -106,7 +107,7 @@ def get_db_collection_names():
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
                         # 31-34
-                        'testers_config', 'rx_communication','logs_macs_and_burnning_dict'  # 35-37
+                        'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict'  # 35-37
                         ]
     return collection_names
 
@@ -381,6 +382,16 @@ def ipus_all(rcvC, all_strck):
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
     # reset_hub_card()
+
+
+def delete_arp_entry(ip_address):
+    try:
+        # Execute the arp -d command with the specified IP address
+        command = ['arp', '-d', ip_address]
+        subprocess.run(command, check=True)
+        print(f"ARP entry for {ip_address} deleted successfully.")
+    except subprocess.CalledProcessError as e:
+        print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
 
 
 def turn_ps_on(onoff=1):
@@ -768,6 +779,7 @@ def check_ping_exist(host, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
+    delete_arp_entry(get_params_file()['ips']['unit_ip'])
     no_ping = True
     mp = MultiPing([host])
 
@@ -812,6 +824,7 @@ def check_ping_exist(host, type='terminal'):
                 # count += 1
                 print(f'count:{count}')
                 start_time = datetime.datetime.now()
+            delete_arp_entry(get_params_file()['ips']['unit_ip'])
         else:
             print(f'pinging hub to check if live')
             if time_diff_arr > 3:
