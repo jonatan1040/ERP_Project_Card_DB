@@ -536,6 +536,7 @@ class all_tests:
                     if val == item:
                         self.db_col.change_to_another_db(item)
                         collection_list = self.db_col.get_collection_list_of_db()
+                        print(f'collection_list:{collection_list}')
                         print(f'val333:{val}')
                         if 'general_tester_data' in collection_list:
                             db_names.append(val)

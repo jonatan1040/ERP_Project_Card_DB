@@ -308,28 +308,28 @@ class p1db(allInitDefinitions):
             self.rcvD.set_TPC(val)
             # self.rcvD.change_tx_state(2)
             # self.rcvD.check_tx_state()
-            counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
-                self.rcvD.set_TPC(self.tpc_val)
-                self.rcvD.change_tx_state(2)
-                time.sleep(3)
-                self.rcvD.set_TPC(val)
-                counter = counter + 1
-            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
-                self.tx_check_arr.append('tx_is_off')
-            else:
-                self.tx_check_arr.append('tx_is_on')
+            # counter = 0
+            # while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
+            #     self.rcvD.set_TPC(self.tpc_val)
+            #     self.rcvD.change_tx_state(2)
+            #     time.sleep(3)
+            #     self.rcvD.set_TPC(val)
+            #     counter = counter + 1
+            # if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+            #     self.tx_check_arr.append('tx_is_off')
+            # else:
+            #     self.tx_check_arr.append('tx_is_on')
             # time.sleep(0.1)
             # # send read message to rf temp
             # self.all_strck.PICReadWriteMsg["cmd"] = self.all_strck.iCD.TX_SPI_READ
             # self.all_strck.PICReadWriteMsg["addr"] = 8
             # self.rcvD.send_the_message("PICReadWriteMsg", self.all_strck.PICReadWriteMsg)
             # time.sleep(0.3)
-            self.all_strck.PICReadWriteMsg["cmd"] = 1
-            self.all_strck.PICReadWriteMsg["addr"] = 8
-            self.all_strck.PICReadWriteMsg["data"] = 0
-            self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
-            rf_temp_arr.append(self.get_rf_temp)
+            # self.all_strck.PICReadWriteMsg["cmd"] = 1
+            # self.all_strck.PICReadWriteMsg["addr"] = 8
+            # self.all_strck.PICReadWriteMsg["data"] = 0
+            # self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+            # rf_temp_arr.append(self.get_rf_temp)
             # self.stop_thread = True
 
             # rf_temp_arr.append(temp)
@@ -346,6 +346,13 @@ class p1db(allInitDefinitions):
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
+
+                self.all_strck.PICReadWriteMsg["cmd"] = 1
+                self.all_strck.PICReadWriteMsg["addr"] = 8
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                rf_temp_arr.append(self.get_rf_temp)
+
                 counter = 0
                 while (self.rcvD.check_tx_state() or not (sum_ch_i(val))) and (counter < 10):
                     self.rcvD.set_TPC(self.tpc_val)
@@ -404,6 +411,9 @@ class p1db(allInitDefinitions):
                             print(f'val:{val}')
             else:
                 # pdb.set_trace()
+                rf_temp_arr.append(self.get_rf_temp)
+                print(f"self.get_rf_temp is {self.get_rf_temp}")
+                print(f"rf_temp_arr is {rf_temp_arr}")
                 print(f"stop is {stop}")
                 print(f"tpc_arr is {tpc_arr}")
                 print(f"freq is {freq}")
