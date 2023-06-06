@@ -226,6 +226,8 @@ TPC_VEC = [  # Modem 0x71 / PIC 0x4
     [0x142, 0x64],
     [0x11f, 0x64],
     [0x100, 0x64]]
+
+
 TPC_VEC_KU = [  # Modem 0x71 / PIC 0x4 ALL CURRENTS ARE FOR 25 VOLTS VOLTAGE (in the future will be 15),tcxo , not tcxo
     [0x2DF3, 0x9EC], # I1 - 0.794A , I2 - 0.794A , sum= 1.588 | I1 - 1.010A , I2 - 1.010A , sum= 2.02
     [0x28ea, 0x9EC], # I1 - 0.794A , I2 - 0.794A , sum= 1.588 | I1 - 1.010A , I2 - 1.010A , sum= 2.02
