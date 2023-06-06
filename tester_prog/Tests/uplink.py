@@ -85,7 +85,6 @@ class up_link(allInitDefinitions):
         # self.terminal_is_synced = 0
         self.numOfTry = 0
         self.tpc_val = 0
-        from Tests.commFunctions import get_product_type,get_static_or_dynamic
         if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
             self.tpc_val = 11
         elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
