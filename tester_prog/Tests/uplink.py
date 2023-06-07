@@ -2328,7 +2328,7 @@ class up_link(allInitDefinitions):
         print("Done !")
         im.logger.log(logging.INFO, "Done !")
         logging.info("Done !")
-        # pdb.set_trace()
+        pdb.set_trace()
 #
 #     def get_link_Per_terminal(self, during=30):
 #         print(f"get_link_Per_terminal")

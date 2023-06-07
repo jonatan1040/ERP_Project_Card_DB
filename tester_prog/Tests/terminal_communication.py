@@ -1767,6 +1767,10 @@ class TerminalDevice:
         tx = True
         counter = 0
         while tx and counter < 20:
+            self.disconnect()
+            self.connect2device()
+            self.send_receive_order()
+            self.poly_searchmode_calib()
             data_packets_status = self.get_data_packets_status()
             if data_packets_status != -1:
                 print(f'data_packets_status:{data_packets_status[1]}')

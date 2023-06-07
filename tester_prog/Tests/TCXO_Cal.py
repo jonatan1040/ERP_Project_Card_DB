@@ -290,7 +290,8 @@ class tcxo_cal(allInitDefinitions):
             # print(f'a is: {a}')
             # pdb.set_trace()
 
-
+            print(f'self.tpc_val:{self.tpc_val}')
+            self.rcvD.set_TPC(self.tpc_val, 'tcxo')
             counter = 0
             while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
                 self.rcvD.set_TPC(20)
@@ -302,6 +303,7 @@ class tcxo_cal(allInitDefinitions):
                 self.tx_check_arr.append('tx_is_off')
             else:
                 self.tx_check_arr.append('tx_is_on')
+            print(f'self.tpc_val2:{self.tpc_val}')
             sa_results = self.bb60c.peak_search()
             print(f'tcxo sa_results:{sa_results}')
             self.pout = sa_results[1]
