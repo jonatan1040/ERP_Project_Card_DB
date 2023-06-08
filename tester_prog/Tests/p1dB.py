@@ -69,6 +69,8 @@ class p1db(allInitDefinitions):
         self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
+        self.min_tpc = self.parameters["tests"][4]["p1db"]["min_tpc"]
+        self.max_tpc = self.parameters["tests"][4]["p1db"]["max_tpc"]
         # self.rcvD.turn_search_mode()
         self.tpc_val = 20
         self.get_rf_temp=0
@@ -618,9 +620,15 @@ class p1db(allInitDefinitions):
                 else:
                     self.status.append(f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
 
+            for i,val in enumerate(self.p1db_selected_tpc):
+                if self.min_tpc <= val <= self.max_tpc:
+                    count_passes += 1
+                else:
+                    self.status.append(f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
+
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
-            if count_passes < 3:
+            if count_passes < 4:
                 # self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
@@ -792,16 +800,16 @@ class p1db(allInitDefinitions):
             # time.sleep(18)
             # Engine_GoToHome()
             # self.my_eng = MyStepEngine("azimuth")
-            self.my_eng.check_communication()
-            self.my_eng.set_speed("10")
-            self.my_eng.get_to_home()
-            time.sleep(1)
-            self.my_eng.engineType = "elevation"
-            self.my_eng.get_to_home()
-            self.my_eng.close_engine()
-
-
+            # self.my_eng.check_communication()
+            # self.my_eng.set_speed("10")
+            # self.my_eng.get_to_home()
+            # time.sleep(1)
+            # self.my_eng.engineType = "elevation"
+            # self.my_eng.get_to_home()
             # self.my_eng.close_engine()
+
+
+            self.my_eng.close_engine()
             im.logger.log(logging.INFO, "p1db test finished")
             # pdb.set_trace()
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
