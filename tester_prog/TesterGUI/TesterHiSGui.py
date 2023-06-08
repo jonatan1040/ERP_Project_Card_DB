@@ -195,7 +195,7 @@ class HiSkyTGui():
 
         for item in self.tester_names:
             print(f'444:{item[1]}')
-            if item[1] != 'debugger':
+            if item[1] != 'debug':
                 self.production_testers.append(item)
             else:
                 self.debugger_testers.append(item)
@@ -546,11 +546,16 @@ class HiSkyTGui():
         print(f'here:{show_debugger}')
         print(f'here:{type(show_debugger)}')
         # print(f'self.last_production_index:{self.last_production_index}')
+        print(f'self.tester_names:{self.tester_names}')
+        print(f'reversed(list(enumerate(self.tester_names))):{reversed(list(enumerate(self.tester_names)))}')
         if show_debugger == 1:
             for i, val in enumerate(self.tester_names):
-                if val[1] == 'debugger':
+                if val[1] == 'debug':
                     print('here')
                     self.var_holder[f'{val[0]}'] = tk.IntVar()
+                    print(f"self.var_holder[f'{val[0]}']:{self.var_holder[f'{val[0]}']}")
+                    print(f'val[0]:{val[0]}')
+                    print(f'self.var_holder:{self.var_holder}')
                     self.Choose_all1check = tk.Checkbutton(self.type_frame, text=val[0],
                                                            variable=self.var_holder[f'{val[0]}'],
                                                            command=self.set_tester_config)
@@ -558,7 +563,7 @@ class HiSkyTGui():
                     self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
         else:
             for i, val in reversed(list(enumerate(self.tester_names))):
-                if val[1] == 'debugger':
+                if val[1] == 'debug':
                     print(f'val:{val}')
                     print(f'i:{i}')
                     # pdb.set_trace()

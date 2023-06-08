@@ -790,11 +790,31 @@ class p1db(allInitDefinitions):
             # turn_ps_on()
             # im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             # time.sleep(18)
+            # Engine_GoToHome()
+            # self.my_eng = MyStepEngine("azimuth")
+            self.my_eng.check_communication()
+            self.my_eng.set_speed("10")
+            self.my_eng.get_to_home()
+            time.sleep(1)
+            self.my_eng.engineType = "elevation"
+            self.my_eng.get_to_home()
             self.my_eng.close_engine()
+
+
+            # self.my_eng.close_engine()
             im.logger.log(logging.INFO, "p1db test finished")
             # pdb.set_trace()
             # print(f"self.p1dbStat.get(Fail):{self.p1dbStat.get()}")
 
-# if __name__ == "__main__":
+
+if __name__ == "__main__":
+    my_eng = MyStepEngine("azimuth")
+    my_eng.check_communication()
+    my_eng.set_speed("10")
+    my_eng.get_to_home()
+    time.sleep(1)
+    my_eng.engineType = "elevation"
+    my_eng.get_to_home()
+    my_eng.close_engine()
 #     r = p1db()
 #     r.activate()
