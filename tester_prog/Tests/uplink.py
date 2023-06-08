@@ -44,15 +44,20 @@ class up_link(allInitDefinitions):
         self.modemSync = 0
         self.modemEnN0Rem = 0
         self.numOfTry = 0
-        self.tpc_val = 0
-        if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
-            self.tpc_val = 11
-        elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
-            self.tpc_val = 5
-        elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
-            self.tpc_val = 11
-        elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
-            self.tpc_val = 11
+        self.my_eng = MyStepEngine("azimuth")
+        self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
+        print(f"self.p1db_tpc_val_arr: {self.working_point}")
+        print(f"self.p1db_tpc_val_arr[1]: {self.working_point[1]}")
+        self.working_point = get_working_point()  # [0,1]
+        print(f"self.working_point uplink: {self.working_point}")
+        # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+        #     self.tpc_val = 11
+        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+        #     self.tpc_val = 5
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+        #     self.tpc_val = 11
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+        #     self.tpc_val = 11
         self.status = []
         # self.index59 = 0
         # self.dlindx = 0
@@ -131,18 +136,18 @@ class up_link(allInitDefinitions):
         self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
         time.sleep(3)
-        self.rcvD.set_TPC(self.tpc_val)  #[0x122a, 0x7d0]
+        self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])  #[0x122a, 0x7d0]
         counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.p1db_tpc_val_arr[1]))) and (counter < 10):
             self.rcvD.disconnect()
             self.rcvD.connect2device()
             self.rcvD.send_receive_order()
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
-            self.rcvD.set_TPC(self.tpc_val)
+            self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])
             counter = counter + 1
-        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
+        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.p1db_tpc_val_arr[1]))) and counter == 10:
             self.tx_check_arr.append('tx_is_off')
         else:
             self.tx_check_arr.append('tx_is_on')
@@ -281,6 +286,14 @@ class up_link(allInitDefinitions):
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
             reset_tester_card()
             reset_hub_card()
+
+            # move the engine to the working point x,y
+            print(f"self.working_point uplink2: {self.working_point}")
+            self.my_eng.rotate_absolute(str(self.working_point[0]))
+            self.my_eng.change_engine_type()
+            self.my_eng.rotate_absolute(str(self.working_point[1]))
+            self.my_eng.change_engine_type()
+
             self.create_uplink_ku()
             # pdb.set_trace()
             if not self.uplink_pass:

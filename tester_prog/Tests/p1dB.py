@@ -699,6 +699,8 @@ class p1db(allInitDefinitions):
                 'p1db_test_result': {'p1db_results': p1db_dict, 'p1db_pwr_results': self.all_p1db_pwr_results_dict}}}
             mycol.update_one(myquery, newvalues)
 
+            set_tpc_arr_from_p1db(self.p1db_selected_tpc)
+
             print('Done p1db !')
             im.logger.log(logging.INFO, 'Done p1db !')
 
