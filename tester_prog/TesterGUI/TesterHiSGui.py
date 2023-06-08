@@ -202,6 +202,7 @@ class HiSkyTGui():
 
         self.tester_names = self.production_testers + self.debugger_testers
         # pdb.set_trace()
+        print(f'self.tester_names22:{self.tester_names}')
         for i, tester_name_arr in enumerate(self.tester_names):
             #     print(tester_name)
             # self.tester_name_var['%s'][f'{tester_name}']
@@ -209,8 +210,10 @@ class HiSkyTGui():
             print(f"tester_name2:{tester_name_arr[0]}")
             print(f'i:{i}')
             print(f'type(i):{type(i)}')
+            print(f'tester_name_arr[1]:{tester_name_arr[1]}')
             # h=i
-            if tester_name_arr[1] != 'debugger':
+            if tester_name_arr[1] != 'debug':
+                print(f'tester_name_arr[1]2:{tester_name_arr[1]}')
                 self.var_holder[f'{tester_name_arr[0]}'] = tk.IntVar()
                 self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name_arr[0],
                                                        variable=self.var_holder[f'{tester_name_arr[0]}'],

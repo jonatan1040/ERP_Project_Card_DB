@@ -10,12 +10,12 @@ class PcSensor:
         from Tests.commFunctions import get_params_file
         # print(f"get_params_file()['paths']['pcsensor_result_file']: {get_params_file()['paths']['pcsensor_result_file']}")
         self.temp = 0
-        self.myfile = r'D:\PycharmProjects\mvp\ERP_Project_Card_DB\TEMPerX\TEMPerX\1.csv'
+        self.myfile = get_params_file()['paths']['pcsensor_result_file']
 
     def check_pc_sensor(self):
         from Tests.commFunctions import get_params_file
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
-            os.startfile("C:/Program Files (x86)/PCsensor/TEMPer/TEMPer.exe")
+            os.startfile(get_params_file()['paths']['pcsensor_run_file_location'])
             time.sleep(0.05)
 
     def print_all_proccess(self):
