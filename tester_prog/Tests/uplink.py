@@ -46,8 +46,8 @@ class up_link(allInitDefinitions):
         self.numOfTry = 0
         self.my_eng = MyStepEngine("azimuth")
         self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
-        print(f"self.p1db_tpc_val_arr: {self.working_point}")
-        print(f"self.p1db_tpc_val_arr[1]: {self.working_point[1]}")
+        print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
+        print(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
         self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point uplink: {self.working_point}")
         # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
