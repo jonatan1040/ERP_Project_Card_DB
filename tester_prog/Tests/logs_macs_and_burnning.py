@@ -44,9 +44,9 @@ class logs_macs_and_burnning(allInitDefinitions):
         mtd_to_burn = "0"
         extention_type = get_params_file()["paths"]["mtd0_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        kwargs = {"macaddr": mac_address}
+        kwargs = {"hiskyid": "hiSkyId","macaddr": mac_address}
         db3.change_mtd0_file(**kwargs)
-
+        # pdb.set_trace()
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
@@ -62,6 +62,7 @@ class logs_macs_and_burnning(allInitDefinitions):
             self.status.append(f'burn mtd0 failed')
         print('mtd0 was changed and burn to terminal')
         im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+        # pdb.set_trace()
 
         # change params in mtd2 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -72,6 +73,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         kwargs = {"mac_address": mac_address}
         db3.change_mtd2_file(**kwargs)
+        # pdb.set_trace()
         # pdb.set_trace()
 
         # burn mtd2 file to terminal
