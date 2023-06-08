@@ -92,6 +92,7 @@ db_col1 = ''
 eco_part_number = ''
 eco_rev = ''
 ecos_check = ''
+p1db_selected_tpc_arr = 0
 
 
 def get_db_collection_names():
@@ -169,6 +170,15 @@ def set_tester_db_name(tester_name):
 
 def get_tester_db_name():
     return tester_db_name
+
+
+def set_tpc_arr_from_p1db(tpc_val):
+    global p1db_selected_tpc_arr
+    p1db_selected_tpc_arr = tpc_val
+
+
+def get_arr_tpc_from_p1db():
+    return p1db_selected_tpc_arr
 
 
 def set_id_for_db_doc(db_id):
