@@ -556,18 +556,18 @@ class HiSkyTGui():
                     print(f"self.var_holder[f'{val[0]}']:{self.var_holder[f'{val[0]}']}")
                     print(f'val[0]:{val[0]}')
                     print(f'self.var_holder:{self.var_holder}')
-                    self.Choose_all1check = tk.Checkbutton(self.type_frame, text=val[0],
+                    self.Choose_allcheck = tk.Checkbutton(self.type_frame, text=val[0],
                                                            variable=self.var_holder[f'{val[0]}'],
                                                            command=self.set_tester_config)
-                    self.Choose_all1check.deselect()
-                    self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+                    self.Choose_all2check.deselect()
+                    self.Choose_all2check.grid(column=i + 1, row=2, sticky=tk.W)
         else:
             for i, val in reversed(list(enumerate(self.tester_names))):
                 if val[1] == 'debug':
                     print(f'val:{val}')
                     print(f'i:{i}')
                     # pdb.set_trace()
-                    self.Choose_all1check.grid_forget()
+                    self.Choose_all2check.destroy() # .grid_forget()
 
     def toggle_input_fields_chbxs(self):
         print(f'len(self.tester_selected):{len(self.tester_selected)}')
