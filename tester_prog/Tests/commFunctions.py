@@ -1612,4 +1612,27 @@ if __name__ == '__main__':
     # change_tx_state(1)
     # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
+
+    def ping_ip(ip_address):
+        num_of_trys = '6'
+        result = subprocess.run(['ping', '-n', num_of_trys, ip_address], capture_output=True, text=True)
+        output = result.stdout
+        print(f'output:{output}')
+        print(f'finish')
+        if 'Reply from' in output:
+            string = output.split("\n")
+            print(f"string:{string}")
+            print(f"time:{string[2:int(num_of_trys) + 2]}")
+            print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
+            return True
+        else:
+            return False
+
+
+    ip_address = '192.168.1.5'
+    if ping_ip(ip_address):
+        print(f"The IP address {ip_address} is reachable.")
+    else:
+        print(f"The IP address {ip_address} is not reachable.")
+
     print('done')

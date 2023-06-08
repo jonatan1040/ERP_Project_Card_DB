@@ -543,8 +543,8 @@ class HiSkyTGui():
 
     def toggle_show_debugger(self):
         show_debugger = self.show_debugger.get()
-        # print(f'here:{show_debugger}')
-        # print(f'here:{type(show_debugger)}')
+        print(f'here:{show_debugger}')
+        print(f'here:{type(show_debugger)}')
         # print(f'self.last_production_index:{self.last_production_index}')
         if show_debugger == 1:
             for i, val in enumerate(self.tester_names):
