@@ -84,18 +84,22 @@ class MongoConn_mtd:
                           f"Download Completed - the mtd file is in dir path {self.download_file_path_object.parent.as_posix()}")
 
     def change_mtd0_file(self, hiskyid=None, macaddr=None):
+        print(f"hiskyid:{hiskyid}")
         print(f"macaddr:{macaddr}")
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         print(f"file:{file}")
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
+            # pdb.set_trace()
         if hiskyid is not None:
+            # pdb.set_trace()
             old_tag = getattr(soup, hiskyid.lower())
             new_tag = soup.new_tag(hiskyid)
             new_tag.string = get_serial_number()
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
+            # pdb.set_trace()
             print(f"hiskyid in mtd0 file was changed to: {hiskyid}")
             im.logger.log(logging.INFO, f"hiskyid in mtd0 file was changed to: {hiskyid}")
         if macaddr is not None:
@@ -106,10 +110,12 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             # with open(file, 'w') as f:
             #     f.write(str(soup))
+            # pdb.set_trace()
             print(f"macaddr in mtd0 file was changed to: {macaddr}")
             im.logger.log(logging.INFO, f"macaddr in mtd0 file was changed to: {macaddr}")
         with open(file, 'w') as f:
             f.write(str(soup))
+            # pdb.set_trace()
 
     def change_mtd1_file(self, password=None, ssid=None, b=None, version=None, udp_rx=None, udp_tx=None
                          , i=None, i_val='0', gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gpspeed=None):

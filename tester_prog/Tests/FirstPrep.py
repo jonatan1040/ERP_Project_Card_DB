@@ -335,12 +335,12 @@ class firstPrep(allInitDefinitions):
 
     def get_temp_sens_temp(self):
         pcs = PcSensor()
+        pcs.delete_file()
         # pdb.set_trace()
+        time.sleep(0.5)
         pcs.check_pc_sensor()
-        time.sleep(2)
         pcs.close_temp()
         self.ambTemp = pcs.read_temp()
-        pcs.delete_file()
         print(f"ambTemp is {self.ambTemp}")
 
     def check_cpld_ver(self):
@@ -618,6 +618,7 @@ class firstPrep(allInitDefinitions):
         db.download_mtd_file_to_mongo()
         kwargs = {"hiskyid": "hiSkyId"}
         db.change_mtd0_file(**kwargs)
+        # pdb.set_trace()
 
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -633,6 +634,17 @@ class firstPrep(allInitDefinitions):
             self.status.append("burn mtd0 failed")
             print("burn mtd0 failed")
             im.logger.log(logging.ERROR, "burn mtd0 failed")
+        # pdb.set_trace()
+        print(f"rebooting terminal after mtd0 burn")
+        im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
+        # # time.sleep(30)
+        # # time.sleep(10)
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         # pdb.set_trace()
         # changing mtd1 file

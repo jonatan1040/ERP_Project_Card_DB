@@ -781,6 +781,8 @@ def check_ping_exist(host, type='terminal'):
     print(f'list(check_status()):{list(check_status())}')
     if type == 'terminal':
         delete_arp_entry(get_params_file()['ips']['unit_ip'])
+    else:
+        delete_arp_entry(get_params_file()['ips']['hub_ip'])
     no_ping = True
     mp = MultiPing([host])
 
