@@ -266,11 +266,11 @@ class all_tests:
         # self.upLink.create_link()
         self.upLink.activate_up_link()
 
-    def logs_macs_and_burnning(self,logs_macs_and_burnning_status,logs_macs_and_burnning_lbl,product_type, hw_version, isjabil):
+    def logs_macs_and_burnning(self,logs_macs_and_burnning_status,logs_macs_and_burnning_lbl,product_type, hw_version, isjabil,p1dBStatus):
         import Tests.logs_macs_and_burnning as lmb
 
         self.logsMacsAndBurnning = lmb.logs_macs_and_burnning(self.stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, self.last_id_in_col,
-                                 product_type, hw_version,isjabil, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
+                                 product_type, hw_version,isjabil, self.all_strck, self.rcvD, self.rcvDH, self.rcvC,p1dBStatus)
         self.logsMacsAndBurnning.activate_logs_macs_and_burnning()
 
     def write_general_data_db(self):
@@ -656,7 +656,7 @@ class all_tests:
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
             if logs_macs_and_burnning:
-                self.logs_macs_and_burnning(logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, product_type, hw_version, isjabil)
+                self.logs_macs_and_burnning(logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, product_type, hw_version, isjabil,p1dBStatus)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not up_link:
                 print("No test was chosen. Choose a test and try again.")
