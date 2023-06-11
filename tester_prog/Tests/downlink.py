@@ -162,7 +162,7 @@ class down_link(allInitDefinitions):
                             self.rcvD.connect2device()
                             self.rcvD.send_receive_order()
                             self.rcvD.poly_searchmode_calib()
-                            self.rcvD.change_tx_state(0)
+                            # self.rcvD.change_tx_state(0)
                             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
                             self.modemSnr = self.get_terminal_ebno_res[1]
                             self.modemEstFreq = self.get_terminal_ebno_res[2]
