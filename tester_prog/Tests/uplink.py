@@ -183,10 +183,11 @@ class up_link(allInitDefinitions):
                             self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
                             self.rcvDH.hub_send_receive_order()  # arm
                             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                            self.modemSnr_avg = self.modemSnr_avg + self.get_hub_ebno_res[1]
+                            self.modemSnr = self.get_hub_ebno_res
+                            self.modemSnr_avg += self.get_hub_ebno_res[1]
                             count += 1
                         self.modemSnr_avg = self.modemSnr_avg / (count + 1)
-                        self.modemSnr = self.modemSnr_avg
+                        # self.modemSnr = self.modemSnr_avg
                     else:
                         break
             else:
@@ -199,7 +200,7 @@ class up_link(allInitDefinitions):
                 print(f"digital_att222:{type(self.digital_att)}")
                 print(f"self.digit_att2: {self.digital_att}")
 
-            if self.modemSync == 1 and -0.5 < self.modemSnr < 0.5:
+            if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                 self.digital_att = float(self.myAtt.get_att())
                 self.digital_att_calculated = float(self.digital_att) + self.digital_att_calib - self.modemSnr_avg
                 print(f'self.digital_att_calculated: {self.digital_att_calculated}')
