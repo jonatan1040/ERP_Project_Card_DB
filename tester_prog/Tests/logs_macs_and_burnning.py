@@ -138,7 +138,11 @@ class logs_macs_and_burnning(allInitDefinitions):
         # reboot after mtd file burn
         # print(f"rebooting terminal after mtd1 burn")
         # im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
-
+        tpc_arr_from_p1db = get_arr_tpc_from_p1db()
+        if tpc_arr_from_p1db[1] < 10:
+            tpc_num_p1db = tpc_arr_from_p1db
+        else:
+            tpc_num_p1db = [10, 10, 10]
         # change mtd2
         # change params in mtd2 file
         mtd_to_burn = "2"
@@ -146,7 +150,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": [10, 10, 10]}
+        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db}
         db3.change_mtd2_file(**kwargs)
         # pdb.set_trace()
 
