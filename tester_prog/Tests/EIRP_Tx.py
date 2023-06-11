@@ -131,27 +131,27 @@ class eirp_tx(allInitDefinitions):
 
 
             # pdb.set_trace()
-            from Tests.commFunctions import get_product_type, get_static_or_dynamic
-            self.rcvD.set_TPC(20)
-            self.rcvD.change_tx_state(2)
-            time.sleep(3)
-            a = []
-            r = 0
-            if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
-                r = len(self.iCD.TPC_VEC_KU)
-            elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
-                r = len(self.iCD.TPC_VEC_KU_STATIC)
-            elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
-                r = len(self.iCD.TPC_VEC_KA)
-            elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
-                r = len(self.iCD.TPC_VEC_KA_STATIC)
-            for x in range(r):
-                self.rcvD.set_TPC(x)
-                time.sleep(3)
-                print(f'tpc val is: {x}')
-                a.append(sum_ch_i_original())
-            print(f'len(a) is: {len(a)}')
-            print(f'a is: {a}')
+            # from Tests.commFunctions import get_product_type, get_static_or_dynamic
+            # self.rcvD.set_TPC(20)
+            # self.rcvD.change_tx_state(2)
+            # time.sleep(3)
+            # a = []
+            # r = 0
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            #     r = len(self.iCD.TPC_VEC_KU)
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            #     r = len(self.iCD.TPC_VEC_KA)
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
+            # for x in range(r):
+            #     self.rcvD.set_TPC(x)
+            #     time.sleep(3)
+            #     print(f'tpc val is: {x}')
+            #     a.append(sum_ch_i_original())
+            # print(f'len(a) is: {len(a)}')
+            # print(f'a is: {a}')
             # pdb.set_trace()
 
 
@@ -422,7 +422,7 @@ class eirp_tx(allInitDefinitions):
         self.eirptxLbl.config(bg="gold2")
         turn_ps_on(0)
         time.sleep(2)
-        turn_ps_on()
+        turn_ps_on(1,'eirp')
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()

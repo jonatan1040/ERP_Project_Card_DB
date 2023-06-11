@@ -404,7 +404,7 @@ def delete_arp_entry(ip_address):
         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
 
 
-def turn_ps_on(onoff=1):
+def turn_ps_on(onoff=1,test=''):
     import pdb
     my_ps = PowerSuplyGPD()
     if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
@@ -412,7 +412,10 @@ def turn_ps_on(onoff=1):
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
         my_ps.send_cmd(f"VSET2:0")
-        my_ps.send_cmd(f"VSET1:15")
+        if test == 'eirp':
+            my_ps.send_cmd(f"VSET1:12")
+        else:
+            my_ps.send_cmd(f"VSET1:15")
         # my_ps.send_cmd(f"OUT{onoff}")
     elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
         my_ps.send_cmd("TRACK2")

@@ -8,13 +8,14 @@ from datetime import datetime
 
 
 class logs_macs_and_burnning(allInitDefinitions):
-    def __init__(self, stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, id_general, product_type, hw_version,isjabil,all_strck,rcvD,rcvDH,rcvC):
+    def __init__(self, stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, id_general, product_type, hw_version,isjabil,all_strck,rcvD,rcvDH,rcvC,p1dBStatus):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
         self.rcvC = rcvC
         self.stOrDy = stOrDy
         self.isjabil = isjabil
+        self.p1dbStat = p1dBStatus
         self.status = []
         from Tests.commFunctions import get_db_col
         self.db_col = get_db_col()
@@ -138,11 +139,15 @@ class logs_macs_and_burnning(allInitDefinitions):
         # reboot after mtd file burn
         # print(f"rebooting terminal after mtd1 burn")
         # im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
+        print(f'self.p1dbStat.get():{self.p1dbStat.get()}')
         tpc_arr_from_p1db = get_arr_tpc_from_p1db()
-        if tpc_arr_from_p1db[1] < 10:
+        # pdb.set_trace()
+        if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
             tpc_num_p1db = tpc_arr_from_p1db
         else:
             tpc_num_p1db = [10, 10, 10]
+        # pdb.set_trace()
+
         # change mtd2
         # change params in mtd2 file
         mtd_to_burn = "2"
