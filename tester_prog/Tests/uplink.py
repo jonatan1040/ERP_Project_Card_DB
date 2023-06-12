@@ -183,7 +183,7 @@ class up_link(allInitDefinitions):
                             self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
                             self.rcvDH.hub_send_receive_order()  # arm
                             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                            self.modemSnr = self.get_hub_ebno_res
+                            self.modemSnr = self.get_hub_ebno_res[1]
                             self.modemSnr_avg += self.get_hub_ebno_res[1]
                             count += 1
                         self.modemSnr_avg = self.modemSnr_avg / (count + 1)
