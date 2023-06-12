@@ -54,7 +54,7 @@ class down_link(allInitDefinitions):
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "date": datetime.now(),
+            "date": datetime.datetime.now(),
             "status": "null",
             "EbNo": [],
             "avg_EbNo": [],
@@ -79,7 +79,7 @@ class down_link(allInitDefinitions):
         self.all_strck.MxFEAxiRegMsg["addr"] = 0x6e
         self.all_strck.MxFEAxiRegMsg["data"] = 0
         self.rcvD.send_MxFEAxiRegMsg()
-        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+        print(f"start time:{datetime.datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
@@ -227,7 +227,7 @@ class down_link(allInitDefinitions):
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
     def activate_down_link(self):
-        im.logger.log(logging.INFO, f"down Link Test Started at {datetime.now()}! ")
+        im.logger.log(logging.INFO, f"down Link Test Started at {datetime.datetime.now()}! ")
         self.down_linkStatus.set("Execution")
         self.downLinkLabl.config(bg="gold2")
         self.mytestercard.turn_gps(0)
@@ -247,14 +247,14 @@ class down_link(allInitDefinitions):
         print(f"activate_full_link")
         self.dlindx = 0
 
-        dt = datetime.now().strftime('%d-%m-%Y')
+        dt = datetime.datetime.now().strftime('%d-%m-%Y')
         filename = pathlib.Path(get_base_dir(), self.parameters['paths']['debug_folder'])
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename)
         filename.parent.mkdir(exist_ok=True, parents=True)
         logging.basicConfig(filename=filename, level=logging.DEBUG)
 
-        init_time = datetime.now()
+        init_time = datetime.datetime.now()
         print(init_time)
         im.logger.log(logging.INFO, f"activate_full_link starts at {init_time}")
         logging.info(init_time)
@@ -304,7 +304,7 @@ class down_link(allInitDefinitions):
             newvalues = {"$set": {'downlink_results': self.full_link_DL_toTerminal_dynamic}}
             mycol.update_one(myquery, newvalues)
 
-        end_time = datetime.now()
+        end_time = datetime.datetime.now()
         print(end_time)
         im.logger.log(logging.INFO, f"ends at {end_time}")
         logging.info(end_time)
