@@ -26,6 +26,7 @@ from Drivers.Terminal.SendMsg import Send_Data
 
 class HiSkyTGui():
     def __init__(self):
+        self.check_vars = []
         from Drivers.Terminal.terminalStrucks import icd_strucks
         self.tester_names_with_location2 = []
         self.debugger_testers = []
@@ -548,27 +549,46 @@ class HiSkyTGui():
         print(f'here:{type(show_debugger)}')
         # print(f'self.last_production_index:{self.last_production_index}')
         print(f'self.tester_names:{self.tester_names}')
-        print(f'reversed(list(enumerate(self.tester_names))):{reversed(list(enumerate(self.tester_names)))}')
+        # print(f'reversed(list(enumerate(self.tester_names))):{reversed(list(enumerate(self.tester_names)))}')
+        print(f'self.check_vars:{self.check_vars}')
         if show_debugger == 1:
             for i, val in enumerate(self.tester_names):
                 if val[1] == 'debug':
                     print('here')
                     self.var_holder[f'{val[0]}'] = tk.IntVar()
-                    print(f"self.var_holder[f'{val[0]}']:{self.var_holder[f'{val[0]}']}")
-                    print(f'val[0]:{val[0]}')
+                    # print(f"self.var_holder[f'{val[0]}']:{self.var_holder[f'{val[0]}']}")
+                    # print(f'val[0]:{val[0]}')
                     print(f'self.var_holder:{self.var_holder}')
-                    self.Choose_allcheck = tk.Checkbutton(self.type_frame, text=val[0],
+                    self.Choose_all2check = tk.Checkbutton(self.type_frame, text=val[0],
                                                            variable=self.var_holder[f'{val[0]}'],
                                                            command=self.set_tester_config)
                     self.Choose_all2check.deselect()
                     self.Choose_all2check.grid(column=i + 1, row=2, sticky=tk.W)
+                    self.check_vars.append(self.Choose_all2check)
         else:
-            for i, val in reversed(list(enumerate(self.tester_names))):
-                if val[1] == 'debug':
-                    print(f'val:{val}')
-                    print(f'i:{i}')
-                    # pdb.set_trace()
-                    self.Choose_all2check.destroy() # .grid_forget()
+            for i in range(len(self.check_vars)):
+                print(f'self.check_vars2:{self.check_vars}')
+                print(f'ihhhhh:{i}')
+                print(f'len(self.check_vars):{len(self.check_vars)}')
+                print(f'len(self.check_vars)-i:{len(self.check_vars)-1}')
+                self.check_vars[len(self.check_vars)-1].deselect()
+                self.check_vars.pop(-1).destroy()
+            self.Choose_all.set(0)
+            self.select_all_tests()
+            self.tester_selected = []
+            # self.isjabil.set(1)
+            self.toggle_input_fields_chbxs()
+            # self.isjabil.set(0)
+            self.start_test.configure(state='disabled')  # Enable the button.
+            # tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
+            from Tests.commFunctions import set_params_file
+            set_params_file({})
+            # for i, val in reversed(list(enumerate(self.tester_names))):
+            #     if val[1] == 'debug':
+            #         print(f'val:{val}')
+            #         print(f'i:{i}')
+            #         # pdb.set_trace()
+            #         self.Choose_all2check.destroy() # .grid_forget()
 
     def toggle_input_fields_chbxs(self):
         print(f'len(self.tester_selected):{len(self.tester_selected)}')
@@ -658,6 +678,7 @@ class HiSkyTGui():
         else:
             for k, v in self.var_holder.items():
                 self.var_holder[f'{k}'].set(0)
+            print('jonaanananana')
             self.Choose_all.set(0)
             self.select_all_tests()
             self.tester_selected = []
