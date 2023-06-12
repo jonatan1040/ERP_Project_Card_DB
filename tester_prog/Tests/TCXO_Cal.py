@@ -142,7 +142,7 @@ class tcxo_cal(allInitDefinitions):
             #     print(f'tpc val is: {x}')
             #     a.append(sum_ch_i_original())
             # print(f'len(a) is: {len(a)}')
-            # print(f'a is: {a}')
+            # print(f'tcxo a is: {a}')
             # pdb.set_trace()
 
 
