@@ -436,7 +436,6 @@ class all_tests:
     #     CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
     #     # pdb.set_trace()
 
-
     def activateAll(self, *guiInputs):
         from Drivers.Terminal.terminalStrucks import icd_strucks
         # what test was chosen:
@@ -517,32 +516,40 @@ class all_tests:
             # self.write_general_data_db()
             # from Tests.commFunctions import change_to_another_db_and_col
             # self.db_col = change_to_another_db_and_col(self.collection_names[35], self.collection_names[34])
-            self.db_names = self.db_col.get_db_list()
-            print(f'self.db_namesgggg:{self.db_names}')
-            # save relevent DBs for dashboard app
-            col_name = self.collection_names[34]
-            self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
-            db_names_exist_in_db = self.col_db.count_documents({'_id': 1})
-            # for item in db_names:
-            #     print(f'item:{item}')
-            print(f'db_names_exist_in_db:{db_names_exist_in_db}')
-            # pdb.set_trace()
-            # db_names = []
-            # if db_names_exist_in_db == 0:
-            db_names = ['jabil_tester1']
-            for item in self.tester_names_with_location2:
-                print(f'item333:{item}')
-                for val in self.db_names:
-                    print(f'val222:{val}')
-                    if val == item:
-                        self.db_col.change_to_another_db(item)
-                        collection_list = self.db_col.get_collection_list_of_db()
-                        print(f'collection_list:{collection_list}')
-                        print(f'val333:{val}')
-                        if 'general_tester_data' in collection_list:
-                            db_names.append(val)
-            print(f'db_names:{db_names}')
-            self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+            # self.db_names = self.db_col.get_db_list()
+            # print(f'self.db_namesgggg:{self.db_names}')
+            # # save relevent DBs for dashboard app
+            # col_name = self.collection_names[34]
+            # self.col_db = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+            # db_names_exist_in_db = self.col_db.count_documents({'_id': 1})
+            # # for item in db_names:
+            # #     print(f'item:{item}')
+            # print(f'db_names_exist_in_db:{db_names_exist_in_db}')
+            # # pdb.set_trace()
+            # # db_names = []
+            # # if db_names_exist_in_db == 0:
+            # db_names = ['jabil_tester1']
+            # for item in self.tester_names_with_location2:
+            #     print(f'item333:{item}')
+            #     for val in self.db_names:
+            #         print(f'val222:{val}')
+            #         if val == item:
+            #             self.db_col.change_to_another_db(item)
+            #             collection_list = self.db_col.get_collection_list_of_db()
+            #             print(f'collection_list:{collection_list}')
+            #             print(f'val333:{val}')
+            #             if 'general_tester_data' in collection_list:
+            #                 db_names.append(val)
+            # print(f'db_names:{db_names}')
+            # self.col_db.update_one({'_id': 1}, {"$set": {'db_names': db_names}}, upsert=True)
+
+            # self.db_names = self.db_col.get_db_list()
+            # print(f'self.db_namesgggg:{self.db_names}')
+            # from Tests.commFunctions import get_params_file
+            # selected_param_file = get_params_file()
+            # if (selected_param_file['name'] + '-' + selected_param_file['location']) not in self.db_names:
+            #     print(f'item333:{item}')
+
 
 
             jabil_system_tester_review = {
