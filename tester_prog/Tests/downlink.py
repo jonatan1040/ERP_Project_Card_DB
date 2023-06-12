@@ -176,10 +176,10 @@ class down_link(allInitDefinitions):
                             print(f"self.modemEnN0Rem1:{self.modemEnN0Rem}")
                             count += 1
                         self.modemSnr_avg = self.modemSnr_avg / (count + 1)
-                        self.modemSnr = self.modemSnr_avg
+                        # self.modemSnr = self.modemSnr_avg
                     else:
                         break
-            if self.modemSync == 1 and -0.5 < self.modemSnr < 0.5:
+            if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                 self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr_avg
                 print(f'self.hub_att_calculated: {self.hub_att_calculated}')
                 self.update_link_params_T()
