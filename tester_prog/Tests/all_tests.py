@@ -36,6 +36,7 @@ class all_tests:
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
         self.mac_address=''
+        self.general_result = ''
         # self.all_strck = icd_strucks()
         # self.rcvD = TerminalDevice(self.all_strck)
         # self.rcvD.connect2device()
@@ -1053,6 +1054,11 @@ class all_tests:
 
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
+
+        if self.general_result != '':
+            from Tests.commFunctions import turn_ps_on
+            turn_ps_on(0)
+
         # pdb.set_trace()
         # threading.main_thread()
         # from TesterGUI.TesterHiSGui import Tgui
