@@ -1077,22 +1077,3 @@ class all_tests:
                                  the_message='All tests runs finished,thanks')
 
 
-if __name__ == "__main__":
-    import certifi
-
-    MONGO_DB_PASSWORD = "MG841752!"
-
-    con_str = \
-        f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}' \
-        f'@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority'
-    myclient = pymongo.MongoClient(con_str,tlsAllowInvalidCertificates=True)
-    mydb = myclient.jabil_tester1
-    print(mydb)
-    # col_name = "articles"
-    col_name = "general_tester_data"
-    mycol = mydb[col_name]
-    x = mycol.find_one()
-    print(x)
-    # my_all_test = all_tests()
-    # my_all_test.activateAll()
-    print("Done")

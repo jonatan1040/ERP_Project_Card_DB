@@ -65,12 +65,35 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
+        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.rcvD.config_modem_tx()
+        self.mytestercard.recover_connection()
+        self.mytestercard.turn_on_amp_to_sa()
+        self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         # self.rcvD.set_TPC(self.tpc_val,'tcxo')
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_lmx2592()
+        self.rcvD.signal_select()
+        self.rcvD.set_TPC(20, 'tcxo')
+        self.rcvD.change_tx_state(2)
+        counter = 0
+        counter_bool = True
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))) and counter_bool:
+            self.rcvD.set_TPC(20, 'tcxo')
+            self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val, 'tcxo')
+            counter = counter + 1
+            if counter == 10:
+                counter_bool = False
+                self.tx_check_arr.append('tx_is_off')
+        self.rcvD.set_TPC(self.tpc_val, 'tcxo')
 
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
@@ -83,23 +106,12 @@ class tcxo_cal(allInitDefinitions):
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         reset_tester_card()
 
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-        self.rcvD.config_modem_tx()
-
-
         self.start_time = datetime.now()
         print(self.start_time)
         im.logger.log(logging.INFO, f"start time: {self.start_time}")
         try:
             print("config tester card ...")
             im.logger.log(logging.INFO, "config tester card ...")
-
-            self.mytestercard.recover_connection()
-            self.mytestercard.turn_on_amp_to_sa()
-            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
 
             dt = datetime.now().strftime('%d-%m-%Y')
             filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
@@ -109,18 +121,6 @@ class tcxo_cal(allInitDefinitions):
             logging.basicConfig(filename=filename, level=logging.DEBUG)
 
             self.config_uut()
-            self.rcvD.change_tx_state(2)
-            counter = 0
-            counter_bool = True
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter_bool:
-                self.rcvD.set_TPC(20,'tcxo')
-                self.rcvD.change_tx_state(2)
-                time.sleep(3)
-                self.rcvD.set_TPC(self.tpc_val,'tcxo')
-                counter = counter + 1
-                if counter == 10:
-                    counter_bool = False
-                    self.tx_check_arr.append('tx_is_off')
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
@@ -149,9 +149,6 @@ class tcxo_cal(allInitDefinitions):
 
 
             if len(self.tx_check_arr) == 0:
-                time.sleep(0.5)
-                self.rcvD.signal_select()
-
                 # peak search in narrow span
                 print("configure bb60c sa...V2")
                 im.logger.log(logging.INFO, "configure bb60c sa...V2")
@@ -264,5 +261,4 @@ class tcxo_cal(allInitDefinitions):
             im.logger.log(logging.INFO, f'Done TCXO Test At {datetime.now()}!')
 
         except Exception as e:
-            # from Tests.commFunctions import get_params_file
             print(f'ecxo exception is:{e, e.args}')

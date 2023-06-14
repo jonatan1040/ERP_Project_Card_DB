@@ -13,7 +13,7 @@ import Drivers.testerCardDriver as tstC
 import tkinter as tk
 
 
-MONGO_DB_PASSWORD = "MG841752!"
+# MONGO_DB_PASSWORD = "MG841752!"
 
 
 class allInitDefinitions():
@@ -101,10 +101,10 @@ class allInitDefinitions():
     #                     "mac_addresses","sw_version_burned"  # 31-32
     #                     ]
 
-    def __init__(self):
-        pass
-
-
-if __name__ == '__main__':
-    ad = allInitDefinitions()
-    print(f"the length of collection_names is: {len(ad.collection_names)}")
+#     def __init__(self):
+#         pass
+#
+#
+# if __name__ == '__main__':
+#     ad = allInitDefinitions()
+#     print(f"the length of collection_names is: {len(ad.collection_names)}")
