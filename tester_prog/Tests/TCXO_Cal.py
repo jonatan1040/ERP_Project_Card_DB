@@ -29,6 +29,7 @@ class tcxo_cal(allInitDefinitions):
         self.rx_freq_offset = 0
         self.tx_offset_invert = 0
         self.parameters = get_params_file()
+        self.val2Dac = 0
 
         self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
         self.rx_freq_max_limit = self.parameters["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
@@ -39,10 +40,26 @@ class tcxo_cal(allInitDefinitions):
         self.vbw = self.parameters["tests"][2]["bb_device_configs"][0]['vbw']
         self.sweep_time = self.parameters["tests"][2]["bb_device_configs"][0]['sweep_time']
         self.tx_check_arr = []
+        self.start_time = 0
         super().__init__()
 
+        self.tcxo_cal_dict = {
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            'date': datetime.now(),
+            "_id": '',
+            "start_time": '',
+            "clkDac val": '',
+            "tpc": '',
+            "rx_freq_offset": '',
+            "pout": '',
+            "tx_offset_invert": '',
+            "status": '',  # pass / fail
+            "details": '',  # reasons of fail
+            "end_time": ''
+        }
+
     def config_uut(self):
-        # calib to default -> off
         print('enter config uut')
         self.rcvD.disconnect()
         self.rcvD.connect2device()
@@ -50,25 +67,10 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.poly_searchmode_calib()
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
-        from Tests.commFunctions import set_TPC
-        self.rcvD.set_TPC(self.tpc_val,'tcxo')
-
+        # self.rcvD.set_TPC(self.tpc_val,'tcxo')
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
-
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_lmx2592()
-        self.rcvD.change_tx_state(2)
-        counter = 0
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
-            self.rcvD.set_TPC(20)
-            self.rcvD.change_tx_state(2)
-            time.sleep(3)
-            self.rcvD.set_TPC(self.tpc_val,'tcxo')
-            counter = counter + 1
-        if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter == 10:
-            self.tx_check_arr.append('tx_is_off')
-        else:
-            self.tx_check_arr.append('tx_is_on')
 
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
@@ -86,11 +88,11 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
-        val2Dac = 0
 
-        start_time = datetime.now()
-        print(start_time)
-        im.logger.log(logging.INFO, f"start time: {start_time}")
+
+        self.start_time = datetime.now()
+        print(self.start_time)
+        im.logger.log(logging.INFO, f"start time: {self.start_time}")
         try:
             print("config tester card ...")
             im.logger.log(logging.INFO, "config tester card ...")
@@ -107,23 +109,22 @@ class tcxo_cal(allInitDefinitions):
             logging.basicConfig(filename=filename, level=logging.DEBUG)
 
             self.config_uut()
-            time.sleep(0.5)
-            self.rcvD.signal_select()
-
-            # peak search in narrow span
-            print("configure bb60c sa...V2")
-            im.logger.log(logging.INFO, "configure bb60c sa...V2")
-
-            self.bb60c.open_device()
-            time.sleep(0.5)
-            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-            time.sleep(0.5)
-
-
+            self.rcvD.change_tx_state(2)
+            counter = 0
+            counter_bool = True
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter_bool:
+                self.rcvD.set_TPC(20,'tcxo')
+                self.rcvD.change_tx_state(2)
+                time.sleep(3)
+                self.rcvD.set_TPC(self.tpc_val,'tcxo')
+                counter = counter + 1
+                if counter == 10:
+                    counter_bool = False
+                    self.tx_check_arr.append('tx_is_off')
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
-            # self.rcvD.set_TPC(20)
+            # self.rcvD.set_TPC(20,,'tcxo')
             # self.rcvD.change_tx_state(2)
             # time.sleep(3)
             # a = []
@@ -147,86 +148,80 @@ class tcxo_cal(allInitDefinitions):
 
 
 
+            if len(self.tx_check_arr) == 0:
+                time.sleep(0.5)
+                self.rcvD.signal_select()
 
-            print(f'self.tpc_val:{self.tpc_val}')
-            self.rcvD.set_TPC(self.tpc_val, 'tcxo')
-            counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and (counter < 10):
-                self.rcvD.set_TPC(20)
-                self.rcvD.change_tx_state(2)
-                time.sleep(3)
-                self.rcvD.set_TPC(self.tpc_val, 'tcxo')
-                counter = counter + 1
-            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'tcxo'))) and counter == 10:
-                self.tx_check_arr.append('tx_is_off')
-            else:
-                self.tx_check_arr.append('tx_is_on')
-            print(f'self.tpc_val2:{self.tpc_val}')
-            sa_results = self.bb60c.peak_search()
-            print(f'tcxo sa_results:{sa_results}')
-            self.pout = sa_results[1]
-            print(f'self.pout:{self.pout}')
-            self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
-            self.bb60c.close_device()
+                # peak search in narrow span
+                print("configure bb60c sa...V2")
+                im.logger.log(logging.INFO, "configure bb60c sa...V2")
+                self.bb60c.open_device()
+                time.sleep(0.5)
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                time.sleep(0.5)
 
-            if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
-                tkinter.messagebox.showwarning(title="Automation Warning",
-                                               message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
-                self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
+                print(f'self.tpc_val2:{self.tpc_val}')
+                sa_results = self.bb60c.peak_search()
+                print(f'tcxo sa_results:{sa_results}')
+                self.pout = sa_results[1]
+                print(f'self.pout:{self.pout}')
+                self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
+                self.bb60c.close_device()
 
-            logging.info(sa_results)
-            print(f"sa_results[0]: {sa_results[0]}")
-            print(f"self.center: {self.center}")
-            tcxo_res = sa_results[0] - self.center
-            print(f"tcxo_res: {tcxo_res}")
-            self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
-            if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
-                self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
-            print(f"self.rx_freq_offset: {self.rx_freq_offset}")
-            val2Dac = 0
+                if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
+                    tkinter.messagebox.showwarning(title="Automation Warning",
+                                                   message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
+                    self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
-            print("Done tcxo cal process !")
-            im.logger.log(logging.INFO, "Done tcxo cal process !")
+                logging.info(sa_results)
+                print(f"sa_results[0]: {sa_results[0]}")
+                print(f"self.center: {self.center}")
+                tcxo_res = sa_results[0] - self.center
+                print(f"tcxo_res: {tcxo_res}")
+                self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
+                if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
+                    self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
+                print(f"self.rx_freq_offset: {self.rx_freq_offset}")
 
-        finally:
-            self.rcvD.change_tx_state(1)
+                print("Done tcxo cal process !")
+                im.logger.log(logging.INFO, "Done tcxo cal process !")
 
-            # change params in mtd2 file
-            from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-            mtd_to_burn = "2"
-            extention_type = get_params_file()["paths"]["mtd2_extention"]
-            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            kwargs = {"dac_val": val2Dac, "rx_freq_offset": self.rx_freq_offset, "tx_offset_invert": self.tx_offset_invert}
-            db3.change_mtd2_file(**kwargs)
+                # change params in mtd2 file
+                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+                mtd_to_burn = "2"
+                extention_type = get_params_file()["paths"]["mtd2_extention"]
+                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+                kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset, "tx_offset_invert": self.tx_offset_invert}
+                db3.change_mtd2_file(**kwargs)
 
-            # burn mtd2 file to terminal
-            from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
-            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-            file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-            try:
-                self.me.saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-                im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
-            except:
-                self.status.append("burn mtd2 failed")
-                print("burn mtd2 failed")
-                im.logger.log(logging.ERROR, "burn mtd1 failed")
+                # burn mtd2 file to terminal
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                try:
+                    self.me.saveMtdFile(file_location)
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+                    print('mtd2 was changed and burn to terminal')
+                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+                except:
+                    self.status.append("burn mtd2 failed")
+                    print("burn mtd2 failed")
+                    im.logger.log(logging.ERROR, "burn mtd1 failed")
 
-            print(datetime.now())
-            im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
-            im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - start_time}")
+                print(datetime.now())
+                im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
+                im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - self.start_time}")
 
             # db
-            tcxo_cal_dict = {
+            self.tcxo_cal_dict = {
                 "location": get_tester_db_name(),
                 "SN": get_serial_number(),
                 'date': datetime.now(),
                 "_id": id_general,
-                "start_time": start_time,
-                "clkDac val": float(val2Dac),
+                "start_time": self.start_time,
+                "clkDac val": float(self.val2Dac),
                 "tpc": self.tpc_val,
                 "rx_freq_offset": self.rx_freq_offset,
                 "pout": float(self.pout),
@@ -236,10 +231,11 @@ class tcxo_cal(allInitDefinitions):
                 "end_time": datetime.now()
             }
 
+            self.rcvD.change_tx_state(1)
             if len(self.status) == 0:
                 self.TcxoCalStatus.set("Pass")
                 self.tcxocalLbl.config(bg="pale green")
-                tcxo_cal_dict["status"] = 'Pass'
+                self.tcxo_cal_dict["status"] = 'Pass'
             else:
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
@@ -247,23 +243,26 @@ class tcxo_cal(allInitDefinitions):
                     if element == 'tx_is_off':
                         self.status.append(
                             f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
-                tcxo_cal_dict["status"] = 'Fail'
+                self.tcxo_cal_dict["status"] = 'Fail'
                 set_has_test_failed(True)
 
             set_product_type(self.prodType)
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            mycol.insert_one(tcxo_cal_dict)
+            mycol.insert_one(self.tcxo_cal_dict)
 
             # add test results to general_tester_data
             myquery = {"_id": id_general}
             col_name = self.collection_names[14]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': tcxo_cal_dict}}}
+            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': self.tcxo_cal_dict}}}
             mycol.update_one(myquery, newvalues)
 
             im.logger.log(logging.INFO, "saving to parameters json...")
             print(f'Done TCXO Test At {datetime.now()}!')
             im.logger.log(logging.INFO, f'Done TCXO Test At {datetime.now()}!')
 
+        except Exception as e:
+            # from Tests.commFunctions import get_params_file
+            print(f'ecxo exception is:{e, e.args}')
