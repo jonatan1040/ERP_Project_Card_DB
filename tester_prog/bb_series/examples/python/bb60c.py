@@ -98,6 +98,9 @@ class bb60c_scpi2():
         print(f'self.trace_max[center_freq_index]:{self.trace_max[center_freq_index]}')
         print(f'freq from sa:{self.freqs[self.max_trace_index]}')
         # self.plot(self.freqs,self.trace_max)
+        print(f'res1:{max(self.trace_max)}')
+        print(f'res3:{self.trace_max[center_freq_index]}')
+
         return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index]]
 
     def plot(self, name):

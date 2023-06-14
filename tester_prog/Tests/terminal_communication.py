@@ -1765,8 +1765,9 @@ class TerminalDevice:
 
     def check_tx_state(self):
         tx = True
+        counter_bool = True
         counter = 0
-        while tx and counter < 20:
+        while tx and counter_bool:
             self.disconnect()
             self.connect2device()
             self.send_receive_order()
@@ -1786,6 +1787,8 @@ class TerminalDevice:
                 print(f'data_packets_status3:{data_packets_status}')
             counter = counter + 1
             print(f'counter:{counter}')
+            if counter > 20:
+                counter_bool = False
         return tx
 
         # tx = False
