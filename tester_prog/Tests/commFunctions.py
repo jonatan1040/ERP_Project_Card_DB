@@ -2,6 +2,9 @@
 import pathlib
 import pdb
 import subprocess
+
+import pyttsx3
+
 from Drivers.Terminal.ReadEthData import ReceiveData
 from openpyxl import load_workbook
 from Drivers.DigAtt64bit import *
@@ -401,6 +404,30 @@ def delete_arp_entry(ip_address):
         print(f"ARP entry for {ip_address} deleted successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
+
+
+def play_text(text, voice_id='Microsoft David', rate=130, volume=1.0):
+    # Initialize the text-to-speech engine
+    engine = pyttsx3.init()
+
+    # Get a list of available voices
+    voices = engine.getProperty('voices')
+
+    # Set the desired voice (by ID or name)
+    for voice in voices:
+        if voice_id.lower() in voice.id.lower() or voice_id.lower() in voice.name.lower():
+            engine.setProperty('voice', voice.id)
+            break
+
+    # Set the desired speech rate
+    engine.setProperty('rate', rate)
+
+    # Set the desired volume level
+    engine.setProperty('volume', volume)
+
+    # Play the text as sound
+    engine.say(text)
+    engine.runAndWait()
 
 
 def turn_ps_on(onoff=1,test=''):
@@ -1596,6 +1623,9 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
+    # play_text('hi this is a test')
+    # import pdb
+    # pdb.set_trace()
     turn_ps_on(0)
     # turn_ps_on()
     # turn_ps_output_on()

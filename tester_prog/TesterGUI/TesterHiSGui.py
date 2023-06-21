@@ -1,27 +1,16 @@
-#  =================
-#  imports
-# =================
-# print('__file__={0:<35} | __name__={1:<20} | __package__={2:<20}'.format(__file__,__name__,str(__package__)))
-import pdb
-import tkinter as tk
 from tkinter import ttk
-from tkinter import scrolledtext
 import tkinter.messagebox
-
-from SW.burn_version_to_terminal import MongoConn
 from TesterGUI.init_gui import *
 import TesterGUI.tooltipModule as tt
 from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
-# from Tests.all_init import *
 import TesterGUI.ConsoleUi as cu
 import TesterGUI.init_gui as im
-# import pkg_resources.py2_warn
-# import queue
-import json
 from Tests.commFunctions import mongo_db, set_db_col
 from Tests.commFunctions import get_db_collection_names
-from Drivers.Terminal.SendMsg import Send_Data
+import logging
+from datetime import datetime
+import pdb
 
 
 class HiSkyTGui():
@@ -250,7 +239,7 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000000890')
         # self.unitSnumber.set('29500000000876')
         # self.unitSnumber.set('29500000001142')
-        # self.unitSnumber.set('29500000001054')
+        self.unitSnumber.set('29500000001054')
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -763,8 +752,34 @@ class HiSkyTGui():
         self.start_test.configure(state='disabled')
 
         self.create_db_doc_id()
-        from Tests.commFunctions import get_id_for_db_doc
+        from Tests.commFunctions import get_id_for_db_doc,get_params_file,get_serial_number
         print(f'id is:{get_id_for_db_doc()}')
+
+        # create new debugger save into a file
+        # sn = '29500000000634'
+        dt = datetime.now().strftime('%d-%m-%Y')
+        dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR, get_params_file()['paths']['debug_folder'])
+        filename = str(filename).replace('{sn}', get_serial_number())
+        filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename, "test_run_logs")
+        filename.mkdir(exist_ok=True, parents=True)
+        log_file = pathlib.Path(filename) / f'{get_serial_number()}_{dt2}_log_file'
+        # # self.file_logger = logging.basicConfig(level=logging.DEBUG, filename=log_file, format='%(levelname)s - %(message)s')
+        logging.basicConfig(level=logging.DEBUG)
+        self.file_logger = logging.getLogger('file')
+        file_handler = logging.FileHandler(log_file)
+        file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(message)s')
+        file_handler.setFormatter(file_formatter)
+        self.file_logger.setLevel(logging.DEBUG)
+        self.file_logger.addHandler(file_handler)
+        self.file_logger.debug('This is an debug message')
+        self.file_logger.error('This is an error message2')
+        # logging.debug('This is a debug message')
+        # self.file_logger = logging.getLogger('console')
+        # logging.debug("rebooting terminal after mtd2 burn")
+        # logging.log(logging.INFO, "mtd2 was changed and burn to terminal")
+        # pdb.set_trace()
 
         # selected_tester = []
         # for i, v in enumerate(self.tester_names):
