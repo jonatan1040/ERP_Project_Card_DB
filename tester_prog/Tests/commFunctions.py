@@ -288,6 +288,7 @@ class GetParamsFromTerminal:
         # get from jabil xml the terminal name according to terminal serial number
         print("get terminal system name from jabil xml")
         # im.logger.log(logging.INFO, "get terminal system name from jabil xml")
+        debug_to_file.debug("get terminal system name from jabil xml")
         jabil_init = GetJabilXML(unitSerialnum)
         jabil_init.get_data_from_serial_number()
         self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
@@ -314,6 +315,27 @@ def get_base_dir():
 
 def print_sn():
     print(unitSerialnum)
+
+
+def ipus_all(rcvC, all_strck):
+    # global hwVersion
+    im.logger.log(logging.INFO, "Doing initial tester reset...")
+    print("Doing initial tester reset...")
+    turn_ps_on()
+    time.sleep(2)
+    im.logger.log(logging.INFO, "Turning unit ON with power supply...")
+    print("Turning unit ON with power supply...")
+    time.sleep(5)
+
+    DigAtt_putMax()
+    # signal_off()
+    # checkWifi()
+    # connectToHubWifi()
+    Engine_GoToHome()
+    Hub_Gold_Unit_off(rcvC, all_strck)
+    # self.rcvD.turn_search_mode()  # turning search off
+    reset_tester_card()
+    # reset_hub_card()
 
 
 def delete_arp_entry(ip_address):
@@ -446,6 +468,11 @@ def checkWifi():
             checkWifi()
 
 
+def DigAtt_putMax():
+    myAtt = DigAtt64()
+    myAtt.set_attenuation(58.0)
+
+
 def Engine_GoToHome():
     my_eng = MyStepEngine("azimuth")
     my_eng.check_communication()
@@ -455,6 +482,10 @@ def Engine_GoToHome():
     my_eng.engineType = "elevation"
     my_eng.get_to_home()
     my_eng.close_engine()
+
+
+def Hub_Gold_Unit_off(rcvC, all_strck):
+    ConfigHubTxAtt(rcvC, all_strck, 80.0)
 
 
 def CheckPingAllAngles(host, n=0):
