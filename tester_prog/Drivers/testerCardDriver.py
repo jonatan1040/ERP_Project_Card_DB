@@ -1,12 +1,7 @@
-import serial
-import time
-
-from Tests.commFunctions import reset_tester_card, reset_hub_card
-
+from Tests.commFunctions import reset_tester_card
 from Drivers.testerCard.lmx2592_PLL import *
 from Drivers.testerCard.admv1014_ka_rx_mix import *
-from tkinter import messagebox
-
+from Tests.commFunctions import get_params_file
 
 
 class chip:
@@ -92,7 +87,6 @@ def substring_after(s, delim):
 
 class TestCard:
     def __init__(self):
-        from Tests.commFunctions import get_params_file
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
             #self.ser = serial.Serial('COM4', 9600, timeout=1)
@@ -101,15 +95,9 @@ class TestCard:
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:
             print(f"Couldn't connect to com port, check if taken : {str(exp1)}")
-            # print('COM10 is vacant:', self.ser.isOpen())
-            # messagebox.showwarning(title="tester Card Warning !",
-            #                        message=f"Couldn't connect to com port, check if taken : {str(exp1)}\n "
-            #                                f"COM10 is vacant: {self.ser.isOpen()}")
             time.sleep(2)
             self.recover_connection()
-
         time.sleep(2)
-
         self.chip_enable()
 
     def recover_connection(self):
@@ -149,25 +137,18 @@ class TestCard:
     def init_ka_downConverterMIXER_ADMV1014(self):
         for x in admv1014.reset:
             self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            # print("##################")
-            # print(str(chip.ADMV1014mixer_cs + x))
             time.sleep(0.1)
         for x in admv1014.start_up:
             self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            # print("##################")
-            # print(str(chip.ADMV1014mixer_cs + x))
             time.sleep(0.1)
         for x in admv1014.init_reg_lo_5400_to_7000_mhz:
             self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            # print("##################")
-            # print(str(chip.ADMV1014mixer_cs + x))
             time.sleep(0.1)
 
     def init_downConverterPLL(self, freqHz=5950 * 1e6, port=0x00): # Supports 3550 - 9800MHz
         lmx2592_regs = lmx2592_string_to_send(freqHz, port)
         for x in lmx2592_regs:
             self.ser.write((chip.LMX2592downConv_cs + x).encode())
-            # print((chip.LMX2592downConv_cs+x).encode())
             time.sleep(0.05)
 
     def config_ka_downconverter(self, rfFreq=29000*1e6, ifFreq=3200*1e6):
@@ -183,9 +164,6 @@ class TestCard:
         time.sleep(0.2)
         self.ser.write(chip.LMX2592downConv_en.encode())
         self.ser.write(chip.mixDwn_Band_Sel_ku.encode())
-       # if  (rfFreq>=14000*1e6):
-       #  self.init_downConverterPLL((rfFreq - (ifFreq+(22*32*1.5*1000))) / 2, 0x80) # ifFreq+(simbole rate * spread factor * constatnt * meghz to gigahez is the 1000 )
-        # else:
         self.init_downConverterPLL((rfFreq - ifFreq ) / 2, 0x80) # only in dynamic ku and in tcxo for all type of systems
 
     def init_upConverterMIXER_ADRF6780(self, band='ku'):
@@ -202,11 +180,9 @@ class TestCard:
         lmx2592_regs = lmx2592_string_to_send(freqHz, port)
         for x in lmx2592_regs:
             self.ser.write((chip.LMX2592upConv_cs + x).encode())
-            # print(str(x))
             time.sleep(0.05)
 
     def config_upconverter(self, rfFreq=19000*1e6, ifFreq=1521*1e6):
-        # self.ser.write(chip.mixDwn_ku_dis.encode())
         self.ser.write(chip.LMX2592upConv_en.encode())
         if (rfFreq > 15000 * 1e6):  # Ka
             self.init_upConverterMIXER_ADRF6780(band='ka')  # LO x2 applied
@@ -276,21 +252,8 @@ class TestCard:
         print(tempArr)
         return sumTemps / len(tempArr)
 
-    # set_upConverterATT1(0)
-    # time.sleep(0.5)
-    # set_upConverterATT2(0)
-    # time.sleep(0.5)
-    # config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
-
-# ok, example - tester_config_ku_downconverter(rfFreq = 14998*1e6,ifFreq = 3200*1e6)    # 13 ÷ 14.5GHz
-    # ok, example - tester_config_ka_downconverter(rfFreq = 26000*1e6,ifFreq = 3201*1e6)    # 27÷31GHz
-    # ok, example - tester_config_upconverter(rfFreq = 10112*1e6,ifFreq = 3200*1e6)         # 10÷13GHz / 17÷21GHz
-    # ok, example - tester_config_upconverter(rfFreq = 17898*1e6,ifFreq = 3200*1e6)         # 10÷13 / 17÷21GHz
-
 
 def upconvert(att1=0, att2=0):
-    # testCard = TestCard()
-    # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6)
     testCard.set_upConverterATT1(att1)
     time.sleep(0.5)
     testCard.set_upConverterATT2(att2)
@@ -301,7 +264,6 @@ def upconvert(att1=0, att2=0):
 
 def downconvert():
     testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3000 * 1e6)
-    # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
     time.sleep(3)
 
 

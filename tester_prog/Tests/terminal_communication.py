@@ -1534,19 +1534,23 @@ class TerminalDevice:
 
     def change_tx_state(self, stat=0):
         # turn Tx off
+        from Tests.commFunctions import get_file_debugger
         if stat == 0:
             print("turning tx off...")
-            im.logger.log(logging.INFO, "turning tx off...")
+            # im.logger.log(logging.INFO, "turning tx off...")
+            get_file_debugger().debug(f"turning tx off...")
             self.antPwrCtrl(antTyp=4, pwrMod=0)
         # turn Tx save
         elif stat == 1:
             print("turning tx save...")
-            im.logger.log(logging.INFO, "turning tx save...")
+            # im.logger.log(logging.INFO, "turning tx save...")
+            get_file_debugger().debug(f"turning tx save...")
             self.antPwrCtrl(antTyp=4, pwrMod=1)
         # turn Tx on
         elif stat == 2:
             print("turning tx on...")
-            im.logger.log(logging.INFO, "turning tx on...")
+            # im.logger.log(logging.INFO, "turning tx on...")
+            get_file_debugger().debug(f"turning tx on...")
             self.antPwrCtrl(antTyp=4, pwrMod=2)
         time.sleep(1)
 
@@ -1635,7 +1639,10 @@ class TerminalDevice:
         #     # tpcPIC4val = hex(tpcPIC4val)
         #     print(f'hex tpc71val1:{tpc71val}')
         #     print(f'hex tpcPIC4val1:{tpcPIC4val}')
+        from Tests.commFunctions import get_file_debugger
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
+        get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
+
         # send the tpc message:
         self.all_strcks.PICReadWriteMsg["cmd"] = self.all_strcks.iCD.TX_SPI_WRITE
         self.all_strcks.PICReadWriteMsg["addr"] = 4
@@ -1773,9 +1780,12 @@ class TerminalDevice:
             self.send_receive_order()
             self.poly_searchmode_calib()
             data_packets_status = self.get_data_packets_status()
+            from Tests.commFunctions import get_file_debugger
             if data_packets_status != -1:
+                get_file_debugger().debug(f"data_packets_status:{data_packets_status[1]}")
                 print(f'data_packets_status:{data_packets_status[1]}')
                 if data_packets_status[1] != 0:
+                    get_file_debugger().debug(f"data_packets_status2:{data_packets_status[1]}")
                     print(f'data_packets_status2:{data_packets_status[1]}')
                     tx = False
             else:
@@ -1785,8 +1795,10 @@ class TerminalDevice:
                 # self.poly_and_enable_status()
                 self.poly_searchmode_calib()
                 print(f'data_packets_status3:{data_packets_status}')
+                get_file_debugger().debug(f"data_packets_status3:{data_packets_status}")
             counter = counter + 1
             print(f'counter:{counter}')
+            get_file_debugger().debug(f"counter:{counter}")
             if counter > 20:
                 counter_bool = False
         return tx

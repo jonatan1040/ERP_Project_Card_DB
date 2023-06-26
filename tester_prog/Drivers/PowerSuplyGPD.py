@@ -1,6 +1,7 @@
 import serial
 import time
 import tkinter.messagebox
+import pdb
 
 # ISET<X>:<NR2>             Sets the output current.                range 0～3.200A
 # ISET<X>?                  Returns the output current setting.
@@ -23,10 +24,10 @@ import tkinter.messagebox
 
 class PowerSuplyGPD:
     def __init__(self):
-        from Tests.commFunctions import get_params_file
         try:
+            from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -47,6 +48,10 @@ class PowerSuplyGPD:
             "ISET1:3.1"
         ]
 
+    def reconnect(self):
+        from Tests.commFunctions import get_params_file
+        self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1)
+
     def send_cmd(self, cmd='*IDN?'):
         try:
             self.ser.write((cmd + '\n').encode())
@@ -58,7 +63,6 @@ class PowerSuplyGPD:
         data_from_serial = ''
         if self.ser.in_waiting:
             data_from_serial = self.ser.readline().decode('utf-8')
-
         return data_from_serial.split('\r')[0]
 
     def close(self):
@@ -93,14 +97,13 @@ def check_status():
     my_ps.send_cmd('STATUS?')
     ans = my_ps.read_data()
     print(f'check_status ans:{ans}')
-    import pdb
-    # pdb.set_trace()
     my_ps.close()
     # print(f'ans[5]:{ans[5]}')
     return ans
 
 
 def sum_ch_i(tpc_val, test_name=''):
+    from Tests.commFunctions import get_file_debugger
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("IOUT1?")
     ans1 = my_ps.read_data()
@@ -108,6 +111,7 @@ def sum_ch_i(tpc_val, test_name=''):
     ans2 = my_ps.read_data()
     my_ps.close()
     sum = float(ans1[:-1]) + float(ans2[:-1])
+    get_file_debugger().debug(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
     print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
     terminal_current = False
     check_current = 0
@@ -131,10 +135,14 @@ def sum_ch_i(tpc_val, test_name=''):
             check_current = tx_check_current_options["ka_dynamic"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
             check_current = tx_check_current_options["ka_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static"]["tx_check_current"]
+    get_file_debugger().debug(f"check_current:{check_current}")
     print(f'check_current:{check_current}')
+    get_file_debugger().debug(f"tpc_val:{tpc_val}")
     print(f'tpc_val:{tpc_val}')
     if sum >= check_current:
         terminal_current = True
+    get_file_debugger().debug(f"terminal_current:{terminal_current}")
+    print(f'terminal_current:{terminal_current}')
     return terminal_current
 
 
@@ -192,7 +200,7 @@ def turn_ps_output_on():
     # ans1 = my_ps.read_data()
     # print(f'turn on {ans1}')
     from Tests.commFunctions import check_ping_exist,get_params_file
-    import pdb
+    # import pdb
     my_ps.send_cmd("OUT0")
     time.sleep(3)
     my_ps.send_cmd('STATUS?')
@@ -217,6 +225,7 @@ def turn_ps_output_on():
 if __name__ == "__main__":
     # import pdb
     # gpd=PowerSuplyGPD()
+    # pdb.set_trace()
     # voltages = []
     # currents = []
     # powers = []
