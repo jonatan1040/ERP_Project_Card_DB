@@ -3,6 +3,8 @@ from Tests.all_init import *
 import TesterGUI.init_gui as im
 import pdb
 
+from bb_series.examples.python.bb60c import bb60c_scpi2
+
 
 class eirp_tx(allInitDefinitions):
     def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer,all_strck,rcvD):
@@ -49,6 +51,9 @@ class eirp_tx(allInitDefinitions):
         self.eirp_dict_dynamic_without_shift = {}
         self.hw_version = hwVer  # "V1" or "V2"
         self.rcvD.turn_search_mode()
+        self.mytestercard = get_testercard()
+        self.bb60c = bb60c_scpi2()
+
         # db
         self.eirp_dict_dynamic_shift = {
             "_id": self.id_general,
@@ -95,12 +100,10 @@ class eirp_tx(allInitDefinitions):
         # TPC at saturation:
         print("TPC at saturation...")
         im.logger.log(logging.INFO, "TPC at saturation...")
-        pdb.set_trace()
         self.rcvD.set_TPC(20)
         time.sleep(3)
         self.rcvD.change_tx_state(2)
         time.sleep(3)
-        pdb.set_trace()
         self.rcvD.set_TPC(self.tpc_val)
         self.my_eng.get_to_home()
         self.my_eng.change_engine_type()
@@ -434,7 +437,6 @@ class eirp_tx(allInitDefinitions):
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        pdb.set_trace()
         self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
         self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
         self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
@@ -461,7 +463,7 @@ class eirp_tx(allInitDefinitions):
 
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             counter = 0
-            pdb.set_trace()
+            # pdb.set_trace()
             while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
                 self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)

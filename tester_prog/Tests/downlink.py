@@ -39,6 +39,7 @@ class down_link(allInitDefinitions):
         self.status = []
         self.id_general = id_general
         self.stop_thread = False
+        self.mytestercard = get_testercard()
 
         # freq definition:
         if product_type == "Ka":

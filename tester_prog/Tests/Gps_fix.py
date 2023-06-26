@@ -28,6 +28,8 @@ class gpsfix(allInitDefinitions):
         self.prodtype = product_type
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
+        self.mytestercard = get_testercard()
+
         # self.ang_range_x = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_x"]
         # self.ang_range_y = get_params_file()["cells"][2]["tests"][1]["imuGps"]["ang_range_y"]
 

@@ -1,6 +1,7 @@
 import logging
 from configparser import ConfigParser
 
+
 class Configuration:
     def __init__(self, config_file :str):
         self.config = ConfigParser()

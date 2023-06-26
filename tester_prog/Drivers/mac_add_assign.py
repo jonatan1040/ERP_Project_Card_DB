@@ -1,28 +1,15 @@
-from openpyxl import load_workbook
-from openpyxl.styles import Font, Alignment
+import os
 from tkinter import messagebox
 from Tests import all_init
-import logging
-import os
-
-from Tests.commFunctions import get_serial_number
+from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_debugger
 
 
 class mac_management(all_init.allInitDefinitions):
     def __init__(self):
-        from Tests.commFunctions import get_db_collection_names,get_db_col
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
-        # self.filename = "C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB222/mac_address/MAC_ADDRESSes.xlsx"
-        # self.wb = load_workbook(filename=self.filename)
-        # self.ws = self.wb['hiSky_MacAdresses']
         self.next_mac = ''
         self.col_name_mac = self.db_col.change_to_another_db_and_col('testers_config',self.collection_names[31])
-        # import pymongo
-        # self.myclient = pymongo.MongoClient(
-        #     f'mongodb+srv://testerDBuser:MG841752!@cluster0.nfwjm.mongodb.net/jabil_tester?retryWrites=true&w=majority',tlsAllowInvalidCertificates=True)
-        # self.mydb = self.myclient["jabil_tester1"]
-        # self.col_name_mac = self.mydb['mac_addresses']
 
     def get_sheet_names(self):
         print(self.wb.sheetnames)
@@ -30,8 +17,12 @@ class mac_management(all_init.allInitDefinitions):
     def get_mac_from_db(self):
         first_false = self.col_name_mac.find_one({'isTaken': 'FALSE'})
         print(f"first_false: {first_false}")
+        get_file_debugger().debug(f"first_false: {first_false}")
         print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+        get_file_debugger().debug(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
         print(f"first_false['_id']: {first_false['_id']}")
+        get_file_debugger().debug(f"first_false['_id']: {first_false['_id']}")
+
         if len(first_false) != 0:
             return first_false['Mac_Address']
         else:
@@ -61,7 +52,6 @@ class mac_management(all_init.allInitDefinitions):
 
         # Print the contents
         for x in range(len(mac_column)):
-            # print(f"mac is {mac_column[x].value} with sn {sn_column[x].value}")
             if sn_column[x].value == unitSNum:
                 self.next_mac = mac_column[x].value
                 return mac_column[x].value
@@ -70,22 +60,10 @@ class mac_management(all_init.allInitDefinitions):
 
     def add_mac(self, unitSNum=1):
         last_mac = []
-        # max_nerow = self.find_max_not_empty_row()
         dbmac = self.get_mac_from_db()
         self.next_mac = dbmac
-        # if len(last_dbmac) < 16:
-        #     messagebox.showwarning(title="hiSky Automation",
-        #                            message="Check mac address file, last one is not valid. after saving press Ok.")
-        #     self.wb = load_workbook(filename=self.filename)
-        #     self.ws = self.wb['hiSky_MacAdresses']
-        #     max_nerow = self.find_max_not_empty_row()
-        #     last_xlmac = self.ws.cell(row=max_nerow, column=1).value
-
-        # the_mac = dbmac.split(':')
-        # next_mac = self.calc_next_mac(the_mac)
-        # update the db:
-
         print(dbmac)
+        get_file_debugger().debug(f"dbmac: {dbmac}")
         myquery = {'Mac_Address': dbmac}
         newvalues = {
             "$set":
@@ -95,24 +73,14 @@ class mac_management(all_init.allInitDefinitions):
                 }
         }
 
-        # all_init.im.logger.log(logging.INFO, "saving MAC to DB...")
         self.col_name_mac.update_one(myquery, newvalues)
         change_mac = self.col_name_mac.find_one_and_update(
             myquery,
             newvalues
         )
         print(change_mac)
+        get_file_debugger().debug(f"change_mac: {change_mac}")
         return dbmac
-
-        # update the Excel:
-        # row_to_update = str(max_nerow + 1)
-        # a1 = self.ws['A' + row_to_update]
-        # self.ws['A' + row_to_update] = str(dbmac)
-        # self.ws['B' + row_to_update] = unitSNum
-        # cell_font = Font(name='Times New Roman', size=12)
-        # cell_align = Alignment(horizontal='center')
-        # a1.font = cell_font
-        # a1.alignment = cell_align
 
     def calc_next_mac(self, mac):
         next_mac_msb = 0
@@ -156,6 +124,7 @@ class mac_management(all_init.allInitDefinitions):
     def get_mac_sheet(self):
         wsheet = self.wb.active
         print(wsheet.max_row)
+        get_file_debugger().debug(f"wsheet.max_row: {wsheet.max_row}")
 
     def delete_file(self):
         if os.path.exists(self.filename):

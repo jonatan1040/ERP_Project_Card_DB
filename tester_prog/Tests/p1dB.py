@@ -1,19 +1,9 @@
-import pathlib
-
-from Drivers.Spectrum_bb60c import *
-from Drivers.StepEngineCtrl import *
-from Drivers.Terminal.iCDs import *
-from Drivers.ExcelCtrl import *
-from Drivers.DigAtt64bit import *
-from Drivers.Terminal.SendDataMsg import *
-from Drivers.Terminal.ReadEthData import *
 from Tests.commFunctions import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 import logging
-import json
-import threading
 import pdb
+from bb_series.examples.python.bb60c import bb60c_scpi2
 
 
 class p1db(allInitDefinitions):
@@ -39,13 +29,10 @@ class p1db(allInitDefinitions):
         self.p1dbLabel = p1dbLbl
         self.hwVersion = hw_version
         self.parameters = get_params_file()
-        # check_if_exist(self.unitSnum)
         self.file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
         self.file_name = str(self.file_name).replace('{num}', '2')
         self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
                                  self.file_name + self.parameters['paths']['mtd2_extention'])
-        # with open(self.file) as f:
-        #     self.tpc_data = json.load(f)
         self.p1db_freqs = []
         self.p1db_Rftemp = []
         self.prodType = get_product_type()
@@ -63,7 +50,6 @@ class p1db(allInitDefinitions):
         self.stop_thread = False
         self.status = []
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
-        from bb_series.examples.python.bb60c import bb60c_scpi2
         self.bb60c = bb60c_scpi2()
         self.my_eng = MyStepEngine("azimuth")
         self.working_point = get_working_point()  # [0,1]
@@ -75,6 +61,8 @@ class p1db(allInitDefinitions):
         self.tpc_val = 20
         self.get_rf_temp=0
         self.tx_check_arr = []
+        self.mytestercard = get_testercard()
+
         super().__init__()
 
     def config_tester_card(self, freqFrom, freqTo):

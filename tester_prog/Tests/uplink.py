@@ -67,6 +67,7 @@ class up_link(allInitDefinitions):
         self.digital_att = 0
         # self.rcvD.turn_search_mode()
         self.tx_check_arr = []
+        self.mytestercard = get_testercard()
 
         # freq definition:
         if product_type == "Ka":

@@ -1,15 +1,22 @@
 import logging
 import pdb
+import smtplib
 from datetime import datetime
+from email.mime.text import MIMEText
 import pymongo
 import TesterGUI.init_gui as im
 import tkinter.messagebox
 import pathlib
+from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
+    get_db_col, set_has_test_failed, get_has_test_failed, get_serial_number, \
+    get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
+    get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
+    LowpwrCurr
+from ecos.create_and_compare_ecos import CreateJabilEcos
 
 
 class all_tests:
     def __init__(self, gui):
-        from Tests.commFunctions import unitSerialnum, get_st_or_dy_int, tk, get_params_file,get_db_collection_names,get_id_for_db_doc,get_file_debugger
         self.rcvD = gui.rcvD
         self.rcvDH = gui.rcvDH
         self.rcvC = gui.rcvC
@@ -24,14 +31,12 @@ class all_tests:
         self.last_id_in_col = get_id_for_db_doc()
         print(f"self.last_id_in_col:{self.last_id_in_col}")
         get_file_debugger().debug(f'self.last_id_in_col:{self.last_id_in_col}')
-        self.mac_address=''
+        self.mac_address = ''
         self.general_result = ''
         self.tester_names_with_location2 = gui.tester_names_with_location2
         self.jabil_folder_path = get_params_file()['paths']['jabil_folder']
         self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
-
-        from Tests.commFunctions import get_db_col,get_tester_db_name
-        self.db_col=get_db_col()
+        self.db_col = get_db_col()
         self.collection_names = get_db_collection_names()
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
 
@@ -41,7 +46,7 @@ class all_tests:
 
     # check MES system params (from get params from db in testerhisgui file) with params from configuration file (get_params_file)
     def check_system_params(self):
-        from Tests.commFunctions import get_product_type,get_hw_version,get_static_or_dynamic,get_params_file,set_has_test_failed,get_file_debugger
+        im.logger.log(logging.INFO, "checking system params are correct")
         print(f'get_product_type():{get_product_type()}')
         get_file_debugger().debug(f'get_product_type():{get_product_type()}')
         print(f"get_params_file()['product_type']:{get_params_file()['product_type']}")
@@ -54,17 +59,18 @@ class all_tests:
         get_file_debugger().debug(f"get_static_or_dynamic():{get_static_or_dynamic()}")
         print(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
         get_file_debugger().debug(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
-
-        if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()['hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
+        if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()[
+            'hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
             self.terminal_vs_tester_parmas_check = 'pass'
+            im.logger.log(logging.INFO, "checking system params pass")
         else:
             set_has_test_failed(True)
             self.terminal_vs_tester_parmas_check = 'fail'
+            im.logger.log(logging.INFO, "checking system params fail")
 
     # check jabil eco against hisky eco
     def check_ecos(self):
-        from ecos.create_and_compare_ecos import CreateJabilEcos
-        from Tests.commFunctions import get_ecos_results,set_has_test_failed,get_file_debugger
+        im.logger.log(logging.INFO, "checking ecos between jabil and hisky")
         jabilecos = CreateJabilEcos()
         [pn_no_matches, rev_no_match] = jabilecos.create_jabil_eco_and_compare_with_hisky()
         ecos_results = get_ecos_results()
@@ -73,16 +79,17 @@ class all_tests:
         if pn_no_matches or rev_no_match:
             set_has_test_failed(True)
             self.ecos_check = 'fail'
+            im.logger.log(logging.INFO, "checking ecos pass")
         else:
             self.ecos_check = 'pass'
+            im.logger.log(logging.INFO, "checking ecos between fail")
         return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                                stOrDy, last_id_in_col, firstPrepLbl, hw_version):
+                   stOrDy, last_id_in_col, firstPrepLbl, hw_version):
         # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
         # self.stOrDy, self.last_id_in_col.get(), firstPrepLbl , hw_version              5 - 8
         import Tests.FirstPrep as fip
-        from Tests.commFunctions import get_file_debugger
         print(f'firstprepStatus:{firstprepStatus}')
         get_file_debugger().debug(f'firstprepStatus:{firstprepStatus}')
         print(f'testTypeVar:{testTypeVar}')
@@ -101,20 +108,20 @@ class all_tests:
         get_file_debugger().debug(f'firstPrepLbl:{firstPrepLbl}')
         print(f'hw_version:{hw_version}')
         get_file_debugger().debug(f'hw_version:{hw_version}')
-
-        self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl,self.all_strck,self.rcvD)
+        self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl, self.all_strck, self.rcvD)
         self.sw_terminal_version = self.fp.activate(firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
                                                     stOrDy, last_id_in_col, firstPrepLbl, hw_version)
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
-        self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version,self.all_strck,self.rcvD)
+        self.ig = igps.imuNgps(imuGpsStatus, product_type, imuGpsLbl, hw_version, self.all_strck, self.rcvD)
         self.ig.activate(self.last_id_in_col)
 
     def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
         if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl,self.all_strck,self.rcvD)
+            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl, self.all_strck,
+                                               self.rcvD)
             self.vt.activate()
 
     # ==============================
@@ -123,33 +130,33 @@ class all_tests:
 
     def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
         import Tests.TCXO_Cal as tcc
-        from Tests.commFunctions import get_file_debugger
-        self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version,self.all_strck,self.rcvD)
+        self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version, self.all_strck,
+                               self.rcvD)
         self.tc.activate(self.last_id_in_col)
         print(f'self.all_strck:{self.all_strck}')
         get_file_debugger().debug(f'self.all_strck:{self.all_strck}')
         print(f'self.tc.all_strck:{self.tc.all_strck}')
         get_file_debugger().debug(f'self.tc.all_strck:{self.tc.all_strck}')
 
-
     def eirp_tx(self, EirpTxtatus, eirpTxLbl, product_type, hw_version):
         import Tests.EIRP_Tx as eit
-        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col, eirpTxLbl, product_type, hw_version,self.all_strck,self.rcvD)
+        self.et = eit.eirp_tx(EirpTxtatus, self.last_id_in_col, eirpTxLbl, product_type, hw_version, self.all_strck,
+                              self.rcvD)
         self.et.activate(self.stOrDy)
 
     def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
         import Tests.p1dB as p1d
-        self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version,self.all_strck,self.rcvD)
+        self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version, self.all_strck,
+                           self.rcvD)
         self.p1.activate(self.last_id_in_col)
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
         import Tests.TxCal_LO_CWgap as txc
-        self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type,self.all_strck,self.rcvD)
+        self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type, self.all_strck, self.rcvD)
         self.tcv.activate(self.last_id_in_col)
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        from Tests.commFunctions import turn_search_mode, get_has_test_failed
         if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
         if p1dB and not get_has_test_failed():
@@ -162,7 +169,7 @@ class all_tests:
     # ==============================
     def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
         import Tests.EIRP_Rx as eir
-        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
+        self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type, self.all_strck, self.rcvD)
         try:
             self.er.activate(self.rx_w_pnt)
         except:
@@ -174,7 +181,8 @@ class all_tests:
 
     def rx_gain_nf(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type, self.all_strck,
+                                   self.rcvD)
         try:
             self.gnf.activate(self.rx_w_pnt)
         except:
@@ -185,11 +193,11 @@ class all_tests:
 
     def find_rx_work_pnt(self, RxGainNFStatus, rxGainNFLbl, product_type):
         import Tests.RxGainNnf as rgnf
-        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type,self.all_strck,self.rcvD)
+        self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type, self.all_strck,
+                                   self.rcvD)
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
-        from Tests.commFunctions import ipus_all
         # ipus_all()
         if EirpRx or RxGainNF:
             self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
@@ -204,30 +212,31 @@ class all_tests:
     def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
         import Tests.Gps_fix as gpfix
 
-        self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type,self.all_strck,self.rcvD)
+        self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
     def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version):
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version,self.all_strck,self.rcvD,self.rcvDH,self.rcvC)
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
         self.downLink.activate_down_link()
 
     def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
         import Tests.uplink as uL
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
-                                     product_type, hw_version,self.all_strck,self.rcvD,self.rcvDH,self.rcvC)
+                                 product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
         self.upLink.activate_up_link()
 
-    def logs_macs_and_burnning(self,logs_macs_and_burnning_status,logs_macs_and_burnning_lbl,product_type, hw_version, isjabil,p1dBStatus):
+    def logs_macs_and_burnning(self, logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
+                               hw_version, isjabil, p1dBStatus):
         import Tests.logs_macs_and_burnning as lmb
-        self.logsMacsAndBurnning = lmb.logs_macs_and_burnning(self.stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, self.last_id_in_col,
-                                 product_type, hw_version,isjabil, self.all_strck, self.rcvD, self.rcvDH, self.rcvC,p1dBStatus)
+        self.logsMacsAndBurnning = lmb.logs_macs_and_burnning(self.stOrDy, logs_macs_and_burnning_status,
+                                                              logs_macs_and_burnning_lbl, self.last_id_in_col,
+                                                              product_type, hw_version, isjabil, self.all_strck,
+                                                              self.rcvD, self.rcvDH, self.rcvC, p1dBStatus)
         self.logsMacsAndBurnning.activate_logs_macs_and_burnning()
 
     def write_general_data_db(self):
-        from Tests.commFunctions import get_serial_number, get_ecos_results, get_static_or_dynamic, \
-            get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, get_id_for_db_doc,get_tester_db_name,get_file_debugger
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         get_file_debugger().debug(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         print(f"get_ecos_results:{get_ecos_results()}")
@@ -269,9 +278,6 @@ class all_tests:
                   # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
                   message_subject=None,
                   mail_content=None):
-        import smtplib
-        from email.mime.text import MIMEText
-        from Tests.commFunctions import get_file_debugger
         message = MIMEText(mail_content)
         message['From'] = sender_address
         message['To'] = ", ".join(receiver_address)
@@ -284,10 +290,8 @@ class all_tests:
         print('Mail Sent')
         get_file_debugger().debug('Mail Sent')
 
-
     def get_docs_from_db(self, col_name=None, filter=None, sort=None, limit=None):
         result = ''
-        from Tests.commFunctions import get_tester_db_name
         if col_name is not None:
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             if filter is not None and sort is not None and limit is not None:
@@ -310,7 +314,6 @@ class all_tests:
         return compare_result
 
     def activateAll(self, *guiInputs):
-        from Drivers.Terminal.terminalStrucks import icd_strucks
         # what test was chosen:
         firstprep = guiInputs[0]
         imuGps = guiInputs[1]
@@ -389,12 +392,10 @@ class all_tests:
                 "tests_status": {},
             }
 
-            from Tests.commFunctions import get_db_col, get_tester_db_name,get_db_collection_names
             self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
             self.mycol.insert_one(jabil_system_tester_review)
 
         except pymongo.errors.ServerSelectionTimeoutError:
-            from Tests.commFunctions import get_file_debugger
             print("SSL handshake failed, check internet connection !")
             get_file_debugger().debug("SSL handshake failed, check internet connection !")
             im.logger.log(logging.ERROR, "SSL handshake failed, check internet connection !")
@@ -402,21 +403,19 @@ class all_tests:
                                          message="Couldn't connect to data base, check the internet connection.")
             exit(-1)
 
-        from Tests.commFunctions import ipus_all,get_file_debugger
-        ipus_all(self.rcvC,self.all_strck)  # restart all equipment for tester
+        ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
         print("Starting the test...")
         get_file_debugger().debug("SSL handshake failed, check internet connection !")
         im.logger.log(logging.INFO, "Starting the test...")
         print(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
               f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
         get_file_debugger().debug(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
-              f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
+                                  f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
         im.logger.log(logging.INFO, f"testType {testTypeVar.get()}, "
                                     f"tester name {testerNameVar.get()}, "
                                     f"product type {product_typeVar} product {self.stOrDy}, "
                                     f"HW version {hw_version}")
 
-        from Tests.commFunctions import PicVresionError, LowpwrCurr, get_has_test_failed,get_product_type
         try:
             self.check_system_params()
             # ecos check
@@ -444,7 +443,8 @@ class all_tests:
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
             if logs_macs_and_burnning:
-                self.logs_macs_and_burnning(logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, product_type, hw_version, isjabil,p1dBStatus)
+                self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
+                                            hw_version, isjabil, p1dBStatus)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not up_link:
                 print("No test was chosen. Choose a test and try again.")
@@ -597,7 +597,6 @@ class all_tests:
             generalResLbl.config(bg="pale green")
 
         # updating general_data_diction in general_tester_data col in db
-        from Tests.commFunctions import get_tester_db_name
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         newvalues = {"$set": {"Final_test_result": self.general_result}}
         self.mycol.update_one(myquery, newvalues)
@@ -626,7 +625,6 @@ class all_tests:
             self.mycol.update_one(myquery, newvalues)
 
             # adding ecos pass/fail
-            from Tests.commFunctions import get_ecos_results
             ecos_results = get_ecos_results()
             eco_results = {}
             for item in ecos_results:
@@ -635,7 +633,6 @@ class all_tests:
             self.mycol.update_one(myquery, newvalues)
 
             # create and save jabil log file
-            from Tests.commFunctions import get_serial_number, get_base_dir,get_tester_db_name
             self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
             last_system_tester_review_doc = self.mycol.find({"serial number": f"S{get_serial_number()}"}).sort(
                 "_id", pymongo.DESCENDING).limit(1)
@@ -663,7 +660,6 @@ class all_tests:
             import shutil
             shutil.copy(filepath, final_path)
 
-        from Tests.commFunctions import get_serial_number, get_params_file
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
@@ -691,7 +687,6 @@ class all_tests:
         im.logger.log(logging.INFO, "All Tests are Done.")
 
         if self.general_result != '':
-            from Tests.commFunctions import turn_ps_on
             turn_ps_on(0)
 
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',

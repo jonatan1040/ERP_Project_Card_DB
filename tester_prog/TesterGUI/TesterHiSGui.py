@@ -1,12 +1,17 @@
 from tkinter import ttk
 import tkinter.messagebox
+from Drivers.testerCardDriver import TestCard
 from TesterGUI.init_gui import *
 import TesterGUI.tooltipModule as tt
 from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
 import TesterGUI.ConsoleUi as cu
 import TesterGUI.init_gui as im
-from Tests.commFunctions import base_dir,set_id_for_db_doc, get_tester_db_name,mongo_db, set_db_col,set_params_file,set_tester_db_name,get_file_debugger, get_db_collection_names,set_serial_number, set_product_type, set_hw_version, set_static_or_dynamic,get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on,get_id_for_db_doc,get_params_file,get_serial_number,set_file_debugger,set_base_dir, check_ping_exist, GetParamsFromTerminal
+from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name, mongo_db, set_db_col, set_params_file, \
+    set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
+    set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
+    get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
+    set_testercard
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -16,7 +21,6 @@ from datetime import datetime
 import pdb
 from Drivers.Terminal.terminalStrucks import icd_strucks
 from Drivers.camera.camera import camera
-
 
 
 class HiSkyTGui():
@@ -668,9 +672,13 @@ class HiSkyTGui():
         file_logger.debug(f'BASE DIR:{BASE_DIR}')
         set_base_dir(BASE_DIR)
 
+        # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck,'192.168.1.5', 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
+
+        mytestercard = TestCard()
+        set_testercard(mytestercard)
 
         # change params in mtd2 file
         mtd_to_burn = "2"
