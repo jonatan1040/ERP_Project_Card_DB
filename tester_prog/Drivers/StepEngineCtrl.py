@@ -1,10 +1,7 @@
 import pdb
-
-import pymongo
 import serial
 import threading
 import time
-import datetime
 import tkinter.messagebox
 
 
@@ -20,7 +17,6 @@ class MyStepEngine():
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
                                                     message="turn engine ON ( and check if connected ) ... and press Retry1")
             if ans:
-
                 self.__init__(engine_type)
             else:
                 print("press yes when told...")
@@ -262,29 +258,18 @@ class MyStepEngine():
         print("Session with engine is now closed.")
 
     def get_eirp_sa_results(self,freq,span,ref,rbw,vbw,angels,angle_y):
-    # def get_eirp_sa_results(self, freq, span, ref, rbw, vbw, angels, obj, angle_y, bb60c):
         from bb_series.examples.python.bb60c import bb60c_scpi2
         bb60c = bb60c_scpi2()
-        # my_eng = MyStepEngine("azimuth")  # azimuth, elevation need to have 5 degrees up
-        # my_eng.check_communication()
-        # r = list(range(-35, 35, 1))
         bb60c.open_device()
-        # bb60c.fullpreset()
         bb60c.device_configure(center=3.0 * 1e9, span=20.0 * 1e6, ref_level=-20.0, rbw=3.0 * 1e6, vbw=3.0 * 1e6,
                                sweep_time=0.001)
-        # bb60c.device_initialize()
         result = []
         import pdb
         for ang in angels:
             time.sleep(1)
             self.rotate_absolute(str(ang))
             time.sleep(0.1)
-            # bb60c.abort()
-            # bb60c.device_initialize()
-            # res = bb60c.peak_search()
-            # time.sleep(10)
             bb60c.device_initialize()
-            # pdb.set_trace()
             res = bb60c.peak_search()
             bb60c.plot(f'ang is {str(ang)}')
             while res[3] != res[1]:
@@ -293,13 +278,8 @@ class MyStepEngine():
                 bb60c.plot(f'ang is {str(ang)}')
                 pdb.set_trace()
             result.append(res[1])
-            # print(f'ERROR:{bb60c.get_err()}')
-            # obj["x"].append(int(ang))
-            # obj["y"].append(int(angle_y))
-            # obj["pout"].append(int(float(res[1])))
         bb60c.close_device()
         print('done')
-        # return [result,obj]
         return result
 
 

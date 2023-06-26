@@ -1,31 +1,24 @@
-# import openpyxl
-import pathlib
 import pdb
 import subprocess
-
-import pyttsx3
-
-from Drivers.Terminal.ReadEthData import ReceiveData
-from openpyxl import load_workbook
 from Drivers.DigAtt64bit import *
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
 from Drivers.ConnectToWifi import *
-from Drivers.Terminal.SendMsg import *
-from Drivers.Terminal.SendDataMsg import *
 from Drivers.Terminal.iCDs import *
 from Drivers.PowerSuplyGPD import *
 from TesterGUI.init_gui import *
 import TesterGUI.init_gui as im
-import TesterGUI.ExAbilities.guiPopupEx as appu
 import tkinter.messagebox
 import Drivers.RelayDriver as relD
 import math
 import json
 import os
-import numpy as np
 import pymongo
 import datetime
+import getpass
+import pygame
+from gtts import gTTS
+import pathlib
 
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 
@@ -96,6 +89,7 @@ eco_part_number = ''
 eco_rev = ''
 ecos_check = ''
 p1db_selected_tpc_arr = 0
+debug_to_file = ''
 
 
 def get_db_collection_names():
@@ -371,6 +365,15 @@ def get_base_dir():
     return base_dir
 
 
+def set_file_debugger(file_debugger):
+    global debug_to_file
+    debug_to_file = file_debugger
+
+
+def get_file_debugger():
+    return debug_to_file
+
+
 def print_sn():
     print(unitSerialnum)
 
@@ -398,40 +401,64 @@ def ipus_all(rcvC, all_strck):
 
 def delete_arp_entry(ip_address):
     try:
-        # Execute the arp -d command with the specified IP address
-        command = ['arp', '-d', ip_address]
-        subprocess.run(command, check=True)
+        administrator_name = get_administrator_name()
+        print("Administrator Account Name:", administrator_name)
+        command = f'arp -d {ip_address}'
+        elevated_command = f"runas /user:{administrator_name} \"{command}\""
+        process = subprocess.Popen(elevated_command, shell=True)
+        process.wait()
         print(f"ARP entry for {ip_address} deleted successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
 
 
-def play_text(text, voice_id='Microsoft David', rate=130, volume=1.0):
-    # Initialize the text-to-speech engine
-    engine = pyttsx3.init()
-
-    # Get a list of available voices
-    voices = engine.getProperty('voices')
-
-    # Set the desired voice (by ID or name)
-    for voice in voices:
-        if voice_id.lower() in voice.id.lower() or voice_id.lower() in voice.name.lower():
-            engine.setProperty('voice', voice.id)
+def get_administrator_name():
+    administrator_name = ''
+    current_username = getpass.getuser()
+    users = os.popen('net user').read()
+    for line in users.splitlines():
+        if "Administrator" in line:
+            administrator_name = line.split()[0]
             break
+        # else:
+        #     administrator_name = ""
+    return administrator_name
 
-    # Set the desired speech rate
-    engine.setProperty('rate', rate)
+# ip_address = '192.168.0.1'
+# administrator_name = get_administrator_name()
+# print("Administrator Account Name:", administrator_name)
+# delete_arp_entry(ip_address,administrator_name)
 
-    # Set the desired volume level
-    engine.setProperty('volume', volume)
 
-    # Play the text as sound
-    engine.say(text)
-    engine.runAndWait()
+# def delete_arp_entry(ip_address):
+#     try:
+#         # Execute the arp -d command with the specified IP address
+#         command = ['arp', '-d', ip_address]
+#         subprocess.run(command, check=True)
+#         print(f"ARP entry for {ip_address} deleted successfully.")
+#     except subprocess.CalledProcessError as e:
+#         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
+
+
+def play_text(text):
+    tts = gTTS(text=text, lang='en')
+    pathto = pathlib.Path(get_base_dir(), "sounds")
+    pathto.mkdir(exist_ok=True, parents=True)
+    filename = pathlib.Path(pathto) / 'output.mp3'
+    tts.save(filename)
+    pygame.mixer.init()
+    pygame.mixer.music.load(filename)
+    pygame.mixer.music.play()
+    while pygame.mixer.music.get_busy():
+        pygame.time.Clock().tick(0.5)
+    pygame.mixer.music.stop()
+    pygame.mixer.quit()
+    filename = pathlib.Path(filename)
+    filename.unlink()
 
 
 def turn_ps_on(onoff=1,test=''):
-    import pdb
+    # import pdb
     my_ps = PowerSuplyGPD()
     if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
         my_ps.send_cmd("TRACK2")
@@ -814,7 +841,7 @@ def CheckPingAllAngles(host, n=0):
 
 def check_ping_exist(host, type='terminal'):
     from multiping import MultiPing
-    import pdb
+    # import pdb
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
@@ -889,7 +916,7 @@ def check_ping_exist(host, type='terminal'):
             print(f'responses{addr} got replay in {rtt}')
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
-    import pdb
+    # import pdb
     # pdb.set_trace()
     return [addr, rtt]
 
@@ -1141,7 +1168,7 @@ def ConfigHubTxFreq(rcvC, all_strck, txfreq=1521):
 
 
 def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
-    import pdb
+    # import pdb
     # if sm is None:
     #     set_sm()
     all_strck.setTxGainMsg["txGain"] = float(tx_att)
@@ -1623,9 +1650,9 @@ def ctrl_dynamic_relay(chNum=1, openOclose=1):
 # print("Done")
 
 if __name__ == '__main__':
-    # play_text('hi this is a test')
-    # import pdb
-    # pdb.set_trace()
+    play_text('hi this is a test')
+    import pdb
+    pdb.set_trace()
     turn_ps_on(0)
     # turn_ps_on()
     # turn_ps_output_on()

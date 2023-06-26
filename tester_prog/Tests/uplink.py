@@ -2,6 +2,7 @@ from Tests.commFunctions import *
 from Tests.all_init import *
 import datetime
 
+
 class up_link(allInitDefinitions):
     def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version,all_strck,rcvD,rcvDH,rcvC):
         self.all_strck = all_strck

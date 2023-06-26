@@ -1,15 +1,13 @@
 import pdb
-
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Tests.all_init import *
-import tkinter.messagebox
 from ecos.create_and_compare_ecos import *
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
 
 class firstPrep(allInitDefinitions):
-    def __init__(self, firstprepStatus, product_type, firstPrepLbl,all_strck,rcvD):
+    def __init__(self, firstprepStatus, product_type, firstPrepLbl, all_strck, rcvD):
         # self.master = win
         # self.stop_thread = False
         self.all_strck = all_strck
@@ -60,6 +58,8 @@ class firstPrep(allInitDefinitions):
         self.ambiant_temp_low = get_params_file()["ambaint_temp"][0]
         self.ambiant_temp_high = get_params_file()["ambaint_temp"][1]
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
+
+        self.file_logger = get_file_debugger()
         super().__init__()
 
         self.pic_read_dict = {
@@ -553,6 +553,8 @@ class firstPrep(allInitDefinitions):
         # self.pic_read_dict["_id"] = id_general
         # self.cpld_dict["_id"] = id_general
 
+        # self.file_logger.debug('This is an debug message from first prep')
+        # pdb.set_trace()
         # self.IsUnitStaticXL = True
         # self.me.setSerialno(unitSnumber)
         print("Hello unit number:  ", unitSnumber)
@@ -627,7 +629,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd0 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
         except:
@@ -654,7 +656,7 @@ class firstPrep(allInitDefinitions):
         db1.upload_mtd_file_to_mongo()
         db1.download_mtd_file_to_mongo()
         kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
-            , 'i': 'i','i_val':'1305', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
+            , 'i': 'i', 'i_val': '1305', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
             , 'fms_gpspeed': 'fms-gpspeed'}
         db1.change_mtd1_file(**kwargs)
 
@@ -665,7 +667,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd1 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
         except:
@@ -775,7 +777,6 @@ class firstPrep(allInitDefinitions):
         # self.rcvD.disable_calib()
         # self.rcvD.get_ver(self.rcvD,"0")  # sw
         # self.rcvD.get_ver(self.rcvD,"1")  # fpga
-        # import pdb
         # pdb.set_trace()
         # turn_ps_on(0)
         # turn_ps_on()
@@ -1043,7 +1044,7 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd2 was changed and burn to terminal')
             im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
@@ -1104,7 +1105,6 @@ class firstPrep(allInitDefinitions):
             self.firstPrepLabl.config(bg="pale green")
             # self.ws1.append(["", "test status is"])
             # self.ws1.append(["", "Pass"])
-
 
             # myquery = {"_id": get_id_for_db_doc()}
             # col_name = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
