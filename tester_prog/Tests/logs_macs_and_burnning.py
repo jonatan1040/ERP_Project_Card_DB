@@ -1,10 +1,10 @@
-from Tests.commFunctions import *
-from Drivers.Terminal.ReadEth import *
-from Drivers.Terminal.ReadEthData import *
-import tkinter.messagebox
 from Tests.all_init import *
-import pdb
 from datetime import datetime
+from Drivers.mac_add_assign import mac_management
+from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
+    get_db_col, get_db_collection_names, im, get_arr_tpc_from_p1db, set_has_test_failed
+from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
 
 class logs_macs_and_burnning(allInitDefinitions):
@@ -17,7 +17,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.isjabil = isjabil
         self.p1dbStat = p1dBStatus
         self.status = []
-        from Tests.commFunctions import get_db_col
         self.db_col = get_db_col()
         self.collection_names = get_db_collection_names()
         self.logs_macs_and_burnning_status = logs_macs_and_burnning_status
@@ -39,9 +38,6 @@ class logs_macs_and_burnning(allInitDefinitions):
 
     def burn_mac_address_to_mtds(self,mac_address):
         # change params in mtd0 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "0"
         extention_type = get_params_file()["paths"]["mtd0_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -66,9 +62,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         # pdb.set_trace()
 
         # change params in mtd2 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import get_params_file, base_dir, turn_ps_on
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
         mtd_to_burn = "2"
         extention_type = get_params_file()["paths"]["mtd2_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -106,9 +99,6 @@ class logs_macs_and_burnning(allInitDefinitions):
     def burn_defults_to_mtd(self):
         # change mtd1
         # change params in mtd1 file
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        from Tests.commFunctions import base_dir, turn_ps_on, get_params_file
-        from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 
         mtd_to_burn = "1"
         extention_type = get_params_file()["paths"]["mtd1_extention"]
@@ -191,8 +181,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         # pdb.set_trace()
 
         # SAVING MAC ADDRESS TO DB AND TERMINAL
-        from Tests.commFunctions import get_serial_number, get_params_file
-        from Drivers.mac_add_assign import mac_management
         mac_obj = mac_management()
         mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
         # pdb.set_trace()
@@ -213,7 +201,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         # add test results to general_tester_data
         # pdb.set_trace()
 
-        from Tests.commFunctions import get_tester_db_name,get_id_for_db_doc
         myquery = {"_id": get_id_for_db_doc()}
         col_name = self.collection_names[14]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

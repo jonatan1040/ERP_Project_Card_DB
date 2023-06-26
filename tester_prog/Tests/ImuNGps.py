@@ -48,7 +48,7 @@ class imuNgps(allInitDefinitions):
         self.imu_Yaxs_calibration = self.parameters["imu_calibration"]["imu_Yaxs_calibration"]
         self.imu_error = self.parameters["tests"][1]["imuGps"]["imu_error"]
         self.imu_error_in_ang_0 = self.parameters["tests"][1]["imuGps"]["imu_error_in_ang_0"]
-
+        self.mytestercard = get_testercard()
         if hw_version == "V2":
             self.ang_range_y[0] = 0
         # db

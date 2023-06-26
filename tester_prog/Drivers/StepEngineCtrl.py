@@ -7,8 +7,8 @@ import tkinter.messagebox
 
 class MyStepEngine():
     def __init__(self, engine_type):
-        from Tests.commFunctions import get_params_file
         try:
+            from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
@@ -35,8 +35,8 @@ class MyStepEngine():
         self.location_flag = False
 
     def reconnect(self):
-        from Tests.commFunctions import get_params_file
         try:
+            from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None)
         except:
             print("turn engine ON... and press yes")
@@ -323,7 +323,7 @@ def main():
     # eirp_test(my_eng)
     my_eng.set_speed("10")
     # my_eng.rotate_absolute("0")
-    my_eng.rotate_absolute("0")
+    my_eng.rotate_absolute("10")
     # pdb.set_trace()
     # my_eng.rotate_absolute("0")
     # pdb.set_trace()

@@ -1,12 +1,13 @@
 from tkinter import messagebox
-from Tests.commFunctions import *
-from Drivers.StepEngineCtrl import *
-from Drivers.DigAtt64bit import *
-from Drivers.Spectrum_bb60c import *
-import TesterGUI.init_gui as im
-from Tests.all_init import *
-from Tests.commFunctions import get_params_file
 import pdb
+from Drivers.Spectrum_bb60c import *
+from Tests.all_init import *
+from Tests.commFunctions import *
+from Tests.commFunctions import get_params_file
+from bb_series.examples.python.bb60c import bb60c_scpi2
+from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+from datetime import datetime
 
 
 class tcxo_cal(allInitDefinitions):
@@ -41,6 +42,8 @@ class tcxo_cal(allInitDefinitions):
         self.sweep_time = self.parameters["tests"][2]["bb_device_configs"][0]['sweep_time']
         self.tx_check_arr = []
         self.start_time = 0
+        self.bb60c = bb60c_scpi2()
+
         super().__init__()
 
         self.tcxo_cal_dict = {
@@ -70,6 +73,7 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
+        self.mytestercard = get_testercard()
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
@@ -100,7 +104,6 @@ class tcxo_cal(allInitDefinitions):
 
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
-
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
@@ -184,7 +187,6 @@ class tcxo_cal(allInitDefinitions):
                 im.logger.log(logging.INFO, "Done tcxo cal process !")
 
                 # change params in mtd2 file
-                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
                 mtd_to_burn = "2"
                 extention_type = get_params_file()["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -192,7 +194,6 @@ class tcxo_cal(allInitDefinitions):
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
-                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
                 download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])

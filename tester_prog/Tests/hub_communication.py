@@ -1,12 +1,6 @@
-import logging
 import pdb
-import socket
-import time
-import threading
-from datetime import datetime
-from Drivers.Terminal.terminalStrucks import *
+from Drivers.Terminal.buildBuf import BufBuilder
 from Drivers.Terminal.SendDataMsg import *
-from Tests.commFunctions import check_ping_exist
 
 
 class ReceiveHubData:
@@ -25,7 +19,6 @@ class ReceiveHubData:
         self.ip = ip
         self.port = port
         try:
-            # check_ping_exist(self.ip)
             self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
             self.sock.settimeout(1)
             self.sock.connect((self.ip, self.port))
@@ -40,8 +33,6 @@ class ReceiveHubData:
             return -1
 
     def hub_send_receive_order(self, demandOpcodeNum=0xff):  # hub/arm
-        from Tests.commFunctions import get_params_file, checkWifi
-        # self.ip = get_params_file()["ips"]["hub_ip"]  # Host IP
         self.myDatB = DataBufBuilder("getReportMsg", self.all_strck.getReportMsg)
         self.all_strck.getReportMsg["reqMsgOpcode"] = demandOpcodeNum
         self.Buf = self.myDatB.build_data_buffer()
@@ -49,7 +40,6 @@ class ReceiveHubData:
         try:
             self.sock.sendto(bytearray(self.Buf), (self.ip, self.port))
         except:
-            # checkWifi()
             self.hub_send_receive_order()
 
     def send_the_message(self, msgName, msgStruct):
@@ -75,19 +65,11 @@ class ReceiveHubData:
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
                 print(f'res_str3:{res_str}')
-                # if counter > opcode_counter:
-                #     return -1
-                # res_str = str(res)
-                # print(f'res_str4:{res_str}')
             print(f'res_str5:{res_str}')
             print(f'res:{res}')
             return res
         except Exception as e:
-            # from Tests.commFunctions import get_params_file
             print(f'get opcode error:{e, e.args}')
-            # self.connect2device()
-            # self.get_opcode(opcode)
-            # print(f'get_opcode5:{res}')
             return -1
 
     def get_hub_ebno(self):
@@ -106,8 +88,6 @@ class ReceiveHubData:
             modemSync,
             modemEnN0Rem,
         ]
-        # import pdb
-        # pdb.set_trace()
         print(f'get_terminal_ebno:{res}')
         return res
 
@@ -149,33 +129,15 @@ class ReceiveHubData:
         return 1
 
 
-from Drivers.Terminal.buildBuf import *
-
-
 class ReceiveCatlainaData:
     def __init__(self,all_strck):
         from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
         self.udp_host = get_params_file()["ips"]["hub_ip"]
         self.udp_port = 8888  # specified port to connect
-        # all_strck = icd_strucks()
-        # all_strck.setRxFreqMsg["rxFreq"] = 1400 * 1000000
         self.myB = BufBuilder("setRxFreqMsg", all_strck.setRxFreqMsg)
         self.Buf = self.myB.build_buffer()
 
-    # def connect2deviceCatalina(self):
-    #     from Tests.commFunctions import check_ping_exist
-    #     try:
-    #         check_ping_exist(self.udp_host)
-    #         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    #         self.sock.settimeout(1)
-    #         self.sock.connect((self.udp_host, self.udp_port))
-    #         print("Connected to " + self.udp_host)
-    #         time.sleep(0.5)
-    #     except socket.error as error:
-    #         print(f'error.errno:{error.errno}')
-    #         print(
-    #             "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
 
     def send_the_message(self, msgName, msgStruct):
         self.myB.msgStruct = msgStruct
@@ -192,51 +154,6 @@ class ReceiveCatlainaData:
         except:
             return -1
         return 1
-
-
-class for_main:
-    # ------------------------------------------------
-    # -----From Here will be in main :
-    # all wanted structs will be available by demand.
-    # ------------------------------------------------
-
-    # my_date = datetime.now().date()
-    # t = time.localtime()
-    # current_time = time.strftime("%H_%M_%S", t)
-    # log = logging.getLogger('start_receiving')
-    # logging.basicConfig(
-    #     filename=f"C:/Users/3265883/Desktop/jonatan/latest project/ERP_Project_Card_DB222/TesterLogs/TesterLogs_{my_date}_{current_time}.txt",
-    #     level=logging.DEBUG)
-
-    def rcv_the_packets(self):
-        import pdb
-        FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
-        # logging.basicConfig(level=logging.DEBUG, format=FORMAT_CONS)
-        print("receiving ...")
-        pdb.set_trace()
-        for [data, addr] in rcvD.start_receiving():
-            # logging.debug(f"data {data} addr {addr}")
-            print(f"data {data} addr {addr}")
-            # logging.info(f"{data[0]}")
-            # rcvD.updateFeildsFromInputMsg()
-
-    def send_packets(self):
-        time_to_wait = 2
-        while True:
-            print("sending ...")
-            rcvD.send_hub_receive_order()
-            rcvD.send_receive_order()
-            iCD = Drivers.Terminal.iCDs
-            all_strck = icd_strucks()
-            all_strck.PICReadWriteMsg["cmd"] = iCD.TX_SPI_READ
-            all_strck.PICReadWriteMsg["data"] = 0
-            sdm = Send_The_Data()
-            sdm.send_the_message("PICReadWriteMsg", all_strck.PICReadWriteMsg)
-            all_strck.modemRegCommandMsg["opcode"] = iCD.MODEM_REGISTER
-            all_strck.modemRegCommandMsg["cmd"] = iCD.TX_SPI_READ
-            all_strck.modemRegCommandMsg["addr"] = 15  # 14 (DEC) = 0xE (HEX)
-            sdm.send_the_message("modemRegCommandMsg", all_strck.modemRegCommandMsg)
-            time.sleep(time_to_wait)
 
 
 if __name__ == "__main__":
