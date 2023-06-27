@@ -97,19 +97,6 @@ class eirp_tx(allInitDefinitions):
         pwrList.clear()
         xyAxis = range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])
 
-        # TPC at saturation:
-        print("TPC at saturation...")
-        im.logger.log(logging.INFO, "TPC at saturation...")
-        self.rcvD.set_TPC(20)
-        time.sleep(3)
-        self.rcvD.change_tx_state(2)
-        time.sleep(3)
-        self.rcvD.set_TPC(self.tpc_val)
-        self.my_eng.get_to_home()
-        self.my_eng.change_engine_type()
-        self.my_eng.get_to_home()
-        self.my_eng.engineType = "azimuth"  # x Axis
-
         print("entering the freq loop...")
         im.logger.log(logging.INFO, "entering the freq loop...")
         for freq_i in self.freq_s:
@@ -133,8 +120,18 @@ class eirp_tx(allInitDefinitions):
                     self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
                     self.rcvD.signal_select('00508026c2061d')
 
-
-
+            # TPC at saturation:
+            print("TPC at saturation...")
+            im.logger.log(logging.INFO, "TPC at saturation...")
+            self.rcvD.set_TPC(20)
+            time.sleep(3)
+            self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val)
+            self.my_eng.get_to_home()
+            self.my_eng.change_engine_type()
+            self.my_eng.get_to_home()
+            self.my_eng.engineType = "azimuth"  # x Axis
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type, get_static_or_dynamic
