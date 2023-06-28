@@ -119,22 +119,35 @@ def sum_ch_i(tpc_val, test_name=''):
     tx_check_current_options = get_params_file()["tx_check_current_options"]
     if test_name == 'tcxo':
         if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
-            check_current = tx_check_current_options["ku_dynamic_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_tcxo_only"]["tx_check_current"]
+            check_current = tx_check_current_options["ku_dynamic_tcxo_only_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_tcxo_only_15_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
-            check_current = tx_check_current_options["ku_static_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_tcxo_only"]["tx_check_current"]
+            check_current = tx_check_current_options["ku_static_tcxo_only_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_tcxo_only_25_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
-            check_current = tx_check_current_options["ka_dynamic_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_tcxo_only"]["tx_check_current"]
+            check_current = tx_check_current_options["ka_dynamic_tcxo_only_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_tcxo_only_15_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
-            check_current = tx_check_current_options["ka_static_tcxo_only"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_tcxo_only"]["tx_check_current"]
+            check_current = tx_check_current_options["ka_static_tcxo_only_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_tcxo_only_25_volts"]["tx_check_current"]
+    elif test_name == 'voltage_sweep':
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic_voltage_sweep_only_12_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ku_dynamic_voltage_sweep_only_12_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static_voltage_sweep_only_25_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ku_static_voltage_sweep_only_25_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic_voltage_sweep_only_12_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ka_dynamic_voltage_sweep_only_12_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static_voltage_sweep_only_25_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ka_static_voltage_sweep_only_25_volts"]["tx_check_current"]
     else:
         if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
-            check_current = tx_check_current_options["ku_dynamic"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic"]["tx_check_current"]
+            check_current = tx_check_current_options["ku_dynamic_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_15_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
-            check_current = tx_check_current_options["ku_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static"]["tx_check_current"]
+            check_current = tx_check_current_options["ku_static_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_25_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
-            check_current = tx_check_current_options["ka_dynamic"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic"]["tx_check_current"]
+            check_current = tx_check_current_options["ka_dynamic_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_15_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
-            check_current = tx_check_current_options["ka_static"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static"]["tx_check_current"]
+            check_current = tx_check_current_options["ka_static_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_25_volts"]["tx_check_current"]
     get_file_debugger().debug(f"check_current:{check_current}")
     print(f'check_current:{check_current}')
     get_file_debugger().debug(f"tpc_val:{tpc_val}")
