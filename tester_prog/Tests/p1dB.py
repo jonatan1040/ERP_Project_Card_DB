@@ -7,19 +7,19 @@ from bb_series.examples.python.bb60c import bb60c_scpi2
 
 
 class p1db(allInitDefinitions):
-    def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version,all_strck,rcvD):
+    def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version, all_strck, rcvD):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
         self.pout_sa = {}
         self.p1db_selected_tpc = []
-        self.all_p1db_pwr_results_dict={}
+        self.all_p1db_pwr_results_dict = {}
         self.rf_temp_arr = []
         self.all_freq_sa_res = []
         self.id_p1db_pwr_results = None
         self.tpc_table_size = 0
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
-            self.tpc_table_size = len(self.iCD.TPC_VEC_KU)
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KU_DYNAMIC)
         elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
             self.tpc_table_size = len(self.iCD.TPC_VEC_KU_STATIC)
         self.tpc_values = list(range(self.tpc_table_size))
@@ -59,10 +59,12 @@ class p1db(allInitDefinitions):
         self.max_tpc = self.parameters["tests"][4]["p1db"]["max_tpc"]
         # self.rcvD.turn_search_mode()
         self.tpc_val = 20
-        self.get_rf_temp=0
+        self.get_rf_temp = 0
         self.tx_check_arr = []
         self.mytestercard = get_testercard()
-
+        self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
+        self.rftemp_max = self.parameters["tests"][4]["p1db"]["rftemp_max"]
+        self.rftemp_min = self.parameters["tests"][4]["p1db"]["rftemp_min"]
         super().__init__()
 
     def config_tester_card(self, freqFrom, freqTo):
@@ -73,17 +75,23 @@ class p1db(allInitDefinitions):
         self.mytestercard.turn_on_amp_to_sa()
         # for i in range(2):
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
+                        self.parameters["downconverter_config"]["symbol_rate"] *
+                        self.parameters["downconverter_config"]["spread_factor"] *
+                        self.parameters["downconverter_config"]["constant"] * 1000))
             self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
             if self.antena_type == 'dynamic':
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
                 self.rcvD.signal_select()
             elif self.antena_type == 'static':
-                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
+                            self.parameters["downconverter_config"]["symbol_rate"] *
+                            self.parameters["downconverter_config"]["spread_factor"] *
+                            self.parameters["downconverter_config"]["constant"] * 1000))
                 self.rcvD.signal_select('00508026c2061d')
 
-    def get_sa_and_temp_results(self,tpc_arr,freq): # ([0,1,2,3...],13750)
+    def get_sa_and_temp_results(self, tpc_arr, freq):  # ([0,1,2,3...],13750)
         p1db_selected_tpc = None
         raw_sa_res_arr = []
         rf_temp_arr = []
@@ -94,7 +102,7 @@ class p1db(allInitDefinitions):
         self.bb60c.open_device()
         self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
 
-        for id,val in enumerate(tpc_arr):
+        for id, val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             self.rcvD.set_TPC(val)
             print(f'val1:{val}')
@@ -161,8 +169,8 @@ class p1db(allInitDefinitions):
                 print(f"freq is {freq}")
                 print(f"val is {val}")
                 print(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
-                print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id-1])}")
-                raw_sa_res_arr.append(raw_sa_res_arr[id-1] - 1)
+                print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
+                raw_sa_res_arr.append(raw_sa_res_arr[id - 1] - 1)
         self.bb60c.close_device()
 
         print(f'p1db_selected_tpc:{p1db_selected_tpc}')
@@ -170,29 +178,29 @@ class p1db(allInitDefinitions):
         print(f'tpc_arr:{tpc_arr}')
         print(f'freq:{freq}')
         print(f'rf_temp_arr:{rf_temp_arr}')
-        return p1db_selected_tpc,raw_sa_res_arr,tpc_arr,freq, rf_temp_arr
+        return p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
 
-    def create_sa_res_for_all_freqs(self,first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr):
+    def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
         first_freq_delta_at_tpc_zero = None
         third_freq_delta_at_tpc_zero = None
-        for id,val in enumerate(second_sa_freq_arr):
+        for id, val in enumerate(second_sa_freq_arr):
             if id == 0:
                 first_freq_delta_at_tpc_zero = val - first_sa_freq_arr[id]
                 third_freq_delta_at_tpc_zero = val - third_sa_freq_arr[id]
             elif id > 0 and first_freq_delta_at_tpc_zero is not None and third_freq_delta_at_tpc_zero is not None:
-                first_sa_freq_arr.append(val-first_freq_delta_at_tpc_zero)
-                third_sa_freq_arr.append(val-third_freq_delta_at_tpc_zero)
+                first_sa_freq_arr.append(val - first_freq_delta_at_tpc_zero)
+                third_sa_freq_arr.append(val - third_freq_delta_at_tpc_zero)
         # pdb.set_trace()
-        return first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr
+        return first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr
 
-    def adding_calib_to_all_freqs(self,first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr):
+    def adding_calib_to_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
         first_freq_cal = find_calib(self.freq_s[0])
         second_freq_cal = find_calib(self.freq_s[1])
         third_freq_cal = find_calib(self.freq_s[2])
         first_sa_with_cal = [x + first_freq_cal for x in first_sa_freq_arr]
         second_sa_with_cal = [x + second_freq_cal for x in second_sa_freq_arr]
         third_sa_with_cal = [x + third_freq_cal for x in third_sa_freq_arr]
-        return first_sa_with_cal,second_sa_with_cal,third_sa_with_cal
+        return first_sa_with_cal, second_sa_with_cal, third_sa_with_cal
 
     def activate(self, id_general):
         self.p1dbStat.set("Execution")
@@ -268,7 +276,8 @@ class p1db(allInitDefinitions):
                 print(f'freq_i in loop is1: {freq_i}')
                 print(f'tpc_arr: {tpc_arr}')
                 # pdb.set_trace()
-                (p1db_selected_tpc,raw_sa_res_arr,tpc_arr,freq,rf_temp_arr) = self.get_sa_and_temp_results(tpc_arr, freq_i)
+                (p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr) = self.get_sa_and_temp_results(tpc_arr,
+                                                                                                               freq_i)
                 print(f'p1db_selected_tpc: {p1db_selected_tpc}')
                 print(f'raw_sa_res_arr: {raw_sa_res_arr}')
                 print(f'tpc_arr: {tpc_arr}')
@@ -281,78 +290,94 @@ class p1db(allInitDefinitions):
 
             print(f'self.all_freq_sa_res1: {self.all_freq_sa_res}')
             print(f'self.rf_temp_arr1: {self.rf_temp_arr}')
-            first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr = self.create_sa_res_for_all_freqs(self.all_freq_sa_res[0], self.all_freq_sa_res[1], self.all_freq_sa_res[2])
+            first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr = self.create_sa_res_for_all_freqs(
+                self.all_freq_sa_res[0], self.all_freq_sa_res[1], self.all_freq_sa_res[2])
             print(f'first_sa_freq_arr: {first_sa_freq_arr}')
             print(f'second_sa_freq_arr: {second_sa_freq_arr}')
             print(f'third_sa_freq_arr: {third_sa_freq_arr}')
-            first_sa_with_cal,second_sa_with_cal,third_sa_with_cal = self.adding_calib_to_all_freqs(first_sa_freq_arr,second_sa_freq_arr,third_sa_freq_arr)
+            first_sa_with_cal, second_sa_with_cal, third_sa_with_cal = self.adding_calib_to_all_freqs(first_sa_freq_arr,
+                                                                                                      second_sa_freq_arr,
+                                                                                                      third_sa_freq_arr)
             print(f'first_sa_with_cal: {first_sa_with_cal}')
             print(f'second_sa_with_cal: {second_sa_with_cal}')
             print(f'third_sa_with_cal: {third_sa_with_cal}')
 
             print(f'len self.p1db_freqs:{len(self.p1db_freqs)}')
-            self.p1db_freqs = [self.freq_s[0],self.freq_s[1],self.freq_s[2]]
+            self.p1db_freqs = [self.freq_s[0], self.freq_s[1], self.freq_s[2]]
             print(f'self.p1db_freqs:{self.p1db_freqs}')
             print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
+            # pdb.set_trace()
 
-            def get_p1db_selected_tpc_arr(freq,sa_freq_arr):
+            def get_p1db_selected_tpc_arr(freq, sa_freq_arr):
                 pout_sa_inside = []
                 pout_anoki_inside = []
                 p1db_selected_tpc_inside = None
-                for id,val in enumerate(sa_freq_arr):
+                for id, val in enumerate(sa_freq_arr):
                     if id > 0:
                         delta = abs(sa_freq_arr[id] - sa_freq_arr[id - 1])
-                        pout_sa_inside.append(round(delta,2))
+                        pout_sa_inside.append(round(delta, 2))
                         pout_anoki_inside.append(0)
                         print(f'delta is:{delta}')
                         if delta >= 0.4:
                             if p1db_selected_tpc_inside is None:
-                                p1db_selected_tpc_inside = id-1
-                                self.p1db_selected_tpc.append(id-1)
+                                p1db_selected_tpc_inside = id - 1
+                                self.p1db_selected_tpc.append(id - 1)
                                 print(f'p1db_selected_tpc_inside:{p1db_selected_tpc_inside}')
                                 print(f'val:{val}')
                     else:
-                        pout_sa_inside.append(round(val,2))
+                        pout_sa_inside.append(round(val, 2))
                         pout_anoki_inside.append(0)
                 self.pout_sa[str(freq)] = pout_sa_inside
                 self.pout_anoki[freq] = pout_anoki_inside
 
-            get_p1db_selected_tpc_arr(self.freq_s[0],first_sa_with_cal)
-            get_p1db_selected_tpc_arr(self.freq_s[1],second_sa_with_cal)
-            get_p1db_selected_tpc_arr(self.freq_s[2],third_sa_with_cal)
+            get_p1db_selected_tpc_arr(self.freq_s[0], first_sa_with_cal)
+            get_p1db_selected_tpc_arr(self.freq_s[1], second_sa_with_cal)
+            get_p1db_selected_tpc_arr(self.freq_s[2], third_sa_with_cal)
 
-            p1db_sat = [first_sa_with_cal[0],second_sa_with_cal[0],third_sa_with_cal[0]]
-            p1db_pout_in_wp = [first_sa_with_cal[self.p1db_selected_tpc[0]],second_sa_with_cal[self.p1db_selected_tpc[1]],third_sa_with_cal[self.p1db_selected_tpc[2]]]
-            self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],self.rf_temp_arr[1][self.p1db_selected_tpc[1]],self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
+            p1db_sat = [first_sa_with_cal[0], second_sa_with_cal[0], third_sa_with_cal[0]]
+            p1db_pout_in_wp = [first_sa_with_cal[self.p1db_selected_tpc[0]],
+                               second_sa_with_cal[self.p1db_selected_tpc[1]],
+                               third_sa_with_cal[self.p1db_selected_tpc[2]]]
+            self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                                self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                                self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
 
-            all_sa_with_cal = [first_sa_with_cal,second_sa_with_cal,third_sa_with_cal]
+            all_sa_with_cal = [first_sa_with_cal, second_sa_with_cal, third_sa_with_cal]
             # pdb.set_trace()
-            for id,freq_i in enumerate(self.freq_s):
+            for id, freq_i in enumerate(self.freq_s):
                 self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
                 im.logger.log(logging.INFO, f"saving plot: P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
                 self.pltC.refreshPlot()
 
             count_passes = 0
-            pout_sat_and_wp = [[p1db_sat[0],p1db_pout_in_wp[0]],[p1db_sat[1],p1db_pout_in_wp[1]],[p1db_sat[2],p1db_pout_in_wp[2]]]
+            pout_sat_and_wp = [[p1db_sat[0], p1db_pout_in_wp[0]], [p1db_sat[1], p1db_pout_in_wp[1]],
+                               [p1db_sat[2], p1db_pout_in_wp[2]]]
             for item in pout_sat_and_wp:
-                print(f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
-                print(f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                print(
+                    f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
+                print(
+                    f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                 if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
                         item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit']:
                     count_passes += 1
                 else:
-                    self.status.append(f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                    self.status.append(
+                        f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
 
-            for i,val in enumerate(self.p1db_selected_tpc):
+            for i, val in enumerate(self.p1db_selected_tpc):
                 if self.min_tpc <= val <= self.max_tpc:
                     count_passes += 1
                 else:
-                    self.status.append(f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
+                    self.status.append(
+                        f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
+
+            if self.rftemp_min <= self.p1db_Rftemp[1] <= self.rftemp_max:
+                count_passes += 1
 
             print(f"count_passes: {count_passes}")
             # pdb.set_trace()
-            if count_passes < 4:
+            if count_passes < 5:
                 # self.ws5.append(["Expected >= 53 dBm", "Result Failed"])
                 self.p1dbStat.set("Fail")
                 self.p1dbLabel.config(bg="tomato")
@@ -368,7 +393,7 @@ class p1db(allInitDefinitions):
 
             id = id_general
             for freq_i in self.freq_s:
-                id = round(id+0.1,1)
+                id = round(id + 0.1, 1)
                 self.p1db_pwr_results_dict = {
                     "location": get_tester_db_name(),
                     "SN": get_serial_number(),
@@ -383,7 +408,7 @@ class p1db(allInitDefinitions):
                     "status": self.p1dbStat.get(),
                     "details": self.status
                 }
-                self.all_p1db_pwr_results_dict[str(freq_i)]=self.p1db_pwr_results_dict
+                self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
                 im.logger.log(logging.INFO, "saving to DB...")
                 col_name = self.collection_names[18]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -408,13 +433,13 @@ class p1db(allInitDefinitions):
 
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[16]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(p1db_dict)
 
             # add test results to general_tester_data
             myquery = {"_id": id_general}
             col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {
                 'p1db_test_result': {'p1db_results': p1db_dict, 'p1db_pwr_results': self.all_p1db_pwr_results_dict}}}
             mycol.update_one(myquery, newvalues)
@@ -446,7 +471,7 @@ class p1db(allInitDefinitions):
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 self.me.saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print(f"rebooting terminal after mtd2 burn")
                 im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
             except:

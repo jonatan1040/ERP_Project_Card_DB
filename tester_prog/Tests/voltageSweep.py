@@ -2,7 +2,8 @@ from datetime import datetime
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
-from Tests.commFunctions import play_text,get_db_collection_names,get_db_col,get_product_type,get_static_or_dynamic,get_params_file,get_file_debugger
+from Tests.commFunctions import play_text, get_db_collection_names, get_db_col, get_product_type, get_static_or_dynamic, \
+    get_params_file, get_file_debugger, turn_ps_on
 import pdb
 
 
@@ -39,16 +40,17 @@ class VoltageSweepTest(allInitDefinitions):
         im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {datetime.now()}! ")
         get_file_debugger().debug(f"Voltage Sweep Test Started at {datetime.now()}! ")
         print(f"Voltage Sweep Test Started at {datetime.now()}! ")
-        # pdb.set_trace()
         play_text('Voltage Sweep Test Started')
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
         self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
         self.my_ps.close()
+        turn_ps_on(1,'voltage_sweep')
+        time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter_bool:
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))) and counter_bool:
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -57,6 +59,35 @@ class VoltageSweepTest(allInitDefinitions):
             if counter == 10:
                 counter_bool = False
                 self.tx_check_arr.append('tx_is_off')
+
+
+
+        # pdb.set_trace()
+        # from Tests.commFunctions import get_product_type, get_static_or_dynamic
+        # self.rcvD.set_TPC(20)
+        # self.rcvD.change_tx_state(2)
+        # time.sleep(3)
+        # a = []
+        # r=0
+        # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+        #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
+        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+        #     r = len(self.iCD.TPC_VEC_KU_STATIC)
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+        #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+        #     r = len(self.iCD.TPC_VEC_KA_STATIC)
+        # for x in range(r):
+        #     self.rcvD.set_TPC(x)
+        #     time.sleep(3)
+        #     print(f'tpc val is: {x}')
+        #     a.append(sum_ch_i_original())
+        # print(f'len(a) is: {len(a)}')
+        # print(f'voltage_sweep a is: {a}')
+        # pdb.set_trace()
+
+
+
         self.rcvD.change_tx_state(1)
         self.my_ps.reconnect()
 

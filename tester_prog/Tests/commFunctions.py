@@ -394,7 +394,7 @@ def turn_ps_on(onoff=1,test=''):
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
         my_ps.send_cmd(f"VSET2:0")
-        if test == 'eirp':
+        if test == 'voltage_sweep':
             my_ps.send_cmd(f"VSET1:12")
         else:
             my_ps.send_cmd(f"VSET1:15")

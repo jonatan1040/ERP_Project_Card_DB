@@ -133,6 +133,8 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.get_to_home()
             self.my_eng.engineType = "azimuth"  # x Axis
 
+
+
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type, get_static_or_dynamic
             # self.rcvD.set_TPC(20)
@@ -141,11 +143,11 @@ class eirp_tx(allInitDefinitions):
             # a = []
             # r = 0
             # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
-            #     r = len(self.iCD.TPC_VEC_KU)
+            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
             # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
             # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
-            #     r = len(self.iCD.TPC_VEC_KA)
+            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
             # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
             # for x in range(r):
@@ -430,7 +432,7 @@ class eirp_tx(allInitDefinitions):
         self.eirptxLbl.config(bg="gold2")
         turn_ps_on(0)
         time.sleep(2)
-        turn_ps_on(1,'eirp')
+        turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
