@@ -389,7 +389,7 @@ def play_text(text):
 
 def turn_ps_on(onoff=1,test=''):
     my_ps = PowerSuplyGPD()
-    if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+    if get_static_or_dynamic().lower() == 'dynamic':
         my_ps.send_cmd("TRACK2")
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
@@ -398,7 +398,7 @@ def turn_ps_on(onoff=1,test=''):
             my_ps.send_cmd(f"VSET1:12")
         else:
             my_ps.send_cmd(f"VSET1:15")
-    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+    elif get_static_or_dynamic().lower() == 'static':
         my_ps.send_cmd("TRACK2")
         my_ps.send_cmd(f"VSET4:0")
         my_ps.send_cmd(f"VSET3:0")
