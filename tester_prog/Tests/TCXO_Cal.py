@@ -68,15 +68,28 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.connect2device()
         self.rcvD.send_receive_order()
         self.rcvD.poly_searchmode_calib()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
         self.mytestercard = get_testercard()
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
-        self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+
+        if self.prodType == "Ka":
+            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6 + (
+                        self.parameters["downconverter_config"]["symbol_rate"] *
+                        self.parameters["downconverter_config"]["spread_factor"] *
+                        self.parameters["downconverter_config"]["constant"] * 1000))
+        elif self.prodType == "Ku":
+            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6 + (
+                        self.parameters["downconverter_config"]["symbol_rate"] *
+                        self.parameters["downconverter_config"]["spread_factor"] *
+                        self.parameters["downconverter_config"]["constant"] * 1000))
+
+
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         # self.rcvD.set_TPC(self.tpc_val,'tcxo')

@@ -81,14 +81,13 @@ class p1db(allInitDefinitions):
                         self.parameters["downconverter_config"]["constant"] * 1000))
             self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
+            self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
+                    self.parameters["downconverter_config"]["symbol_rate"] *
+                    self.parameters["downconverter_config"]["spread_factor"] *
+                    self.parameters["downconverter_config"]["constant"] * 1000))
             if self.antena_type == 'dynamic':
-                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
                 self.rcvD.signal_select()
             elif self.antena_type == 'static':
-                self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
-                            self.parameters["downconverter_config"]["symbol_rate"] *
-                            self.parameters["downconverter_config"]["spread_factor"] *
-                            self.parameters["downconverter_config"]["constant"] * 1000))
                 self.rcvD.signal_select('00508026c2061d')
 
     def get_sa_and_temp_results(self, tpc_arr, freq):  # ([0,1,2,3...],13750)
@@ -231,11 +230,11 @@ class p1db(allInitDefinitions):
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
 
         self.rcvD.turn_tpc_calib(0)

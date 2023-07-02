@@ -89,13 +89,14 @@ class down_link(allInitDefinitions):
         # ------------------------------------------------------
 
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_rx()
-        config_Hub_modem_rx(self.rcvDH,self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
-        config_Hub_modem_tx(self.rcvDH,self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
+        config_Hub_modem_rx(self.rcvDH,self.all_strck)
+        config_Hub_modem_tx(self.rcvDH,self.all_strck)
         # Config the UUT Terminal :
         self.all_strck.setFnPllCalib["data"] = 0
         self.rcvD.turn_fn_calib()  # disable fnpll
@@ -114,10 +115,11 @@ class down_link(allInitDefinitions):
         for self.hub_att in range(60, -10, -10):
             print(f"hub att is: {self.hub_att}")
             ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
-            self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-            self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-            self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-            self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+            self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+            self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+            self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+            self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+            self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
             self.rcvD.config_modem_rx()
             self.rcvD.disconnect()
             self.rcvD.connect2device()

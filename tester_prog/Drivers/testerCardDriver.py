@@ -263,7 +263,7 @@ def upconvert(att1=0, att2=0):
 
 
 def downconvert():
-    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3000 * 1e6)
+    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3000 * 1e6 + (get_params_file()["downconverter_config"]["symbol_rate"] * get_params_file()["downconverter_config"]["spread_factor"] * get_params_file()["downconverter_config"]["constant"] * 1000))
     time.sleep(3)
 
 
