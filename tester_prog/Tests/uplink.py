@@ -113,11 +113,12 @@ class up_link(allInitDefinitions):
         self.rcvD.poly_searchmode_calib()
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_rx()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.all_strck.iCD.MOD_BPSK
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["downconverter_config"]["symbol_rate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["downconverter_config"]["spread_factor"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = 50
         self.rcvD.config_modem_tx()
         self.all_strck.setFnPllCalib["data"] = 0
         self.rcvD.turn_fn_calib()  # disable fnpll
@@ -130,8 +131,8 @@ class up_link(allInitDefinitions):
         time.sleep(0.1)
         self.config_tester_card_uplink()
         self.myAtt.set_attenuation(60.0)
-        config_Hub_modem_tx(self.rcvDH, self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
-        config_Hub_modem_rx(self.rcvDH, self.all_strck,self.parameters["downconverter_config"]["symbol_rate"],self.parameters["downconverter_config"]["spread_factor"])
+        config_Hub_modem_tx(self.rcvDH, self.all_strck)
+        config_Hub_modem_rx(self.rcvDH, self.all_strck)
         ConfigHubTxAtt(self.rcvC,self.all_strck,float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
@@ -238,13 +239,10 @@ class up_link(allInitDefinitions):
             self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
             self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
-            # pdb.set_trace()
+            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
             if self.antena_type == 'dynamic':
-                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6)
                 self.rcvD.signal_select()
-                # pdb.set_trace()
             elif self.antena_type == 'static':
-                self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
                 self.rcvD.signal_select('00508026c2061d')
 
     def update_link_params_H(self):
