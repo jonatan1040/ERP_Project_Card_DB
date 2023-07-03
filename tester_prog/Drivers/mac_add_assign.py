@@ -41,8 +41,9 @@ class mac_management(all_init.allInitDefinitions):
             if 'SN' in rec.keys():
                 if str(unitSNum) == rec['SN']:
                     self.next_mac = rec['Mac_Address']
+                    print(f'self.next_mac:{self.next_mac}')
+                    get_file_debugger().debug(f'self.next_mac:{self.next_mac}')
                     return rec['Mac_Address']
-
         return ''
 
     def checkIfSNExistinExcL(self, unitSNum):
