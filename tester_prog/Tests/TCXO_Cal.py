@@ -77,19 +77,10 @@ class tcxo_cal(allInitDefinitions):
         self.mytestercard = get_testercard()
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
-
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6 + (
-                        self.parameters["downconverter_config"]["symbol_rate"] *
-                        self.parameters["downconverter_config"]["spread_factor"] *
-                        self.parameters["downconverter_config"]["constant"] * 1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6 + (
-                        self.parameters["downconverter_config"]["symbol_rate"] *
-                        self.parameters["downconverter_config"]["spread_factor"] *
-                        self.parameters["downconverter_config"]["constant"] * 1000))
-
-
+            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         # self.rcvD.set_TPC(self.tpc_val,'tcxo')
@@ -117,6 +108,7 @@ class tcxo_cal(allInitDefinitions):
 
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
+        turn_ps_on(1)
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
