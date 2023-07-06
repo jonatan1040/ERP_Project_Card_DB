@@ -841,10 +841,8 @@ class firstPrep(allInitDefinitions):
             # # time.sleep(10)  # here should wait 1 minutes
             # self.get_sw_version = False
             # pdb.set_trace()
-            self.rcvD.disconnect()
-            self.rcvD.connect2device()
-            self.rcvD.send_receive_order()
-            self.rcvD.poly_searchmode_calib()
+            self.rcvD.disconnect_reconnect()
+
             # self.all_strck.PICReadWriteMsg["cmd"] = 1
             # self.all_strck.PICReadWriteMsg["addr"] = 0
             # self.all_strck.PICReadWriteMsg["data"] = 0

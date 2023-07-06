@@ -142,9 +142,7 @@ class up_link(allInitDefinitions):
         self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])  #[0x122a, 0x7d0]
         counter = 0
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.p1db_tpc_val_arr[1]))) and (counter < 10):
-            self.rcvD.disconnect()
-            self.rcvD.connect2device()
-            self.rcvD.send_receive_order()
+            self.rcvD.disconnect_reconnect()
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -237,7 +235,7 @@ class up_link(allInitDefinitions):
         self.mytestercard.recover_connection()
         if self.prodType == "Ka":
             self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
-            self.rcvD.signal_select('00508026c2061d')
+            self.rcvD.signal_select()
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
             if self.antena_type == 'dynamic':

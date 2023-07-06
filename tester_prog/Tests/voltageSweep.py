@@ -1,4 +1,4 @@
-from datetime import datetime
+import datetime
 from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
@@ -31,15 +31,75 @@ class VoltageSweepTest(allInitDefinitions):
         self.tx_on_voltage = 0
         self.tx_on_currents = 0
         self.tx_on_powers = 0
+        self.init_time = datetime.datetime.now()
+        im.logger.log(logging.INFO, f"e i r p Test Started at {self.init_time}! ")
+        self.end_time = 0
+        self.test_duration = 0
         super().__init__()
 
     def close_connection(self):
         self.my_ps.close()
 
+    def test_in_range(self):
+        for v in range(self.min_voltage, self.max_voltage + 1):
+            current_res = 0
+            try:
+                im.logger.log(logging.INFO, f"Voltage currently to test is {v}")
+                self.my_ps.send_cmd(f"VSET1:{v}")
+                time.sleep(2)
+                self.my_ps.send_cmd("VOUT1?")
+                time.sleep(1)
+                ans = self.my_ps.read_data()
+                get_file_debugger().debug(f"ans:{ans}")
+                print(f'ans:{ans}')
+                self.voltages.append(float(ans[:-1]))
+                time.sleep(1)
+                self.my_ps.send_cmd("IOUT1?")
+                time.sleep(3)
+                ans1 = self.my_ps.read_data()
+                time.sleep(1)
+                get_file_debugger().debug(f"ans1:{ans1}")
+                print(f'ans1:{ans1}')
+                self.my_ps.send_cmd("IOUT2?")
+                time.sleep(2)
+                ans2 = self.my_ps.read_data()
+                get_file_debugger().debug(f"ans2:{ans2}")
+                print(f'ans2:{ans2}')
+                current_res = float(ans1[:-1]) + float(ans2[:-1])
+                get_file_debugger().debug(f"current_res:{current_res}")
+                print(f'current_res:{current_res}')
+            except ValueError as valerr:
+                self.currents.clear()
+                time.sleep(2)
+                self.status.append(f"could not get reading from GPD-PW.valerr is: {valerr}")
+                get_file_debugger().debug(f"could not get reading from GPD-PW.valerr is: {valerr}")
+                print(f"could not get reading from GPD-PW.valerr is: {valerr}")
+                im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.valerr is: {valerr}")
+            self.currents.append(current_res)
+            time.sleep(0.5)
+        self.close_connection()
+        get_file_debugger().debug(f"self.voltages:{self.voltages}")
+        print(f'self.voltages:{self.voltages}')
+        get_file_debugger().debug(f"len self.voltages:{len(self.voltages)}")
+        print(f'len self.voltages:{len(self.voltages)}')
+        get_file_debugger().debug(f"self.currents:{self.currents}")
+        print(f'self.currents:{self.currents}')
+        get_file_debugger().debug(f"len self.currents:{len(self.currents)}")
+        print(f'len self.currents:{len(self.currents)}')
+        for i in range(len(self.voltages)):
+            get_file_debugger().debug(f"self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}")
+            print(f'self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}')
+            self.powers.append(self.voltages[i] * self.currents[i])
+        get_file_debugger().debug(f"voltages are {self.voltages}")
+        print(f'voltages are {self.voltages}')
+        get_file_debugger().debug(f"currents are {self.currents}")
+        print(f'currents are {self.currents}')
+        get_file_debugger().debug(f"powers are {self.powers}")
+        print(f'powers are {self.powers}')
+
     def activate(self):
-        im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {datetime.now()}! ")
-        get_file_debugger().debug(f"Voltage Sweep Test Started at {datetime.now()}! ")
-        print(f"Voltage Sweep Test Started at {datetime.now()}! ")
+        get_file_debugger().debug(f"Voltage Sweep Test Started at {self.init_time}! ")
+        print(f"Voltage Sweep Test Started at {self.init_time}! ")
         play_text('Voltage Sweep Test Started')
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
@@ -148,6 +208,8 @@ class VoltageSweepTest(allInitDefinitions):
             print(f'Voltage Sweep Test Fail')
             play_text('Voltage Sweep Test Fail')
 
+        self.end_time = datetime.datetime.now()
+        self.test_duration = self.end_time - self.init_time
         # db
         from Tests.commFunctions import get_tester_db_name, get_serial_number
         voltage_sweep_dict = {
@@ -155,6 +217,7 @@ class VoltageSweepTest(allInitDefinitions):
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
+            "duration": self.test_duration,
             "status": self.voltageStatus.get(),
             "tx_volages": self.tx_on_voltage,
             "tx_currents": self.tx_on_currents,
@@ -177,68 +240,14 @@ class VoltageSweepTest(allInitDefinitions):
         newvalues = {"$set": {'voltage_sweep_test_result': voltage_sweep_dict}}
         mycol.update_one(myquery, newvalues)
 
+        get_file_debugger().debug(f"ends at {self.end_time}")
+        print(f"test duration: {self.test_duration}")
+        get_file_debugger().debug(f"test duration: {self.test_duration}")
         im.logger.log(logging.INFO, f"Voltage Sweep Test finised at {datetime.now()}! ")
+        im.logger.log(logging.INFO, f"test duration: {self.test_duration}")
         get_file_debugger().debug(f"Voltage Sweep Test finised at {datetime.now()}! ")
         print(f"Voltage Sweep Test finised at {datetime.now()}! ")
         play_text('Voltage Sweep Test finised')
-        # pdb.set_trace()
-
-    def test_in_range(self):
-        for v in range(self.min_voltage, self.max_voltage + 1):
-            current_res = 0
-            try:
-                im.logger.log(logging.INFO, f"Voltage currently to test is {v}")
-                self.my_ps.send_cmd(f"VSET1:{v}")
-                time.sleep(2)
-                self.my_ps.send_cmd("VOUT1?")
-                time.sleep(1)
-                ans = self.my_ps.read_data()
-                get_file_debugger().debug(f"ans:{ans}")
-                print(f'ans:{ans}')
-                self.voltages.append(float(ans[:-1]))
-                time.sleep(1)
-                self.my_ps.send_cmd("IOUT1?")
-                time.sleep(3)
-                ans1 = self.my_ps.read_data()
-                time.sleep(1)
-                get_file_debugger().debug(f"ans1:{ans1}")
-                print(f'ans1:{ans1}')
-                self.my_ps.send_cmd("IOUT2?")
-                time.sleep(2)
-                ans2 = self.my_ps.read_data()
-                get_file_debugger().debug(f"ans2:{ans2}")
-                print(f'ans2:{ans2}')
-                current_res = float(ans1[:-1]) + float(ans2[:-1])
-                get_file_debugger().debug(f"current_res:{current_res}")
-                print(f'current_res:{current_res}')
-            except ValueError as valerr:
-                self.currents.clear()
-                time.sleep(2)
-                self.status.append(f"could not get reading from GPD-PW.valerr is: {valerr}")
-                get_file_debugger().debug(f"could not get reading from GPD-PW.valerr is: {valerr}")
-                print(f"could not get reading from GPD-PW.valerr is: {valerr}")
-                im.logger.log(logging.ERROR, f"could not get reading from GPD-PW.valerr is: {valerr}")
-            self.currents.append(current_res)
-            time.sleep(0.5)
-        self.close_connection()
-        get_file_debugger().debug(f"self.voltages:{self.voltages}")
-        print(f'self.voltages:{self.voltages}')
-        get_file_debugger().debug(f"len self.voltages:{len(self.voltages)}")
-        print(f'len self.voltages:{len(self.voltages)}')
-        get_file_debugger().debug(f"self.currents:{self.currents}")
-        print(f'self.currents:{self.currents}')
-        get_file_debugger().debug(f"len self.currents:{len(self.currents)}")
-        print(f'len self.currents:{len(self.currents)}')
-        for i in range(len(self.voltages)):
-            get_file_debugger().debug(f"self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}")
-            print(f'self.voltages[i] * self.currents[i]:{self.voltages[i] * self.currents[i]}')
-            self.powers.append(self.voltages[i] * self.currents[i])
-        get_file_debugger().debug(f"voltages are {self.voltages}")
-        print(f'voltages are {self.voltages}')
-        get_file_debugger().debug(f"currents are {self.currents}")
-        print(f'currents are {self.currents}')
-        get_file_debugger().debug(f"powers are {self.powers}")
-        print(f'powers are {self.powers}')
 
 
 if __name__ == "__main__":
