@@ -88,7 +88,7 @@ class ReceiveHubData:
             modemSync,
             modemEnN0Rem,
         ]
-        print(f'get_terminal_ebno:{res}')
+        print(f'get_hub_ebno:{res}')
         return res
 
     def get_hub_data_packets_status(self):

@@ -12,7 +12,8 @@ import numpy as np
 import struct
 import logging
 import math
-from Tests.commFunctions import check_ping_exist, get_hw_version, get_product_type, get_static_or_dynamic
+from Tests.commFunctions import check_ping_exist, get_hw_version, get_product_type, get_static_or_dynamic, \
+    get_file_debugger
 from Drivers.Terminal.terminalStrucks import *
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
@@ -276,6 +277,12 @@ class TerminalDevice:
         #     print("The device didnt respond")
         #     return -1
         return 1
+
+    def disconnect_reconnect(self):
+        self.disconnect()
+        self.connect2device()
+        self.send_receive_order()
+        self.poly_searchmode_calib()
 
     def close_connection(self):
         try:
@@ -1671,6 +1678,7 @@ class TerminalDevice:
 
     def dynamic_antenna(self, rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
         import pdb
+        get_file_debugger().debug(f"dynamic_antenna")
         self.all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
         self.all_strcks.phaseSetDynamicMsg["freqRf"] = freq
         self.all_strcks.phaseSetDynamicMsg["verShift"] = verShift
@@ -1681,6 +1689,11 @@ class TerminalDevice:
         print(f'self.all_strcks.phaseSetDynamicMsg["verShift"]:{self.all_strcks.phaseSetDynamicMsg["verShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["horShift"]:{self.all_strcks.phaseSetDynamicMsg["horShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["leftRight"]:{self.all_strcks.phaseSetDynamicMsg["leftRight"]}')
+        get_file_debugger().debug(f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
+                                  f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
+                                  f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
+                                  f"self.all_strcks.phaseSetDynamicMsg['horShift']:{self.all_strcks.phaseSetDynamicMsg['horShift']},"
+                                  f"self.all_strcks.phaseSetDynamicMsg['leftRight']:{self.all_strcks.phaseSetDynamicMsg['leftRight']},")
         # sdm.send_the_message("phaseSetDynamicMsg", self.all_strcks.phaseSetDynamicMsg)
         message = (self.all_strcks.phaseSetDynamicMsg["rtx"], self.all_strcks.phaseSetDynamicMsg["freqRf"],
                    self.all_strcks.phaseSetDynamicMsg["verShift"], self.all_strcks.phaseSetDynamicMsg["horShift"],

@@ -53,6 +53,10 @@ class eirp_tx(allInitDefinitions):
         self.rcvD.turn_search_mode()
         self.mytestercard = get_testercard()
         self.bb60c = bb60c_scpi2()
+        self.init_time = datetime.datetime.now()
+        im.logger.log(logging.INFO, f"eirp Test Started at {self.init_time}! ")
+        self.end_time = 0
+        self.test_duration = 0
 
         # db
         self.eirp_dict_dynamic_shift = {
@@ -60,6 +64,7 @@ class eirp_tx(allInitDefinitions):
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
+            "duration": '',
             "versift_tested": "0",
             "result_zero": [],
             "freq": 1,
@@ -71,6 +76,20 @@ class eirp_tx(allInitDefinitions):
             "band-width": [],
             "main_to_left_lobe": [],
             "main_to_right_lobe": []
+        }
+
+        self.eirp_tx_general_dict = {
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            "date": datetime.now(),
+            "duration": '',
+            "start_time": self.init_time,
+            "uut_freq_MHz": self.freq_s,
+            "tpc_val": self.tpc_val,
+            "end_time": '',
+            "status": self.eirptxStatus.get(),
+            "details": self.status,
         }
 
         super().__init__()
@@ -94,7 +113,6 @@ class eirp_tx(allInitDefinitions):
     def eirp_tx(self, do_x, do_y):
         borst_x = borst_y = 0
         pwrList = []
-        pwrList.clear()
         xyAxis = range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])
 
         print("entering the freq loop...")
@@ -103,6 +121,7 @@ class eirp_tx(allInitDefinitions):
             self.all_strck.Lmx2592FreqMsg["val"] = freq_i
             print(f'self.all_strck.Lmx2592FreqMsg["val"]:{self.all_strck.Lmx2592FreqMsg["val"]}')
             self.rcvD.send_lmx2592()
+
             # Read from sa
             print("config tester card ...")
             im.logger.log(logging.INFO, "config tester card ...")
@@ -159,19 +178,19 @@ class eirp_tx(allInitDefinitions):
             # print(f'eirp a is: {a}')
             # pdb.set_trace()
 
-
-
             counter = 0
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and (counter < 10):
+            counter_bool = True
+            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter_bool:
                 self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
                 self.rcvD.set_TPC(self.tpc_val)
                 counter = counter + 1
-            if (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter == 10:
-                self.tx_check_arr.append('tx_is_off')
-            else:
-                self.tx_check_arr.append('tx_is_on')
+                if counter == 10:
+                    counter_bool = False
+                    self.tx_check_arr.append('tx_is_off')
+            self.rcvD.set_TPC(self.tpc_val)
+
             pwrList.clear()
             self.eirp_dict_dynamic_shift["freq"] = freq_i
 
@@ -424,10 +443,18 @@ class eirp_tx(allInitDefinitions):
         except ValueError:
             print(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
 
-    def activate(self, stOrDy):
-        im.logger.log(logging.INFO, f"Eirp TX Test Started at {datetime.now()}! ")
+    def modem_config_msg(self):
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
 
-        print(f"self.stOrDy is {stOrDy}")
+    def activate(self, stOrDy):
+        get_file_debugger().debug(f"Eirp TX Test Started at {datetime.now()}! ")
+        print(f"Eirp TX Test Started at {datetime.now()}! ")
+        play_text('e i r p Test Started')
+
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
         turn_ps_on(0)
@@ -436,23 +463,25 @@ class eirp_tx(allInitDefinitions):
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
-        self.rcvD.config_modem_tx()
-        start_time = datetime.now()
-        self.bb60c.open_device()
 
+        self.modem_config_msg()
+        self.rcvD.config_modem_tx()
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0])
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
 
-        # ----------------------------------------------------------------------------------
-        # -----------------------------------EIRP TEST--------------------------------------
-        # ----------------------------------------------------------------------------------
+        self.bb60c.open_device()
         self.eirp_tx('x','y')
+
+
+
+
+
+
+
+
+
+
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
             # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
             self.got_first_working_point = False
@@ -507,8 +536,7 @@ class eirp_tx(allInitDefinitions):
         # check that the working point azimute is correct and in limit
         if abs(self.angle_x) > self.vershift_limit_from_zero:
             self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not centered with tester antena')
-        # pdb.set_trace()
-        # pdb.set_trace()
+
         self.lobe_width()
         self.side_lobes()
 
@@ -556,6 +584,8 @@ class eirp_tx(allInitDefinitions):
             self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
 
             self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
+            self.eirp_dict_dynamic_shift["end_time"] = datetime.now()
+
             im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[29]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
@@ -568,6 +598,7 @@ class eirp_tx(allInitDefinitions):
         print(f"self.status:{self.status}")
         if len(self.status) > 0:
             self.eirptxStatus.set("Fail")
+            play_text('e i r p Test Fail')
             self.eirptxLbl.config(bg="tomato")
             for index, element in enumerate(self.tx_check_arr):
                 if element == 'tx_is_off':
@@ -575,35 +606,29 @@ class eirp_tx(allInitDefinitions):
             set_has_test_failed(True)
         else:
             self.eirptxStatus.set("Pass")
+            play_text('e i r p Test Pass')
             self.eirptxLbl.config(bg="pale green")
 
-        stop_time = datetime.now()
+        self.end_time = datetime.now()
 
         # db
-        eirp_tx_general_dict = {
-            "_id": self.id_general,
-            "location": get_tester_db_name(),
-            "SN": get_serial_number(),
-            "date": datetime.now(),
-            "start_time": start_time,
-            "uut_freq_MHz": self.freq_s,
-            "tpc_val": self.tpc_val,
-            "end_time": stop_time,
-            "status": self.eirptxStatus.get(),
-            "details": self.status,
-        }
+        self.eirp_tx_general_dict["duration"] = self.test_duration
+        self.eirp_tx_general_dict["tpc_val"] = self.tpc_val
+        self.eirp_tx_general_dict["end_time"] = self.end_time
+        self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
+        self.eirp_tx_general_dict["details"] = self.status
 
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[22]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-        mycol.insert_one(eirp_tx_general_dict)
+        mycol.insert_one(self.eirp_tx_general_dict)
 
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
             # add test results to general_tester_data
             myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
+            newvalues = {"$set": {'eirp_tx_test_result': {'general': self.eirp_tx_general_dict,
                                                           'vershift0': self.eirp_dict_dynamic_without_shift,
                                                           'vershift-10': self.eirp_dict_dynamic_shift}}}
         else:
@@ -611,15 +636,20 @@ class eirp_tx(allInitDefinitions):
             myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {'eirp_tx_test_result': {'general': eirp_tx_general_dict,
+            newvalues = {"$set": {'eirp_tx_test_result': {'general': self.eirp_tx_general_dict,
                                                           'vershift0': self.eirp_dict_dynamic_without_shift}}}
         mycol.update_one(myquery, newvalues)
 
-        im.logger.log(logging.INFO, "Done eirp tx test !")
-        print('Done eirp tx test !')
+        get_file_debugger().debug(f"ends at {self.end_time}")
+        print(f"test duration: {self.test_duration}")
+        get_file_debugger().debug(f"test duration: {self.test_duration}")
+        im.logger.log(logging.INFO, f"Voltage Sweep Test finised at {datetime.now()}! ")
+        im.logger.log(logging.INFO, f"test duration: {self.test_duration}")
+        get_file_debugger().debug(f"Voltage Sweep Test finised at {datetime.now()}! ")
+        print(f"Voltage Sweep Test finised at {datetime.now()}! ")
+        play_text('Voltage Sweep Test finised')
         print(f"this is the working point: {get_working_point()}")
         self.my_eng.close_engine()
-        im.logger.log(logging.INFO, "saving excel and params json.")
         self.me.set_product_type(self.prodType)
-        print(f'Done Eirp TX Test At {datetime.now()}!')
-        im.logger.log(logging.INFO, f'Done Eirp TX Test At {datetime.now()}!')
+        play_text('e i r p Test finised')
+

@@ -361,10 +361,8 @@ class imuNgps(allInitDefinitions):
             imuYaw_list = []
             imuPitch_list = []
             imuRoll_list = []
-            self.rcvD.disconnect()
-            self.rcvD.connect2device()
-            self.rcvD.send_receive_order()
-            self.rcvD.poly_searchmode_calib()
+            self.rcvD.disconnect_reconnect()
+
             for zero_ang in range(20):
                 time.sleep(0.1)
                 get_terminal_imu_res = self.rcvD.get_imu()

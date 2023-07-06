@@ -626,18 +626,21 @@ def check_ping_exist(host, type='terminal'):
 
 def ConfigHubRxFreq(rcvC, all_strck, rxfreq=3098.5):
     all_strck.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
+    get_file_debugger().debug(f"all_strck.setRxFreqMsg['rxFreq']:{all_strck.setRxFreqMsg['rxFreq']}")
     rcvC.send_the_message("setRxFreqMsg", all_strck.setRxFreqMsg)
     time.sleep(0.3)
 
 
 def ConfigHubTxFreq(rcvC, all_strck, txfreq=1521):
     all_strck.setTxFreqMsg["txFreq"] = txfreq * 1000000
+    get_file_debugger().debug(f"all_strck.setTxFreqMsg['txFreq']:{all_strck.setTxFreqMsg['txFreq']}")
     rcvC.send_the_message("setTxFreqMsg", all_strck.setTxFreqMsg)
     time.sleep(0.3)
 
 
 def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
     all_strck.setTxGainMsg["txGain"] = float(tx_att)
+    get_file_debugger().debug(f"all_strck.setTxGainMsg['txGain']:{all_strck.setTxGainMsg['txGain']}")
     rcvC.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
 
 
@@ -650,6 +653,13 @@ def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
         all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
         all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    get_file_debugger().debug(
+        f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
+        f"all_strck.hub_modemConfigMsg_v2['modType']:{all_strck.hub_modemConfigMsg_v2['modType']},"
+        f"all_strck.hub_modemConfigMsg_v2['symRate']:{all_strck.hub_modemConfigMsg_v2['symRate']},"
+        f"all_strck.hub_modemConfigMsg_v2['spreadFact']:{all_strck.hub_modemConfigMsg_v2['spreadFact']},"
+        f"all_strck.hub_modemConfigMsg_v2['preIntrvl']:{all_strck.hub_modemConfigMsg_v2['preIntrvl']},"
+        f"all_strck.hub_modemConfigMsg_v2['codeRate']:{all_strck.hub_modemConfigMsg_v2['codeRate']},")
     rcvDH.send_the_message("hub_modemConfigMsg_v2", all_strck.hub_modemConfigMsg_v2)
 
 
@@ -662,6 +672,12 @@ def config_Hub_modem_rx(rcvDH, all_strck, symRate=22, spreadFact=32):
         all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
         all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
+    get_file_debugger().debug(f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
+                              f"all_strck.hub_modemConfigMsg_v2['modType']:{all_strck.hub_modemConfigMsg_v2['modType']},"
+                              f"all_strck.hub_modemConfigMsg_v2['symRate']:{all_strck.hub_modemConfigMsg_v2['symRate']},"
+                              f"all_strck.hub_modemConfigMsg_v2['spreadFact']:{all_strck.hub_modemConfigMsg_v2['spreadFact']},"
+                              f"all_strck.hub_modemConfigMsg_v2['preIntrvl']:{all_strck.hub_modemConfigMsg_v2['preIntrvl']},"
+                              f"all_strck.hub_modemConfigMsg_v2['codeRate']:{all_strck.hub_modemConfigMsg_v2['codeRate']},")
     rcvDH.send_the_message("hub_modemConfigMsg_v2", all_strck.hub_modemConfigMsg_v2)
 
 
