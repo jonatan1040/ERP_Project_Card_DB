@@ -31,7 +31,9 @@ class tcxo_cal(allInitDefinitions):
         self.tx_offset_invert = 0
         self.parameters = get_params_file()
         self.val2Dac = 0
-
+        self.init_time = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
         self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
         self.rx_freq_max_limit = self.parameters["tests"][2]["tcxo_freq_cal"]["rx_freq_max_limit"]
         self.center = self.parameters["tests"][2]["bb_device_configs"][0]['center']
@@ -43,31 +45,35 @@ class tcxo_cal(allInitDefinitions):
         self.tx_check_arr = []
         self.start_time = 0
         self.bb60c = bb60c_scpi2()
-
+        im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
         super().__init__()
 
         self.tcxo_cal_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            'date': datetime.now(),
-            "_id": '',
-            "start_time": '',
-            "clkDac val": '',
-            "tpc": '',
-            "rx_freq_offset": '',
-            "pout": '',
-            "tx_offset_invert": '',
-            "status": '',  # pass / fail
-            "details": '',  # reasons of fail
-            "end_time": ''
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "_id": get_id_for_db_doc(),
+            "clkDac val": 0,
+            "tpc": 0,
+            "rx_freq_offset": 0,
+            "pout": 0,
+            "tx_offset_invert": 0,
+            "status": '',
+            "details": '',
         }
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def config_uut(self):
         print('enter config uut')
-        self.rcvD.disconnect()
-        self.rcvD.connect2device()
-        self.rcvD.send_receive_order()
-        self.rcvD.poly_searchmode_calib()
+        get_file_debugger().debug(f"enter config uut'")
+        self.rcvD.disconnect_reconnect()
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
         self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
         self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
@@ -83,7 +89,6 @@ class tcxo_cal(allInitDefinitions):
             self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
-        # self.rcvD.set_TPC(self.tpc_val,'tcxo')
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_lmx2592()
@@ -104,31 +109,22 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.set_TPC(self.tpc_val, 'tcxo')
 
     def activate(self, id_general):
-        im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
+        get_file_debugger().debug(f"TCXO Test Started at {datetime.now()}! ")
+        print(f"TCXO Test Started at {datetime.now()}! ")
+        play_text('T C X O Test Started')
 
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
-        turn_ps_on(1)
+
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         reset_tester_card()
 
-        self.start_time = datetime.now()
-        print(self.start_time)
-        im.logger.log(logging.INFO, f"start time: {self.start_time}")
         try:
-            print("config tester card ...")
-            im.logger.log(logging.INFO, "config tester card ...")
-
-            dt = datetime.now().strftime('%d-%m-%Y')
-            filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
-            filename = str(filename).replace('{dt}', dt)
-            filename = pathlib.Path(filename)
-            filename.parent.mkdir(exist_ok=True, parents=True)
-            logging.basicConfig(filename=filename, level=logging.DEBUG)
-
             self.config_uut()
+
+
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
@@ -157,19 +153,21 @@ class tcxo_cal(allInitDefinitions):
 
 
             if len(self.tx_check_arr) == 0:
-                # peak search in narrow span
-                print("configure bb60c sa...V2")
-                im.logger.log(logging.INFO, "configure bb60c sa...V2")
+                print("configure bb60c sa...")
+                get_file_debugger().debug(f"configure bb60c sa...")
                 self.bb60c.open_device()
                 time.sleep(0.5)
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.5)
 
                 print(f'self.tpc_val2:{self.tpc_val}')
+                get_file_debugger().debug(f"self.tpc_val2:{self.tpc_val}")
                 sa_results = self.bb60c.peak_search()
                 print(f'tcxo sa_results:{sa_results}')
+                get_file_debugger().debug(f"tcxo sa_results:{sa_results}")
                 self.pout = sa_results[1]
                 print(f'self.pout:{self.pout}')
+                get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
                 self.bb60c.close_device()
 
@@ -178,18 +176,21 @@ class tcxo_cal(allInitDefinitions):
                                                    message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
                     self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
-                logging.info(sa_results)
                 print(f"sa_results[0]: {sa_results[0]}")
+                get_file_debugger().debug(f"sa_results[0]: {sa_results[0]}")
+                print(f"sa_results: {sa_results}")
+                get_file_debugger().debug(f"sa_results: {sa_results}")
                 print(f"self.center: {self.center}")
-                tcxo_res = sa_results[0] - self.center
+                get_file_debugger().debug(f"self.center: {self.center}")
+                tcxo_res = round(float(self.center-(sa_results[0])),2)
                 print(f"tcxo_res: {tcxo_res}")
+                get_file_debugger().debug(f"tcxo_res: {tcxo_res}")
                 self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
                 if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
                     self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
                 print(f"self.rx_freq_offset: {self.rx_freq_offset}")
-
-                print("Done tcxo cal process !")
-                im.logger.log(logging.INFO, "Done tcxo cal process !")
+                im.logger.log(logging.INFO, f"tcxo rx freq offset is {self.rx_freq_offset}")
+                get_file_debugger().debug(f"self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
 
                 # change params in mtd2 file
                 mtd_to_burn = "2"
@@ -207,38 +208,26 @@ class tcxo_cal(allInitDefinitions):
                     self.me.saveMtdFile(file_location)
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
                     print('mtd2 was changed and burn to terminal')
-                    im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
+                    get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
                 except:
                     self.status.append("burn mtd2 failed")
                     print("burn mtd2 failed")
-                    im.logger.log(logging.ERROR, "burn mtd1 failed")
+                    get_file_debugger().debug(f"burn mtd2 failed")
 
-                print(datetime.now())
-                im.logger.log(logging.INFO, f"datetime.now() {datetime.now()}")
-                im.logger.log(logging.INFO, f"all time that test took: {datetime.now() - self.start_time}")
-
-            # db
-            self.tcxo_cal_dict = {
-                "location": get_tester_db_name(),
-                "SN": get_serial_number(),
-                'date': datetime.now(),
-                "_id": id_general,
-                "start_time": self.start_time,
-                "clkDac val": float(self.val2Dac),
-                "tpc": self.tpc_val,
-                "rx_freq_offset": self.rx_freq_offset,
-                "pout": float(self.pout),
-                "tx_offset_invert": self.tx_offset_invert,
-                "status": '',  # pass / fail
-                "details": self.status,  # reasons of fail
-                "end_time": datetime.now()
-            }
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
             self.rcvD.change_tx_state(1)
             if len(self.status) == 0:
                 self.TcxoCalStatus.set("Pass")
                 self.tcxocalLbl.config(bg="pale green")
                 self.tcxo_cal_dict["status"] = 'Pass'
+                play_text('t c x o Test pass')
+                get_file_debugger().debug(f"tcxo Test pass")
             else:
                 self.TcxoCalStatus.set("Fail")
                 self.tcxocalLbl.config(bg="tomato")
@@ -248,9 +237,21 @@ class tcxo_cal(allInitDefinitions):
                             f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
                 self.tcxo_cal_dict["status"] = 'Fail'
                 set_has_test_failed(True)
+                play_text('t c x o Test fail')
+                get_file_debugger().debug(f"tcxo Test pass")
 
+            self.create_test_duration()
+
+            self.tcxo_cal_dict['end_date'] = self.end_time
+            self.tcxo_cal_dict['duration'] = self.test_duration
+            self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)
+            self.tcxo_cal_dict['tpc'] = self.tpc_val
+            self.tcxo_cal_dict['rx_freq_offset'] = self.rx_freq_offset
+            self.tcxo_cal_dict['tx_offset_invert'] = self.tx_offset_invert
+            self.tcxo_cal_dict['details'] = self.status
+
+            # save to db
             set_product_type(self.prodType)
-            im.logger.log(logging.INFO, "saving to DB...")
             col_name = self.collection_names[17]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
             mycol.insert_one(self.tcxo_cal_dict)
@@ -262,9 +263,14 @@ class tcxo_cal(allInitDefinitions):
             newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': self.tcxo_cal_dict}}}
             mycol.update_one(myquery, newvalues)
 
-            im.logger.log(logging.INFO, "saving to parameters json...")
-            print(f'Done TCXO Test At {datetime.now()}!')
-            im.logger.log(logging.INFO, f'Done TCXO Test At {datetime.now()}!')
+            get_file_debugger().debug(f"tcxo ended at {self.end_time}")
+            print(f"tcxo test duration: {self.test_duration}")
+            get_file_debugger().debug(f"tcxo test duration: {self.test_duration}")
+            play_text('t c x o Test finished')
+            print(f"tcxo test finished at {datetime.now()} !")
+            im.logger.log(logging.INFO, f"tcxo test finished at {datetime.now()} !")
+            im.logger.log(logging.INFO, f"tcxo test duration: {self.test_duration}")
+            get_file_debugger().debug(f"tcxo test finished at {datetime.now()} !")
 
         except Exception as e:
             print(f'ecxo exception is:{e, e.args}')

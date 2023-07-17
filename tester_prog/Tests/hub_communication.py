@@ -1,15 +1,14 @@
 import pdb
 from Drivers.Terminal.buildBuf import BufBuilder
 from Drivers.Terminal.SendDataMsg import *
+from Tests.commFunctions import get_params_file,get_file_debugger
 
 
 class ReceiveHubData:
     def __init__(self,all_strck,host_ip='192.168.1.35'):
-        from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
         self.udp_host = host_ip or get_params_file()["ips"]["hub_ip"]
         self.udp_port = 8889  # specified port to connect
-        # all_strck = icd_strucks()
         self.all_strck = all_strck
         self.all_strck.setLmxTxFreqMsg["txFreq"] = 28000
         self.myDatB = DataBufBuilder("setLmxTxFreqMsg", self.all_strck.setLmxTxFreqMsg)
@@ -23,11 +22,13 @@ class ReceiveHubData:
             self.sock.settimeout(1)
             self.sock.connect((self.ip, self.port))
             print("Connected to " + self.ip)
+            get_file_debugger().debug(f"Connected to {self.ip}")
             time.sleep(0.5)
         except socket.error as error:
             print(f'error.errno:{error.errno}')
-            print(
-                "No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+            get_file_debugger().debug(f'error.errno:{error.errno}')
+            print("No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+            get_file_debugger().debug(f"No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
             self.disconnect()
             self.hub_connect_socket()
             return -1
@@ -42,14 +43,22 @@ class ReceiveHubData:
         except:
             self.hub_send_receive_order()
 
+    def disconnect_reconnect(self):
+        self.disconnect()
+        self.hub_connect_socket('192.168.1.35', 8889)
+        self.hub_send_receive_order()
+
     def send_the_message(self, msgName, msgStruct):
         self.myDatB.msgStruct = msgStruct
         self.myDatB.struct_name = msgName
         print(f"senddatamsg self.myDatB.msgStruct: {self.myDatB.msgStruct}")
+        get_file_debugger().debug(f"senddatamsg self.myDatB.msgStruct: {self.myDatB.msgStruct}")
         print(f"senddatamsg self.myDatB.struct_name: {self.myDatB.struct_name}")
+        get_file_debugger().debug(f"senddatamsg self.myDatB.struct_name: {self.myDatB.struct_name}")
         self.Buf = self.myDatB.build_data_buffer()
         logging.info(self.Buf)
         print(f"senddatamsg self.Buf: {self.Buf}")
+        get_file_debugger().debug(f"senddatamsg self.Buf: {self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def get_opcode(self, opcode):
@@ -58,18 +67,25 @@ class ReceiveHubData:
             res_str = str(res.hex())
             counter = 0
             print(f'get_opcode2:{res}')
+            get_file_debugger().debug(f"get_opcode2:{res}")
             print(f'res_str2:{res_str}')
+            get_file_debugger().debug(f"res_str2:{res_str}")
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
                 res = self.sock.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
+                get_file_debugger().debug(f"get_opcode3:{res}")
                 print(f'res_str3:{res_str}')
+                get_file_debugger().debug(f"res_str3:{res_str}")
             print(f'res_str5:{res_str}')
+            get_file_debugger().debug(f"res_str5:{res_str}")
             print(f'res:{res}')
+            get_file_debugger().debug(f"res:{res}")
             return res
         except Exception as e:
             print(f'get opcode error:{e, e.args}')
+            get_file_debugger().debug(f"get opcode error:{e, e.args}")
             return -1
 
     def get_hub_ebno(self):
@@ -80,7 +96,6 @@ class ReceiveHubData:
         modemEstFreq = res[2]
         modemSync = res[3]
         modemEnN0Rem = res[4]
-        # pdb.set_trace()
         res = [
             opcode,
             modemSnr / 16,
@@ -89,6 +104,7 @@ class ReceiveHubData:
             modemEnN0Rem,
         ]
         print(f'get_hub_ebno:{res}')
+        get_file_debugger().debug(f"get_hub_ebno:{res}")
         return res
 
     def get_hub_data_packets_status(self):
@@ -103,7 +119,6 @@ class ReceiveHubData:
         function = res[6],
         regDataRead = res[7],
         rcvBytesCnt = res[8]
-        # pdb.set_trace()
         res = [
             opcode[0],
             sentMsgCnt[0],
@@ -115,8 +130,8 @@ class ReceiveHubData:
             regDataRead[0],
             rcvBytesCnt
         ]
-        # pdb.set_trace()
         print(f'get_data_packets_status:{res}')
+        get_file_debugger().debug(f"get_data_packets_status:{res}")
         return res
 
     def disconnect(self):
@@ -124,6 +139,7 @@ class ReceiveHubData:
             self.sock.shutdown(socket.SHUT_RDWR)
             self.sock.close()
             print('connection is off')
+            get_file_debugger().debug(f"connection is off")
         except:
             return -1
         return 1
@@ -138,12 +154,12 @@ class ReceiveCatlainaData:
         self.myB = BufBuilder("setRxFreqMsg", all_strck.setRxFreqMsg)
         self.Buf = self.myB.build_buffer()
 
-
     def send_the_message(self, msgName, msgStruct):
         self.myB.msgStruct = msgStruct
         self.myB.struct_name = msgName
         self.Buf = self.myB.build_buffer()
-        print(self.Buf)
+        print(f"self.Buf:{self.Buf}")
+        get_file_debugger().debug(f"self.Buf:{self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def disconnect(self):
@@ -151,6 +167,7 @@ class ReceiveCatlainaData:
             self.sock.shutdown(socket.SHUT_RDWR)
             self.sock.close()
             print('connection is off')
+            get_file_debugger().debug(f"connection is off")
         except:
             return -1
         return 1

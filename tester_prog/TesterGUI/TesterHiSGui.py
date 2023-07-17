@@ -170,7 +170,8 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000001127')
         # self.unitSnumber.set('29500000001054')
         # self.unitSnumber.set('29500000000877')
-        self.unitSnumber.set('29200100000206')
+        self.unitSnumber.set('29500000000876')
+        # self.unitSnumber.set('29200100000206')
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -706,15 +707,18 @@ class HiSkyTGui():
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
             file_logger.debug(f'mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd2 failed")
             file_logger.debug(f'burn mtd2 failed')
         print(f"rebooting terminal after mtd2 burn")
-        im.logger.log(logging.INFO, "rebooting terminal after mtd2 burn")
         file_logger.debug(f'rebooting terminal after mtd2 burn')
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6

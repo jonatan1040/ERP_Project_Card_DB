@@ -1,7 +1,9 @@
 from Tests.commFunctions import *
 from Tests.all_init import *
 import datetime
+import TesterGUI.init_gui as im
 import pdb
+from datetime import datetime
 
 
 class down_link(allInitDefinitions):
@@ -43,7 +45,7 @@ class down_link(allInitDefinitions):
         self.hub_att = 60
         self.hub_tx = 1370
         self.hub_rx = self.parameters["tests"][8]["down_link"]["hub_rx"]
-        self.init_time = datetime.datetime.now()
+        self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"down Link Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
@@ -52,7 +54,7 @@ class down_link(allInitDefinitions):
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "date": datetime.datetime.now(),
+            "date": datetime.now(),
             "duration": '',
             "status": "null",
             "EbNo": [],
@@ -71,14 +73,17 @@ class down_link(allInitDefinitions):
         self.crcT = 0
         self.dropedT = 0
 
-        self.rcvD.disconnect()
-        self.rcvD.connect2device()
-        self.rcvD.send_receive_order()
-        self.rcvD.poly_searchmode_calib()
+        self.rcvD.disconnect_reconnect()
         self.all_strck.MxFEAxiRegMsg["addr"] = 0x6e
         self.all_strck.MxFEAxiRegMsg["data"] = 0
         self.rcvD.send_MxFEAxiRegMsg()
-        print(f"start time:{datetime.datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def modem_config(self):
         get_file_debugger().debug(f"modem_config")
@@ -118,16 +123,19 @@ class down_link(allInitDefinitions):
         print(f"config_tester_card_downlink")
         print("config tester card downlink...")
         get_file_debugger().debug(f"config tester card downlink...")
-        im.logger.log(logging.INFO, "config tester card downlink...")
+        print(f"self.freq_tx:{self.freq_tx}")
+        get_file_debugger().debug(f"self.freq_tx:{self.freq_rx}")
+        print(f"self.hub_tx:{self.hub_tx}")
+        get_file_debugger().debug(f"self.hub_tx:{self.hub_tx}")
         self.mytestercard.recover_connection()
         self.mytestercard.set_upConverterATT1(0)
         time.sleep(0.5)
         self.mytestercard.set_upConverterATT2(0)
         time.sleep(0.5)
-        self.mytestercard.config_upconverter(rfFreq=self.freq_tx * 1e6, ifFreq=self.hub_tx * 1e6)
+        self.mytestercard.config_upconverter(rfFreq=self.freq_rx * 1e6, ifFreq=self.hub_tx * 1e6)
 
     def update_link_params_T(self):
-        start_time = datetime.datetime.now()
+        start_time = datetime.now()
         time_diff = 0
         while self.totPacksT < 500 and time_diff < 60:
             print(f"update_link_params_T")
@@ -136,7 +144,7 @@ class down_link(allInitDefinitions):
             self.totPacksT += data_packets_status[2]
             self.crcT += data_packets_status[3]
             self.dropedT += data_packets_status[5]
-            time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+            time_diff = int((datetime.now() - start_time).total_seconds())
             print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
             get_file_debugger().debug(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
         get_file_debugger().debug(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
@@ -174,7 +182,7 @@ class down_link(allInitDefinitions):
             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
             self.destract_terminal_ebno_res()
             if self.modemSync == 1:
-                im.logger.log(logging.INFO, f"terminal is synced: {self.modemSnr}")
+                im.logger.log(logging.INFO, f"terminal is synced: {self.modemSync}")
                 print(f"modemSync is: {self.modemSync},att is:{self.hub_att} and EBNO is: {self.modemSnr}")
                 get_file_debugger().debug(f"modemSync is: {self.modemSync},att is:{self.hub_att} and EBNO is: {self.modemSnr}")
                 while self.modemSnr > 0.25 or -0.25 > self.modemSnr:  # and times < 6:
@@ -202,7 +210,7 @@ class down_link(allInitDefinitions):
                     else:
                         break
             if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
-                im.logger.log(logging.INFO, f"terminal is synced: {self.modemSnr}. SNR in range,SNR is:  {self.modemSnr}")
+                im.logger.log(logging.INFO, f"terminal is synced: {self.modemSync}. SNR in range,SNR is:  {self.modemSnr}")
                 self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr_avg
                 print(f'self.hub_att: {self.hub_att},self.hub_att_calib: {self.hub_att_calib},self.modemSnr_avg: {self.modemSnr_avg}')
                 get_file_debugger().debug(f"self.hub_att: {self.hub_att},self.hub_att_calib: {self.hub_att_calib},self.modemSnr_avg: {self.modemSnr_avg}")
@@ -245,12 +253,12 @@ class down_link(allInitDefinitions):
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        self.config_tester_card_downlink()  # updownconverter emulator
 
         reset_hub_card()
         reset_tester_card()
 
         self.create_downlink_ku()
+        pdb.set_trace()
         if not self.downlink_pass:
             print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                   f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
@@ -284,12 +292,9 @@ class down_link(allInitDefinitions):
                 play_text('down Link Test Pass')
                 self.downLinkLabl.config(bg="pale green")
 
-            self.end_time = datetime.datetime.now()
-            print(self.end_time)
+            self.create_test_duration()
 
-            im.logger.log(logging.INFO, "saving full_link_DL_toTerminal_dynamic to DB...")
             self.full_link_DL_toTerminal_dynamic["status"] = self.down_linkStatus.get()
-            self.test_duration = self.end_time - self.init_time
             self.full_link_DL_toTerminal_dynamic["duration"] = self.test_duration
 
             col_name = self.collection_names[11]
@@ -312,6 +317,7 @@ class down_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")
         get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
+
         self.me.set_product_type(self.prodType)
         self.me.saveTheWorkBookWithtimestamp()
 

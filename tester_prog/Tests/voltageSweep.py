@@ -3,8 +3,9 @@ from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 from Tests.commFunctions import play_text, get_db_collection_names, get_db_col, get_product_type, get_static_or_dynamic, \
-    get_params_file, get_file_debugger, turn_ps_on
+    get_params_file, get_file_debugger, turn_ps_on,get_tester_db_name,get_serial_number,set_has_test_failed
 import pdb
+from datetime import datetime
 
 
 class VoltageSweepTest(allInitDefinitions):
@@ -31,10 +32,26 @@ class VoltageSweepTest(allInitDefinitions):
         self.tx_on_voltage = 0
         self.tx_on_currents = 0
         self.tx_on_powers = 0
-        self.init_time = datetime.datetime.now()
+        self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"e i r p Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.voltage_sweep_dict = {
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "status": '',
+            "tx_volages": 0,
+            "tx_currents": 0,
+            "tx_powers": 0,
+            "volages": 0,
+            "currents": 0,
+            "powers": 0,
+            'details': ''
+        }
         super().__init__()
 
     def close_connection(self):
@@ -97,17 +114,24 @@ class VoltageSweepTest(allInitDefinitions):
         get_file_debugger().debug(f"powers are {self.powers}")
         print(f'powers are {self.powers}')
 
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
     def activate(self):
         get_file_debugger().debug(f"Voltage Sweep Test Started at {self.init_time}! ")
         print(f"Voltage Sweep Test Started at {self.init_time}! ")
         play_text('Voltage Sweep Test Started')
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
-        self.rcvD.set_TPC(20)
-        self.rcvD.change_tx_state(2)
+
         self.my_ps.close()
         turn_ps_on(1,'voltage_sweep')
         time.sleep(3)
+        self.rcvD.set_TPC(20)
+        self.rcvD.change_tx_state(2)
         counter = 0
         counter_bool = True
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))) and counter_bool:
@@ -119,6 +143,7 @@ class VoltageSweepTest(allInitDefinitions):
             if counter == 10:
                 counter_bool = False
                 self.tx_check_arr.append('tx_is_off')
+        self.rcvD.set_TPC(self.tpc_val)
 
 
 
@@ -200,7 +225,6 @@ class VoltageSweepTest(allInitDefinitions):
             print(f'Voltage Sweep Test Pass')
             play_text('Voltage Sweep Test Pass')
         else:
-            from Tests.commFunctions import set_has_test_failed
             self.voltageStatus.set("Fail")
             self.voltageSweepLbl.config(bg="tomato")
             set_has_test_failed(True)
@@ -208,46 +232,40 @@ class VoltageSweepTest(allInitDefinitions):
             print(f'Voltage Sweep Test Fail')
             play_text('Voltage Sweep Test Fail')
 
-        self.end_time = datetime.datetime.now()
-        self.test_duration = self.end_time - self.init_time
-        # db
-        from Tests.commFunctions import get_tester_db_name, get_serial_number
-        voltage_sweep_dict = {
-            "_id": self.id_general,
-            "location": get_tester_db_name(),
-            "SN": get_serial_number(),
-            "date": datetime.now(),
-            "duration": self.test_duration,
-            "status": self.voltageStatus.get(),
-            "tx_volages": self.tx_on_voltage,
-            "tx_currents": self.tx_on_currents,
-            "tx_powers": self.tx_on_powers,
-            "volages": self.voltages,
-            "currents": self.currents,
-            "powers": self.powers,
-            'details': self.status
-        }
+        self.create_test_duration()
+
+        self.voltage_sweep_dict['end_time'] = self.end_time
+        self.voltage_sweep_dict['test_duration'] = self.test_duration
+        self.voltage_sweep_dict['status'] = self.voltageStatus.get()
+        self.voltage_sweep_dict['tx_volages'] = self.tx_on_voltage
+        self.voltage_sweep_dict['tx_currents'] = self.tx_on_currents
+        self.voltage_sweep_dict['tx_powers'] = self.tx_on_powers
+        self.voltage_sweep_dict['volages'] = self.voltages
+        self.voltage_sweep_dict['currents'] = self.currents
+        self.voltage_sweep_dict['powers'] = self.powers
+        self.voltage_sweep_dict['details'] = self.status
 
         im.logger.log(logging.INFO, "saving to DB.")
         col_name = self.collection_names[30]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(voltage_sweep_dict)
+        mycol.insert_one(self.voltage_sweep_dict)
 
         # add test results to general_tester_data
         myquery = {"_id": self.id_general}
         col_name = self.collection_names[14]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {'voltage_sweep_test_result': voltage_sweep_dict}}
+        newvalues = {"$set": {'voltage_sweep_test_result': self.voltage_sweep_dict}}
         mycol.update_one(myquery, newvalues)
 
-        get_file_debugger().debug(f"ends at {self.end_time}")
-        print(f"test duration: {self.test_duration}")
-        get_file_debugger().debug(f"test duration: {self.test_duration}")
-        im.logger.log(logging.INFO, f"Voltage Sweep Test finised at {datetime.now()}! ")
-        im.logger.log(logging.INFO, f"test duration: {self.test_duration}")
-        get_file_debugger().debug(f"Voltage Sweep Test finised at {datetime.now()}! ")
-        print(f"Voltage Sweep Test finised at {datetime.now()}! ")
-        play_text('Voltage Sweep Test finised')
+        get_file_debugger().debug(f"voltage sweep ended at {self.end_time}")
+        print(f"voltage sweep test duration: {self.test_duration}")
+        get_file_debugger().debug(f"voltage sweep test duration: {self.test_duration}")
+        self.rcvD.disconnect()
+        play_text('voltage sweep Test finished')
+        print(f"voltage sweep test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"voltage sweep test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"voltage sweep test duration: {self.test_duration}")
+        get_file_debugger().debug(f"voltage sweep test finished at {datetime.now()} !")
 
 
 if __name__ == "__main__":

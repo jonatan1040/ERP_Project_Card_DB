@@ -1,12 +1,10 @@
 import pdb
 import subprocess
-from Drivers.DigAtt64bit import *
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
 from Drivers.ConnectToWifi import *
 from Drivers.PowerSuplyGPD import *
 from TesterGUI.init_gui import *
-import TesterGUI.init_gui as im
 import tkinter.messagebox
 import Drivers.RelayDriver as relD
 import os
@@ -332,7 +330,7 @@ def ipus_all(rcvC, all_strck):
     print("Turning unit ON with power supply...")
     debug_to_file.debug("Turning unit ON with power supply...")
     time.sleep(5)
-    DigAtt_putMax()
+    # DigAtt_putMax()
     # signal_off()
     # checkWifi()
     # connectToHubWifi()
@@ -492,9 +490,9 @@ def checkWifi():
             checkWifi()
 
 
-def DigAtt_putMax():
-    myAtt = DigAtt64()
-    myAtt.set_attenuation(58.0)
+# def DigAtt_putMax():
+#     myAtt = DigAtt64()
+#     myAtt.set_attenuation(58.0)
 
 
 def Engine_GoToHome():
@@ -611,12 +609,22 @@ def check_ping_exist(host, type='terminal'):
         # With a 1 second timout, wait for responses (may return sooner if all
         # results are received).
         responses, no_responses = mp.receive(1)
-    i = 0
-    if i < 7:
-        i += 1
-        for addr, rtt in responses.items():
-            print(f'responses{addr} got replay in {rtt}')
-            debug_to_file.debug(f'responses{addr} got replay in {rtt}')
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("IOUT1?")
+    ans1 = my_ps.read_data()
+    my_ps.send_cmd("IOUT2?")
+    ans2 = my_ps.read_data()
+    if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
+        my_ps.send_cmd("OUT0")
+        time.sleep(3)
+        my_ps.send_cmd("OUT1")
+        my_ps.close()
+        check_ping_exist()
+
+    for addr, rtt in responses.items():
+        print(f'responses{addr} got replay in {rtt}')
+        debug_to_file.debug(f'responses{addr} got replay in {rtt}')
+    my_ps.close()
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')

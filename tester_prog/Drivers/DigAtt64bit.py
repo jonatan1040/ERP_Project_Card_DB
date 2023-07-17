@@ -68,18 +68,18 @@ class DigAtt64:
             self.get_att()
 
 
-if __name__ == "__main__":
-    myAtt = DigAtt64()
-    print(f"sn is: {myAtt.read_sn()}")
-    print(f"att value is: {myAtt.get_att()} with type {type(myAtt.get_att())}")
-    print(f"model is: {myAtt.read_model()}")
-    # at = random.uniform(10.5, 60)
-    # print(f"at: {at}")
-    # myAtt.set_attenuation(15)
-    # myAtt.get_att()
-    # myAtt.reconnect()
-    a=float(myAtt.get_att())
-    print(f"att value is: {a}")
-    print(f"att type is: {type(a)}")
-    print('Done')
-
+# if __name__ == "__main__":
+#     myAtt = DigAtt64()
+#     print(f"sn is: {myAtt.read_sn()}")
+#     print(f"att value is: {myAtt.get_att()} with type {type(myAtt.get_att())}")
+#     print(f"model is: {myAtt.read_model()}")
+#     # at = random.uniform(10.5, 60)
+#     # print(f"at: {at}")
+#     # myAtt.set_attenuation(15)
+#     # myAtt.get_att()
+#     # myAtt.reconnect()
+#     a=float(myAtt.get_att())
+#     print(f"att value is: {a}")
+#     print(f"att type is: {type(a)}")
+#     print('Done')
+#

@@ -8,8 +8,6 @@ import json
 from datetime import datetime
 
 
-
-
 class MyExcel():
     # formats of diffrent date and time to determine the Excel file name:
     my_date = datetime.now().date()

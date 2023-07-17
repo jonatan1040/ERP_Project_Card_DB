@@ -11,7 +11,5 @@ class allInitDefinitions():
     # Excel
     me = MyExcel()
 
-    # Digital attenuator
-    myAtt = DigAtt64()
     # plot
     pltC = pltAchart()
