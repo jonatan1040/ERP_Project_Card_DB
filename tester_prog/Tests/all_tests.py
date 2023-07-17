@@ -39,14 +39,19 @@ class all_tests:
         self.db_col = get_db_col()
         self.collection_names = get_db_collection_names()
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
+        self.init_time = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
 
-    # ==============================
-    #       General
-    # ==============================
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     # check MES system params (from get params from db in testerhisgui file) with params from configuration file (get_params_file)
     def check_system_params(self):
-        im.logger.log(logging.INFO, "checking system params are correct")
+        im.logger.log(logging.INFO, "checking system params vs db")
         print(f'get_product_type():{get_product_type()}')
         get_file_debugger().debug(f'get_product_type():{get_product_type()}')
         print(f"get_params_file()['product_type']:{get_params_file()['product_type']}")
@@ -62,11 +67,11 @@ class all_tests:
         if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()[
             'hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
             self.terminal_vs_tester_parmas_check = 'pass'
-            im.logger.log(logging.INFO, "checking system params pass")
+            im.logger.log(logging.INFO, "checking system params vs db pass")
         else:
             set_has_test_failed(True)
             self.terminal_vs_tester_parmas_check = 'fail'
-            im.logger.log(logging.INFO, "checking system params fail")
+            im.logger.log(logging.INFO, "checking system params vs db fail")
 
     # check jabil eco against hisky eco
     def check_ecos(self):
@@ -124,10 +129,6 @@ class all_tests:
                                                self.rcvD)
             self.vt.activate()
 
-    # ==============================
-    #       Tx
-    # ==============================
-
     def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
         import Tests.TCXO_Cal as tcc
         self.tc = tcc.tcxo_cal(TcxoCalStatus, tcxoCalLbl, self.unitSnum.get(), product_type, hw_version, self.all_strck,
@@ -164,16 +165,12 @@ class all_tests:
         if TxCal and not get_has_test_failed():
             self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
 
-    # ==============================
-    #       Rx
-    # ==============================
     def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
         import Tests.EIRP_Rx as eir
         self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type, self.all_strck, self.rcvD)
         try:
             self.er.activate(self.rx_w_pnt)
         except:
-            # default values:
             # for freqs: 18, 19, 20, 21 GHz:
             self.rx_w_pnt = [[18000, 30, 8067.76], [19000, 25, 8697.17],
                              [20000, 25, 8379.93], [21000, 10, 5656.63]]
@@ -186,7 +183,6 @@ class all_tests:
         try:
             self.gnf.activate(self.rx_w_pnt)
         except:
-            # default values:
             self.rx_w_pnt = [[18000, 30, 8067.76], [19000, 25, 8697.17],
                              [20000, 25, 8379.93], [21000, 10, 5656.63]]
             self.gnf.activate(self.rx_w_pnt)
@@ -198,7 +194,6 @@ class all_tests:
         self.rx_w_pnt = self.gnf.find_working_point()
 
     def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
-        # ipus_all()
         if EirpRx or RxGainNF:
             self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
         if EirpRx:
@@ -206,9 +201,6 @@ class all_tests:
         if RxGainNF:
             self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
 
-    # ==============================
-    #       Link Test
-    # ==============================
     def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
         import Tests.Gps_fix as gpfix
 
@@ -263,14 +255,14 @@ class all_tests:
             "Location": get_tester_db_name(),
             "Antenna_type": get_static_or_dynamic(),
             "Product_type": get_product_type(),
-            "Test_Date_start": f'{datetime.now()}',
+            "Test_Date_start": f'{self.init_time}',
             "Test_Date_end": "",
+            "Test_Date_duration": "",
             "Tests_failed": [],
             "Final_test_result": "started"
         }
         print(f"general_data_diction:{general_data_diction}")
         get_file_debugger().debug(f"general_data_diction:{general_data_diction}")
-
         self.mycol.insert_one(general_data_diction)
 
     def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
@@ -314,7 +306,6 @@ class all_tests:
         return compare_result
 
     def activateAll(self, *guiInputs):
-        # what test was chosen:
         firstprep = guiInputs[0]
         imuGps = guiInputs[1]
         TcxoCal = guiInputs[2]
@@ -328,8 +319,6 @@ class all_tests:
         testType = guiInputs[10]
         testerName = guiInputs[11]
         product_type = guiInputs[12]  # "Ka" / "Ku"
-
-        # status of tests:
         firstprepStatus = guiInputs[14]
         imuGpsStatus = guiInputs[15]
         TcxoCalStatus = guiInputs[16]
@@ -341,16 +330,10 @@ class all_tests:
         down_linkStatus = guiInputs[22]
         gpsfixStatus = guiInputs[23]
         passFailGen = guiInputs[24]
-
-        # inputs from GUI:
         testTypeVar = guiInputs[25]
         testerNameVar = guiInputs[26]
         self.unitSnum = guiInputs[27]
         product_typeVar = guiInputs[28]
-
-        # --------------------------------------------
-        # -------------- labels to update ------------
-        # --------------------------------------------
         firstPrepLbl = guiInputs[29]
         imuGpsLbl = guiInputs[30]
         tcxoCalLbl = guiInputs[31]
@@ -406,9 +389,9 @@ class all_tests:
         ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
         print("Starting the test...")
         get_file_debugger().debug("SSL handshake failed, check internet connection !")
-        im.logger.log(logging.INFO, "Starting the test...")
-        print(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
-              f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
+        im.logger.log(logging.INFO, "Starting the tests...")
+        print(f"testType: {testTypeVar.get()}, tester name: {testerNameVar.get()},"
+              f"product type: {product_typeVar} product: {self.stOrDy}, HW version: {hw_version}")
         get_file_debugger().debug(f"testType {testTypeVar.get()}, tester name {testerNameVar.get()},"
                                   f"product type {product_typeVar} product {self.stOrDy}, HW version {hw_version}")
         im.logger.log(logging.INFO, f"testType {testTypeVar.get()}, "
@@ -602,8 +585,7 @@ class all_tests:
         self.mycol.update_one(myquery, newvalues)
         newvalues = {"$set": {"Tests_failed": self.tests_failed}}
         self.mycol.update_one(myquery, newvalues)
-        newvalues = {"$set": {"Test_Date_end": f"{datetime.now()}"}}
-        self.mycol.update_one(myquery, newvalues)
+
 
         print(f'jabil_eco_status:{self.jabil_ecos_obj}')
         get_file_debugger().debug(f'jabil_eco_status:{self.jabil_ecos_obj}')
@@ -665,7 +647,7 @@ class all_tests:
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                                receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
                                                  'leiag@hiskysat.com',
-                                                 # 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+                                                 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
                                                  ],
                                message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
                                mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n"
@@ -675,12 +657,19 @@ class all_tests:
                 self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                                receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
                                                  'leiag@hiskysat.com',
-                                                 # 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+                                                 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
                                                  ],
                                message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
                                mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
+
+        self.create_test_duration()
+        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
+        newvalues = {"$set": {"Test_Date_duration": f"{self.test_duration}"}}
+        self.mycol.update_one(myquery, newvalues)
+        newvalues = {"$set": {"Test_Date_end": f"{self.end_time}"}}
+        self.mycol.update_one(myquery, newvalues)
 
         print("All Tests are Done.")
         get_file_debugger().debug("All Tests are Done.")

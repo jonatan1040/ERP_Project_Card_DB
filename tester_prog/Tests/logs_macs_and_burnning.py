@@ -3,8 +3,9 @@ from datetime import datetime
 from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
-    get_db_col, get_db_collection_names, im, get_arr_tpc_from_p1db, set_has_test_failed
+    get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+import TesterGUI.init_gui as im
 
 
 class logs_macs_and_burnning(allInitDefinitions):
@@ -24,7 +25,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.id_general = id_general
         self.product_type = product_type
         self.hw_version = hw_version
-
         self.logs_macs_and_burnning_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
@@ -43,7 +43,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         kwargs = {"hiskyid": "hiSkyId","macaddr": mac_address}
         db3.change_mtd0_file(**kwargs)
-        # pdb.set_trace()
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
@@ -52,14 +51,11 @@ class logs_macs_and_burnning(allInitDefinitions):
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd0 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
         except:
             print("burn mtd0 failed")
-            im.logger.log(logging.ERROR, "burn mtd0 failed")
             self.status.append(f'burn mtd0 failed')
         print('mtd0 was changed and burn to terminal')
         im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
-        # pdb.set_trace()
 
         # change params in mtd2 file
         mtd_to_burn = "2"
@@ -67,8 +63,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         kwargs = {"mac_address": mac_address}
         db3.change_mtd2_file(**kwargs)
-        # pdb.set_trace()
-        # pdb.set_trace()
 
         # burn mtd2 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -78,28 +72,13 @@ class logs_macs_and_burnning(allInitDefinitions):
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
             print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
             print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd2 failed")
             self.status.append(f'burn mtd0 and mtd2 failed')
-        # reboot after mtd file burn
-        # print(f"rebooting terminal after mtd0 and mtd2 burn")
-        # im.logger.log(logging.INFO, "rebooting terminal after mtd0 and mtd2 burn")
-        # pdb.set_trace()
-        # turn_ps_on(0)
-        # time.sleep(2)
-        # turn_ps_on()
-        # # time.sleep(18)
-        # from Drivers.test import CheckSwHwPicRegs
-        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # pdb.set_trace()
 
     def burn_defults_to_mtd(self):
         # change mtd1
         # change params in mtd1 file
-
         mtd_to_burn = "1"
         extention_type = get_params_file()["paths"]["mtd1_extention"]
         db1 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -110,33 +89,25 @@ class logs_macs_and_burnning(allInitDefinitions):
             , 'fms_gpspeed': 'fms-gpspeed'}
         db1.change_mtd1_file(**kwargs)
 
-        # pdb.set_trace()
         # burn mtd1 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            # self.me.saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd1 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd1 was changed and burn to terminal")
         except:
             print("burn mtd1 failed")
-            im.logger.log(logging.ERROR, "burn mtd1 failed")
             self.status.append(f'burn mtd1 failed')
 
         # reboot after mtd file burn
-        # print(f"rebooting terminal after mtd1 burn")
-        # im.logger.log(logging.INFO, "rebooting terminal after mtd1 burn")
         print(f'self.p1dbStat.get():{self.p1dbStat.get()}')
         tpc_arr_from_p1db = get_arr_tpc_from_p1db()
-        # pdb.set_trace()
         if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
             tpc_num_p1db = tpc_arr_from_p1db
         else:
             tpc_num_p1db = [10, 10, 10]
-        # pdb.set_trace()
 
         # change mtd2
         # change params in mtd2 file
@@ -147,7 +118,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3.download_mtd_file_to_mongo()
         kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db}
         db3.change_mtd2_file(**kwargs)
-        # pdb.set_trace()
 
         # burn mtd2 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -157,20 +127,13 @@ class logs_macs_and_burnning(allInitDefinitions):
         try:
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd2 was changed and burn to terminal')
-            im.logger.log(logging.INFO, "mtd2 was changed and burn to terminal")
         except:
             print("burn mtd2 failed")
-            im.logger.log(logging.ERROR, "burn mtd2 failed")
             self.status.append(f'burn mtd2 failed')
-
-        # reboot after mtd file burn
-        # print(f"rebooting terminal after mtd1 and mtd2 burn")
-        # im.logger.log(logging.INFO, "rebooting terminal after mtd1 and mtd2 burn")
 
     def activate_logs_macs_and_burnning(self):
         im.logger.log(logging.INFO, f"logs macs and burnning Test Started at {datetime.now()}! ")
         print('logs_macs_and_burnning')
-        # pdb.set_trace()
 
         self.logs_macs_and_burnning_status.set("Execution")
         self.logs_macs_and_burnning_lbl.config(bg="gold2")
@@ -178,7 +141,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.rcvD.disconnect()
         self.rcvDH.disconnect()
         self.rcvC.disconnect()
-        # pdb.set_trace()
 
         # SAVING MAC ADDRESS TO DB AND TERMINAL
         mac_obj = mac_management()
@@ -186,62 +148,41 @@ class logs_macs_and_burnning(allInitDefinitions):
         # pdb.set_trace()
         print(f"mac_serial_exist:{mac_serial_exist}")
         print(f"self.isjabil:{self.isjabil}")
-        # print(f"self.tests_passed:{self.tests_passed}")
-        # print(f"len(self.tests_passed):{len(self.tests_passed)}")
-        # print(f"tests_count:{firstprep, imuGps, TcxoCal, EirpTx, p1dB, TxCal, EirpRx, RxGainNF, down_link, up_link, gps_fix_test, voltage_sweep}")
-        if mac_serial_exist == '':  # and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
-            # pdb.set_trace()
+        if mac_serial_exist == '':
             self.mac_address = mac_obj.add_mac(get_serial_number())
             self.burn_mac_address_to_mtds(self.mac_address)
-            # pdb.set_trace()
-        elif mac_serial_exist != '':  # and len(self.tests_passed) == get_params_file()['tests_passed_count_for_giving_mac']: and isjabil == 1:
+        elif mac_serial_exist != '':
             self.mac_address = mac_serial_exist
             self.burn_mac_address_to_mtds(self.mac_address)
 
         # add test results to general_tester_data
-        # pdb.set_trace()
-
         myquery = {"_id": get_id_for_db_doc()}
         col_name = self.collection_names[14]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {
             'mac_address': self.mac_address}}
         mycol.update_one(myquery, newvalues)
-        # pdb.set_trace()
 
         self.burn_defults_to_mtd()
-        # turn_ps_on(0)
-        # time.sleep(2)
-        # turn_ps_on()
-        # # time.sleep(18)
-        # from Drivers.test import CheckSwHwPicRegs
-        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # # pdb.set_trace()
-        # pdb.set_trace()
+
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if len(self.status) == 0:
             self.logs_macs_and_burnning_status.set("Pass")
             self.logs_macs_and_burnning_lbl.config(bg="pale green")
-            # self.ws3.append(["", "Pass"])
-            # self.ws3.append(["", "The status is:"])
-            # self.ws3.append(["", "Pass"])
             self.logs_macs_and_burnning_dict["status"] = 'Pass'
         else:
             self.logs_macs_and_burnning_status.set("Fail")
             self.logs_macs_and_burnning_lbl.config(bg="tomato")
-            # self.ws3.append(["", "Fail"])
-            # self.ws3.append(["", "The status is:"])
-            # self.ws3.append(self.status)
             self.logs_macs_and_burnning_dict["status"] = 'Fail'
             set_has_test_failed(True)
 
         self.logs_macs_and_burnning_dict["end_time"] = datetime.now()
-
-        # set_product_type(self.prodType)
-        # self.me.set_product_type(self.prodType)
-        # self.me.saveTheWorkBookWithtimestamp()
-        # pdb.set_trace()
 
         im.logger.log(logging.INFO, "saving to DB...")
         col_name = self.collection_names[37]
@@ -254,4 +195,3 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
-        # pdb.set_trace()

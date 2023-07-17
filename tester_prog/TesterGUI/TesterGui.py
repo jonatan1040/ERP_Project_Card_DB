@@ -1,9 +1,3 @@
-
-#=================
-#  imports
-#=================
-import time
-import tkinter as tk
 from tkinter import ttk
 from tkinter import scrolledtext
 from tkinter import Menu
@@ -16,8 +10,7 @@ from os import path
 import TesterGUI.ExAbilities.Queues as bq
 import TesterGUI.ExAbilities.tpcSock as tpc
 import TesterGUI.ExAbilities.URL as url
-from PIL import Image, ImageTk #insall pillow
-
+from PIL import Image, ImageTk
 from Tests.commFunctions import *
 
 
