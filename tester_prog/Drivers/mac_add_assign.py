@@ -1,7 +1,7 @@
 import os
 from tkinter import messagebox
 from Tests import all_init
-from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_debugger
+from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_debugger, send_mail
 
 
 class mac_management(all_init.allInitDefinitions):
@@ -22,12 +22,25 @@ class mac_management(all_init.allInitDefinitions):
         get_file_debugger().debug(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
         print(f"first_false['_id']: {first_false['_id']}")
         get_file_debugger().debug(f"first_false['_id']: {first_false['_id']}")
-
-        if len(first_false) != 0:
-            return first_false['Mac_Address']
+        if first_false is not None:
+            if len(first_false) != 0:
+                return first_false['Mac_Address']
         else:
             messagebox.showwarning(title="hiSky Automation",
                                    message="It seems there is no mac address availibale in DB please check")
+            send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                                             'leiag@hiskysat.com',
+                                             'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
+                                             'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
+                                             'Antonio_dellagatta@jabil.com'
+                                             ],
+                           message_subject=f"It seems there is no mac address availibale in DB please check",
+                           mail_content=f"It seems there is no mac address availibale in DB please check"
+                                        f"please contact hisky tester support\n"
+                                        f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                        f"unattended, and cannot help with questions or requests.")
+            return None
 
     def find_max_not_empty_row(self):
         max_nerow = self.ws.max_row
@@ -62,26 +75,29 @@ class mac_management(all_init.allInitDefinitions):
     def add_mac(self, unitSNum=1):
         last_mac = []
         dbmac = self.get_mac_from_db()
-        self.next_mac = dbmac
-        print(dbmac)
-        get_file_debugger().debug(f"dbmac: {dbmac}")
-        myquery = {'Mac_Address': dbmac}
-        newvalues = {
-            "$set":
-                {
-                    'SN': unitSNum,
-                    'isTaken': 'TRUE'
-                }
-        }
+        if dbmac is not None:
+            self.next_mac = dbmac
+            print(dbmac)
+            get_file_debugger().debug(f"dbmac: {dbmac}")
+            myquery = {'Mac_Address': dbmac}
+            newvalues = {
+                "$set":
+                    {
+                        'SN': unitSNum,
+                        'isTaken': 'TRUE'
+                    }
+            }
 
-        self.col_name_mac.update_one(myquery, newvalues)
-        change_mac = self.col_name_mac.find_one_and_update(
-            myquery,
-            newvalues
-        )
-        print(change_mac)
-        get_file_debugger().debug(f"change_mac: {change_mac}")
-        return dbmac
+            self.col_name_mac.update_one(myquery, newvalues)
+            change_mac = self.col_name_mac.find_one_and_update(
+                myquery,
+                newvalues
+            )
+            print(change_mac)
+            get_file_debugger().debug(f"change_mac: {change_mac}")
+            return dbmac
+        else:
+            return None
 
     def calc_next_mac(self, mac):
         next_mac_msb = 0

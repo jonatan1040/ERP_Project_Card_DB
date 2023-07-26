@@ -15,6 +15,8 @@ import pygame
 from gtts import gTTS
 import pathlib
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
+from email.mime.text import MIMEText
+import smtplib
 
 
 class PicVresionError(Exception):
@@ -317,6 +319,24 @@ def get_base_dir():
 
 def print_sn():
     print(unitSerialnum)
+
+
+def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
+              receiver_address=['Jonatanm@hiskysat.com'],
+              # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+              message_subject=None,
+              mail_content=None):
+    message = MIMEText(mail_content)
+    message['From'] = sender_address
+    message['To'] = ", ".join(receiver_address)
+    message['Subject'] = message_subject  # The subject line
+    session = smtplib.SMTP('smtp.gmail.com', 587)  # use gmail with port
+    session.starttls()  # enable security
+    session.login(sender_address, sender_pass)  # login with mail_id and password
+    session.sendmail(sender_address, receiver_address, message.as_string())
+    session.quit()
+    print('Mail Sent')
+    debug_to_file.debug('Mail Sent')
 
 
 def ipus_all(rcvC, all_strck):
