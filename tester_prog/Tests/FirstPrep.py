@@ -415,7 +415,7 @@ class firstPrep(allInitDefinitions):
         print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
         print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
 
-        if (get_static_or_dynamic().lower() == 'static' and get_product_type().lower() == 'ku') or (get_static_or_dynamic().lower() == 'dynamic' and get_product_type().lower() == 'ka'):
+        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka':
             # getting rx pic regs 0
             self.all_strck.PICReadWriteMsg["cmd"] = 3
             self.all_strck.PICReadWriteMsg["addr"] = 0
