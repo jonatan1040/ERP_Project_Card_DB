@@ -1,6 +1,9 @@
-from time import sleep
+import os
 from datetime import *
+import paramiko
 from paramiko import SSHClient, AutoAddPolicy
+import subprocess
+import time
 
 
 def connect_to_raspberry_and_transmit(hostname, port, username, password, attenuation):
@@ -19,22 +22,109 @@ def connect_to_raspberry_and_transmit(hostname, port, username, password, attenu
     connection_to_pluto = False
     transmit_success = False
     start_time = 0
+    res = ''
     raspberry = SSHClient()
     raspberry.set_missing_host_key_policy(AutoAddPolicy())
     raspberry.connect(hostname, port, username, password)
     connection_to_raspberry = True
     command = f"cd Desktop/gps/gps-sdr-sim/player && ./plutoplayer -t gpssim1 -n 192.168.2.1 -a -{attenuation}"
     stdin, stdout, stderr = raspberry.exec_command(command, get_pty=True)
+    print(f'stdin:{stdin}')
+    print(f'stdout:{stdout}')
+    print(f'stderr:{stderr}')
     for line in stdout:
+        print(f'line:{line}')
         if "* Acquiring TX device" in line:
             connection_to_pluto = True
         elif "* Transmit starts..." in line:
             transmit_success = True
             start_time = datetime.now()
-            break    # break from function or it waits 2.5 minutes (transmit time)
-    return connection_to_raspberry, connection_to_pluto, transmit_success, start_time
+            print('transmitting')
+        elif 'Done.' in line:
+            res = 'done'
+            # break    # break from function or it waits 2.5 minutes (transmit time)
+    return connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res
 
 
-connection_to_raspberry, connection_to_pluto, transmit_success, start_time = connect_to_raspberry_and_transmit(
-    hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi3", attenuation=45)
-print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time)
+def reboot_raspberry_pi():
+    hostname = 'raspberrypi.local'
+    username = 'pi'
+    password = 'raspberrypi4'
+    try:
+        ssh_client = paramiko.SSHClient()
+        ssh_client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        ssh_client.connect(hostname, username=username, password=password)
+        stdin, stdout, stderr = ssh_client.exec_command('sudo reboot')
+        output = stdout.read().decode('utf-8')
+        error = stderr.read().decode('utf-8')
+        print(f"output:{output}")
+        print(f"error:{error}")
+        if output:
+            print("Reboot command executed successfully.")
+        elif error:
+            print(f"Error occurred while executing reboot command: {error}")
+        else:
+            print("No output received from the command.")
+            time.sleep(1)
+            wait_for_reachable()
+        ssh_client.close()
+    except paramiko.AuthenticationException as auth_error:
+        print(f"Authentication failed: {str(auth_error)}")
+    except paramiko.SSHException as ssh_error:
+        print(f"SSH connection failed: {str(ssh_error)}")
+    except Exception as e:
+        print(f"Error occurred: {str(e)}")
+
+
+def ping_with_elevated_privileges():
+    # Specify the hostname to ping
+    hostname = 'raspberrypi.local'
+    try:
+        ping_output = subprocess.check_output(['ping', '-n', '1', hostname], shell=True)
+        ping_response = ping_output.decode('utf-8')
+        print(f"Ping response from {hostname}:")
+        print(f'ping_response:{ping_response}')
+    except subprocess.CalledProcessError as e:
+        print(f"Error occurred while pinging {hostname}: {str(e)}")
+
+
+def wait_for_reachable():
+    hostname = 'raspberrypi.local'
+    start_time = datetime.now()
+    while True:
+        try:
+            subprocess.check_output(['ping', '-n', '1', hostname])
+            print(f"Raspberry Pi ({hostname}) is reachable.")
+            break
+        except subprocess.CalledProcessError:
+            print(f"Raspberry Pi ({hostname}) is not yet reachable. Waiting...")
+            time.sleep(1)
+            end_time = datetime.now()
+            time_diff = end_time - start_time
+            seconds_in_day = 24 * 60 * 60
+            time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[1]  # (minutes, seconds)
+            print(f'time_diff_arr:{time_diff_arr}')
+            if time_diff_arr > 120:
+                break
+
+
+# Call the function to reboot the Raspberry Pi and wait for ping
+# reboot_raspberry_pi()
+
+
+connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+    hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+print(f'res:{res}')
+counter = 1
+while res == 'done':
+    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+        hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+    counter += 1
+    if counter == 3:
+        res= ''
+
+
+# Ping the hostname with elevated privileges on Windows and capture the response
+# ping_with_elevated_privileges()
+

@@ -9,7 +9,9 @@ import pathlib
 
 # devcon_path = "C:\Windows\System32\devcon.exe"
 print(f'get_base_dir():{get_base_dir()}')
-path_to_LibFTdll = r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
+# path_to_LibFTdll = pathlib.Path(base_dir, r'/tester_prog/Drivers/ledScanner/LibFT260/LibFT260.dll').as_posix()
+path_to_LibFTdll = r'D:\pythonProject\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
+print(f'path_to_LibFTdll:{path_to_LibFTdll}')
 FT260_Vid = 0x0403
 FT260_Pid = 0x6030
 FT260_Clock_Rate = 100  # by default in khz (60-3400)
@@ -83,11 +85,14 @@ def write_register_command(device, slave_address, flag, register_address, comman
     device.ftI2cWrite(slave_address, flag, struct.pack("".join(packstr), int(register_address), int(command)))
 
 
-def activate_and_get_gain_time(device, slave_address, flag, control_command, measure_command, control_register=0x80, measure_register=0x85):
+def activate_and_get_gain_time(device, slave_address, flag, control_command, measure_command, control_register=0x80,
+                               measure_register=0x85):
+    als_gain = 0
     if control_command == 0x01:
         als_gain = 1
     elif control_command == 0x1D:
         als_gain = 96
+    als_int_time = 0
     if measure_command == 0x03:
         als_int_time = 1
     elif measure_command == 0x12:
@@ -117,72 +122,84 @@ def read_data_registers(device, slave_address, flag):
     data2 = write_and_read_register(device, slave_address, flag, 0x8A)
     sleep(0.1)
     data3 = write_and_read_register(device, slave_address, flag, 0x8B)
+    print(f'data0:{data0}')
+    print(f'data1:{data1}')
+    print(f'data2:{data2}')
+    print(f'data3:{data3}')
     try:
         channel_1_data = (data1[0] << 8) | data0[0]
         channel_0_data = (data3[0] << 8) | data2[0]
         truth_factor = 1
+        print(f'channel_1_data:{channel_1_data}')
+        print(f'channel_0_data:{channel_0_data}')
         return channel_1_data, channel_0_data, truth_factor
     except:
         KeyError
         # print("Couldn't get reading- trying again")
         channel_1_data = 0.1
         channel_0_data = 0.1
+        print(f'channel_1_data2:{channel_1_data}')
+        print(f'channel_0_data1:{channel_0_data}')
         truth_factor = 0
         return channel_1_data, channel_0_data, truth_factor
 
 
 def calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time):
+    lux1 = 0
     if truth_factor == 1:
         ratio = channel_1_data / (channel_0_data + channel_1_data)
         if ratio < 0.45:
-            lux = ((1.7743*channel_0_data)+(1.1059*channel_1_data)) / als_gain / als_int_time
+            lux1 = ((1.7743 * channel_0_data) + (1.1059 * channel_1_data)) / als_gain / als_int_time
         elif 0.45 <= ratio < 0.64:
-            lux = ((4.2785*channel_0_data)-(1.9548*channel_1_data)) / als_gain / als_int_time
+            lux1 = ((4.2785 * channel_0_data) - (1.9548 * channel_1_data)) / als_gain / als_int_time
         elif 0.64 <= ratio < 0.85:
-            lux = ((0.5926*channel_0_data)+(0.1185*channel_1_data)) / als_gain / als_int_time
-    else:
-        lux = 0
-    return lux
+            lux1 = ((0.5926 * channel_0_data) + (0.1185 * channel_1_data)) / als_gain / als_int_time
+    print(f'lux1:{lux1}')
+    return lux1
 
 
 def get_lux(device, slave_address, flag, control_command, measure_command):
-
     meow = True
     start_time = datetime.datetime.now()
     time_diff = 0
+    channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
     while meow:
         channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
         time_diff = int((datetime.datetime.now() - start_time).total_seconds())
-        if truth_factor == 1 or time_diff > 10:
+        if truth_factor == 1 or time_diff > 3:
+            print(f'truth_factor:{truth_factor}')
+            print(f'time_diff:{time_diff}')
             meow = False
-    for i in range(10):
-        channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
-        if truth_factor == 1:
-            lux = calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time)
-            print(lux)
-    #         # lux_readings = []
-    #         # lux_readings.append(lux)
-    #
-    #     elif truth_factor == 0:
-    #         print("no")
-    lux = calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time)
-    return lux
+            print(f'meow:{meow}')
+    # for i in range(10):
+    #     channel_1_data, channel_0_data, truth_factor = read_data_registers(device, slave_address, flag)
+    #     if truth_factor == 1:
+    #         lux2 = calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time)
+    #         print(f'lux2:{lux2}')
+            # lux_readings = []
+            # lux_readings.append(lux)
+    lux2 = calculate_lux(channel_1_data, channel_0_data, truth_factor, als_gain, als_int_time)
+    print(f'lux23:{lux2}')
+    return lux2
 
 
 device = open_device_with_settings(path_to_LibFTdll, FT260_Vid, FT260_Pid, FT260_Clock_Rate)
 read_manufacturer_id_register(device)
 als_gain, als_int_time = activate_and_get_gain_time(device, slave_address, flag, 0x1D, 0x12,
-                                                        control_register=0x80, measure_register=0x85)
-for i in range(1000):
+                                                    control_register=0x80, measure_register=0x85)
+arr = []
+for i in range(10):
     lux = get_lux(device, slave_address, flag, 0x1D, 0x12)
-    # print(lux)
-    if 24 > lux > 21:
-        print("red")
-    elif 101 > lux > 98:
-        # first_time = datetime.now().strftime('%M:%S.%f')
-        sleep(0.1)
-        print("green")
-    else:
-        print(lux)
-
+    # # print(lux)
+    # if 24 > lux > 21:
+    #     print("red")
+    # elif 101 > lux > 98:
+    #     # first_time = datetime.now().strftime('%M:%S.%f')
+    #     sleep(0.1)
+    #     print("green")
+    # else:
+    #     print(lux)
+    print(f'lux111:{lux}')
+    arr.append(lux)
+print(f'arr:{arr}')
 device.close_device()
