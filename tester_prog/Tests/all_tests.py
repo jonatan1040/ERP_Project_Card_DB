@@ -1,8 +1,6 @@
 import logging
 import pdb
-import smtplib
 from datetime import datetime
-from email.mime.text import MIMEText
 import pymongo
 import TesterGUI.init_gui as im
 import tkinter.messagebox
@@ -11,7 +9,7 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_db_col, set_has_test_failed, get_has_test_failed, get_serial_number, \
     get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
-    LowpwrCurr
+    LowpwrCurr, send_mail
 from ecos.create_and_compare_ecos import CreateJabilEcos
 
 
@@ -77,17 +75,49 @@ class all_tests:
     def check_ecos(self):
         im.logger.log(logging.INFO, "checking ecos between jabil and hisky")
         jabilecos = CreateJabilEcos()
-        [pn_no_matches, rev_no_match] = jabilecos.create_jabil_eco_and_compare_with_hisky()
+        jabilecos_return = jabilecos.create_jabil_eco_and_compare_with_hisky()
+        if jabilecos_return is not None:
+            [pn_no_matches, rev_no_match] = jabilecos.create_jabil_eco_and_compare_with_hisky()
         ecos_results = get_ecos_results()
         print(f'ecos_results:{ecos_results}')
         get_file_debugger().debug(f'ecos_results:{ecos_results}')
-        if pn_no_matches or rev_no_match:
+        if jabilecos_return is not None:
+            if pn_no_matches or rev_no_match:
+                set_has_test_failed(True)
+                self.ecos_check = 'fail'
+                im.logger.log(logging.INFO, "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and jabil")
+                send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                               receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                                                 'leiag@hiskysat.com',
+                                                 'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
+                                                 'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
+                                                 'Antonio_dellagatta@jabil.com'
+                                                 ],
+                               message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} checking ecos fail",
+                               mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch"
+                                            f"pn_no_matches is: {pn_no_matches} and rev_no_match is: {rev_no_match}\n"
+                                            f"please contact hisky tester support\n"
+                                            f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                            f"unattended, and cannot help with questions or requests.")
+            else:
+                self.ecos_check = 'pass'
+                im.logger.log(logging.INFO, "checking ecos between pass")
+        else:
             set_has_test_failed(True)
             self.ecos_check = 'fail'
-            im.logger.log(logging.INFO, "checking ecos pass")
-        else:
-            self.ecos_check = 'pass'
-            im.logger.log(logging.INFO, "checking ecos between fail")
+            im.logger.log(logging.INFO, "checking ecos fail,hisky eco doc was not found")
+            send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                                             'leiag@hiskysat.com',
+                                             'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
+                                             'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
+                                             'Antonio_dellagatta@jabil.com'
+                                             ],
+                           message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
+                           mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
+                                        f"please contact hisky tester support\n"
+                                        f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                        f"unattended, and cannot help with questions or requests.")
         return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
@@ -264,23 +294,6 @@ class all_tests:
         print(f"general_data_diction:{general_data_diction}")
         get_file_debugger().debug(f"general_data_diction:{general_data_diction}")
         self.mycol.insert_one(general_data_diction)
-
-    def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
-                  receiver_address=['Jonatanm@hiskysat.com'],
-                  # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
-                  message_subject=None,
-                  mail_content=None):
-        message = MIMEText(mail_content)
-        message['From'] = sender_address
-        message['To'] = ", ".join(receiver_address)
-        message['Subject'] = message_subject  # The subject line
-        session = smtplib.SMTP('smtp.gmail.com', 587)  # use gmail with port
-        session.starttls()  # enable security
-        session.login(sender_address, sender_pass)  # login with mail_id and password
-        session.sendmail(sender_address, receiver_address, message.as_string())
-        session.quit()
-        print('Mail Sent')
-        get_file_debugger().debug('Mail Sent')
 
     def get_docs_from_db(self, col_name=None, filter=None, sort=None, limit=None):
         result = ''
@@ -644,7 +657,7 @@ class all_tests:
 
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
-                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                                receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
                                                  'leiag@hiskysat.com',
                                                  'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
@@ -654,7 +667,7 @@ class all_tests:
                                             f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
             elif self.general_result.lower() == 'fail':
-                self.send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                                receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
                                                  'leiag@hiskysat.com',
                                                  'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'

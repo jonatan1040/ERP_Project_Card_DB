@@ -25,6 +25,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.id_general = id_general
         self.product_type = product_type
         self.hw_version = hw_version
+        self.mac_address = 0
         self.logs_macs_and_burnning_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
@@ -150,7 +151,11 @@ class logs_macs_and_burnning(allInitDefinitions):
         print(f"self.isjabil:{self.isjabil}")
         if mac_serial_exist == '':
             self.mac_address = mac_obj.add_mac(get_serial_number())
-            self.burn_mac_address_to_mtds(self.mac_address)
+            if self.mac_address is not None:
+                self.burn_mac_address_to_mtds(self.mac_address)
+            else:
+                self.mac_address = 0
+                self.status.append(f'It seems there is no mac address availibale in DB please check')
         elif mac_serial_exist != '':
             self.mac_address = mac_serial_exist
             self.burn_mac_address_to_mtds(self.mac_address)
