@@ -429,18 +429,17 @@ def turn_ps_on(onoff=1,test=''):
 
 
 def reset_hub_card():
-    # im.logger.log(logging.INFO, "Sending reset to hub card...")
     print("Sending reset to hub card...")
     debug_to_file.debug("Sending reset to hub card...")
-
     ctrl_relay(chNum=1, openOclose=2)
     time.sleep(0.5)
     ctrl_relay(chNum=1, openOclose=1)
     print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
     debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    check_ping_exist(get_params_file()["ips"]["hub_ip"], 'any')
+    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], 'any')
     print(f'reset to hub...')
     debug_to_file.debug(f'reset to hub...')
+    return [addr, rtt]
 
 
 def reset_tester_card():
@@ -586,7 +585,7 @@ def check_ping_exist(host, type='terminal'):
     rtt = ''
     count = 0
     start_time = datetime.datetime.now()
-    while len(no_responses) != 0:
+    while len(no_responses) != 0 and count < 3:
         print(f'len(no_responses):{len(no_responses)}')
         debug_to_file.debug(f'len(no_responses):{len(no_responses)}')
         print(f'list(check_status()):{list(check_status())}')
@@ -605,12 +604,13 @@ def check_ping_exist(host, type='terminal'):
             status = int(list(check_status())[5])
             print(f'status:{status}')
             debug_to_file.debug(f'status:{status}')
-            if status == 0 or time_diff_arr > 3:
+            if status == 0 or time_diff_arr > 2:
                 turn_ps_on(0)
                 time.sleep(2)
                 turn_ps_on()
                 print(f'inside list(check_status()):{list(check_status())}')
                 debug_to_file.debug(f'inside list(check_status()):{list(check_status())}')
+                count += 1
                 print(f'count:{count}')
                 debug_to_file.debug(f'count:{count}')
                 start_time = datetime.datetime.now()
@@ -619,6 +619,8 @@ def check_ping_exist(host, type='terminal'):
             debug_to_file.debug(f'pinging hub to check if live')
             if time_diff_arr > 3:
                 reset_hub_card()
+                count += 1
+                start_time = datetime.datetime.now()
 
         # Create a MultiPing object to test hosts / addresses
         mp = MultiPing([host])
@@ -629,21 +631,24 @@ def check_ping_exist(host, type='terminal'):
         # With a 1 second timout, wait for responses (may return sooner if all
         # results are received).
         responses, no_responses = mp.receive(1)
-    my_ps = PowerSuplyGPD()
-    my_ps.send_cmd("IOUT1?")
-    ans1 = my_ps.read_data()
-    my_ps.send_cmd("IOUT2?")
-    ans2 = my_ps.read_data()
-    if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
-        my_ps.send_cmd("OUT0")
-        time.sleep(3)
-        my_ps.send_cmd("OUT1")
-        my_ps.close()
-        check_ping_exist()
 
-    for addr, rtt in responses.items():
-        print(f'responses{addr} got replay in {rtt}')
-        debug_to_file.debug(f'responses{addr} got replay in {rtt}')
+    if type == 'terminal':
+        my_ps = PowerSuplyGPD()
+        my_ps.send_cmd("IOUT1?")
+        ans1 = my_ps.read_data()
+        my_ps.send_cmd("IOUT2?")
+        ans2 = my_ps.read_data()
+        if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
+            my_ps.send_cmd("OUT0")
+            time.sleep(3)
+            my_ps.send_cmd("OUT1")
+            my_ps.close()
+            check_ping_exist()
+
+    if not no_responses: # got ping
+        for addr, rtt in responses.items():
+            print(f'responses{addr} got replay in {rtt}')
+            debug_to_file.debug(f'responses{addr} got replay in {rtt}')
     my_ps.close()
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
