@@ -46,10 +46,8 @@ class up_link(allInitDefinitions):
         self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
-        self.status = []
         self.id_general = id_general
         self.digital_att = 0
-        self.tx_check_arr = []
         self.mytestercard = get_testercard()
         self.totPacksH = 0
         self.crcH = 0
@@ -285,43 +283,45 @@ class up_link(allInitDefinitions):
             turn_ps_on()
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-            reset_tester_card()
-            reset_hub_card()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            if addr and rtt != '':
+                reset_tester_card()
+                reset_hub_card()
 
-            # move the engine to the working point x,y
-            print(f"self.working_point uplink2: {self.working_point}")
-            get_file_debugger().debug(f"self.working_point uplink2: {self.working_point}")
-            self.my_eng.rotate_absolute(str(self.working_point[0]))
-            self.my_eng.change_engine_type()
-            self.my_eng.rotate_absolute(str(self.working_point[1]))
-            self.my_eng.change_engine_type()
+                # move the engine to the working point x,y
+                print(f"self.working_point uplink2: {self.working_point}")
+                get_file_debugger().debug(f"self.working_point uplink2: {self.working_point}")
+                self.my_eng.rotate_absolute(str(self.working_point[0]))
+                self.my_eng.change_engine_type()
+                self.my_eng.rotate_absolute(str(self.working_point[1]))
+                self.my_eng.change_engine_type()
 
-            self.create_uplink_ku()
-            if not self.uplink_pass:
-                print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                      f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
-                                            f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
-                                            f"digital_att_calculated is :{self.digital_att_calculated}, "
-                                            f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
-                                            f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                get_file_debugger().debug(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
-                                            f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
-                                            f"digital_att_calculated is :{self.digital_att_calculated}, "
-                                            f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
-                                            f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-
+                self.create_uplink_ku()
+                if not self.uplink_pass:
+                    print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                                                f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
+                                                f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
+                                                f"digital_att_calculated is :{self.digital_att_calculated}, "
+                                                f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
+                                                f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    get_file_debugger().debug(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                                                f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
+                                                f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
+                                                f"digital_att_calculated is :{self.digital_att_calculated}, "
+                                                f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
+                                                f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
+                              f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+            else:
+                self.uplink_status.append(f'could not ping to terminal in uplink test start')
         finally:
             if not self.uplink_pass:
                 self.up_linkStatus.set("Fail")
                 self.upLinkLabl.config(bg="tomato")
                 if len(self.tx_check_arr) != 0:
-                    self.status.append(f'tx on has failed')
+                    self.uplink_status.append(f'tx on has failed')
                 set_has_test_failed(True)
                 play_text('up link Test fail')
             else:

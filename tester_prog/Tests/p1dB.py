@@ -24,6 +24,10 @@ class p1db(allInitDefinitions):
             self.tpc_table_size = len(self.iCD.TPC_VEC_KU_DYNAMIC)
         elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
             self.tpc_table_size = len(self.iCD.TPC_VEC_KU_STATIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic':
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KA_DYNAMIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'static':
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KA_STATIC)
         self.tpc_values = list(range(self.tpc_table_size))
         self.unitSnum = unitSnum.get()
         self.stOrDy = stOrDy
@@ -164,10 +168,10 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"sa_res max:{sa_res[1]}")
                 while abs(sa_res[1] - sa_res[3]) > 2.5:
                     sa_res = self.bb60c.peak_search()
-                print(f'eirp_result2:{sa_res}')
-                get_file_debugger().debug(f"eirp_result2:{sa_res}")
-                print(f'eirp_result[1]2:{sa_res[1]}')
-                get_file_debugger().debug(f"eirp_result[1]2:{sa_res[1]}")
+                print(f'p1db_result2:{sa_res}')
+                get_file_debugger().debug(f"p1db_result2:{sa_res}")
+                print(f'p1db_result[1]2:{sa_res[1]}')
+                get_file_debugger().debug(f"p1db_result[1]2:{sa_res[1]}")
                 raw_sa_res_arr.append(sa_res[1])
                 print(f'sa_res:{sa_res}')
                 get_file_debugger().debug(f"sa_res:{sa_res}")
@@ -298,15 +302,16 @@ class p1db(allInitDefinitions):
         turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        count_passes = 0
 
-        self.modem_config()
-        self.rcvD.config_modem_tx()
-        self.rcvD.turn_tpc_calib(0)
-        self.rcvD.turn_lo_calib(0)
-        self.rcvD.dynamic_antenna()
+        if addr and rtt != '':
+            self.modem_config()
+            self.rcvD.config_modem_tx()
+            self.rcvD.turn_tpc_calib(0)
+            self.rcvD.turn_lo_calib(0)
+            self.rcvD.dynamic_antenna()
 
-        try:
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
@@ -480,82 +485,86 @@ class p1db(allInitDefinitions):
                 turn_ps_on()
                 from Drivers.test import CheckSwHwPicRegs
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                if addr and rtt == '':
+                    self.status.append(f'could not ping to terminal in p1db after mtd2 burn')
+        else:
+            self.status.append(f'could not ping to terminal in p1db test start')
 
-            # reconnect to terminal and hub
-            self.rcvD.change_tx_state(1)
-            self.my_eng.close_engine()
-            set_tpc_arr_from_p1db(self.p1db_selected_tpc)
-            print(f"count_passes: {count_passes}")
-            get_file_debugger().debug(f"count_passes: {count_passes}")
+        # reconnect to terminal and hub
+        self.rcvD.change_tx_state(1)
+        self.my_eng.close_engine()
+        set_tpc_arr_from_p1db(self.p1db_selected_tpc)
+        print(f"count_passes: {count_passes}")
+        get_file_debugger().debug(f"count_passes: {count_passes}")
 
-            if count_passes < 5:
-                self.p1dbStat.set("Fail")
-                self.p1dbLabel.config(bg="tomato")
-                for index, element in enumerate(self.tx_check_arr):
-                    if element == 'tx_is_off':
-                        self.status.append(
-                            f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
-                set_has_test_failed(True)
-                play_text('p 1 d b Test fail')
-            else:
-                self.p1dbStat.set("Pass")
-                self.p1dbLabel.config(bg="pale green")
-                play_text('p 1 d b Test pass')
+        if count_passes < 5:
+            self.p1dbStat.set("Fail")
+            self.p1dbLabel.config(bg="tomato")
+            for index, element in enumerate(self.tx_check_arr):
+                if element == 'tx_is_off':
+                    self.status.append(
+                        f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
+            set_has_test_failed(True)
+            play_text('p 1 d b Test fail')
+        else:
+            self.p1dbStat.set("Pass")
+            self.p1dbLabel.config(bg="pale green")
+            play_text('p 1 d b Test pass')
 
-            freq_id = id_general
-            for freq_i in self.freq_s:
-                freq_id = round(freq_id + 0.1, 1)
-                self.create_test_duration()
-                self.p1db_pwr_results_dict['end_date'] = self.end_time
-                self.p1db_pwr_results_dict['duration'] = self.test_duration
-                self.p1db_pwr_results_dict['_id'] = freq_id
+        freq_id = id_general
+        for freq_i in self.freq_s:
+            freq_id = round(freq_id + 0.1, 1)
+            self.create_test_duration()
+            self.p1db_pwr_results_dict['end_date'] = self.end_time
+            self.p1db_pwr_results_dict['duration'] = self.test_duration
+            self.p1db_pwr_results_dict['_id'] = freq_id
+            self.p1db_pwr_results_dict['tpc_values'] = self.tpc_values
+            self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
+            self.p1db_pwr_results_dict['details'] = self.status
+            self.p1db_pwr_results_dict['frequency'] = freq_i
+            if addr and rtt != '':
                 self.p1db_pwr_results_dict['pout_sa'] = self.pout_sa[str(freq_i)]
                 self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[freq_i]
-                self.p1db_pwr_results_dict['tpc_values'] = self.tpc_values
-                self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
-                self.p1db_pwr_results_dict['details'] = self.status
-                self.p1db_pwr_results_dict['frequency'] = freq_i
-                self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
-                col_name = self.collection_names[18]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.p1db_pwr_results_dict)
-
-            self.create_test_duration()
-
-            self.p1db_dict['end_date'] = self.end_time
-            self.p1db_dict['duration'] = self.test_duration
-            self.p1db_dict['p1db_freqs'] = self.p1db_freqs
-            self.p1db_dict['p1db_selected_tpc'] = self.p1db_selected_tpc
-            self.p1db_dict['p1db_sat'] = self.p1db_sat
-            self.p1db_dict['p1db_pout_in_wp'] = self.p1db_pout_in_wp
-            self.p1db_dict['p1db_Rftemp'] = self.p1db_Rftemp
-            self.p1db_dict['status'] = self.p1dbStat.get()
-            self.p1db_dict['details'] = self.status
-
-            # save to db
-            col_name = self.collection_names[16]
+            self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
+            col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.p1db_dict)
+            mycol.insert_one(self.p1db_pwr_results_dict)
 
-            # add test results to general_tester_data
-            myquery = {"_id": id_general}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {
-                'p1db_test_result': {'p1db_results': self.p1db_dict,
-                                     'p1db_pwr_results': self.all_p1db_pwr_results_dict}}}
-            mycol.update_one(myquery, newvalues)
+        self.create_test_duration()
 
-        finally:
-            get_file_debugger().debug(f"p1db ended at {self.end_time}")
-            print(f"p1db test duration: {self.test_duration}")
-            get_file_debugger().debug(f"p1db test duration: {self.test_duration}")
-            play_text('p 1 d b Test finished')
-            print(f"p1db test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"p1db test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"p1db test duration: {self.test_duration}")
-            get_file_debugger().debug(f"p1db test finished at {datetime.now()} !")
+        self.p1db_dict['end_date'] = self.end_time
+        self.p1db_dict['duration'] = self.test_duration
+        self.p1db_dict['p1db_freqs'] = self.p1db_freqs
+        self.p1db_dict['p1db_selected_tpc'] = self.p1db_selected_tpc
+        self.p1db_dict['p1db_sat'] = self.p1db_sat
+        self.p1db_dict['p1db_pout_in_wp'] = self.p1db_pout_in_wp
+        self.p1db_dict['p1db_Rftemp'] = self.p1db_Rftemp
+        self.p1db_dict['status'] = self.p1dbStat.get()
+        self.p1db_dict['details'] = self.status
+
+        # save to db
+        col_name = self.collection_names[16]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.p1db_dict)
+
+        # add test results to general_tester_data
+        myquery = {"_id": id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {
+            'p1db_test_result': {'p1db_results': self.p1db_dict,
+                                 'p1db_pwr_results': self.all_p1db_pwr_results_dict}}}
+        mycol.update_one(myquery, newvalues)
+
+        get_file_debugger().debug(f"p1db ended at {self.end_time}")
+        print(f"p1db test duration: {self.test_duration}")
+        get_file_debugger().debug(f"p1db test duration: {self.test_duration}")
+        play_text('p 1 d b Test finished')
+        print(f"p1db test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"p1db test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"p1db test duration: {self.test_duration}")
+        get_file_debugger().debug(f"p1db test finished at {datetime.now()} !")
 
 
 if __name__ == "__main__":

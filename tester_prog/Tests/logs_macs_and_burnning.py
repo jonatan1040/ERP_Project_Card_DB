@@ -175,7 +175,9 @@ class logs_macs_and_burnning(allInitDefinitions):
         turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt == '':
+            self.status.append(f'could not ping to terminal in log_macs_and_burnning after mtd2 burn')
 
         if len(self.status) == 0:
             self.logs_macs_and_burnning_status.set("Pass")

@@ -80,9 +80,8 @@ class imuNgps(allInitDefinitions):
 
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
-        try:
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
             self.my_eng.check_communication()
             self.my_eng.set_speed(self.speed)
             self.mytestercard.turn_gps()
@@ -155,48 +154,50 @@ class imuNgps(allInitDefinitions):
                 im.logger.log(logging.INFO,
                               f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max - self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
                 get_file_debugger().debug(f"imu roll max is: {self.imuRoll_list_max}, imu roll min is: {self.imuRoll_list_min}, the delta is: {self.imuRoll_list_max - self.imuRoll_list_min} which is bigger then error {self.imu_error_in_ang_0}")
-            if len(self.status) == 0:
-                self.imuGpsStatus.set("Pass")
-                self.imuGpslbl.config(bg="pale green")
-                self.imu_status_dict["imu_status"] = "Pass"
-                play_text('i m u Test pass')
-            else:
-                self.imuGpsStatus.set("Fail")
-                self.imuGpslbl.config(bg="tomato")
-                self.imu_status_dict["imu_status"] = "Fail"
-                set_has_test_failed(True)
-                play_text('i m u Test fail')
+        else:
+            self.status.append(f'could not ping to terminal in imu test start')
 
-        finally:
-            self.create_test_duration()
-            # save to db
-            self.imu_status_dict["end_date"] = self.end_time
-            self.imu_status_dict["duration"] = self.test_duration
-            self.imu_status_dict["imu_yaw_min"] = self.imuYaw_list_min
-            self.imu_status_dict["imu_yaw_max"] = self.imuYaw_list_max
-            self.imu_status_dict["imu_pitch_min"] = self.imuPitch_list_min
-            self.imu_status_dict["imu_pitch_max"] = self.imuPitch_list_max
-            self.imu_status_dict["imu_roll_min"] = self.imuRoll_list_min
-            self.imu_status_dict["imu_roll_max"] = self.imuRoll_list_max
-            self.imu_status_dict["details"] = self.status
+        if len(self.status) == 0:
+            self.imuGpsStatus.set("Pass")
+            self.imuGpslbl.config(bg="pale green")
+            self.imu_status_dict["imu_status"] = "Pass"
+            play_text('i m u Test pass')
+        else:
+            self.imuGpsStatus.set("Fail")
+            self.imuGpslbl.config(bg="tomato")
+            self.imu_status_dict["imu_status"] = "Fail"
+            set_has_test_failed(True)
+            play_text('i m u Test fail')
 
-            col_name = self.collection_names[15]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.imu_status_dict)
+        self.create_test_duration()
+        # save to db
+        self.imu_status_dict["end_date"] = self.end_time
+        self.imu_status_dict["duration"] = self.test_duration
+        self.imu_status_dict["imu_yaw_min"] = self.imuYaw_list_min
+        self.imu_status_dict["imu_yaw_max"] = self.imuYaw_list_max
+        self.imu_status_dict["imu_pitch_min"] = self.imuPitch_list_min
+        self.imu_status_dict["imu_pitch_max"] = self.imuPitch_list_max
+        self.imu_status_dict["imu_roll_min"] = self.imuRoll_list_min
+        self.imu_status_dict["imu_roll_max"] = self.imuRoll_list_max
+        self.imu_status_dict["details"] = self.status
 
-            # add test results to general_tester_data
-            myquery = {"_id": get_id_for_db_doc()}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {'imu_test_result': {'imu_result':self.imu_status_dict}}}
-            mycol.update_one(myquery,newvalues)
+        col_name = self.collection_names[15]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.imu_status_dict)
 
-            self.my_eng.close_engine()
-            get_file_debugger().debug(f"imu ended at {self.end_time}")
-            print(f"imu test duration: {self.test_duration}")
-            get_file_debugger().debug(f"imu test duration: {self.test_duration}")
-            play_text('i m u Test finished')
-            print(f"imu test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"imu test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"imu test duration: {self.test_duration}")
-            get_file_debugger().debug(f"imu test finished at {datetime.now()} !")
+        # add test results to general_tester_data
+        myquery = {"_id": get_id_for_db_doc()}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'imu_test_result': {'imu_result':self.imu_status_dict}}}
+        mycol.update_one(myquery,newvalues)
+
+        self.my_eng.close_engine()
+        get_file_debugger().debug(f"imu ended at {self.end_time}")
+        print(f"imu test duration: {self.test_duration}")
+        get_file_debugger().debug(f"imu test duration: {self.test_duration}")
+        play_text('i m u Test finished')
+        print(f"imu test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"imu test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"imu test duration: {self.test_duration}")
+        get_file_debugger().debug(f"imu test finished at {datetime.now()} !")

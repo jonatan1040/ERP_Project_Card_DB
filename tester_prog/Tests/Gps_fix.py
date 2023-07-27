@@ -49,67 +49,66 @@ class gpsfix(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def activate(self, id_general):
-        try:
-            get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
-            print(f"gps Test Started at {datetime.now()}! ")
-            play_text('g p s Test Started')
-            self.GpsfixStatus.set("Execution")
-            self.gpsFixLabl.config(bg="gold2")
+        get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
+        print(f"gps Test Started at {datetime.now()}! ")
+        play_text('g p s Test Started')
+        self.GpsfixStatus.set("Execution")
+        self.gpsFixLabl.config(bg="gold2")
 
-            from Drivers.test import CheckSwHwPicRegs
-            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
             self.mytestercard.turn_gps()
             self.rcvD.turn_search_mode('0')
             gps_res = self.rcvD.get_gps_173()
             im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+        else:
+            self.status.append(f'could not ping to terminal in imu test start')
+        if len(self.status) > 0:
+            self.GpsfixStatus.set("Fail")
+            self.gpsFixLabl.config(bg="tomato")
+            self.gps_status_dict["final_result"] = "Fail"
+            set_has_test_failed(True)
+            play_text('g p s Test fail')
+        else:
+            self.GpsfixStatus.set("Pass")
+            self.gpsFixLabl.config(bg="pale green")
+            self.gps_status_dict["final_result"] = "Pass"
+            play_text('g p s Test pass')
 
-            if len(self.status) > 0:
-                self.GpsfixStatus.set("Fail")
-                self.gpsFixLabl.config(bg="tomato")
-                self.gps_status_dict["final_result"] = "Fail"
-                set_has_test_failed(True)
-                play_text('g p s Test fail')
-            else:
-                self.GpsfixStatus.set("Pass")
-                self.gpsFixLabl.config(bg="pale green")
-                self.gps_status_dict["final_result"] = "Pass"
-                play_text('g p s Test pass')
+        # save to db
+        self.create_test_duration()
 
-            # save to db
-            self.create_test_duration()
+        self.gps_status_dict['end_date'] = self.end_time
+        self.gps_status_dict['duration'] = self.test_duration
+        self.gps_status_dict['details'] = self.status
+        self.gps_status_dict['gps_status'] = gps_res[2]
+        self.gps_status_dict['longitude'] = gps_res[5]
+        self.gps_status_dict['latitude'] = gps_res[3]
+        self.gps_status_dict['altitude'] = gps_res[7]
 
-            self.gps_status_dict['end_date'] = self.end_time
-            self.gps_status_dict['duration'] = self.test_duration
-            self.gps_status_dict['details'] = self.status
-            self.gps_status_dict['gps_status'] = gps_res[2]
-            self.gps_status_dict['longitude'] = gps_res[5]
-            self.gps_status_dict['latitude'] = gps_res[3]
-            self.gps_status_dict['altitude'] = gps_res[7]
+        col_name = self.collection_names[21]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.gps_status_dict)
 
-            col_name = self.collection_names[21]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.gps_status_dict)
+        # add test results to general_tester_data
+        myquery = {"_id": id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'gps_test_result': self.gps_status_dict}}
+        mycol.update_one(myquery, newvalues)
+        self.rcvD.turn_search_mode()
+        print('Done gps fix test !')
 
-            # add test results to general_tester_data
-            myquery = {"_id": id_general}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {'gps_test_result': self.gps_status_dict}}
-            mycol.update_one(myquery, newvalues)
-            self.rcvD.turn_search_mode()
-            print('Done gps fix test !')
-
-        finally:
-            get_file_debugger().debug(f"gps ended at {self.end_time}")
-            print(f"gps test duration: {self.test_duration}")
-            get_file_debugger().debug(f"gps test duration: {self.test_duration}")
-            play_text('g p s Test finished')
-            print(f"gps test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"gps test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"gps test duration: {self.test_duration}")
-            get_file_debugger().debug(f"gps test finished at {datetime.now()} !")
+        get_file_debugger().debug(f"gps ended at {self.end_time}")
+        print(f"gps test duration: {self.test_duration}")
+        get_file_debugger().debug(f"gps test duration: {self.test_duration}")
+        play_text('g p s Test finished')
+        print(f"gps test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"gps test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"gps test duration: {self.test_duration}")
+        get_file_debugger().debug(f"gps test finished at {datetime.now()} !")
 
 
 if __name__ == '__main__':

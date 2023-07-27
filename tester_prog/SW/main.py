@@ -95,12 +95,12 @@ class BurnSwVersion:
                         target.target_state = Target_state.NORMAL_CONNECT
                 else:
                     print(f'NOT CONNECTED')
-                    get_file_debugger().debug(f'decoded data: {decoded_data}')
+                    get_file_debugger().debug(f'NOT CONNECTED')
 
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
-                get_file_debugger().debug(f'decoded data: {decoded_data}')
+                get_file_debugger().debug(f'error udp send target {target.ip_addr}: status {e}')
 
             finally:
                 time.sleep(1)

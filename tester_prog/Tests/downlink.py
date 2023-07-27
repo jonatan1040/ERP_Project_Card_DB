@@ -38,7 +38,6 @@ class down_link(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.hub_att_calculated = 0
-        self.status = []
         self.id_general = id_general
         self.stop_thread = False
         self.mytestercard = get_testercard()
@@ -252,60 +251,59 @@ class down_link(allInitDefinitions):
         turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
+            reset_hub_card()
+            reset_tester_card()
 
-        reset_hub_card()
-        reset_tester_card()
-
-        self.create_downlink_ku()
-        if not self.downlink_pass:
-            print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                  f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-            im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated} att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-            self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-            get_file_debugger().debug(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                        f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-            self.downlink_pass = False
-        try:
-            # -------------------------db-------------------------------------
-            self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.modemSnr))
-            self.full_link_DL_toTerminal_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
-            self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
-            self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.modemSync))
-            self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))
-            self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.crcT))
-            self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.dropedT))
-            self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
-            self.full_link_DL_toTerminal_dynamic["HW_att_calculated"].append(self.hub_att_calculated)
-            self.full_link_DL_toTerminal_dynamic["details"].append(self.downlink_status)
-        finally:
+            self.create_downlink_ku()
             if not self.downlink_pass:
-                self.down_linkStatus.set("Fail")
-                play_text('down Link Test Fail')
-                self.downLinkLabl.config(bg="tomato")
-                set_has_test_failed(True)
-            else:
-                self.down_linkStatus.set("Pass")
-                play_text('down Link Test Pass')
-                self.downLinkLabl.config(bg="pale green")
+                print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                      f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated} att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                get_file_debugger().debug(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
+                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+        else:
+            self.downlink_status.append(f'could not ping to terminal in downlink test start')
 
-            self.create_test_duration()
+        if not self.downlink_pass:
+            self.down_linkStatus.set("Fail")
+            play_text('down Link Test Fail')
+            self.downLinkLabl.config(bg="tomato")
+            set_has_test_failed(True)
+        else:
+            self.down_linkStatus.set("Pass")
+            play_text('down Link Test Pass')
+            self.downLinkLabl.config(bg="pale green")
 
-            self.full_link_DL_toTerminal_dynamic["status"] = self.down_linkStatus.get()
-            self.full_link_DL_toTerminal_dynamic["duration"] = self.test_duration
+        self.create_test_duration()
 
-            col_name = self.collection_names[11]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
+        self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.modemSnr))
+        self.full_link_DL_toTerminal_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
+        self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
+        self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.modemSync))
+        self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))
+        self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.crcT))
+        self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.dropedT))
+        self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
+        self.full_link_DL_toTerminal_dynamic["HW_att_calculated"].append(self.hub_att_calculated)
+        self.full_link_DL_toTerminal_dynamic["details"].append(self.downlink_status)
+        self.full_link_DL_toTerminal_dynamic["status"] = self.down_linkStatus.get()
+        self.full_link_DL_toTerminal_dynamic["duration"] = self.test_duration
 
-            # add test results to general_tester_data
-            myquery = {"_id": self.id_general}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {'downlink_results': self.full_link_DL_toTerminal_dynamic}}
-            mycol.update_one(myquery, newvalues)
+        col_name = self.collection_names[11]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.full_link_DL_toTerminal_dynamic.copy())
+
+        # add test results to general_tester_data
+        myquery = {"_id": self.id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'downlink_results': self.full_link_DL_toTerminal_dynamic}}
+        mycol.update_one(myquery, newvalues)
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")

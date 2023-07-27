@@ -228,329 +228,334 @@ class firstPrep(allInitDefinitions):
         turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
 
-        # connect wifi and ping to wifi
-        print("Try to connect to terminal wifi")
-        get_file_debugger().debug(f"Try to connect to terminal wifi")
-        im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
+            # connect wifi and ping to wifi
+            print("Try to connect to terminal wifi")
+            get_file_debugger().debug(f"Try to connect to terminal wifi")
+            im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
 
-        myWifi_arr = checkWifi()
-        myWifi = myWifi_arr[1]
-        print("Terminal wifi network connected")
-        get_file_debugger().debug(f"Terminal wifi network connected")
-        ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
-        if ping_wifi != -1:
-            round_ping_wifi = round(ping_wifi * 1000, 5)
-            get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
-            im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
-        else:
-            round_ping_wifi = ping_wifi
-            self.status.append("ping to wifi failed")
-            print("ping to wifi failed")
-            im.logger.log(logging.INFO, "ping to wifi failed")
-            get_file_debugger().debug(f"ping to wifi failed")
+            myWifi_arr = checkWifi()
+            myWifi = myWifi_arr[1]
+            print("Terminal wifi network connected")
+            get_file_debugger().debug(f"Terminal wifi network connected")
+            ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+            if ping_wifi != -1:
+                round_ping_wifi = round(ping_wifi * 1000, 5)
+                get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
+                im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
+            else:
+                round_ping_wifi = ping_wifi
+                self.status.append("ping to wifi failed")
+                print("ping to wifi failed")
+                im.logger.log(logging.INFO, "ping to wifi failed")
+                get_file_debugger().debug(f"ping to wifi failed")
 
-        status = "Pass"
-        if round_ping_eth == -1 or round_ping_wifi == -1:
-            status = "Fail"
+            status = "Pass"
+            if round_ping_eth == -1 or round_ping_wifi == -1:
+                status = "Fail"
 
-        # disconnect from wifi
-        myWifi.wifi_disconnect_from_terminal()
+            # disconnect from wifi
+            myWifi.wifi_disconnect_from_terminal()
 
-        # save to db
-        self.create_test_duration()
+            # save to db
+            self.create_test_duration()
 
-        self.ping_stat_dict['end_date'] = self.end_time
-        self.ping_stat_dict['duration'] = self.test_duration
-        self.ping_stat_dict['status'] = status
-        self.ping_stat_dict['details'] = self.status
-        self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_eth
-        self.ping_stat_dict['pingEthStatus_msec'] = round_ping_wifi
+            self.ping_stat_dict['end_date'] = self.end_time
+            self.ping_stat_dict['duration'] = self.test_duration
+            self.ping_stat_dict['status'] = status
+            self.ping_stat_dict['details'] = self.status
+            self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_eth
+            self.ping_stat_dict['pingEthStatus_msec'] = round_ping_wifi
 
-        col_name = self.collection_names[6]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.ping_stat_dict)
+            col_name = self.collection_names[6]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.ping_stat_dict)
 
-        # get ambiant temp of tester
-        self.get_temp_sens_temp()
+            # get ambiant temp of tester
+            self.get_temp_sens_temp()
 
-        print(f"self.ambTemp: {self.ambTemp}")
-        print(f"self.ambTemp[0]: {self.ambTemp[0]}")
-        print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
-        print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
-        print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
+            print(f"self.ambTemp: {self.ambTemp}")
+            print(f"self.ambTemp[0]: {self.ambTemp[0]}")
+            print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
+            print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
+            print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
 
-        status = "Pass"
-        if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
-            status = "Fail"
-            self.status.append(
-                f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            im.logger.log(logging.INFO,
-                          f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            get_file_debugger().debug(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-        else:
-            print(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            im.logger.log(logging.INFO,
-                          f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            get_file_debugger().debug(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            status = "Pass"
+            if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
+                status = "Fail"
+                self.status.append(
+                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                im.logger.log(logging.INFO,
+                              f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            else:
+                print(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                im.logger.log(logging.INFO,
+                              f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
 
-        # save to db
-        self.create_test_duration()
+            # save to db
+            self.create_test_duration()
 
-        self.ambient_temp_dict['end_date'] = self.end_time
-        self.ambient_temp_dict['duration'] = self.test_duration
-        self.ambient_temp_dict['status'] = status
-        self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
-        self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
+            self.ambient_temp_dict['end_date'] = self.end_time
+            self.ambient_temp_dict['duration'] = self.test_duration
+            self.ambient_temp_dict['status'] = status
+            self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
+            self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
 
-        col_name = self.collection_names[0]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.ambient_temp_dict)
-
-        self.sw_version = self.rcvD.get_ver("0")  # sw
-        # burnning NMS sw version to terminal
-        # self.sw_version=-1
-        print(f"before burnning sw_version: {self.sw_version}")
-        print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
-        if get_params_file()['paths']['sw_version'] != self.sw_version:
-            from SW.burn_version_to_terminal import MongoConn
-            from SW.main import BurnSwVersion
-            print('start burnning version')
-            swu_init = MongoConn()
-            swu_init.upload_terminal_version_file_to_mongo()
-            swu_init.download_terminal_version_file_to_mongo()
-            try:
-                b = BurnSwVersion(self.rcvD)
-                b.burn_sw_version()
-                im.logger.log(logging.INFO, "sw version burnning process pass")
-                get_file_debugger().debug(f"sw version burnning process pass")
-            except:
-                self.status.append("sw version burnning process failed!")
-                print("sw version burnning process failed")
-                im.logger.log(logging.INFO, "sw version burnning process failed")
-                get_file_debugger().debug(f"sw version burnning process failed")
-            self.rcvD.disconnect_reconnect()
+            col_name = self.collection_names[0]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.ambient_temp_dict)
 
             self.sw_version = self.rcvD.get_ver("0")  # sw
-            print(f'burnning process finished successfully. current version is: {self.sw_version}')
-            im.logger.log(logging.INFO,
-                          f'burnning process finished successfully. current version is: {self.sw_version}')
-            get_file_debugger().debug(f"burnning process finished successfully. current version is: {self.sw_version}")
-
-            print(f"last version install: {self.sw_version}")
-            print('finish burnning version')
+            # burnning NMS sw version to terminal
+            # self.sw_version=-1
+            print(f"before burnning sw_version: {self.sw_version}")
+            print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
             if get_params_file()['paths']['sw_version'] != self.sw_version:
-                self.status.append(
-                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
-                print(
-                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                from SW.burn_version_to_terminal import MongoConn
+                from SW.main import BurnSwVersion
+                print('start burnning version')
+                swu_init = MongoConn()
+                swu_init.upload_terminal_version_file_to_mongo()
+                swu_init.download_terminal_version_file_to_mongo()
+                try:
+                    b = BurnSwVersion(self.rcvD)
+                    b.burn_sw_version()
+                    im.logger.log(logging.INFO, "sw version burnning process pass")
+                    get_file_debugger().debug(f"sw version burnning process pass")
+                except:
+                    self.status.append("sw version burnning process failed!")
+                    print("sw version burnning process failed")
+                    im.logger.log(logging.INFO, "sw version burnning process failed")
+                    get_file_debugger().debug(f"sw version burnning process failed")
+                self.rcvD.disconnect_reconnect()
+
+                self.sw_version = self.rcvD.get_ver("0")  # sw
+                print(f'burnning process finished successfully. current version is: {self.sw_version}')
                 im.logger.log(logging.INFO,
-                              f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
-                get_file_debugger().debug(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
-            else:
-                print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
-                im.logger.log(logging.INFO,
-                              f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
-                get_file_debugger().debug(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                              f'burnning process finished successfully. current version is: {self.sw_version}')
+                get_file_debugger().debug(f"burnning process finished successfully. current version is: {self.sw_version}")
+
+                print(f"last version install: {self.sw_version}")
+                print('finish burnning version')
+                if get_params_file()['paths']['sw_version'] != self.sw_version:
+                    self.status.append(
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                    print(
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                    im.logger.log(logging.INFO,
+                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                    get_file_debugger().debug(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                else:
+                    print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                    im.logger.log(logging.INFO,
+                                  f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                    get_file_debugger().debug(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
 
 
-        # save to db
-        self.create_test_duration()
+            # save to db
+            self.create_test_duration()
 
-        self.sw_version_burned_dict['end_date'] = self.end_time
-        self.sw_version_burned_dict['duration'] = self.test_duration
-        self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
+            self.sw_version_burned_dict['end_date'] = self.end_time
+            self.sw_version_burned_dict['duration'] = self.test_duration
+            self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
 
-        col_name = self.collection_names[32]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.sw_version_burned_dict)
+            col_name = self.collection_names[32]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.sw_version_burned_dict)
 
-        # getting tx pic regs 0
-        self.all_strck.PICReadWriteMsg["cmd"] = 1
-        self.all_strck.PICReadWriteMsg["addr"] = 0
-        self.all_strck.PICReadWriteMsg["data"] = 0
-        self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
-
-        # getting tx pic regs 1
-        self.all_strck.PICReadWriteMsg["cmd"] = 1
-        self.all_strck.PICReadWriteMsg["addr"] = 1
-        self.all_strck.PICReadWriteMsg["data"] = 0
-        self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
-
-        pic_regs_from_params = self.parameters["pic_regs_info"]
-
-        # check tx sw version match
-        if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
-            self.status.append(
-                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-            print(
-                f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-            im.logger.log(logging.INFO,
-                          f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-            get_file_debugger().debug(f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-        else:
-            print(
-                f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-            im.logger.log(logging.INFO,
-                          f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-            get_file_debugger().debug(f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-        # check hw version match
-        if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
-            self.status.append(
-                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-            print(
-                f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-            im.logger.log(logging.INFO,
-                          f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-            get_file_debugger().debug(f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-        else:
-            print(
-                f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-            im.logger.log(logging.INFO,
-                          f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-            get_file_debugger().debug(f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-
-        print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
-        print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
-
-        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka':
-            # getting rx pic regs 0
-            self.all_strck.PICReadWriteMsg["cmd"] = 3
+            # getting tx pic regs 0
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 0
             self.all_strck.PICReadWriteMsg["data"] = 0
-            self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+            self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
 
-            # getting rx pic regs 1
-            self.all_strck.PICReadWriteMsg["cmd"] = 3
+            # getting tx pic regs 1
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 1
             self.all_strck.PICReadWriteMsg["data"] = 0
-            self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+            self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
 
-            # check rx sw version match
-            if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
+            pic_regs_from_params = self.parameters["pic_regs_info"]
+
+            # check tx sw version match
+            if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
                 self.status.append(
-                    f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
                 print(
-                    f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
                 im.logger.log(logging.INFO,
-                              f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                get_file_debugger().debug(f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                              f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                get_file_debugger().debug(f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
             else:
                 print(
-                    f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+                    f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
                 im.logger.log(logging.INFO,
-                              f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
-                get_file_debugger().debug(f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
-
-            # check rx hw version match
-            if pic_regs_from_params['rx_hw_ver'] != self.rx_stOdy_Adr1:
+                              f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+                get_file_debugger().debug(f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+            # check hw version match
+            if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
                 self.status.append(
-                    f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
                 print(
-                    f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
                 im.logger.log(logging.INFO,
-                              f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                get_file_debugger().debug(f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                              f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                get_file_debugger().debug(f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
             else:
                 print(
-                    f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+                    f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
                 im.logger.log(logging.INFO,
-                              f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
-                get_file_debugger().debug(f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+                              f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+                get_file_debugger().debug(f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
 
-        print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
-        print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
+            print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+            print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
 
-        # check cpld version
-        if get_static_or_dynamic().lower() == 'dynamic':
-            self.cpld_reg_val = self.rcvD.get_cpld()[3]
-            print(f'self.cpld_reg_val:{self.cpld_reg_val}')
-            if self.cpld_reg_val != 128:
-                self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
-                get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
-                im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is not OK")
+            if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka':
+                # getting rx pic regs 0
+                self.all_strck.PICReadWriteMsg["cmd"] = 3
+                self.all_strck.PICReadWriteMsg["addr"] = 0
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+
+                # getting rx pic regs 1
+                self.all_strck.PICReadWriteMsg["cmd"] = 3
+                self.all_strck.PICReadWriteMsg["addr"] = 1
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+
+                # check rx sw version match
+                if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
+                    self.status.append(
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    print(
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    im.logger.log(logging.INFO,
+                                  f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    get_file_debugger().debug(f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                else:
+                    print(
+                        f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+                    im.logger.log(logging.INFO,
+                                  f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+                    get_file_debugger().debug(f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+
+                # check rx hw version match
+                if pic_regs_from_params['rx_hw_ver'] != self.rx_stOdy_Adr1:
+                    self.status.append(
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    print(
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    im.logger.log(logging.INFO,
+                                  f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    get_file_debugger().debug(f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                else:
+                    print(
+                        f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+                    im.logger.log(logging.INFO,
+                                  f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+                    get_file_debugger().debug(f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+
+            print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+            print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
+
+            print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+            print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
+            print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+            print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
+            print(f"len(self.status) {len(self.status)}")
+
+            self.create_test_duration()
+
+            self.pic_read_dict['end_time'] = self.end_time
+            self.pic_read_dict['test_duration'] = self.test_duration
+            self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
+            self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
+            self.pic_read_dict['rx_version_sw'] = self.rx_unitVer_Adr0
+            self.pic_read_dict['rx_version_hw'] = self.rx_stOdy_Adr1
+
+            # saving to db
+            col_name = self.collection_names[5]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.pic_read_dict)
+
+            # check cpld version
+            if get_static_or_dynamic().lower() == 'dynamic':
+                self.cpld_reg_val = self.rcvD.get_cpld()[3]
+                print(f'self.cpld_reg_val:{self.cpld_reg_val}')
+                if self.cpld_reg_val != 128:
+                    self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+                    get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+                    im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is not OK")
+                else:
+                    print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                    im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                    get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                self.cpld_dict['cpld_reg'] = self.cpld_reg_val
             else:
-                print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-                im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-                get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-            self.cpld_dict['cpld_reg'] = self.cpld_reg_val
+                del self.cpld_dict['cpld_reg']
+
+            # save to db
+            self.create_test_duration()
+
+            self.cpld_dict['end_time'] = self.end_time
+            self.cpld_dict['test_duration'] = self.test_duration
+
+            col_name = self.collection_names[36]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.cpld_dict)
+
+            # check temp in terminal from pic8
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
+            self.all_strck.PICReadWriteMsg["addr"] = 8
+            self.all_strck.PICReadWriteMsg["data"] = 0
+            self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
+            print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
+            self.digTemp = self.rcvD.get_register_222()[17]
+            print(f"self.digTemp: {self.digTemp}")
+
+            # change params in mtd2 file
+            mtd_to_burn = "2"
+            extention_type = get_params_file()["paths"]["mtd2_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            db3.upload_mtd_file_to_mongo()
+            db3.download_mtd_file_to_mongo()
+            kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
+                      "RFtemp": self.RfTemp_Adr8,
+                      "digital": self.digTemp}
+            db3.change_mtd2_file(**kwargs)
+
+            # burn mtd2 file to terminal
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            try:
+                self.me.saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                get_file_debugger().debug(f"burn mtd2 failed")
+            print(f"rebooting terminal after mtd2 burn")
+            get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            if addr and rtt == '':
+                self.status.append(f'could not ping to terminal in p1db after mtd2 burn')
         else:
-            del self.cpld_dict['cpld_reg']
-
-        # save to db
-        self.create_test_duration()
-
-        self.cpld_dict['end_time'] = self.end_time
-        self.cpld_dict['test_duration'] = self.test_duration
-
-        col_name = self.collection_names[36]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.cpld_dict)
-
-        # check temp in terminal from pic8
-        self.all_strck.PICReadWriteMsg["cmd"] = 1
-        self.all_strck.PICReadWriteMsg["addr"] = 8
-        self.all_strck.PICReadWriteMsg["data"] = 0
-        self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
-        print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
-        self.digTemp = self.rcvD.get_register_222()[17]
-        print(f"self.digTemp: {self.digTemp}")
-
-        # change params in mtd2 file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
-                  "RFtemp": self.RfTemp_Adr8,
-                  "digital": self.digTemp}
-        db3.change_mtd2_file(**kwargs)
-
-        # burn mtd2 file to terminal
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            self.me.saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
-        except:
-            self.status.append("burn mtd2 failed")
-            print("burn mtd2 failed")
-            get_file_debugger().debug(f"burn mtd2 failed")
-        print(f"rebooting terminal after mtd2 burn")
-        get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
-        print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
-        print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
-        print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
-        print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
-        print(f"len(self.status) {len(self.status)}")
-
-        self.create_test_duration()
-
-        self.pic_read_dict['end_time'] = self.end_time
-        self.pic_read_dict['test_duration'] = self.test_duration
-        self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
-        self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
-        self.pic_read_dict['rx_version_sw'] = self.rx_unitVer_Adr0
-        self.pic_read_dict['rx_version_hw'] = self.rx_stOdy_Adr1
-
-        # saving to db
-        col_name = self.collection_names[5]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.pic_read_dict)
+            self.status.append(f'could not ping to terminal in firstprep test start')
 
         if len(self.status) > 0:
             self.firstPrepStatus.set("Fail")
