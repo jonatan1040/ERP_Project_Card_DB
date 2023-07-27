@@ -118,10 +118,9 @@ class tcxo_cal(allInitDefinitions):
 
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        reset_tester_card()
-
-        try:
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
+            reset_tester_card()
             self.config_uut()
 
 
@@ -219,58 +218,59 @@ class tcxo_cal(allInitDefinitions):
                 turn_ps_on()
                 from Drivers.test import CheckSwHwPicRegs
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                if addr and rtt == '':
+                    self.status.append(f'could not ping to terminal in tcxo after mtd2 burn')
+        else:
+            self.status.append(f'could not ping to terminal in tcxo test start')
 
-            self.rcvD.change_tx_state(1)
-            if len(self.status) == 0:
-                self.TcxoCalStatus.set("Pass")
-                self.tcxocalLbl.config(bg="pale green")
-                self.tcxo_cal_dict["status"] = 'Pass'
-                play_text('t c x o Test pass')
-                get_file_debugger().debug(f"tcxo Test pass")
-            else:
-                self.TcxoCalStatus.set("Fail")
-                self.tcxocalLbl.config(bg="tomato")
-                for index, element in enumerate(self.tx_check_arr):
-                    if element == 'tx_is_off':
-                        self.status.append(
-                            f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
-                self.tcxo_cal_dict["status"] = 'Fail'
-                set_has_test_failed(True)
-                play_text('t c x o Test fail')
-                get_file_debugger().debug(f"tcxo Test pass")
+        self.rcvD.change_tx_state(1)
+        if len(self.status) == 0:
+            self.TcxoCalStatus.set("Pass")
+            self.tcxocalLbl.config(bg="pale green")
+            self.tcxo_cal_dict["status"] = 'Pass'
+            play_text('t c x o Test pass')
+            get_file_debugger().debug(f"tcxo Test pass")
+        else:
+            self.TcxoCalStatus.set("Fail")
+            self.tcxocalLbl.config(bg="tomato")
+            for index, element in enumerate(self.tx_check_arr):
+                if element == 'tx_is_off':
+                    self.status.append(
+                        f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
+            self.tcxo_cal_dict["status"] = 'Fail'
+            set_has_test_failed(True)
+            play_text('t c x o Test fail')
+            get_file_debugger().debug(f"tcxo Test pass")
 
-            self.create_test_duration()
+        self.create_test_duration()
 
-            self.tcxo_cal_dict['end_date'] = self.end_time
-            self.tcxo_cal_dict['duration'] = self.test_duration
-            self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)
-            self.tcxo_cal_dict['tpc'] = self.tpc_val
-            self.tcxo_cal_dict['rx_freq_offset'] = self.rx_freq_offset
-            self.tcxo_cal_dict['tx_offset_invert'] = self.tx_offset_invert
-            self.tcxo_cal_dict['details'] = self.status
+        self.tcxo_cal_dict['end_date'] = self.end_time
+        self.tcxo_cal_dict['duration'] = self.test_duration
+        self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)
+        self.tcxo_cal_dict['tpc'] = self.tpc_val
+        self.tcxo_cal_dict['rx_freq_offset'] = self.rx_freq_offset
+        self.tcxo_cal_dict['tx_offset_invert'] = self.tx_offset_invert
+        self.tcxo_cal_dict['details'] = self.status
 
-            # save to db
-            set_product_type(self.prodType)
-            col_name = self.collection_names[17]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            mycol.insert_one(self.tcxo_cal_dict)
+        # save to db
+        set_product_type(self.prodType)
+        col_name = self.collection_names[17]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        mycol.insert_one(self.tcxo_cal_dict)
 
-            # add test results to general_tester_data
-            myquery = {"_id": id_general}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': self.tcxo_cal_dict}}}
-            mycol.update_one(myquery, newvalues)
+        # add test results to general_tester_data
+        myquery = {"_id": id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': self.tcxo_cal_dict}}}
+        mycol.update_one(myquery, newvalues)
 
-            get_file_debugger().debug(f"tcxo ended at {self.end_time}")
-            print(f"tcxo test duration: {self.test_duration}")
-            get_file_debugger().debug(f"tcxo test duration: {self.test_duration}")
-            play_text('t c x o Test finished')
-            print(f"tcxo test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"tcxo test finished at {datetime.now()} !")
-            im.logger.log(logging.INFO, f"tcxo test duration: {self.test_duration}")
-            get_file_debugger().debug(f"tcxo test finished at {datetime.now()} !")
-
-        except Exception as e:
-            print(f'ecxo exception is:{e, e.args}')
+        get_file_debugger().debug(f"tcxo ended at {self.end_time}")
+        print(f"tcxo test duration: {self.test_duration}")
+        get_file_debugger().debug(f"tcxo test duration: {self.test_duration}")
+        play_text('t c x o Test finished')
+        print(f"tcxo test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"tcxo test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"tcxo test duration: {self.test_duration}")
+        get_file_debugger().debug(f"tcxo test finished at {datetime.now()} !")

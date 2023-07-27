@@ -14,9 +14,8 @@ class Target_state(Enum):
     FILE_DOWNLOADING = 2
     FILE_DOWNLOADING_END = 3
 
-class Target:
 
-    from Tests.commFunctions import get_params_file
+class Target:
     GUI_TX_RX_PORT_DEFAULT = 8889 # the UDP port that the target is communicates with
     TARGET_IP_DEFAULT      = '192.168.1.5' # get_params_file()["ips"]["unit_ip"]
 

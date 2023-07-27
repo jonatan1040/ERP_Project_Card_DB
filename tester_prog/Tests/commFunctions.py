@@ -632,8 +632,8 @@ def check_ping_exist(host, type='terminal'):
         # results are received).
         responses, no_responses = mp.receive(1)
 
+    my_ps = PowerSuplyGPD()
     if type == 'terminal':
-        my_ps = PowerSuplyGPD()
         my_ps.send_cmd("IOUT1?")
         ans1 = my_ps.read_data()
         my_ps.send_cmd("IOUT2?")
@@ -644,12 +644,12 @@ def check_ping_exist(host, type='terminal'):
             my_ps.send_cmd("OUT1")
             my_ps.close()
             check_ping_exist()
+    my_ps.close()
 
     if not no_responses: # got ping
         for addr, rtt in responses.items():
             print(f'responses{addr} got replay in {rtt}')
             debug_to_file.debug(f'responses{addr} got replay in {rtt}')
-    my_ps.close()
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
