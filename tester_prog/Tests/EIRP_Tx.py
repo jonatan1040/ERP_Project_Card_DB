@@ -197,162 +197,163 @@ class eirp_tx(allInitDefinitions):
                     self.tx_check_arr.append('tx_is_off')
             self.rcvD.set_TPC(self.tpc_val)
 
-            pwrList.clear()
-            self.eirp_dict_dynamic_shift["freq"] = freq_i
+            if len(self.tx_check_arr) == 0:
+                pwrList.clear()
+                self.eirp_dict_dynamic_shift["freq"] = freq_i
 
-            print("entering the angle loop...")
-            get_file_debugger().debug(f"entering the angle loop...")
-            self.my_eng.check_communication()
+                print("entering the angle loop...")
+                get_file_debugger().debug(f"entering the angle loop...")
+                self.my_eng.check_communication()
 
-            # configuring y axis
-            self.count += 1
-            print(f'self.center:{self.center}')
-            get_file_debugger().debug(f"self.center:{self.center}")
-            print(f'self.span:{self.span}')
-            get_file_debugger().debug(f"self.span:{self.span}")
-            print(f'self.rbw:{self.rbw}')
-            get_file_debugger().debug(f"self.rbw:{self.rbw}")
-            print(f'self.vbw:{self.vbw}')
-            get_file_debugger().debug(f"self.vbw:{self.vbw}")
+                # configuring y axis
+                self.count += 1
+                print(f'self.center:{self.center}')
+                get_file_debugger().debug(f"self.center:{self.center}")
+                print(f'self.span:{self.span}')
+                get_file_debugger().debug(f"self.span:{self.span}")
+                print(f'self.rbw:{self.rbw}')
+                get_file_debugger().debug(f"self.rbw:{self.rbw}")
+                print(f'self.vbw:{self.vbw}')
+                get_file_debugger().debug(f"self.vbw:{self.vbw}")
 
-            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-            if do_x == 'x':
-                im.logger.log(logging.INFO, f"testing in x axes for vershift: {self.vershift}")
-                get_file_debugger().debug(f"testing in x axes for vershift: {self.vershift}")
-                if do_y == '':
-                    print(f'get_working_point()[1]:{get_working_point()[1]}')
-                    get_file_debugger().debug(f"get_working_point()[1]:{get_working_point()[1]}")
-                    self.my_eng.change_engine_type()
-                    self.my_eng.rotate_absolute(str(get_working_point()[1]))
-                    self.my_eng.change_engine_type()
-                else:
-                    self.my_eng.change_engine_type()
-                    self.my_eng.rotate_absolute(str(self.angle_y))
-                    self.my_eng.change_engine_type()
-                for ang in xyAxis:
-                    print(f"changing angle...{ang}")
-                    get_file_debugger().debug(f"changing angle...{ang}")
-                    im.logger.log(logging.INFO, f"changing angle...{ang}")
-                    self.my_eng.rotate_absolute(str(ang))
-                    print("Read from sa...")
-                    get_file_debugger().debug(f"Read from sa...")
-                    result = self.bb60c.peak_search()
-                    print(f'freq tested is: {freq_i}')
-                    get_file_debugger().debug(f"freq tested is: {freq_i}")
-                    print(f'freq tested is: {freq_i}')
-                    get_file_debugger().debug(f"freq tested is: {freq_i}")
-
-                    while abs(result[1] - result[3]) > 2.5:
-                        print(f'eirp_result1111111:{result}')
-                        get_file_debugger().debug(f"eirp_result1111111:{result}")
-                        print(f'eirp_result[1]111111:{result[1]}')
-                        get_file_debugger().debug(f"eirp_result[1]111111:{result[1]}")
-                        print(f'eirp_result[3]11111:{result[3]}')
-                        get_file_debugger().debug(f"eirp_result[3]11111:{result[3]}")
-                        print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}')
-                        get_file_debugger().debug(f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}")
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                if do_x == 'x':
+                    im.logger.log(logging.INFO, f"testing in x axes for vershift: {self.vershift}")
+                    get_file_debugger().debug(f"testing in x axes for vershift: {self.vershift}")
+                    if do_y == '':
+                        print(f'get_working_point()[1]:{get_working_point()[1]}')
+                        get_file_debugger().debug(f"get_working_point()[1]:{get_working_point()[1]}")
+                        self.my_eng.change_engine_type()
+                        self.my_eng.rotate_absolute(str(get_working_point()[1]))
+                        self.my_eng.change_engine_type()
+                    else:
+                        self.my_eng.change_engine_type()
+                        self.my_eng.rotate_absolute(str(self.angle_y))
+                        self.my_eng.change_engine_type()
+                    for ang in xyAxis:
+                        print(f"changing angle...{ang}")
+                        get_file_debugger().debug(f"changing angle...{ang}")
+                        im.logger.log(logging.INFO, f"changing angle...{ang}")
+                        self.my_eng.rotate_absolute(str(ang))
+                        print("Read from sa...")
+                        get_file_debugger().debug(f"Read from sa...")
                         result = self.bb60c.peak_search()
-                    print(f'eirp_result2:{result}')
-                    get_file_debugger().debug(f"eirp_result2:{result}")
-                    print(f'eirp_result[1]2:{result[1]}')
-                    get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
-                    self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
-                    pwrList.append(result[1])
-                    self.angle_x_arr.append(result[1])
-                    print(f"result1: {result}")
-                    get_file_debugger().debug(f"result1: {result}")
+                        print(f'freq tested is: {freq_i}')
+                        get_file_debugger().debug(f"freq tested is: {freq_i}")
+                        print(f'freq tested is: {freq_i}')
+                        get_file_debugger().debug(f"freq tested is: {freq_i}")
 
-                    self.eirp_dict_dynamic_shift["x"].append(int(ang))
-                    self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
-                    self.eirp_dict_dynamic_shift["pout"].append(int(result[1]))
-            logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
-            print(f"xyAxis: {xyAxis}")
-            get_file_debugger().debug(f"xyAxis: {xyAxis}")
-            print(f"pwrList: {pwrList}")
-            get_file_debugger().debug(f"pwrList: {pwrList}")
+                        while abs(result[1] - result[3]) > 2.5:
+                            print(f'eirp_result1111111:{result}')
+                            get_file_debugger().debug(f"eirp_result1111111:{result}")
+                            print(f'eirp_result[1]111111:{result[1]}')
+                            get_file_debugger().debug(f"eirp_result[1]111111:{result[1]}")
+                            print(f'eirp_result[3]11111:{result[3]}')
+                            get_file_debugger().debug(f"eirp_result[3]11111:{result[3]}")
+                            print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}')
+                            get_file_debugger().debug(f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}")
+                            result = self.bb60c.peak_search()
+                        print(f'eirp_result2:{result}')
+                        get_file_debugger().debug(f"eirp_result2:{result}")
+                        print(f'eirp_result[1]2:{result[1]}')
+                        get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
+                        self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
+                        pwrList.append(result[1])
+                        self.angle_x_arr.append(result[1])
+                        print(f"result1: {result}")
+                        get_file_debugger().debug(f"result1: {result}")
 
-            # find the angle where maximum power value, xyAxis and pwrList are the same size
-            borst_x = xyAxis[pwrList.index(max(pwrList))]
-            self.pw_x = pwrList.index(max(pwrList))
-            print(f"borst_x: {borst_x}")
-            get_file_debugger().debug(f"borst_x: {borst_x}")
-            print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
-            get_file_debugger().debug(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
-
-            self.pltC.refreshPlot()
-            self.pltC.plotChart(xyAxis, pwrList)
-            self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_freq_{freq_i}MHz")
-            self.pltC.refreshPlot()
-
-            print(f"{type(freq_i)}")
-            get_file_debugger().debug(f"{type(freq_i)}")
-            print(f"{type(self.isEirp)}")
-            get_file_debugger().debug(f"{type(self.isEirp)}")
-
-            pwrList.clear()
-            self.my_eng.get_to_home()
-            self.my_eng.rotate_absolute(str(borst_x))
-            self.my_eng.change_engine_type()
-            self.angle_x = 0
-            self.angle_x = borst_x
-
-            # only for V2 units, that are too big, make the yAxis from 0.
-            if self.hw_version == "V2":
-                xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
-
-            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-            if do_y == 'y':
-                im.logger.log(logging.INFO, f"testing in y axes for vershift: {self.vershift}")
-                get_file_debugger().debug(f"testing in y axes for vershift: {self.vershift}")
-                for ang in xyAxis:
-                    time.sleep(3)
-                    print(f"changing angle...{ang}")
-                    get_file_debugger().debug(f"changing angle...{ang}")
-                    im.logger.log(logging.INFO, f"changing angle...{ang}")
-                    get_file_debugger().debug(f"changing angle...{ang}")
-                    self.my_eng.rotate_absolute(str(ang))
-                    print("Read from sa...")
-                    get_file_debugger().debug(f"Read from sa...")
-                    result = self.bb60c.peak_search()
-                    print(f'eirp result:{result}')
-                    get_file_debugger().debug(f"eirp result:{result}")
-                    while abs(result[1] - result[3]) > 2.5:
-                        result = self.bb60c.peak_search()
-                    print(f'eirp_result2:{result}')
-                    get_file_debugger().debug(f"eirp_result2:{result}")
-                    print(f'eirp_result[1]2:{result[1]}')
-                    get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
-                    self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
-                    pwrList.append(result[1])
-                    self.angle_y_arr.append(result[1])
-                    print(f"result3: {result}")
-                    get_file_debugger().debug(f"result3: {result}")
-
-                borst_y = xyAxis[pwrList.index(max(pwrList))]
+                        self.eirp_dict_dynamic_shift["x"].append(int(ang))
+                        self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
+                        self.eirp_dict_dynamic_shift["pout"].append(int(result[1]))
+                logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
                 print(f"xyAxis: {xyAxis}")
                 get_file_debugger().debug(f"xyAxis: {xyAxis}")
                 print(f"pwrList: {pwrList}")
                 get_file_debugger().debug(f"pwrList: {pwrList}")
-                print(f"borst_y: {borst_y}")
-                get_file_debugger().debug(f"borst_y: {borst_y}")
+
+                # find the angle where maximum power value, xyAxis and pwrList are the same size
+                borst_x = xyAxis[pwrList.index(max(pwrList))]
+                self.pw_x = pwrList.index(max(pwrList))
+                print(f"borst_x: {borst_x}")
+                get_file_debugger().debug(f"borst_x: {borst_x}")
                 print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
                 get_file_debugger().debug(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
-                self.pw_y = pwrList.index(max(pwrList))
+
                 self.pltC.refreshPlot()
                 self.pltC.plotChart(xyAxis, pwrList)
-                self.pltC.saveTheChart(f"Eirp_Tx_Yaxis_freq_{freq_i}MHz")
+                self.pltC.saveTheChart(f"Eirp_Tx_Xaxis_freq_{freq_i}MHz")
                 self.pltC.refreshPlot()
 
-            self.my_eng.get_to_home()
-            self.my_eng.change_engine_type()
-            self.angle_y = borst_y
+                print(f"{type(freq_i)}")
+                get_file_debugger().debug(f"{type(freq_i)}")
+                print(f"{type(self.isEirp)}")
+                get_file_debugger().debug(f"{type(self.isEirp)}")
 
-            if self.got_first_working_point:
-                self.save_working_point(self.angle_x, self.angle_y)
+                pwrList.clear()
+                self.my_eng.get_to_home()
+                self.my_eng.rotate_absolute(str(borst_x))
+                self.my_eng.change_engine_type()
+                self.angle_x = 0
+                self.angle_x = borst_x
 
-            self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
-            if do_y == '':
-                self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x,get_working_point()[1]]
+                # only for V2 units, that are too big, make the yAxis from 0.
+                if self.hw_version == "V2":
+                    xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
+
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                if do_y == 'y':
+                    im.logger.log(logging.INFO, f"testing in y axes for vershift: {self.vershift}")
+                    get_file_debugger().debug(f"testing in y axes for vershift: {self.vershift}")
+                    for ang in xyAxis:
+                        time.sleep(3)
+                        print(f"changing angle...{ang}")
+                        get_file_debugger().debug(f"changing angle...{ang}")
+                        im.logger.log(logging.INFO, f"changing angle...{ang}")
+                        get_file_debugger().debug(f"changing angle...{ang}")
+                        self.my_eng.rotate_absolute(str(ang))
+                        print("Read from sa...")
+                        get_file_debugger().debug(f"Read from sa...")
+                        result = self.bb60c.peak_search()
+                        print(f'eirp result:{result}')
+                        get_file_debugger().debug(f"eirp result:{result}")
+                        while abs(result[1] - result[3]) > 2.5:
+                            result = self.bb60c.peak_search()
+                        print(f'eirp_result2:{result}')
+                        get_file_debugger().debug(f"eirp_result2:{result}")
+                        print(f'eirp_result[1]2:{result[1]}')
+                        get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
+                        self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
+                        pwrList.append(result[1])
+                        self.angle_y_arr.append(result[1])
+                        print(f"result3: {result}")
+                        get_file_debugger().debug(f"result3: {result}")
+
+                    borst_y = xyAxis[pwrList.index(max(pwrList))]
+                    print(f"xyAxis: {xyAxis}")
+                    get_file_debugger().debug(f"xyAxis: {xyAxis}")
+                    print(f"pwrList: {pwrList}")
+                    get_file_debugger().debug(f"pwrList: {pwrList}")
+                    print(f"borst_y: {borst_y}")
+                    get_file_debugger().debug(f"borst_y: {borst_y}")
+                    print(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
+                    get_file_debugger().debug(f"size: xyAxis {len(xyAxis)} and pwrList {len(pwrList)}")
+                    self.pw_y = pwrList.index(max(pwrList))
+                    self.pltC.refreshPlot()
+                    self.pltC.plotChart(xyAxis, pwrList)
+                    self.pltC.saveTheChart(f"Eirp_Tx_Yaxis_freq_{freq_i}MHz")
+                    self.pltC.refreshPlot()
+
+                self.my_eng.get_to_home()
+                self.my_eng.change_engine_type()
+                self.angle_y = borst_y
+
+                if self.got_first_working_point:
+                    self.save_working_point(self.angle_x, self.angle_y)
+
+                self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
+                if do_y == '':
+                    self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x,get_working_point()[1]]
 
     def save_working_point(self, working_angle_x, working_angle_y):
         working_point = [working_angle_x, working_angle_y]
@@ -487,7 +488,7 @@ class eirp_tx(allInitDefinitions):
         self.bb60c.open_device()
         self.eirp_tx('x','y')
 
-        if get_static_or_dynamic().lower() == 'dynamic':
+        if len(self.tx_check_arr) == 0 and get_static_or_dynamic().lower() == 'dynamic':
             # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
             self.got_first_working_point = False
             self.rcvD.dynamic_antenna(rxtx=4, leftright=1, freq=self.freq_s[0])
@@ -529,7 +530,7 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
 
         # check that the working point azimute is correct and in limit
-        if abs(self.angle_x) > self.vershift_limit_from_zero:
+        if len(self.tx_check_arr) == 0 and abs(self.angle_x) > self.vershift_limit_from_zero:
             self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, '
                                f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
                                f'max pout is too far and not centered with tester antena')
@@ -538,8 +539,9 @@ class eirp_tx(allInitDefinitions):
                 f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
                 f"centered with tester antena")
 
-        self.lobe_width()
-        self.side_lobes()
+        if len(self.tx_check_arr) == 0:
+            self.lobe_width()
+            self.side_lobes()
 
         self.create_test_duration()
 
@@ -554,7 +556,7 @@ class eirp_tx(allInitDefinitions):
         mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
         self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
-        if get_static_or_dynamic().lower() == 'dynamic':
+        if len(self.tx_check_arr) == 0 and get_static_or_dynamic().lower() == 'dynamic':
             self.vershift = -10
             self.my_eng.change_engine_type()
             self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0], verShift=self.vershift)
