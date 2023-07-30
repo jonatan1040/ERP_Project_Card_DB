@@ -1,6 +1,7 @@
 import pdb
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
+from Drivers.ledScanner.main import LedScanner
 from Tests.all_init import *
 from ecos.create_and_compare_ecos import *
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
@@ -53,6 +54,16 @@ class firstPrep(allInitDefinitions):
         self.end_time = 0
         self.test_duration = 0
         super().__init__()
+
+        self.led_read_dict = {
+            "location": get_tester_db_name(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "SN": get_serial_number(),
+            "_id": get_id_for_db_doc(),
+            "status": '',
+        }
 
         self.pic_read_dict = {
             "location": get_tester_db_name(),
@@ -153,6 +164,45 @@ class firstPrep(allInitDefinitions):
 
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
+
+        # led check
+        if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
+            ledscanner = LedScanner()
+            ledscanner.open_device_with_settings()
+            ledscanner.read_manufacturer_id_register()
+            ledscanner.activate_and_get_gain_time(0x1D, 0x12)
+            ledscanner_arr = []
+            start_time = datetime.now()
+
+            for i in range(5):
+                lux = ledscanner.get_lux(0x1D, 0x12)
+                print(f'lux111:{lux}')
+                ledscanner_arr.append(lux)
+            time_diff = int((datetime.now() - start_time).total_seconds())
+            print(f'time_diff2:{time_diff}')
+            print(f'arr:{ledscanner_arr}')
+            ledscanner.close_device()
+            has_non_zero = any(num != 0 for num in ledscanner_arr)
+            if has_non_zero:
+                print("The list contains numbers not equal to zero.")
+                led_res = 'pass' # pass the test
+            else:
+                print("The list contains only zeros.")
+                led_res = 'fail' # fail the test
+                self.status.append('led scanner did not found light from terminal led')
+            print(f'led_res: {led_res}')
+
+            # save to db
+            self.create_test_duration()
+
+            self.led_read_dict['end_date'] = self.end_time
+            self.led_read_dict['duration'] = self.test_duration
+            self.led_read_dict['status'] = led_res
+            self.led_read_dict['details'] = self.status
+
+            col_name = self.collection_names[38]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.led_read_dict)
 
         # ping to terminal eth
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
@@ -583,15 +633,27 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(self.status_dict)
 
         # add test results to general_tester_data
-        myquery = {"_id": get_id_for_db_doc()}
-        col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {
-            'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
-                                      'sw_version_result': self.sw_version_burned_dict,
-                                      'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
-                                      'status_result': self.status_dict}}}
-        mycol.update_one(myquery, newvalues)
+        if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {
+                'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
+                                          'sw_version_result': self.sw_version_burned_dict,
+                                          'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
+                                          'status_result': self.status_dict, 'led_scanner': self.led_read_dict}}}
+            mycol.update_one(myquery, newvalues)
+
+        else:
+            myquery = {"_id": get_id_for_db_doc()}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {
+                'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
+                                          'sw_version_result': self.sw_version_burned_dict,
+                                          'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
+                                          'status_result': self.status_dict}}}
+            mycol.update_one(myquery, newvalues)
 
         self.create_test_duration()
         get_file_debugger().debug(f"first prep ended at {self.end_time}")
