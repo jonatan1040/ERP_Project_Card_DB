@@ -63,8 +63,13 @@ class gpsfix(allInitDefinitions):
             self.rcvD.turn_search_mode('0')
             gps_res = self.rcvD.get_gps_173()
             im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+            self.gps_status_dict['gps_status'] = gps_res[2]
+            self.gps_status_dict['longitude'] = gps_res[5]
+            self.gps_status_dict['latitude'] = gps_res[3]
+            self.gps_status_dict['altitude'] = gps_res[7]
         else:
             self.status.append(f'could not ping to terminal in imu test start')
+
         if len(self.status) > 0:
             self.GpsfixStatus.set("Fail")
             self.gpsFixLabl.config(bg="tomato")
@@ -83,10 +88,6 @@ class gpsfix(allInitDefinitions):
         self.gps_status_dict['end_date'] = self.end_time
         self.gps_status_dict['duration'] = self.test_duration
         self.gps_status_dict['details'] = self.status
-        self.gps_status_dict['gps_status'] = gps_res[2]
-        self.gps_status_dict['longitude'] = gps_res[5]
-        self.gps_status_dict['latitude'] = gps_res[3]
-        self.gps_status_dict['altitude'] = gps_res[7]
 
         col_name = self.collection_names[21]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

@@ -520,16 +520,23 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
 
             if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
-                self.status.append(f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
-                get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at working point is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}")
+                self.status.append(f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
+                                   f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
+                get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at "
+                                          f"working point is {self.angle_x_arr[self.pw_x]},the delta be"
+                                          f"tween them is bigger then {self.peak_delta}")
             print(f"self.angle_x_arr: {self.angle_x_arr}")
             get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
 
         # check that the working point azimute is correct and in limit
         if abs(self.angle_x) > self.vershift_limit_from_zero:
-            self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not centered with tester antena')
+            self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, '
+                               f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
+                               f'max pout is too far and not centered with tester antena')
             get_file_debugger().debug(
-                f"for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not centered with tester antena")
+                f"for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger "
+                f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
+                f"centered with tester antena")
 
         self.lobe_width()
         self.side_lobes()
