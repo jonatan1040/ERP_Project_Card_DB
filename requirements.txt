@@ -57,6 +57,7 @@ PyVISA==1.11.3
 PyVISA-py==0.5.2
 pywifi==1.1.12
 pywin32==303
+pywinusb==0.4.2
 requests==2.27.1
 scipy==1.7.3
 seaborn==0.12.0
