@@ -257,7 +257,6 @@ class down_link(allInitDefinitions):
             reset_tester_card()
 
             self.create_downlink_ku()
-            pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")

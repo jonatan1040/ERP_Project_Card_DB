@@ -408,20 +408,28 @@ def play_text(text):
 def turn_ps_on(onoff=1,test=''):
     my_ps = PowerSuplyGPD()
     if get_static_or_dynamic().lower() == 'dynamic':
-        my_ps.send_cmd("TRACK2")
-        my_ps.send_cmd(f"VSET4:0")
-        my_ps.send_cmd(f"VSET3:0")
-        my_ps.send_cmd(f"VSET2:0")
-        if test == 'voltage_sweep':
-            my_ps.send_cmd(f"VSET1:12")
-        else:
-            my_ps.send_cmd(f"VSET1:15")
+        try:
+            my_ps.send_cmd("TRACK2")
+            my_ps.send_cmd(f"VSET4:0")
+            my_ps.send_cmd(f"VSET3:0")
+            my_ps.send_cmd(f"VSET2:0")
+            if test == 'voltage_sweep':
+                my_ps.send_cmd(f"VSET1:12")
+            else:
+                my_ps.send_cmd(f"VSET1:15")
+        except:
+            my_ps.close()
+            turn_ps_on(onoff, test)
     elif get_static_or_dynamic().lower() == 'static':
-        my_ps.send_cmd("TRACK2")
-        my_ps.send_cmd(f"VSET4:0")
-        my_ps.send_cmd(f"VSET3:0")
-        my_ps.send_cmd(f"VSET2:0")
-        my_ps.send_cmd(f"VSET1:25")
+        try:
+            my_ps.send_cmd("TRACK2")
+            my_ps.send_cmd(f"VSET4:0")
+            my_ps.send_cmd(f"VSET3:0")
+            my_ps.send_cmd(f"VSET2:0")
+            my_ps.send_cmd(f"VSET1:25")
+        except:
+            my_ps.close()
+            turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
     debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
