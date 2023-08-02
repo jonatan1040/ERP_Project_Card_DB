@@ -366,6 +366,9 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
                     print(f'self.rf_temp_arr: {self.rf_temp_arr}')
                     get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
+                else:
+                    self.status.append(f'tx check did not pass at test p1db, tx is off')
+                    get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
 
             if len(self.tx_check_arr) == 0:
                 print(f'self.all_freq_sa_res1: {self.all_freq_sa_res}')
@@ -398,6 +401,9 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
                 print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
                 get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
+            else:
+                self.status.append(f'tx check did not pass at test p1db, tx is off')
+                get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
 
             count_passes = 0
 
@@ -488,6 +494,9 @@ class p1db(allInitDefinitions):
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 if addr and rtt == '':
                     self.status.append(f'could not ping to terminal in p1db after mtd2 burn')
+            else:
+                self.status.append(f'tx check did not pass at test p1db, tx is off')
+                get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
         else:
             self.status.append(f'could not ping to terminal in p1db test start')
 

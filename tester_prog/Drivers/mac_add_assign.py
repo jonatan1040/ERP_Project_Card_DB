@@ -9,7 +9,8 @@ class mac_management(all_init.allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.next_mac = ''
-        self.col_name_mac = self.db_col.change_to_another_db_and_col('testers_config',self.collection_names[31])
+        self.collection_names = get_db_collection_names()
+        self.col_name_mac = self.db_col.change_to_another_db_and_col(self.collection_names[35],self.collection_names[31])
 
     def get_sheet_names(self):
         print(self.wb.sheetnames)

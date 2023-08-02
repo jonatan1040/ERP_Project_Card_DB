@@ -5,7 +5,7 @@ from Tests.commFunctions import get_params_file,get_file_debugger
 
 
 class ReceiveHubData:
-    def __init__(self,all_strck,host_ip='192.168.1.35'):
+    def __init__(self, all_strck, host_ip='192.168.1.35'):
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
         self.udp_host = host_ip or get_params_file()["ips"]["hub_ip"]
         self.udp_port = 8889  # specified port to connect
@@ -45,7 +45,7 @@ class ReceiveHubData:
 
     def disconnect_reconnect(self):
         self.disconnect()
-        self.hub_connect_socket('192.168.1.35', 8889)
+        self.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.hub_send_receive_order()
 
     def send_the_message(self, msgName, msgStruct):

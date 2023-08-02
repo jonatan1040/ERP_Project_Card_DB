@@ -3,9 +3,10 @@ from datetime import datetime
 from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
-    get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on
+    get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
+from pymongo import MongoClient
 
 
 class logs_macs_and_burnning(allInitDefinitions):
@@ -26,6 +27,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.product_type = product_type
         self.hw_version = hw_version
         self.mac_address = 0
+
         self.logs_macs_and_burnning_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
@@ -132,6 +134,30 @@ class logs_macs_and_burnning(allInitDefinitions):
             print("burn mtd2 failed")
             self.status.append(f'burn mtd2 failed')
 
+    def count_mac_left(self):
+        start_time = datetime.now()
+        col_name = self.collection_names[31]
+        self.db_col = get_db_col()
+        mycol = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+
+        # Key and value for the query
+        key = 'isTaken'
+        value = 'FALSE'
+
+        # Build the query
+        query = {key: value}
+
+        # Count documents with the specific value in the key
+        count = mycol.count_documents(query)
+        print(f"Number of documents with the specific value: {count}")
+
+        end_time = datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[1]  # (minutes, seconds)
+        print(f'time_diff_arr:{time_diff_arr}')
+        return count
+
     def activate_logs_macs_and_burnning(self):
         im.logger.log(logging.INFO, f"logs macs and burnning Test Started at {datetime.now()}! ")
         print('logs_macs_and_burnning')
@@ -146,9 +172,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         # SAVING MAC ADDRESS TO DB AND TERMINAL
         mac_obj = mac_management()
         mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
-        # pdb.set_trace()
         print(f"mac_serial_exist:{mac_serial_exist}")
         print(f"self.isjabil:{self.isjabil}")
+        count_mac_left = self.count_mac_left()
+        if count_mac_left < 100:
+            send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                                        'leiag@hiskysat.com',
+                                        ],
+                      message_subject=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB",
+                      mail_content=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB"
+                                   f"please contact hisky tester support\n"
+                                   f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                   f"unattended, and cannot help with questions or requests.")
         if mac_serial_exist == '':
             self.mac_address = mac_obj.add_mac(get_serial_number())
             if self.mac_address is not None:

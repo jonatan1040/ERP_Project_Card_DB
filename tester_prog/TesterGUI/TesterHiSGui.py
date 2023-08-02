@@ -678,7 +678,7 @@ class HiSkyTGui():
         set_base_dir(BASE_DIR)
 
         # create communication object with terminal,hub and catalina
-        self.rcvD = TerminalDevice(self.all_strck,'192.168.1.5', 8889)
+        self.rcvD = TerminalDevice(self.all_strck,get_params_file()["ips"]["unit_ip"], 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
 
@@ -754,7 +754,7 @@ class HiSkyTGui():
             return
 
         self.rcvD.connect2device()
-        self.rcvDH.hub_connect_socket('192.168.1.35', 8889)
+        self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
