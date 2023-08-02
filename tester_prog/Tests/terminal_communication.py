@@ -449,12 +449,15 @@ class TerminalDevice:
     def get_ver(self, addr):
         self.SendCommand(addr, '3d')
         res = self.get_opcode('3d')
+        get_file_debugger().debug(f"res: {res}")
         while res == -1:
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
+            get_file_debugger().debug(f"res3: {res}")
         print(f'get_ver:{res}')
         ver = ''.join(c for c in res.decode() if c in '.0123456789')
         print(f'get_ver3:{ver}')
+        get_file_debugger().debug(f"res5: {res}")
         return ver
 
     def get_digital_temp(self):
@@ -1378,12 +1381,12 @@ if __name__ == '__main__':
     # ter.get_terminal_ebno()
     # ter.get_digital_temp()
     # ter.connect2device()
-    # ter.get_ver("0")  # sw
+    ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
     # ter.get_terminal_ebno()
-    while True:
-        ter.get_imu()
+    # while True:
+    #     ter.get_imu()
     #     ter.get_ver("0")  # sw
     #     ter.get_data_packets_status()
         # ter.check_tx_state()

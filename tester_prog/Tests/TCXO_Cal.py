@@ -11,9 +11,9 @@ from datetime import datetime
 
 
 class tcxo_cal(allInitDefinitions):
-    def __init__(self, TcxoCalStatus, tcxoCalLbl, unitSnum, product_type, hw_version,all_strck,rcvD):
-        self.all_strck=all_strck
-        self.rcvD=rcvD
+    def __init__(self, TcxoCalStatus, tcxoCalLbl, unitSnum, product_type, hw_version, all_strck, rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
         self.stop_thread = False
         self.unitSnum = unitSnum
         self.Signal_freq = 26.0
@@ -121,9 +121,6 @@ class tcxo_cal(allInitDefinitions):
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
             reset_tester_card()
-            self.config_uut()
-
-
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
@@ -149,8 +146,7 @@ class tcxo_cal(allInitDefinitions):
             # print(f'tcxo a is: {a}')
             # pdb.set_trace()
 
-
-
+            self.config_uut()
             if len(self.tx_check_arr) == 0:
                 print("configure bb60c sa...")
                 get_file_debugger().debug(f"configure bb60c sa...")
@@ -166,6 +162,7 @@ class tcxo_cal(allInitDefinitions):
                 get_file_debugger().debug(f"tcxo sa_results:{sa_results}")
                 self.pout = sa_results[1]
                 print(f'self.pout:{self.pout}')
+                im.logger.log(logging.INFO, f"tcxo rx freq pout is {self.pout}")
                 get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
                 self.bb60c.close_device()
@@ -181,21 +178,24 @@ class tcxo_cal(allInitDefinitions):
                 get_file_debugger().debug(f"sa_results: {sa_results}")
                 print(f"self.center: {self.center}")
                 get_file_debugger().debug(f"self.center: {self.center}")
-                tcxo_res = round(float(self.center-(sa_results[0])),2)
+                tcxo_res = round(float(self.center - (sa_results[0])), 2)
                 print(f"tcxo_res: {tcxo_res}")
                 get_file_debugger().debug(f"tcxo_res: {tcxo_res}")
-                self.rx_freq_offset = round(float(self.center-(sa_results[0])),2)
-                if abs(self.rx_freq_offset)>self.rx_freq_max_limit:
-                    self.status.append(f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
+                self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
+                if abs(self.rx_freq_offset) > self.rx_freq_max_limit:
+                    self.status.append(
+                        f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
                 print(f"self.rx_freq_offset: {self.rx_freq_offset}")
                 im.logger.log(logging.INFO, f"tcxo rx freq offset is {self.rx_freq_offset}")
-                get_file_debugger().debug(f"self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
+                get_file_debugger().debug(
+                    f"self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
 
                 # change params in mtd2 file
                 mtd_to_burn = "2"
                 extention_type = get_params_file()["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-                kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset, "tx_offset_invert": self.tx_offset_invert}
+                kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset,
+                          "tx_offset_invert": self.tx_offset_invert}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
@@ -205,7 +205,7 @@ class tcxo_cal(allInitDefinitions):
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     self.me.saveMtdFile(file_location)
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                     print('mtd2 was changed and burn to terminal')
                     get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
                 except:
@@ -221,8 +221,13 @@ class tcxo_cal(allInitDefinitions):
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 if addr and rtt == '':
                     self.status.append(f'could not ping to terminal in tcxo after mtd2 burn')
+                    get_file_debugger().debug(f"could not ping to terminal in tcxo after mtd2 burn")
+            else:
+                self.status.append(f'tx check did not pass at test tcxo, tx is off')
+                get_file_debugger().debug(f"tx check did not pass at test tcxo, tx is off")
         else:
             self.status.append(f'could not ping to terminal in tcxo test start')
+            get_file_debugger().debug(f"could not ping to terminal in tcxo test start")
 
         self.rcvD.change_tx_state(1)
         if len(self.status) == 0:
@@ -256,13 +261,13 @@ class tcxo_cal(allInitDefinitions):
         # save to db
         set_product_type(self.prodType)
         col_name = self.collection_names[17]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.tcxo_cal_dict)
 
         # add test results to general_tester_data
         myquery = {"_id": id_general}
         col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'tcxo_test_result': {'tcxo_result': self.tcxo_cal_dict}}}
         mycol.update_one(myquery, newvalues)
 

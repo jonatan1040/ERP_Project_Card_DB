@@ -18,11 +18,12 @@ class MongoEcos():
         self.mydb = ''
         self.jabilXML = ''
         self.tester_params = get_params_file()
-        self.g = mongo_db('testers_config','system_parameters')
+        self.collection_names = get_db_collection_names()
+        self.g = mongo_db(self.collection_names[35],self.collection_names[34])
 
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
-        self.db_col = self.g.change_to_another_db_and_col('testers_config',self.col_name)
+        self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35],self.col_name)
         return self.db_col.find_one(
             {"Part_Number":get_eco_part_number(),"Rev":get_eco_rev()}
         )
@@ -36,7 +37,7 @@ class MongoEcos():
         if final_dict['Name'] == "hisky_eco":
             try:
                 self.col_name = "hisky_ecos"
-                self.db_col = self.g.change_to_another_db_and_col('testers_config', self.col_name)
+                self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35], self.col_name)
                 self.db_col.insert_one(final_dict)
             except Exception as e:
                 print("Error could not upload the dict with hw&sw versions to mongo because:", e)

@@ -148,6 +148,7 @@ def sum_ch_i(tpc_val, test_name=''):
             check_current = tx_check_current_options["ka_dynamic_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_15_volts"]["tx_check_current"]
         elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
             check_current = tx_check_current_options["ka_static_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_25_volts"]["tx_check_current"]
+    get_file_debugger().debug(f"sum:{sum}")
     get_file_debugger().debug(f"check_current:{check_current}")
     print(f'check_current:{check_current}')
     get_file_debugger().debug(f"tpc_val:{tpc_val}")

@@ -33,7 +33,7 @@ class VoltageSweepTest(allInitDefinitions):
         self.tx_on_currents = 0
         self.tx_on_powers = 0
         self.init_time = datetime.now()
-        im.logger.log(logging.INFO, f"e i r p Test Started at {self.init_time}! ")
+        im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
         self.voltage_sweep_dict = {
@@ -175,6 +175,7 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.rcvD.change_tx_state(1)
         self.my_ps.reconnect()
+        count_passes = 0
 
         if len(self.tx_check_arr) == 0:
             self.my_ps.send_cmd("VOUT1?")
@@ -199,25 +200,25 @@ class VoltageSweepTest(allInitDefinitions):
             print(f'self.tx_on_powers:{self.tx_on_powers}')
             self.test_in_range()
 
-        self.me.set_product_type(self.product_type)
-        self.me.saveTheWorkBookWithtimestamp()
-
-        count_passes = 0
-        for i, v in enumerate(self.powers):
-            if self.pw_limits['max_pw'] > v > self.pw_limits['min_pw']:
+            for i, v in enumerate(self.powers):
+                if self.pw_limits['max_pw'] > v > self.pw_limits['min_pw']:
+                    count_passes += 1
+                else:
+                    get_file_debugger().debug(f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
+                    self.status.append(
+                        f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
+            if self.pw_limits['tx_min_pw'] < self.tx_on_powers < self.pw_limits['tx_max_pw']:
                 count_passes += 1
             else:
-                get_file_debugger().debug(f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
-                self.status.append(
-                    f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
-        if self.pw_limits['tx_min_pw'] < self.tx_on_powers < self.pw_limits['tx_max_pw']:
-            count_passes += 1
+                get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
+                self.status.append(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
         else:
-            get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
-            self.status.append(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
+            self.status.append(f'tx check did not pass at test voltage sweep, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test voltage sweep, tx is off")
 
         get_file_debugger().debug(f"count_passes:{count_passes}")
         print(f'count_passes:{count_passes}')
+
         if count_passes == len(self.powers)+1 and len(self.status) == 0:
             self.voltageStatus.set("Pass")
             self.voltageSweepLbl.config(bg="pale green")

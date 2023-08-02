@@ -354,6 +354,9 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
                 if do_y == '':
                     self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x,get_working_point()[1]]
+            else:
+                self.status.append(f'tx check did not pass at test eirp, tx is off')
+                get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
 
     def save_working_point(self, working_angle_x, working_angle_y):
         working_point = [working_angle_x, working_angle_y]
@@ -488,66 +491,77 @@ class eirp_tx(allInitDefinitions):
         self.bb60c.open_device()
         self.eirp_tx('x','y')
 
-        if len(self.tx_check_arr) == 0 and get_static_or_dynamic().lower() == 'dynamic':
-            # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
-            self.got_first_working_point = False
-            self.rcvD.dynamic_antenna(rxtx=4, leftright=1, freq=self.freq_s[0])
-            self.my_eng.rotate_absolute(str(self.angle_x))
-            self.my_eng.change_engine_type()
-            self.my_eng.rotate_absolute(str(self.angle_y))
+        if len(self.tx_check_arr) == 0:
+            if get_static_or_dynamic().lower() == 'dynamic':
+                # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
+                self.got_first_working_point = False
+                self.rcvD.dynamic_antenna(rxtx=4, leftright=1, freq=self.freq_s[0])
+                self.my_eng.rotate_absolute(str(self.angle_x))
+                self.my_eng.change_engine_type()
+                self.my_eng.rotate_absolute(str(self.angle_y))
 
-            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-            result = self.bb60c.peak_search()
-
-            while abs(result[1] - result[3]) > 2.5:
-                time.sleep(0.1)
+                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 result = self.bb60c.peak_search()
-            print(f'eirp_result2:{result}')
-            get_file_debugger().debug(f"eirp_result2:{result}")
-            print(f'eirp_result[1]2:{result[1]}')
-            get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
-            self.bb60c.plot(f'res in working point')
-            print(f'eirp result:{result}')
-            get_file_debugger().debug(f"eirp result:{result}")
-            print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
-            get_file_debugger().debug(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
-            print(f'self.angle_x_arr:{self.angle_x_arr}')
-            get_file_debugger().debug(f"self.angle_x_arr:{self.angle_x_arr}")
-            print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
-            get_file_debugger().debug(f"len(self.angle_x_arr):{len(self.angle_x_arr)}")
-            print(f'self.pw_x:{self.pw_x}')
-            get_file_debugger().debug(f"self.pw_x:{self.pw_x}")
-            print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
-            get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
 
-            if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
-                self.status.append(f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
-                                   f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
-                get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at "
-                                          f"working point is {self.angle_x_arr[self.pw_x]},the delta be"
-                                          f"tween them is bigger then {self.peak_delta}")
-            print(f"self.angle_x_arr: {self.angle_x_arr}")
-            get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
+                while abs(result[1] - result[3]) > 2.5:
+                    time.sleep(0.1)
+                    result = self.bb60c.peak_search()
+                print(f'eirp_result2:{result}')
+                get_file_debugger().debug(f"eirp_result2:{result}")
+                print(f'eirp_result[1]2:{result[1]}')
+                get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
+                self.bb60c.plot(f'res in working point')
+                print(f'eirp result:{result}')
+                get_file_debugger().debug(f"eirp result:{result}")
+                print(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
+                get_file_debugger().debug(f"this is the peak at x: {self.angle_x} ,y: {self.angle_y} ,result: {result}")
+                print(f'self.angle_x_arr:{self.angle_x_arr}')
+                get_file_debugger().debug(f"self.angle_x_arr:{self.angle_x_arr}")
+                print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
+                get_file_debugger().debug(f"len(self.angle_x_arr):{len(self.angle_x_arr)}")
+                print(f'self.pw_x:{self.pw_x}')
+                get_file_debugger().debug(f"self.pw_x:{self.pw_x}")
+                print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
+                get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
+
+                if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
+                    self.status.append(f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
+                                       f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
+                    get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at "
+                                              f"working point is {self.angle_x_arr[self.pw_x]},the delta be"
+                                              f"tween them is bigger then {self.peak_delta}")
+                print(f"self.angle_x_arr: {self.angle_x_arr}")
+                get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
+        else:
+            self.status.append(f'tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
 
         # check that the working point azimute is correct and in limit
-        if len(self.tx_check_arr) == 0 and abs(self.angle_x) > self.vershift_limit_from_zero:
-            self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, '
-                               f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
-                               f'max pout is too far and not centered with tester antena')
-            get_file_debugger().debug(
-                f"for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger "
-                f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
-                f"centered with tester antena")
+        if len(self.tx_check_arr) == 0:
+            if abs(self.angle_x) > self.vershift_limit_from_zero:
+                self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, '
+                                   f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
+                                   f'max pout is too far and not centered with tester antena')
+                get_file_debugger().debug(
+                    f"for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger "
+                    f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
+                    f"centered with tester antena")
+        else:
+            self.status.append(f'tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
 
         if len(self.tx_check_arr) == 0:
             self.lobe_width()
             self.side_lobes()
 
-        self.create_test_duration()
+            self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
+            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
+            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
+        else:
+            self.status.append(f'tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
 
-        self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
-        self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
-        self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
+        self.create_test_duration()
         self.eirp_dict_dynamic_shift["end_date"] = self.end_time
         self.eirp_dict_dynamic_shift["duration"] = self.test_duration
 
@@ -556,43 +570,48 @@ class eirp_tx(allInitDefinitions):
         mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
         self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
-        if len(self.tx_check_arr) == 0 and get_static_or_dynamic().lower() == 'dynamic':
-            self.vershift = -10
-            self.my_eng.change_engine_type()
-            self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0], verShift=self.vershift)
-            self.max_power_vershift0 = self.angle_x_arr[self.pw_x]
-            self.angle_x_vershift0 = self.angle_x
-            print(f'self.max_power_vershift0:{self.max_power_vershift0}')
-            get_file_debugger().debug(f"self.max_power_vershift0:{self.max_power_vershift0}")
-            print(f'self.angle_x_vershift0:{self.angle_x_vershift0}')
-            get_file_debugger().debug(f"self.angle_x_vershift0:{self.angle_x_vershift0}")
+        if len(self.tx_check_arr) == 0:
+            if get_static_or_dynamic().lower() == 'dynamic':
+                self.vershift = -10
+                self.my_eng.change_engine_type()
+                self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_s[0], verShift=self.vershift)
+                self.max_power_vershift0 = self.angle_x_arr[self.pw_x]
+                self.angle_x_vershift0 = self.angle_x
+                print(f'self.max_power_vershift0:{self.max_power_vershift0}')
+                get_file_debugger().debug(f"self.max_power_vershift0:{self.max_power_vershift0}")
+                print(f'self.angle_x_vershift0:{self.angle_x_vershift0}')
+                get_file_debugger().debug(f"self.angle_x_vershift0:{self.angle_x_vershift0}")
 
-            self.angle_y_arr = []
-            self.angle_x_arr = []
-            self.eirp_dict_dynamic_shift["x"] = []
-            self.eirp_dict_dynamic_shift["y"] = []
-            self.eirp_dict_dynamic_shift["pout"] = []
+                self.angle_y_arr = []
+                self.angle_x_arr = []
+                self.eirp_dict_dynamic_shift["x"] = []
+                self.eirp_dict_dynamic_shift["y"] = []
+                self.eirp_dict_dynamic_shift["pout"] = []
 
-            self.set_bb_config()
-            self.eirp_tx('x','')
+                self.set_bb_config()
+                self.eirp_tx('x','')
 
-            self.create_test_duration()
+                self.create_test_duration()
 
-            self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
-            self.eirp_dict_dynamic_shift["band-width"] = 0
-            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(0)
-            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
-            self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
-            self.eirp_dict_dynamic_shift["end_date"] = self.end_time
-            self.eirp_dict_dynamic_shift["duration"] = self.test_duration
+                self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
+                self.eirp_dict_dynamic_shift["band-width"] = 0
+                self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(0)
+                self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
+                self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
+                self.eirp_dict_dynamic_shift["end_date"] = self.end_time
+                self.eirp_dict_dynamic_shift["duration"] = self.test_duration
 
-            col_name = self.collection_names[29]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+                col_name = self.collection_names[29]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+                mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
-            if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
-                self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
-                get_file_debugger().debug(f"for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena")
+                if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
+                    self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
+                    get_file_debugger().debug(f"for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena")
+        else:
+            self.status.append(f'tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
+
         self.bb60c.close_device()
         print(f"self.status:{self.status}")
         get_file_debugger().debug(f"self.status:{self.status}")
@@ -611,12 +630,14 @@ class eirp_tx(allInitDefinitions):
             play_text('e i r p Test Pass')
             self.eirptxLbl.config(bg="pale green")
 
+        if len(self.tx_check_arr) == 0:
+            # save to db
+            self.eirp_tx_general_dict["duration"] = self.test_duration
+            self.eirp_tx_general_dict["tpc_val"] = self.tpc_val
+            self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
+            self.eirp_tx_general_dict["details"] = self.status
+
         self.create_test_duration()
-        # save to db
-        self.eirp_tx_general_dict["duration"] = self.test_duration
-        self.eirp_tx_general_dict["tpc_val"] = self.tpc_val
-        self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
-        self.eirp_tx_general_dict["details"] = self.status
         self.eirp_tx_general_dict["end_date"] = self.end_time
         self.eirp_tx_general_dict["duration"] = self.test_duration
 

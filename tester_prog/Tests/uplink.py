@@ -266,6 +266,9 @@ class up_link(allInitDefinitions):
                 get_file_debugger().debug(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 get_file_debugger().debug(f"digital_att1: {self.digital_att}")
                 get_file_debugger().debug(f"self.digit_att2: {self.digital_att_calculated}")
+        else:
+            self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
+            get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
