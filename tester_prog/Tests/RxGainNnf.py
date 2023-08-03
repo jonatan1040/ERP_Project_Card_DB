@@ -277,7 +277,6 @@ class rx_gain_nf(allInitDefinitions):
             self.ws8.append(["freq", "HUB HW att", "sqrt(i)"])
             for wp in self.work_points:
                 self.ws8.append(wp)
-            self.me.saveTheWorkBookWithtimestamp()
 
             # db
             working_pnt_results["start_time"] = nnow
@@ -471,7 +470,6 @@ class rx_gain_nf(allInitDefinitions):
             modemSelCW(val=1)  # return to modem
 
             set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
 
             # db
             rx_gain_nf_dict_results["start_time"] = nnow

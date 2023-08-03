@@ -12,9 +12,6 @@ class mac_management(all_init.allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.col_name_mac = self.db_col.change_to_another_db_and_col(self.collection_names[35],self.collection_names[31])
 
-    def get_sheet_names(self):
-        print(self.wb.sheetnames)
-
     def get_mac_from_db(self):
         first_false = self.col_name_mac.find_one({'isTaken': 'FALSE'})
         print(f"first_false: {first_false}")
@@ -43,12 +40,6 @@ class mac_management(all_init.allInitDefinitions):
                                         f"unattended, and cannot help with questions or requests.")
             return None
 
-    def find_max_not_empty_row(self):
-        max_nerow = self.ws.max_row
-        while self.ws.cell(row=max_nerow, column=1).value is None:
-            max_nerow -= 1
-        return max_nerow
-
     def checkIfSNExist(self, unitSNum):
         """checks inside the DB if the sn exist"""
         for rec in self.col_name_mac.find():
@@ -59,19 +50,6 @@ class mac_management(all_init.allInitDefinitions):
                     get_file_debugger().debug(f'self.next_mac:{self.next_mac}')
                     return rec['Mac_Address']
         return ''
-
-    def checkIfSNExistinExcL(self, unitSNum):
-        """checks inside the Excel file if the sn exist"""
-        mac_column = self.ws['A']
-        sn_column = self.ws['B']
-
-        # Print the contents
-        for x in range(len(mac_column)):
-            if sn_column[x].value == unitSNum:
-                self.next_mac = mac_column[x].value
-                return mac_column[x].value
-
-        return None
 
     def add_mac(self, unitSNum=1):
         last_mac = []
@@ -135,21 +113,6 @@ class mac_management(all_init.allInitDefinitions):
 
     def get_mac(self):
         return self.next_mac
-
-    def config_mac_ws(self):
-        self.ws = self.wb['hiSky_MacAdresses']
-
-    def get_mac_sheet(self):
-        wsheet = self.wb.active
-        print(wsheet.max_row)
-        get_file_debugger().debug(f"wsheet.max_row: {wsheet.max_row}")
-
-    def delete_file(self):
-        if os.path.exists(self.filename):
-            os.remove(self.filename)
-
-    def save_spread_sheet(self):
-        self.wb.save(self.filename)
 
 
 if __name__ == "__main__":

@@ -6,6 +6,7 @@ from Tests.all_init import *
 from ecos.create_and_compare_ecos import *
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from datetime import datetime
+from Tests.commFunctions import saveMtdFile
 
 
 class firstPrep(allInitDefinitions):
@@ -233,7 +234,7 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            self.me.saveMtdFile(file_location)
+            saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd0 was changed and burn to terminal')
             get_file_debugger().debug(f"mtd0 was changed and burn to terminal")
@@ -261,7 +262,7 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            self.me.saveMtdFile(file_location)
+            saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd1 was changed and burn to terminal')
             get_file_debugger().debug(f"mtd1 was changed and burn to terminal")
@@ -586,7 +587,7 @@ class firstPrep(allInitDefinitions):
             download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
-                self.me.saveMtdFile(file_location)
+                saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
                 get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
