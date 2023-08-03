@@ -376,8 +376,6 @@ class eirp_rx(allInitDefinitions):
         finally:
             change_tx_state(1)
             self.my_eng.close_engine()
-            self.me.set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
 
             self.stop_thread = True
             self.t1.join()

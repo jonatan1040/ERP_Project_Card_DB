@@ -2462,8 +2462,6 @@ class full_link(allInitDefinitions):
 #         print("finishing test...")
 #         im.logger.log(logging.INFO, "finishing test...")
 #         logging.info("finishing test...")
-        self.me.set_product_type(self.prodType)
-        self.me.saveTheWorkBookWithtimestamp()
 #         print(f"end time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 #
 #

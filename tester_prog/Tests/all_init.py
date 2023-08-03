@@ -8,8 +8,5 @@ class allInitDefinitions():
     log = logging.getLogger('start_receiving')
     iCD = Drivers.Terminal.iCDs
 
-    # Excel
-    me = MyExcel()
-
     # plot
     pltC = pltAchart()

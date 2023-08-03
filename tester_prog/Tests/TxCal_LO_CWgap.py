@@ -287,8 +287,6 @@ class TxCalib(allInitDefinitions):
             self.mybb60csa.close_spike()
             self.mybb60csa.close_device()
             im.logger.log(logging.INFO, "saving excel...")
-            self.me.set_product_type(self.prodType)
-            self.me.saveTheWorkBookWithtimestamp()
             print(f'Done TX Calibration Test At {datetime.now()}!')
             im.logger.log(logging.INFO, f'Done TX Calibration Test At {datetime.now()}!')
 

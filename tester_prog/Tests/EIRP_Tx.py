@@ -672,5 +672,4 @@ class eirp_tx(allInitDefinitions):
         im.logger.log(logging.INFO, f"e i r p  test duration: {self.test_duration}")
         get_file_debugger().debug(f"e i r p  test finished at {datetime.now()} !")
         self.my_eng.close_engine()
-        self.me.set_product_type(self.prodType)
 

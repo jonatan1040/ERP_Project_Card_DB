@@ -6,6 +6,7 @@ import pdb
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from datetime import datetime
+from Tests.commFunctions import saveMtdFile
 
 
 class p1db(allInitDefinitions):
@@ -478,7 +479,7 @@ class p1db(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    self.me.saveMtdFile(file_location)
+                    saveMtdFile(file_location)
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                     print(f"rebooting terminal after mtd2 burn")
                     get_file_debugger().debug(f"rebooting terminal after mtd2 burn")

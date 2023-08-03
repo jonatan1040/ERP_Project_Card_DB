@@ -257,6 +257,7 @@ class down_link(allInitDefinitions):
             reset_tester_card()
 
             self.create_downlink_ku()
+            pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
@@ -314,8 +315,3 @@ class down_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")
         get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
-
-        self.me.set_product_type(self.prodType)
-        self.me.saveTheWorkBookWithtimestamp()
-
-

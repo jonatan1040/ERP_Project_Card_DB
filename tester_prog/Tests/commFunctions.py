@@ -17,6 +17,7 @@ import pathlib
 from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 from email.mime.text import MIMEText
 import smtplib
+import shutil
 
 
 class PicVresionError(Exception):
@@ -319,6 +320,17 @@ def get_base_dir():
 
 def print_sn():
     print(unitSerialnum)
+
+
+def saveMtdFile(self,path_to_copy):
+    print("Saving mtd file")
+    dt = datetime.now().strftime('%d-%m-%Y')
+    filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['saveTheWorkBookWithtimestamp'])
+    filename = str(filename).replace('{sn}', get_serial_number())
+    filename = str(filename).replace('{dt}', dt)
+    filename = pathlib.Path(filename, "mtd")
+    filename.mkdir(exist_ok=True,parents=True)
+    shutil.copy(path_to_copy, filename)
 
 
 def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
