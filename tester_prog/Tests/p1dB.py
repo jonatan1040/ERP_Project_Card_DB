@@ -501,7 +501,6 @@ class p1db(allInitDefinitions):
         else:
             self.status.append(f'could not ping to terminal in p1db test start')
 
-        # reconnect to terminal and hub
         self.rcvD.change_tx_state(1)
         self.my_eng.close_engine()
         set_tpc_arr_from_p1db(self.p1db_selected_tpc)

@@ -27,7 +27,7 @@ class PowerSuplyGPD:
         try:
             from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            # self.ser = serial.Serial('COM8', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -233,7 +233,7 @@ def turn_ps_output_on():
     ans3 = my_ps.read_data()
     print(f'turn on {ans3}')
     my_ps.close()
-    check_ping_exist('192.168.1.5')
+    # check_ping_exist('192.168.1.5')
 
 
 if __name__ == "__main__":

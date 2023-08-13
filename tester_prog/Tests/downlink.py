@@ -122,11 +122,12 @@ class down_link(allInitDefinitions):
         print(f"config_tester_card_downlink")
         print("config tester card downlink...")
         get_file_debugger().debug(f"config tester card downlink...")
-        print(f"self.freq_tx:{self.freq_tx}")
-        get_file_debugger().debug(f"self.freq_tx:{self.freq_rx}")
+        print(f"self.freq_rx:{self.freq_rx}")
+        get_file_debugger().debug(f"self.freq_rx:{self.freq_rx}")
         print(f"self.hub_tx:{self.hub_tx}")
         get_file_debugger().debug(f"self.hub_tx:{self.hub_tx}")
-        self.mytestercard.recover_connection()
+        # self.mytestercard.recover_connection()
+        self.mytestercard.chip_enable()
         self.mytestercard.set_upConverterATT1(0)
         time.sleep(0.5)
         self.mytestercard.set_upConverterATT2(0)
@@ -166,18 +167,19 @@ class down_link(allInitDefinitions):
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
         get_file_debugger().debug(f"create_downlink_ku")
-        self.config_terminal()
         self.config_hub()
+        self.config_terminal()
+        time.sleep(1)
         self.config_tester_card_downlink()  # updownconverter emulator
-
         for self.hub_att in range(60, -10, -10):
             print(f"hub att is: {self.hub_att}")
             get_file_debugger().debug(f"hub att is: {self.hub_att}")
             ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
             self.modem_config()
-            self.rcvD.config_modem_rx()
             self.rcvD.disconnect_reconnect()
+            self.rcvD.config_modem_rx()
             self.rcvD.change_tx_state(0)
+            self.rcvD.disconnect_reconnect()
             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
             self.destract_terminal_ebno_res()
             if self.modemSync == 1:
@@ -257,7 +259,6 @@ class down_link(allInitDefinitions):
             reset_tester_card()
 
             self.create_downlink_ku()
-            pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
