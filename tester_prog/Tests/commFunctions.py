@@ -445,13 +445,13 @@ def reset_hub_card():
 def reset_tester_card():
     # im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
-    debug_to_file.debug("Sending reset to tester card...")
+    # debug_to_file.debug("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
     time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
-    debug_to_file.debug(f'reset_tester_card')
+    # debug_to_file.debug(f'reset_tester_card')
 
 
 def checkWifi():
@@ -596,6 +596,8 @@ def check_ping_exist(host, type='terminal'):
         time_diff = end_time - start_time
         seconds_in_day = 24 * 60 * 60
         time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
+        print(f'time_diff_arr:{time_diff_arr}')
+        debug_to_file.debug(f'time_diff_arr:{time_diff_arr}')
         if type == 'terminal':
             print(f'pinging terminal to check if live')
             debug_to_file.debug(f'pinging terminal to check if live')
