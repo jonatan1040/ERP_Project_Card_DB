@@ -3,7 +3,7 @@ from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
-    turn_ps_on, set_has_test_failed, set_product_type
+    turn_ps_on, set_has_test_failed
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -82,7 +82,6 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
-        self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
             self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
@@ -122,6 +121,7 @@ class tcxo_cal(allInitDefinitions):
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
             reset_tester_card()
+            self.mytestercard.recover_connection()
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
             # self.rcvD.set_TPC(20,'tcxo')
