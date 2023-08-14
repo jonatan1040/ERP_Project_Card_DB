@@ -11,7 +11,6 @@ from datetime import datetime
 from Drivers.PowerSuplyGPD import sum_ch_i
 
 
-
 class tcxo_cal(allInitDefinitions):
     def __init__(self, TcxoCalStatus, tcxoCalLbl, unitSnum, product_type, hw_version, all_strck, rcvD):
         self.all_strck = all_strck
@@ -47,6 +46,7 @@ class tcxo_cal(allInitDefinitions):
         self.tx_check_arr = []
         self.start_time = 0
         self.bb60c = bb60c_scpi2()
+        self.mytestercard = get_testercard()
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
         super().__init__()
 
@@ -82,7 +82,6 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
-        self.mytestercard = get_testercard()
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
@@ -123,7 +122,6 @@ class tcxo_cal(allInitDefinitions):
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
             reset_tester_card()
-            self.mytestercard.recover_connection()
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
             # self.rcvD.set_TPC(20,'tcxo')
@@ -191,7 +189,7 @@ class tcxo_cal(allInitDefinitions):
                 im.logger.log(logging.INFO, f"tcxo rx freq offset is {self.rx_freq_offset}")
                 get_file_debugger().debug(
                     f"self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
-                pdb.set_trace()
+
                 # change params in mtd2 file
                 mtd_to_burn = "2"
                 extention_type = get_params_file()["paths"]["mtd2_extention"]
