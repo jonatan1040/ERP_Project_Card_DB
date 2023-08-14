@@ -318,6 +318,7 @@ class p1db(allInitDefinitions):
                 print(f'freq_i in loop is: {freq_i}')
                 get_file_debugger().debug(f"freq_i in loop is: {freq_i}")
                 reset_tester_card()
+                self.mytestercard.recover_connection()
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)

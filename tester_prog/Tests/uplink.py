@@ -290,7 +290,7 @@ class up_link(allInitDefinitions):
             if addr and rtt != '':
                 reset_tester_card()
                 reset_hub_card()
-
+                self.mytestercard.recover_connection()
                 # move the engine to the working point x,y
                 print(f"self.working_point uplink2: {self.working_point}")
                 get_file_debugger().debug(f"self.working_point uplink2: {self.working_point}")

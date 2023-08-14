@@ -104,6 +104,7 @@ class TestCard:
         try:
             if not self.ser.isOpen():
                 self.ser.open()
+            self.chip_enable()
         except serial.serialutil.SerialException as exp1:
             print(f"Couldn't connect to com port, check if taken : {str(exp1)}")
             print('COM10 is vacant:', self.ser.isOpen())
