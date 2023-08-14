@@ -370,6 +370,7 @@ def ipus_all(rcvC, all_strck):
     Hub_Gold_Unit_off(rcvC, all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
+
     # reset_hub_card()
 
 
@@ -465,13 +466,13 @@ def reset_hub_card():
 def reset_tester_card():
     # im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
-    # debug_to_file.debug("Sending reset to tester card...")
+    debug_to_file.debug("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
     time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
-    # debug_to_file.debug(f'reset_tester_card')
+    debug_to_file.debug(f'reset_tester_card')
 
 
 def checkWifi():

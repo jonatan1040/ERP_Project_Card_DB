@@ -126,8 +126,7 @@ class down_link(allInitDefinitions):
         get_file_debugger().debug(f"self.freq_rx:{self.freq_rx}")
         print(f"self.hub_tx:{self.hub_tx}")
         get_file_debugger().debug(f"self.hub_tx:{self.hub_tx}")
-        # self.mytestercard.recover_connection()
-        self.mytestercard.chip_enable()
+        self.mytestercard.recover_connection()
         self.mytestercard.set_upConverterATT1(0)
         time.sleep(0.5)
         self.mytestercard.set_upConverterATT2(0)
@@ -257,6 +256,7 @@ class down_link(allInitDefinitions):
         if addr and rtt != '':
             reset_hub_card()
             reset_tester_card()
+            self.mytestercard.recover_connection()
 
             self.create_downlink_ku()
             if not self.downlink_pass:
