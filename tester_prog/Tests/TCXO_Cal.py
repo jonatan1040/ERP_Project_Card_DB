@@ -1,13 +1,15 @@
-from tkinter import messagebox
 import pdb
 from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
-from Tests.commFunctions import *
-from Tests.commFunctions import get_params_file
+from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
+    get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
+    turn_ps_on, set_has_test_failed, set_product_type
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from datetime import datetime
+from Drivers.PowerSuplyGPD import sum_ch_i
+
 
 
 class tcxo_cal(allInitDefinitions):
@@ -204,7 +206,7 @@ class tcxo_cal(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    self.me.saveMtdFile(file_location)
+                    saveMtdFile(file_location)
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                     print('mtd2 was changed and burn to terminal')
                     get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
@@ -259,7 +261,6 @@ class tcxo_cal(allInitDefinitions):
         self.tcxo_cal_dict['details'] = self.status
 
         # save to db
-        set_product_type(self.prodType)
         col_name = self.collection_names[17]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.tcxo_cal_dict)

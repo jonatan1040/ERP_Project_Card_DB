@@ -322,9 +322,9 @@ def print_sn():
     print(unitSerialnum)
 
 
-def saveMtdFile(self,path_to_copy):
+def saveMtdFile(path_to_copy):
     print("Saving mtd file")
-    dt = datetime.now().strftime('%d-%m-%Y')
+    dt = datetime.datetime.now().strftime('%d-%m-%Y')
     filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['saveTheWorkBookWithtimestamp'])
     filename = str(filename).replace('{sn}', get_serial_number())
     filename = str(filename).replace('{dt}', dt)
