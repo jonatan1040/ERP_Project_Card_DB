@@ -172,12 +172,11 @@ class VoltageSweepTest(allInitDefinitions):
         # pdb.set_trace()
 
 
-
-        self.rcvD.change_tx_state(1)
         self.my_ps.reconnect()
         count_passes = 0
 
         if len(self.tx_check_arr) == 0:
+            time.sleep(3)
             self.my_ps.send_cmd("VOUT1?")
             time.sleep(1)
             self.tx_on_voltage = self.my_ps.read_data()
@@ -198,6 +197,7 @@ class VoltageSweepTest(allInitDefinitions):
             self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
             get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers}")
             print(f'self.tx_on_powers:{self.tx_on_powers}')
+            self.rcvD.change_tx_state(1)
             self.test_in_range()
 
             for i, v in enumerate(self.powers):
