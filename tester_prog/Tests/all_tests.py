@@ -9,7 +9,7 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_db_col, set_has_test_failed, get_has_test_failed, get_serial_number, \
     get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
-    LowpwrCurr, send_mail
+    LowpwrCurr, send_mail, get_testercard
 from ecos.create_and_compare_ecos import CreateJabilEcos
 
 
@@ -40,6 +40,7 @@ class all_tests:
         self.init_time = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.mytestercard = get_testercard()
 
     def create_test_duration(self):
         self.end_time = datetime.now()
@@ -400,6 +401,7 @@ class all_tests:
             exit(-1)
 
         ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
+        self.mytestercard.recover_connection()
         print("Starting the test...")
         get_file_debugger().debug("SSL handshake failed, check internet connection !")
         im.logger.log(logging.INFO, "Starting the tests...")
