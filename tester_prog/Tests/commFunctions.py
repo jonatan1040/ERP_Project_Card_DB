@@ -665,7 +665,7 @@ def check_ping_exist(host, type='terminal'):
             time.sleep(3)
             my_ps.send_cmd("OUT1")
             my_ps.close()
-            check_ping_exist()
+            check_ping_exist(get_params_file()['ips']['unit_ip'])
     my_ps.close()
 
     if not no_responses: # got ping
