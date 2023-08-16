@@ -204,6 +204,7 @@ class down_link(allInitDefinitions):
                             self.rcvD.disconnect_reconnect()
                             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
                             self.destract_terminal_ebno_res()
+                            self.modemSnr_avg = self.modemSnr_avg + self.modemSnr
                             count += 1
                         self.modemSnr_avg = self.modemSnr_avg / (count + 1)
                         get_file_debugger().debug(f"self.modemSnr_avg:{self.modemSnr_avg}")

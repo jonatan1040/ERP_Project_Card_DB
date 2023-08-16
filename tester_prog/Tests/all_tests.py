@@ -286,6 +286,7 @@ class all_tests:
             "Location": get_tester_db_name(),
             "Antenna_type": get_static_or_dynamic(),
             "Product_type": get_product_type(),
+            "Tester_params": get_params_file(),
             "Test_Date_start": f'{self.init_time}',
             "Test_Date_end": "",
             "Test_Date_duration": "",
