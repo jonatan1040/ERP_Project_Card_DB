@@ -255,7 +255,7 @@ class tcxo_cal(allInitDefinitions):
         self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)
         self.tcxo_cal_dict['tpc'] = self.tpc_val
         self.tcxo_cal_dict['rx_freq_offset'] = self.rx_freq_offset
-        self.tcxo_cal_dict['pout'] = self.pout
+        self.tcxo_cal_dict['pout'] = float(self.pout)
         self.tcxo_cal_dict['tx_offset_invert'] = self.tx_offset_invert
         self.tcxo_cal_dict['details'] = self.status
 

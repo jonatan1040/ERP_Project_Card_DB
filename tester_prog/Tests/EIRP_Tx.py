@@ -429,6 +429,7 @@ class eirp_tx(allInitDefinitions):
         print(f"pwrList_max: {pwrList_max}")
         get_file_debugger().debug(f"pwrList_max: {pwrList_max}")
         max_power_index = pwrList_max.index(max(pwrList_max))
+        pdb.set_trace()
         try:
             if max_power_index >= 1:
                 print(f"pwrList_max[max_power_index-1]: {pwrList_max[max_power_index-1]}")
