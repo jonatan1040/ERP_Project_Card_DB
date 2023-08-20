@@ -265,7 +265,7 @@ class eirp_tx(allInitDefinitions):
 
                         self.eirp_dict_dynamic_shift["x"].append(int(ang))
                         self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
-                        self.eirp_dict_dynamic_shift["pout"].append(int(result[1]))
+                        self.eirp_dict_dynamic_shift["pout"].append(float(result[1]))
                 logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
                 print(f"xyAxis: {xyAxis}")
                 get_file_debugger().debug(f"xyAxis: {xyAxis}")
@@ -412,6 +412,7 @@ class eirp_tx(allInitDefinitions):
 
     def side_lobes(self):
         pwrList = self.angle_x_arr
+        pdb.set_trace()
         a = np.diff(np.sign(np.diff(pwrList))).nonzero()[0] + 1 #min+max indexes
         b = (np.diff(np.sign(np.diff(pwrList))) > 0).nonzero()[0] + 1 #min indexes
         c = (np.diff(np.sign(np.diff(pwrList))) < 0).nonzero()[0] + 1 #max indexes
@@ -467,6 +468,68 @@ class eirp_tx(allInitDefinitions):
         except ValueError:
             print(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
             get_file_debugger().debug(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
+
+    # def get_values_by_indices(values_list, indices):
+    #     return [values_list[i] for i in indices]
+    #
+    # def find_additional_extrema_with_slope(values):
+    #     if len(values) < 3:
+    #         return []
+    #
+    #     extrema_indices = []
+    #
+    #     for i in range(1, len(values) - 1):
+    #         if values[i - 1] > values[i] < values[i + 1]:  # Local minimum
+    #             extrema_indices.append(i)
+    #         elif values[i - 1] < values[i] > values[i + 1]:  # Local maximum
+    #             extrema_indices.append(i)
+    #
+    #     return extrema_indices
+    #
+    # def moving_sum(lst, window_size):
+    #     result = []
+    #     res = []
+    #
+    #     current_sum = sum(lst[:window_size])
+    #
+    #     for i in range(window_size, len(lst)):
+    #         result.append(current_sum)
+    #         current_sum = current_sum - lst[i - window_size] + lst[i]
+    #
+    #     result.append(current_sum)  # Add the last sum
+    #
+    #     for i in range(len(result)):
+    #         res.append(round(result[i] / window_size, 2))
+    #
+    #     return res
+    #
+    # # Example list
+    # pout_list = [-50, -45, -41, -39, -36, -35, -34, -35, -37, -42, -43, -36, -30, -27, -25, -23, -22, -22, -22, -23,
+    #              -24,
+    #              -26, -28, -32, -38, -45, -39, -36, -34, -34, -36, -38, -41, -45, -51, -47]
+    #
+    # x_arr = [-36, -34, -32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10,
+    #          12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34]
+    #
+    # # Window size for moving sum calculation
+    # window_size = 3
+    #
+    # # Calculate the moving sum
+    # print(f'pout_list:{pout_list}')
+    # print(f'len pout_list:{len(pout_list)}')
+    # moving_sum_result = moving_sum(pout_list, window_size)
+    # print(f'moving_sum_result:{moving_sum_result}')
+    # print(f'len moving_sum_result:{len(moving_sum_result)}')
+    # print(f'len x_arr:{len(x_arr)}')
+    # print(f'len x_arr[window_size:]:{len(x_arr[window_size - 1:])}')
+    # print(f'x_arr[window_size:]:{(x_arr[window_size - 1:])}')
+    #
+    # additional_extrema_indices = find_additional_extrema_with_slope(moving_sum_result)
+    # values_by_indices = get_values_by_indices(moving_sum_result, additional_extrema_indices)
+    #
+    # print("Moving Sum:", moving_sum_result)
+    # print("Additional Local Extrema Indices:", additional_extrema_indices)
+    # print("Values by Indices:", values_by_indices)
 
     def modem_config_msg(self):
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
