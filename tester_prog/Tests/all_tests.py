@@ -11,6 +11,7 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
     LowpwrCurr, send_mail, get_testercard
 from ecos.create_and_compare_ecos import CreateJabilEcos
+import copy
 
 
 class all_tests:
@@ -279,6 +280,23 @@ class all_tests:
         print(f"get_params_file:{get_params_file()}")
         get_file_debugger().debug(f"get_params_file:{get_params_file()}")
 
+        def replace_dots_with_underscores(obj):
+            new_obj = copy.deepcopy(obj)
+            if isinstance(new_obj, dict):
+                for key in list(new_obj.keys()):
+                    new_key = key.replace(".", "_")
+                    if new_key != key:
+                        new_obj[new_key] = new_obj.pop(key)
+                    new_obj[new_key] = replace_dots_with_underscores(new_obj[new_key])
+            elif isinstance(new_obj, list):
+                for i in range(len(new_obj)):
+                    new_obj[i] = replace_dots_with_underscores(new_obj[i])
+            return new_obj
+
+        updated_doc = replace_dots_with_underscores(get_params_file())
+        print(f"updated_doc:{updated_doc}")
+        get_file_debugger().debug(f"updated_doc:{updated_doc}")
+
         general_data_diction = {
             "_id": self.last_id_in_col,
             "SN": get_serial_number(),
@@ -286,7 +304,7 @@ class all_tests:
             "Location": get_tester_db_name(),
             "Antenna_type": get_static_or_dynamic(),
             "Product_type": get_product_type(),
-            "Tester_params": get_params_file(),
+            "Tester_params": updated_doc,
             "Test_Date_start": f'{self.init_time}',
             "Test_Date_end": "",
             "Test_Date_duration": "",
