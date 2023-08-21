@@ -8,7 +8,7 @@ import numpy as np
 
 
 class eirp_tx(allInitDefinitions):
-    def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer,all_strck,rcvD):
+    def __init__(self, eirpTxStatus, idGeneral, eirpTxLbl, product_type, hwVer, all_strck, rcvD):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.prodType = product_type
@@ -22,7 +22,8 @@ class eirp_tx(allInitDefinitions):
         self.bw_angle_min = self.parameters["tests"][3]["eirp_tx"]["bw_angle_min"]
         self.side_lobes_delta = self.parameters["tests"][3]["eirp_tx"]["side_lobes_delta"]
         self.vershift_limit_from_zero = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_from_zero"]
-        self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"]["vershift_limit_zero_to_minus_ten"]
+        self.vershift_limit_zero_to_minus_ten = self.parameters["tests"][3]["eirp_tx"][
+            "vershift_limit_zero_to_minus_ten"]
         self.bb_device_configs = self.parameters["tests"][3]["eirp_tx"]["bb_device_configs"]
         self.vershift = 0
         for bb_config in self.bb_device_configs:
@@ -34,7 +35,8 @@ class eirp_tx(allInitDefinitions):
         get_file_debugger().debug(f"self.ang_range_x:{self.ang_range_x}")
         print(f"self.ang_range_y:{self.ang_range_y}")
         get_file_debugger().debug(f"self.ang_range_y:{self.ang_range_y}")
-
+        self.x_ang_with_max_pout = 0
+        self.bw_angle = 0
         self.angle_x_arr = []
         self.angle_y_arr = []
         self.angle_x = 0
@@ -141,10 +143,16 @@ class eirp_tx(allInitDefinitions):
             self.mytestercard.turn_on_amp_to_sa()
 
             if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
+                            self.parameters["downconverter_config"]["symbol_rate"] *
+                            self.parameters["downconverter_config"]["spread_factor"] *
+                            self.parameters["downconverter_config"]["constant"] * 1000))
                 self.rcvD.signal_select('00508026c2061d')
             elif self.prodType == "Ku":
-                self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6,ifFreq=3000 * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"] * 1000))
+                self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
+                            self.parameters["downconverter_config"]["symbol_rate"] *
+                            self.parameters["downconverter_config"]["spread_factor"] *
+                            self.parameters["downconverter_config"]["constant"] * 1000))
                 if self.antena_type == 'dynamic':
                     self.rcvD.signal_select()
                 elif self.antena_type == 'static':
@@ -156,7 +164,6 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.change_engine_type()
             self.my_eng.get_to_home()
             self.my_eng.engineType = "azimuth"  # x Axis
-
 
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type, get_static_or_dynamic
@@ -250,14 +257,16 @@ class eirp_tx(allInitDefinitions):
                             get_file_debugger().debug(f"eirp_result[1]111111:{result[1]}")
                             print(f'eirp_result[3]11111:{result[3]}')
                             get_file_debugger().debug(f"eirp_result[3]11111:{result[3]}")
-                            print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}')
-                            get_file_debugger().debug(f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1]-result[3])}")
+                            print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}')
+                            get_file_debugger().debug(
+                                f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}")
                             result = self.bb60c.peak_search()
                         print(f'eirp_result2:{result}')
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
                         get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
-                        self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
+                        self.bb60c.plot(
+                            f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                         pwrList.append(result[1])
                         self.angle_x_arr.append(result[1])
                         print(f"result1: {result}")
@@ -323,7 +332,8 @@ class eirp_tx(allInitDefinitions):
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
                         get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
-                        self.bb60c.plot(f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
+                        self.bb60c.plot(
+                            f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
                         pwrList.append(result[1])
                         self.angle_y_arr.append(result[1])
                         print(f"result3: {result}")
@@ -353,7 +363,7 @@ class eirp_tx(allInitDefinitions):
 
                 self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
                 if do_y == '':
-                    self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x,get_working_point()[1]]
+                    self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, get_working_point()[1]]
             else:
                 self.status.append(f'tx check did not pass at test eirp, tx is off')
                 get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
@@ -379,8 +389,8 @@ class eirp_tx(allInitDefinitions):
         print(f"pwrList1:{pwrList1}")
         get_file_debugger().debug(f"pwrList1:{pwrList1}")
         pwrList2 = self.angle_x_arr[peak_index:]
-        print(f"c:{pwrList2}")
-        get_file_debugger().debug(f"c:{pwrList2}")
+        print(f"pwrList2:{pwrList2}")
+        get_file_debugger().debug(f"pwrList2:{pwrList2}")
         if len(pwrList1) != 0 and len(pwrList2) != 0:
             lobe_point1 = self.closest(pwrList1, peak)
             print(f"lobe_point1:{lobe_point1}")
@@ -401,9 +411,12 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"self.bw_angle_max: {self.bw_angle_max}")
             print(f"self.bw_angle_min: {self.bw_angle_min}")
             get_file_debugger().debug(f"self.bw_angle_min: {self.bw_angle_min}")
+            self.x_ang_with_max_pout = xyAxis[lobe_point1_index] + self.bw_angle / 2
             if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
-                self.status.append(f'bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}')
-                get_file_debugger().debug(f"bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}")
+                self.status.append(
+                    f'bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}')
+                get_file_debugger().debug(
+                    f"bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}")
         else:
             print("can not find peaks of lobe width, please close gui and rerun tests")
             im.logger.log(logging.ERROR, "can not find peaks of lobe width, please close gui and rerun tests")
@@ -412,124 +425,76 @@ class eirp_tx(allInitDefinitions):
 
     def side_lobes(self):
         pwrList = self.angle_x_arr
-        pdb.set_trace()
-        a = np.diff(np.sign(np.diff(pwrList))).nonzero()[0] + 1 #min+max indexes
-        b = (np.diff(np.sign(np.diff(pwrList))) > 0).nonzero()[0] + 1 #min indexes
-        c = (np.diff(np.sign(np.diff(pwrList))) < 0).nonzero()[0] + 1 #max indexes
-        print(f"a: {a}")
-        get_file_debugger().debug(f"a: {a}")
-        print(f"b: {b}")
-        get_file_debugger().debug(f"b: {b}")
-        print(f"c: {c}")
-        get_file_debugger().debug(f"c: {c}")
-        print(f"pwrList: {pwrList}")
-        get_file_debugger().debug(f"pwrList: {pwrList}")
-        pwrList_max = []
-        for item in c:
-            pwrList_max.append(pwrList[item])
-        print(f"pwrList_max: {pwrList_max}")
-        get_file_debugger().debug(f"pwrList_max: {pwrList_max}")
-        max_power_index = pwrList_max.index(max(pwrList_max))
-        pdb.set_trace()
+        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        print(f"lobe2 xyAxis: {xyAxis}")
+        get_file_debugger().debug(f"lobe2 xyAxis: {xyAxis}")
+
+        print(f"self.x_ang_with_max_pout: {self.x_ang_with_max_pout}")
+        get_file_debugger().debug(f"self.x_ang_with_max_pout: {self.x_ang_with_max_pout}")
+        print(f"self.bw_angle: {self.bw_angle}")
+        get_file_debugger().debug(f"self.bw_angle: {self.bw_angle}")
         try:
-            if max_power_index >= 1:
-                print(f"pwrList_max[max_power_index-1]: {pwrList_max[max_power_index-1]}")
-                get_file_debugger().debug(f"pwrList_max[max_power_index-1]: {pwrList_max[max_power_index-1]}")
-                print(f"pwrList_max[max_power_index]: {pwrList_max[max_power_index]}")
-                get_file_debugger().debug(f"pwrList_max[max_power_index]: {pwrList_max[max_power_index]}")
-                print(f"pwrList_max[max_power_index+1]: {pwrList_max[max_power_index+1]}")
-                get_file_debugger().debug(f"pwrList_max[max_power_index+1]: {pwrList_max[max_power_index+1]}")
-                left_lobe_max = pwrList_max[max_power_index-1]
-                main_lobe_max = pwrList_max[max_power_index]
-                right_lobe_max = pwrList_max[max_power_index+1]
-                print(f"left_lobe_max2: {left_lobe_max}")
-                get_file_debugger().debug(f"left_lobe_max2: {left_lobe_max}")
-                print(f"right_lobe_max2: {right_lobe_max}")
-                get_file_debugger().debug(f"right_lobe_max2: {right_lobe_max}")
-                print(f"main_lobe_max2: {main_lobe_max}")
-                get_file_debugger().debug(f"main_lobe_max2: {main_lobe_max}")
-                self.main_to_left_lobe = float(main_lobe_max - left_lobe_max)
-                self.main_to_right_lobe = float(main_lobe_max - right_lobe_max)
-                print(f"self.side_lobes_delta: {self.side_lobes_delta}")
-                get_file_debugger().debug(f"self.side_lobes_delta: {self.side_lobes_delta}")
-                if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
-                    self.status.append(f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
-                                       f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
-                    get_file_debugger().debug(
-                        f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
-                                       f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+            # right lobe,check the x ang range which the max point of the lobe can be
+            right_lobe_left_side_range_of_x_ang = self.x_ang_with_max_pout + self.bw_angle
+            print(f"right_lobe_left_side_range_of_x_ang: {right_lobe_left_side_range_of_x_ang}")
+            get_file_debugger().debug(f"right_lobe_left_side_range_of_x_ang: {right_lobe_left_side_range_of_x_ang}")
+            right_lobe_right_side_range_of_x_ang = right_lobe_left_side_range_of_x_ang + self.bw_angle
+            print(f"right_lobe_right_side_range_of_x_ang: {right_lobe_right_side_range_of_x_ang}")
+            get_file_debugger().debug(f"right_lobe_right_side_range_of_x_ang: {right_lobe_right_side_range_of_x_ang}")
+            right_lobe_left_side_range_x_ang_index = xyAxis.index(
+                self.closest(xyAxis, right_lobe_left_side_range_of_x_ang))
+            print(f"right_lobe_left_side_range_x_ang_index: {right_lobe_left_side_range_x_ang_index}")
+            get_file_debugger().debug(
+                f"right_lobe_left_side_range_x_ang_index: {right_lobe_left_side_range_x_ang_index}")
+            right_lobe_right_side_range_x_ang_index = xyAxis.index(
+                self.closest(xyAxis, right_lobe_right_side_range_of_x_ang))
+            print(f"right_lobe_right_side_range_x_ang_index: {right_lobe_right_side_range_x_ang_index}")
+            get_file_debugger().debug(
+                f"right_lobe_right_side_range_x_ang_index: {right_lobe_right_side_range_x_ang_index}")
+            right_lobe_pout_max = max(
+                pwrList[right_lobe_left_side_range_x_ang_index:right_lobe_right_side_range_x_ang_index + 1])
+            print(f"right_lobe_pout_max: {right_lobe_pout_max}")
+            get_file_debugger().debug(f"right_lobe_pout_max: {right_lobe_pout_max}")
 
-            else:
-                print("can not find peaks of side lobs, please close gui and rerun tests")
-                im.logger.log(logging.ERROR, "can not find peaks of side lobs, please close gui and rerun tests")
-                get_file_debugger().debug(f"can not find peaks of side lobs, please close gui and rerun tests")
-                self.status.append(f'found to many peaks values in pwrList len is {len(pwrList)} should be 3,pwrList values are {pwrList}')
-                get_file_debugger().debug(f"found to many peaks values in pwrList len is {len(pwrList)} should be 3,pwrList values are {pwrList}")
+            # left lobe,check the x ang range which the max point of the lobe can be
+            left_lobe_left_side_range_of_x_ang = self.x_ang_with_max_pout - self.bw_angle
+            print(f"left_lobe_left_side_range_of_x_ang: {left_lobe_left_side_range_of_x_ang}")
+            get_file_debugger().debug(f"left_lobe_left_side_range_of_x_ang: {left_lobe_left_side_range_of_x_ang}")
+            left_lobe_right_side_range_of_x_ang = left_lobe_left_side_range_of_x_ang - self.bw_angle
+            print(f"left_lobe_right_side_range_of_x_ang: {left_lobe_right_side_range_of_x_ang}")
+            get_file_debugger().debug(f"left_lobe_right_side_range_of_x_ang: {left_lobe_right_side_range_of_x_ang}")
+            left_lobe_right_side_range_x_ang_index = xyAxis.index(
+                self.closest(xyAxis, left_lobe_left_side_range_of_x_ang))
+            print(f"left_lobe_right_side_range_x_ang_index: {left_lobe_right_side_range_x_ang_index}")
+            get_file_debugger().debug(
+                f"left_lobe_right_side_range_x_ang_index: {left_lobe_right_side_range_x_ang_index}")
+            left_lobe_left_side_range_x_ang_index = xyAxis.index(
+                self.closest(xyAxis, left_lobe_right_side_range_of_x_ang))
+            print(f"left_lobe_left_side_range_x_ang_index: {left_lobe_left_side_range_x_ang_index}")
+            get_file_debugger().debug(f"left_lobe_left_side_range_x_ang_index: {left_lobe_left_side_range_x_ang_index}")
+            left_lobe_pout_max = max(
+                pwrList[left_lobe_left_side_range_x_ang_index:left_lobe_right_side_range_x_ang_index + 1])
+            print(f"left_lobe_pout_max: {left_lobe_pout_max}")
+            get_file_debugger().debug(f"left_lobe_pout_max: {left_lobe_pout_max}")
+
+            main_lobe_pout_max = pwrList[self.pw_x]
+            print(f"main_lobe_pout_max: {main_lobe_pout_max}")
+            get_file_debugger().debug(f"main_lobe_pout_max: {main_lobe_pout_max}")
+
+            self.main_to_left_lobe = float(abs(abs(main_lobe_pout_max) - abs(left_lobe_pout_max)))
+            self.main_to_right_lobe = float(abs(abs(main_lobe_pout_max) - abs(right_lobe_pout_max)))
+            print(f"self.side_lobes_delta: {self.side_lobes_delta}")
+            get_file_debugger().debug(f"self.side_lobes_delta: {self.side_lobes_delta}")
+            if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
+                self.status.append(f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
+                                   f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+                get_file_debugger().debug(
+                    f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
+                    f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
         except ValueError:
-            print(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
-            get_file_debugger().debug(f"can not find peaks of side lobs, please close gui and rerun tests1, {ValueError}")
-
-    # def get_values_by_indices(values_list, indices):
-    #     return [values_list[i] for i in indices]
-    #
-    # def find_additional_extrema_with_slope(values):
-    #     if len(values) < 3:
-    #         return []
-    #
-    #     extrema_indices = []
-    #
-    #     for i in range(1, len(values) - 1):
-    #         if values[i - 1] > values[i] < values[i + 1]:  # Local minimum
-    #             extrema_indices.append(i)
-    #         elif values[i - 1] < values[i] > values[i + 1]:  # Local maximum
-    #             extrema_indices.append(i)
-    #
-    #     return extrema_indices
-    #
-    # def moving_sum(lst, window_size):
-    #     result = []
-    #     res = []
-    #
-    #     current_sum = sum(lst[:window_size])
-    #
-    #     for i in range(window_size, len(lst)):
-    #         result.append(current_sum)
-    #         current_sum = current_sum - lst[i - window_size] + lst[i]
-    #
-    #     result.append(current_sum)  # Add the last sum
-    #
-    #     for i in range(len(result)):
-    #         res.append(round(result[i] / window_size, 2))
-    #
-    #     return res
-    #
-    # # Example list
-    # pout_list = [-50, -45, -41, -39, -36, -35, -34, -35, -37, -42, -43, -36, -30, -27, -25, -23, -22, -22, -22, -23,
-    #              -24,
-    #              -26, -28, -32, -38, -45, -39, -36, -34, -34, -36, -38, -41, -45, -51, -47]
-    #
-    # x_arr = [-36, -34, -32, -30, -28, -26, -24, -22, -20, -18, -16, -14, -12, -10, -8, -6, -4, -2, 0, 2, 4, 6, 8, 10,
-    #          12, 14, 16, 18, 20, 22, 24, 26, 28, 30, 32, 34]
-    #
-    # # Window size for moving sum calculation
-    # window_size = 3
-    #
-    # # Calculate the moving sum
-    # print(f'pout_list:{pout_list}')
-    # print(f'len pout_list:{len(pout_list)}')
-    # moving_sum_result = moving_sum(pout_list, window_size)
-    # print(f'moving_sum_result:{moving_sum_result}')
-    # print(f'len moving_sum_result:{len(moving_sum_result)}')
-    # print(f'len x_arr:{len(x_arr)}')
-    # print(f'len x_arr[window_size:]:{len(x_arr[window_size - 1:])}')
-    # print(f'x_arr[window_size:]:{(x_arr[window_size - 1:])}')
-    #
-    # additional_extrema_indices = find_additional_extrema_with_slope(moving_sum_result)
-    # values_by_indices = get_values_by_indices(moving_sum_result, additional_extrema_indices)
-    #
-    # print("Moving Sum:", moving_sum_result)
-    # print("Additional Local Extrema Indices:", additional_extrema_indices)
-    # print("Values by Indices:", values_by_indices)
+            print(f"can not find peaks of side lobs, please close gui and rerun tests, {ValueError}")
+            get_file_debugger().debug(
+                f"can not find peaks of side lobs, please close gui and rerun tests, {ValueError}")
 
     def modem_config_msg(self):
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
@@ -553,7 +518,7 @@ class eirp_tx(allInitDefinitions):
         self.rcvD.turn_lo_calib(0)
 
         self.bb60c.open_device()
-        self.eirp_tx('x','y')
+        self.eirp_tx('x', 'y')
 
         if len(self.tx_check_arr) == 0:
             if get_static_or_dynamic().lower() == 'dynamic':
@@ -589,8 +554,9 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
 
                 if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
-                    self.status.append(f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
-                                       f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
+                    self.status.append(
+                        f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
+                        f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
                     get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at "
                                               f"working point is {self.angle_x_arr[self.pw_x]},the delta be"
                                               f"tween them is bigger then {self.peak_delta}")
@@ -603,11 +569,12 @@ class eirp_tx(allInitDefinitions):
         # check that the working point azimute is correct and in limit
         if len(self.tx_check_arr) == 0:
             if abs(self.angle_x) > self.vershift_limit_from_zero:
-                self.status.append(f'for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, '
-                                   f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
-                                   f'max pout is too far and not centered with tester antena')
+                self.status.append(
+                    f'for vershift = 0,engine azimute max power point is in {self.angle_x, self.angle_y}, '
+                    f'but its bigger then {self.vershift_limit_from_zero} which means the engine ang x for '
+                    f'max pout is too far and not centered with tester antena')
                 get_file_debugger().debug(
-                    f"for vershift = 0,engine azimute max power point is in {self.angle_x,self.angle_y}, but its bigger "
+                    f"for vershift = 0,engine azimute max power point is in {self.angle_x, self.angle_y}, but its bigger "
                     f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
                     f"centered with tester antena")
         else:
@@ -630,7 +597,7 @@ class eirp_tx(allInitDefinitions):
         self.eirp_dict_dynamic_shift["duration"] = self.test_duration
 
         col_name = self.collection_names[29]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
         self.eirp_dict_dynamic_without_shift = self.eirp_dict_dynamic_shift.copy()
 
@@ -653,7 +620,7 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["pout"] = []
 
                 self.set_bb_config()
-                self.eirp_tx('x','')
+                self.eirp_tx('x', '')
 
                 self.create_test_duration()
 
@@ -661,17 +628,19 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["band-width"] = 0
                 self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(0)
                 self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
-                self.eirp_dict_dynamic_shift["_id"] = float(self.id_general+0.1)
+                self.eirp_dict_dynamic_shift["_id"] = float(self.id_general + 0.1)
                 self.eirp_dict_dynamic_shift["end_date"] = self.end_time
                 self.eirp_dict_dynamic_shift["duration"] = self.test_duration
 
                 col_name = self.collection_names[29]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
 
                 if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
-                    self.status.append(f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
-                    get_file_debugger().debug(f"for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena")
+                    self.status.append(
+                        f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
+                    get_file_debugger().debug(
+                        f"for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena")
         else:
             self.status.append(f'tx check did not pass at test eirp, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
@@ -686,8 +655,10 @@ class eirp_tx(allInitDefinitions):
             self.eirptxLbl.config(bg="tomato")
             for index, element in enumerate(self.tx_check_arr):
                 if element == 'tx_is_off':
-                    self.status.append(f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
-                    get_file_debugger().debug(f"the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}")
+                    self.status.append(
+                        f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
+                    get_file_debugger().debug(
+                        f"the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}")
             set_has_test_failed(True)
         else:
             self.eirptxStatus.set("Pass")
@@ -706,14 +677,14 @@ class eirp_tx(allInitDefinitions):
         self.eirp_tx_general_dict["duration"] = self.test_duration
 
         col_name = self.collection_names[22]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.eirp_tx_general_dict)
 
         if get_static_or_dynamic().lower() == 'dynamic':
             # add test results to general_tester_data
             myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             newvalues = {"$set": {'eirp_tx_test_result': {'general': self.eirp_tx_general_dict,
                                                           'vershift0': self.eirp_dict_dynamic_without_shift,
                                                           'vershift-10': self.eirp_dict_dynamic_shift}}}
@@ -736,4 +707,3 @@ class eirp_tx(allInitDefinitions):
         im.logger.log(logging.INFO, f"e i r p  test duration: {self.test_duration}")
         get_file_debugger().debug(f"e i r p  test finished at {datetime.now()} !")
         self.my_eng.close_engine()
-
