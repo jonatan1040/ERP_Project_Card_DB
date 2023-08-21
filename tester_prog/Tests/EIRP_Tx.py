@@ -80,8 +80,8 @@ class eirp_tx(allInitDefinitions):
             "pout": [],
             "boresight_x_y": [],
             "band-width": [],
-            "main_to_left_lobe": [],
-            "main_to_right_lobe": []
+            "main_to_left_lobe_pout": [],
+            "main_to_right_lobe_pout": []
         }
 
         self.eirp_tx_general_dict = {
@@ -586,8 +586,8 @@ class eirp_tx(allInitDefinitions):
             self.side_lobes()
 
             self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
-            self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(self.main_to_left_lobe)
-            self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(self.main_to_right_lobe)
+            self.eirp_dict_dynamic_shift["main_to_left_lobe_pout"] = float(self.main_to_left_lobe)
+            self.eirp_dict_dynamic_shift["main_to_right_lobe_pout"] = float(self.main_to_right_lobe)
         else:
             self.status.append(f'tx check did not pass at test eirp, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
@@ -626,8 +626,8 @@ class eirp_tx(allInitDefinitions):
 
                 self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
                 self.eirp_dict_dynamic_shift["band-width"] = 0
-                self.eirp_dict_dynamic_shift["main_to_left_lobe"] = float(0)
-                self.eirp_dict_dynamic_shift["main_to_right_lobe"] = float(0)
+                self.eirp_dict_dynamic_shift["main_to_left_lobe_pout"] = float(0)
+                self.eirp_dict_dynamic_shift["main_to_right_lobe_pout"] = float(0)
                 self.eirp_dict_dynamic_shift["_id"] = float(self.id_general + 0.1)
                 self.eirp_dict_dynamic_shift["end_date"] = self.end_time
                 self.eirp_dict_dynamic_shift["duration"] = self.test_duration
