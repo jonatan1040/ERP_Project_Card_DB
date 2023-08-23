@@ -37,10 +37,8 @@ class GetJabilXML:
         pn_values = []
         for k, v in res3.items():
             pn_values.append(v)
-        # print(pn_values[0])
         print(f'rev_values:{rev_values}')
         print(f'pn_values:{pn_values}')
-        # pdb.set_trace()
         set_eco_part_number(pn_values[0])
         set_eco_rev(rev_values[0])
         return pn_values[0]

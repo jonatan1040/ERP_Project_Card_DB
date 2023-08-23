@@ -31,8 +31,6 @@ class MongoConn:
                 file_location = pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip')
                 file_data = open(file_location, "rb")
                 data = file_data.read()
-                # import pdb
-                # pdb.set_trace()
                 fs = gridfs.GridFS(self.mydb)
                 fs.put(data, filename=self.file_name)
                 print("Upload Completed")
