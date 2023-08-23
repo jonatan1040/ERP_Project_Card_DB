@@ -172,10 +172,9 @@ class VoltageSweepTest(allInitDefinitions):
         # pdb.set_trace()
 
 
-        self.my_ps.reconnect()
         count_passes = 0
-
         if len(self.tx_check_arr) == 0:
+            self.my_ps.reconnect()
             time.sleep(3)
             self.my_ps.send_cmd("VOUT1?")
             time.sleep(1)
@@ -193,7 +192,6 @@ class VoltageSweepTest(allInitDefinitions):
             self.tx_on_currents = float(ans1[:-1]) + float(ans2[:-1])
             get_file_debugger().debug(f"self.tx_on_currents:{self.tx_on_currents}")
             print(f'self.tx_on_currents:{self.tx_on_currents}')
-            # pdb.set_trace()
             self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
             get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers}")
             print(f'self.tx_on_powers:{self.tx_on_powers}')

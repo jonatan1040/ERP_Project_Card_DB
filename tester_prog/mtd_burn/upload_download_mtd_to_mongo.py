@@ -85,7 +85,6 @@ class MongoConn_mtd:
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
         if hiskyid is not None:
-            # pdb.set_trace()
             old_tag = getattr(soup, hiskyid.lower())
             new_tag = soup.new_tag(hiskyid)
             new_tag.string = get_serial_number()
