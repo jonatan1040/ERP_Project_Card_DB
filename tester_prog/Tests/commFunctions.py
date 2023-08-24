@@ -370,7 +370,7 @@ def ipus_all(rcvC, all_strck):
     Hub_Gold_Unit_off(rcvC, all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
-
+    reset_gps_amulator()
     # reset_hub_card()
 
 
@@ -473,6 +473,23 @@ def reset_tester_card():
     time.sleep(2)
     print(f'reset_tester_card')
     debug_to_file.debug(f'reset_tester_card')
+
+
+def reset_gps_amulator():
+    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn off
+    time.sleep(2)
+    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn on
+    time.sleep(1)
+
+
+def turn_gps_amulator_on():
+    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn on
+    time.sleep(1)
+
+
+def turn_gps_amulator_off():
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
+    time.sleep(1)
 
 
 def checkWifi():
@@ -776,14 +793,14 @@ def find_calib(freq):
         # im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
 
 
-def ctrl_relay(chNum=1, openOclose=1):
+def ctrl_relay(chNum=1, openOclose=1,ip = "192.168.1.100"):
     '''
     controls the AC relay.
     :param chNum:
     :param openOclose: if openOclose == 1 - means open, openOclose == 2 - means close
     :return:
     '''
-    host_ip = "192.168.1.100"
+    host_ip = ip
     trace = False
     my_timeout = 0.1
 
@@ -797,7 +814,7 @@ def ctrl_relay(chNum=1, openOclose=1):
         print(f'pingToRelay:{pingToRelay}')
         debug_to_file.debug(f'pingToRelay:{pingToRelay}')
         index_connection += 1
-        ctrl_relay(chNum, openOclose)
+        ctrl_relay(chNum, openOclose,ip)
     pingToRelay = 0
 
     relaySock = relD.Sr201(host_ip)
@@ -818,10 +835,13 @@ def ctrl_relay(chNum=1, openOclose=1):
 
 
 if __name__ == '__main__':
-    play_text('hi this is a test')
-    import pdb
-    pdb.set_trace()
-    turn_ps_on(0)
+    # play_text('hi this is a test')
+    turn_gps_amulator_on()
+    # turn_gps_amulator_off()
+    reset_gps_amulator()
+    # import pdb
+    # pdb.set_trace()
+    # turn_ps_on(0)
     # turn_ps_on()
     # turn_ps_output_on()
     # checkWifi()
@@ -840,31 +860,31 @@ if __name__ == '__main__':
     # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
 
-    def ping_ip(ip_address):
-        num_of_trys = '6'
-        result = subprocess.run(['ping', '-n', num_of_trys, ip_address], capture_output=True, text=True)
-        output = result.stdout
-        print(f'output:{output}')
-        debug_to_file.debug(f'output:{output}')
-        print(f'finish')
-        debug_to_file.debug(f'finish')
-        if 'Reply from' in output:
-            string = output.split("\n")
-            print(f"string:{string}")
-            debug_to_file.debug(f"string:{string}")
-            print(f"time:{string[2:int(num_of_trys) + 2]}")
-            debug_to_file.debug(f"time:{string[2:int(num_of_trys) + 2]}")
-            print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
-            debug_to_file.debug(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
-            return True
-        else:
-            return False
-    ip_address = '192.168.1.5'
-    if ping_ip(ip_address):
-        print(f"The IP address {ip_address} is reachable.")
-        debug_to_file.debug(f"The IP address {ip_address} is reachable.")
-    else:
-        print(f"The IP address {ip_address} is not reachable.")
-        debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
-    print('done')
-    debug_to_file.debug('done')
+    # def ping_ip(ip_address):
+    #     num_of_trys = '6'
+    #     result = subprocess.run(['ping', '-n', num_of_trys, ip_address], capture_output=True, text=True)
+    #     output = result.stdout
+    #     print(f'output:{output}')
+    #     debug_to_file.debug(f'output:{output}')
+    #     print(f'finish')
+    #     debug_to_file.debug(f'finish')
+    #     if 'Reply from' in output:
+    #         string = output.split("\n")
+    #         print(f"string:{string}")
+    #         debug_to_file.debug(f"string:{string}")
+    #         print(f"time:{string[2:int(num_of_trys) + 2]}")
+    #         debug_to_file.debug(f"time:{string[2:int(num_of_trys) + 2]}")
+    #         print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
+    #         debug_to_file.debug(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
+    #         return True
+    #     else:
+    #         return False
+    # ip_address = '192.168.1.5'
+    # if ping_ip(ip_address):
+    #     print(f"The IP address {ip_address} is reachable.")
+    #     debug_to_file.debug(f"The IP address {ip_address} is reachable.")
+    # else:
+    #     print(f"The IP address {ip_address} is not reachable.")
+    #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
+    # print('done')
+    # debug_to_file.debug('done')

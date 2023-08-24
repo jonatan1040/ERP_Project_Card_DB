@@ -11,7 +11,7 @@ from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name,
     set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
-    set_testercard
+    set_testercard, saveMtdFile
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -168,11 +168,11 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000001142')
         # self.unitSnumber.set('29500000001127')
         # self.unitSnumber.set('29500000001054')
-        self.unitSnumber.set('29500000001127')
+        # self.unitSnumber.set('29500000001127')
         # self.unitSnumber.set('29500000000877')
         # self.unitSnumber.set('29500000000876')
         # self.unitSnumber.set('29200100000206')
-        # self.unitSnumber.set('29200100000197')
+        self.unitSnumber.set('29200100000197')
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
@@ -706,6 +706,7 @@ class HiSkyTGui():
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
+            saveMtdFile(file_location)
             burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
             print('mtd2 was changed and burn to terminal')
             file_logger.debug(f'mtd2 was changed and burn to terminal')
