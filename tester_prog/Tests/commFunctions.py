@@ -370,7 +370,8 @@ def ipus_all(rcvC, all_strck):
     Hub_Gold_Unit_off(rcvC, all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
-    reset_gps_amulator()
+    if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
+        reset_gps_amulator()
     # reset_hub_card()
 
 
@@ -836,9 +837,9 @@ def ctrl_relay(chNum=1, openOclose=1,ip = "192.168.1.100"):
 
 if __name__ == '__main__':
     # play_text('hi this is a test')
-    turn_gps_amulator_on()
+    # turn_gps_amulator_on()
     # turn_gps_amulator_off()
-    reset_gps_amulator()
+    # reset_gps_amulator()
     # import pdb
     # pdb.set_trace()
     # turn_ps_on(0)
@@ -854,7 +855,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
-    # reset_tester_card()
+    reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
     # self.rcvD.poly_and_enable_status()
