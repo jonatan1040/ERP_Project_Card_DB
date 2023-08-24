@@ -121,7 +121,7 @@ while res == 'done':
         hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
     print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
     counter += 1
-    if counter == 3:
+    if counter == 200:
         res= ''
 
 

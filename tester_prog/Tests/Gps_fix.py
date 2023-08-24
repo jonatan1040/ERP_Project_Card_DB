@@ -1,8 +1,10 @@
+from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
 from Tests.commFunctions import *
 from datetime import  datetime
 import TesterGUI.init_gui as im
 from Tests.all_init import *
 import time
+import threading
 
 
 class gpsfix(allInitDefinitions):
@@ -26,6 +28,7 @@ class gpsfix(allInitDefinitions):
         im.logger.log(logging.INFO, f"gps test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.gps_state = False
         self.gps_status_dict = {
             "_id": get_id_for_db_doc(),
             "start_date": self.init_time,
@@ -48,6 +51,29 @@ class gpsfix(allInitDefinitions):
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
+    def generate_gps_amulator(self):
+        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+        print(f'res:{res}')
+        counter = 1
+        while res == 'done':
+            connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+                hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+            print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+            print(f'res2:{res}')
+            counter += 1
+            if counter == 2:
+                res = ''
+
+    def check_gps_signal(self):
+        while not self.gps_state:
+            gps_res = self.rcvD.get_gps_173()
+            self.gps_status_dict['gps_status'] = gps_res[2]
+            self.gps_status_dict['longitude'] = gps_res[5]
+            self.gps_status_dict['latitude'] = gps_res[3]
+            self.gps_status_dict['altitude'] = gps_res[7]
+            print(f'gps_res[2]:{gps_res[2]}')
+
     def activate(self, id_general):
         get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
         print(f"gps Test Started at {datetime.now()}! ")
@@ -59,14 +85,22 @@ class gpsfix(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
-            self.mytestercard.turn_gps()
             self.rcvD.turn_search_mode('0')
-            gps_res = self.rcvD.get_gps_173()
-            im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
-            self.gps_status_dict['gps_status'] = gps_res[2]
-            self.gps_status_dict['longitude'] = gps_res[5]
-            self.gps_status_dict['latitude'] = gps_res[3]
-            self.gps_status_dict['altitude'] = gps_res[7]
+            if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
+                self.mytestercard.turn_gps()
+                gps_res = self.rcvD.get_gps_173()
+                im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+                self.gps_status_dict['gps_status'] = gps_res[2]
+                self.gps_status_dict['longitude'] = gps_res[5]
+                self.gps_status_dict['latitude'] = gps_res[3]
+                self.gps_status_dict['altitude'] = gps_res[7]
+            else:
+                thread1 = threading.Thread(target=self.generate_gps_amulator)
+                thread2 = threading.Thread(target=self.check_gps_signal)
+                thread1.start()
+                thread2.start()
+                thread1.join()
+                thread2.join()
         else:
             self.status.append(f'could not ping to terminal in imu test start')
 

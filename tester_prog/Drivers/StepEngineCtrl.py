@@ -9,8 +9,8 @@ class MyStepEngine():
     def __init__(self, engine_type):
         try:
             from Tests.commFunctions import get_params_file
-            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM7', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM7', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
