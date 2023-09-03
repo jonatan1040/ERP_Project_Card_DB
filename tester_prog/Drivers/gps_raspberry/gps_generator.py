@@ -32,17 +32,18 @@ def connect_to_raspberry_and_transmit(hostname, port, username, password, attenu
     print(f'stdin:{stdin}')
     print(f'stdout:{stdout}')
     print(f'stderr:{stderr}')
-    for line in stdout:
-        print(f'line:{line}')
-        if "* Acquiring TX device" in line:
-            connection_to_pluto = True
-        elif "* Transmit starts..." in line:
-            transmit_success = True
-            start_time = datetime.now()
-            print('transmitting')
-        elif 'Done.' in line:
-            res = 'done'
-            # break    # break from function or it waits 2.5 minutes (transmit time)
+    if not stderr:
+        for line in stdout:
+            print(f'line:{line}')
+            if "* Acquiring TX device" in line:
+                connection_to_pluto = True
+            elif "* Transmit starts..." in line:
+                transmit_success = True
+                start_time = datetime.now()
+                print('transmitting')
+            elif 'Done.' in line:
+                res = 'done'
+                # break    # break from function or it waits 2.5 minutes (transmit time)
     return connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res
 
 

@@ -56,6 +56,7 @@ p1db_selected_tpc_arr = 0
 debug_to_file = ''
 mytestercard = ''
 times_trying = 0
+gps_state = False
 
 
 def get_db_collection_names():
@@ -114,6 +115,19 @@ class mongo_db:
 
     def get_myclient(self):
         return self.myclient
+
+
+def get_gps_state():
+    return gps_state
+
+
+def change_gps_state():
+    global gps_state
+    if gps_state:
+        gps_state = False
+    else:
+        gps_state = True
+    return gps_state
 
 
 def set_file_debugger(file_debugger):

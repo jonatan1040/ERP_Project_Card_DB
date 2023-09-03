@@ -28,7 +28,6 @@ class gpsfix(allInitDefinitions):
         im.logger.log(logging.INFO, f"gps test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
-        self.gps_state = False
         self.gps_status_dict = {
             "_id": get_id_for_db_doc(),
             "start_date": self.init_time,
@@ -52,27 +51,31 @@ class gpsfix(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def generate_gps_amulator(self):
+        print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
             hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
         print(f'res:{res}')
         counter = 1
-        while res == 'done':
+        print(f'get_gps_state()2:{get_gps_state()}')
+        while res == 'done' and not get_gps_state():
             connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
                 hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
             print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
             print(f'res2:{res}')
+            print(f'get_gps_state()3:{get_gps_state()}')
             counter += 1
             if counter == 2:
                 res = ''
+                change_gps_state()
+                print(f'get_gps_state()4:{get_gps_state()}')
 
     def check_gps_signal(self):
-        while not self.gps_state:
-            gps_res = self.rcvD.get_gps_173()
-            self.gps_status_dict['gps_status'] = gps_res[2]
-            self.gps_status_dict['longitude'] = gps_res[5]
-            self.gps_status_dict['latitude'] = gps_res[3]
-            self.gps_status_dict['altitude'] = gps_res[7]
-            print(f'gps_res[2]:{gps_res[2]}')
+        gps_res = self.rcvD.get_gps_173()
+        self.gps_status_dict['gps_status'] = gps_res[2]
+        self.gps_status_dict['longitude'] = gps_res[5]
+        self.gps_status_dict['latitude'] = gps_res[3]
+        self.gps_status_dict['altitude'] = gps_res[7]
+        print(f'gps_res[2]:{gps_res[2]}')
 
     def activate(self, id_general):
         get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
