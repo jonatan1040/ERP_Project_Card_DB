@@ -4,7 +4,7 @@ import numpy as np
 import struct
 import logging
 import math
-from Tests.commFunctions import get_hw_version,get_file_debugger
+from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -537,8 +537,15 @@ class TerminalDevice:
 
     def get_gps_173(self):
         res = self.get_opcode("ad")
+        print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
         while str(res).split("\\x")[2] != '01':
-            res = self.get_opcode("ad")
+            if not get_gps_state():
+                res = self.get_opcode("ad")
+                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
+            else:
+                change_gps_state()
+                print(f'get_gps_state() in get_gps_173_3:{get_gps_state()}')
+        print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
         res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
         print(f'get_gps_173:{res}')
         opcode = res[0],
