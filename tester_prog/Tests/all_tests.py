@@ -34,7 +34,6 @@ class all_tests:
         self.general_result = ''
         self.tester_names_with_location2 = gui.tester_names_with_location2
         self.jabil_folder_path = get_params_file()['paths']['jabil_folder']
-        self.golden_unit_compare_precentage = get_params_file()["golden_unit_compare_precentage"]
         self.db_col = get_db_col()
         self.collection_names = get_db_collection_names()
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
@@ -326,17 +325,6 @@ class all_tests:
             elif filter is not None:
                 result = mycol.find(filter=filter)
         return result
-
-    def compare_docs(self, specific_doc, last_doc, objects_keys_list):
-        compare_result = False
-        count = 0
-        for search_key in objects_keys_list:
-            if specific_doc[search_key] * (100 - self.golden_unit_compare_precentage) / 100 < last_doc[search_key] < \
-                    specific_doc[search_key] * (self.golden_unit_compare_precentage + 100) / 100:
-                count += 1
-        if count == len(objects_keys_list):
-            compare_result = True
-        return compare_result
 
     def activateAll(self, *guiInputs):
         firstprep = guiInputs[0]

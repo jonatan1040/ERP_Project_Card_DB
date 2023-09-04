@@ -165,6 +165,9 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.get_to_home()
             self.my_eng.engineType = "azimuth"  # x Axis
 
+
+
+
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type, get_static_or_dynamic
             # self.rcvD.set_TPC(20)
@@ -188,6 +191,9 @@ class eirp_tx(allInitDefinitions):
             # print(f'len(a) is: {len(a)}')
             # print(f'eirp a is: {a}')
             # pdb.set_trace()
+
+
+
 
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
