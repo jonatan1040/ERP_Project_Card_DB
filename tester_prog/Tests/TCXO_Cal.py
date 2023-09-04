@@ -122,6 +122,9 @@ class tcxo_cal(allInitDefinitions):
         if addr and rtt != '':
             reset_tester_card()
             self.mytestercard.recover_connection()
+
+
+
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
             # self.rcvD.set_TPC(20,'tcxo')
