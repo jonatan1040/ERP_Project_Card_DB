@@ -8,7 +8,7 @@ from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from datetime import datetime
-from Drivers.PowerSuplyGPD import sum_ch_i
+from Drivers.PowerSuplyGPD import sum_ch_i, sum_ch_i_original
 
 
 class tcxo_cal(allInitDefinitions):
@@ -148,6 +148,8 @@ class tcxo_cal(allInitDefinitions):
             # print(f'len(a) is: {len(a)}')
             # print(f'tcxo a is: {a}')
             # pdb.set_trace()
+
+
 
             self.config_uut()
             if len(self.tx_check_arr) == 0:
