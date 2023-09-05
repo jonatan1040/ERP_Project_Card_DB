@@ -172,7 +172,7 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000000877')
         # self.unitSnumber.set('29500000000876')
         # self.unitSnumber.set('29200100000206')
-        # self.unitSnumber.set('29200100000197')
+        self.unitSnumber.set('29200100000197')
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
