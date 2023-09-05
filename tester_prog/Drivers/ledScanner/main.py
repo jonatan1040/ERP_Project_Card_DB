@@ -11,11 +11,9 @@ import pathlib
 class LedScanner:
     def __init__(self):
         # devcon_path = "C:\Windows\System32\devcon.exe"
-        import pdb
         print(f'get_base_dir():{get_base_dir()}')
-        # pdb.set_trace()
-        # self.path_to_LibFTdll = pathlib.Path(get_base_dir(), '/tester_prog/Drivers/ledScanner/LibFT260/LibFT260.dll').as_posix()
-        self.path_to_LibFTdll = r'C:\Users\3265883\PycharmProjects\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
+        self.path_to_LibFTdll = pathlib.Path(get_base_dir(), r'tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll').as_posix()
+        # self.path_to_LibFTdll = r'C:\Users\3265883\PycharmProjects\ERP_Project_Card_DB\tester_prog\Drivers\ledScanner\LibFT260\LibFT260.dll'
         print(f'path_to_LibFTdll:{self.path_to_LibFTdll}')
         self.FT260_Vid = 0x0403
         self.FT260_Pid = 0x6030
