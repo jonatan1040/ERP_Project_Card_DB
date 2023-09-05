@@ -347,7 +347,7 @@ def saveMtdFile(path_to_copy):
     shutil.copy(path_to_copy, filename)
 
 
-def send_mail(self, sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
+def send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
               receiver_address=['Jonatanm@hiskysat.com'],
               # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
               message_subject=None,
