@@ -1,4 +1,3 @@
-from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
 from Tests.commFunctions import *
 from datetime import  datetime
 import TesterGUI.init_gui as im
@@ -51,6 +50,7 @@ class gpsfix(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def generate_gps_amulator(self):
+        from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
             hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
