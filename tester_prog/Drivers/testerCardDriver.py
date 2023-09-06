@@ -88,8 +88,8 @@ def substring_after(s, delim):
 class TestCard:
     def __init__(self):
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
-            # self.ser = serial.Serial('COM3', 9600, timeout=1)
+            # self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
+            self.ser = serial.Serial('COM5', 9600, timeout=1)
             # self.ser = serial.Serial('COM7', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
@@ -268,7 +268,7 @@ def downconvert():
 
 
 if __name__ == '__main__':
-    # testCard = TestCard()
+    testCard = TestCard()
     # testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
@@ -276,21 +276,21 @@ if __name__ == '__main__':
     # for uplink
     #########################
     # reset_hub_card()
-    # reset_tester_card()
-    # testCard.config_ka_downconverter(rfFreq=19000 * 1e6, ifFreq=3100 * 1e6)
+    reset_tester_card()
+    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
     #######################################################################################
-    reset_tester_card()
-    testCard = TestCard()
+    # reset_tester_card()
+    # testCard = TestCard()
     # reset_hub_card()
     # time.sleep(10)
-    testCard.set_upConverterATT1(0)
-    time.sleep(0.5)
-    testCard.set_upConverterATT2(0)
-    time.sleep(0.5)
-    testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370*1e6)
+    # testCard.set_upConverterATT1(0)
+    # time.sleep(0.5)
+    # testCard.set_upConverterATT2(0)
+    # time.sleep(0.5)
+    # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370*1e6)
     ########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter

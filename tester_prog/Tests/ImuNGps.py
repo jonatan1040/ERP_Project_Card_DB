@@ -73,7 +73,7 @@ class imuNgps(allInitDefinitions):
     def activate(self, id_general):
         get_file_debugger().debug(f"imu Test Started at {datetime.now()}! ")
         print(f"imu Test Started at {datetime.now()}! ")
-        play_text('imu Test Started')
+        # play_text('imu Test Started')
 
         self.imuGpsStatus.set("Execution")
         self.imuGpslbl.config(bg="gold2")
@@ -161,13 +161,13 @@ class imuNgps(allInitDefinitions):
             self.imuGpsStatus.set("Pass")
             self.imuGpslbl.config(bg="pale green")
             self.imu_status_dict["imu_status"] = "Pass"
-            play_text('i m u Test pass')
+            # play_text('i m u Test pass')
         else:
             self.imuGpsStatus.set("Fail")
             self.imuGpslbl.config(bg="tomato")
             self.imu_status_dict["imu_status"] = "Fail"
             set_has_test_failed(True)
-            play_text('i m u Test fail')
+            # play_text('i m u Test fail')
 
         self.create_test_duration()
         # save to db
@@ -196,7 +196,7 @@ class imuNgps(allInitDefinitions):
         get_file_debugger().debug(f"imu ended at {self.end_time}")
         print(f"imu test duration: {self.test_duration}")
         get_file_debugger().debug(f"imu test duration: {self.test_duration}")
-        play_text('i m u Test finished')
+        # play_text('i m u Test finished')
         print(f"imu test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"imu test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"imu test duration: {self.test_duration}")

@@ -481,13 +481,13 @@ def reset_hub_card():
 def reset_tester_card():
     # im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
-    debug_to_file.debug("Sending reset to tester card...")
+    # debug_to_file.debug("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
     time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
-    debug_to_file.debug(f'reset_tester_card')
+    # debug_to_file.debug(f'reset_tester_card')
 
 
 def reset_gps_amulator():

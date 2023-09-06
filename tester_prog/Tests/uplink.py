@@ -273,7 +273,7 @@ class up_link(allInitDefinitions):
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
         print(f"Up Link Test Started at {datetime.now()}! ")
-        play_text('up link Test Started')
+        # play_text('up link Test Started')
 
         self.up_linkStatus.set("Execution")
         self.upLinkLabl.config(bg="gold2")
@@ -326,11 +326,11 @@ class up_link(allInitDefinitions):
                 if len(self.tx_check_arr) != 0:
                     self.uplink_status.append(f'tx on has failed')
                 set_has_test_failed(True)
-                play_text('up link Test fail')
+                # play_text('up link Test fail')
             else:
                 self.up_linkStatus.set("Pass")
                 self.upLinkLabl.config(bg="pale green")
-                play_text('up link Test pass')
+                # play_text('up link Test pass')
 
             self.create_test_duration()
 
@@ -364,7 +364,7 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(f"uplink ended at {self.end_time}")
         print(f"uplink test duration: {self.test_duration}")
         get_file_debugger().debug(f"uplink test duration: {self.test_duration}")
-        play_text('up link Test finished')
+        # play_text('up link Test finished')
         print(f"uplink test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"uplink test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"uplink test duration: {self.test_duration}")

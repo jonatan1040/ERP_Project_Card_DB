@@ -512,7 +512,7 @@ class eirp_tx(allInitDefinitions):
     def activate(self, stOrDy):
         get_file_debugger().debug(f"Eirp TX Test Started at {datetime.now()}! ")
         print(f"Eirp TX Test Started at {datetime.now()}! ")
-        play_text('e i r p Test Started')
+        # play_text('e i r p Test Started')
 
         self.eirptxStatus.set("Execution")
         self.eirptxLbl.config(bg="gold2")
@@ -657,7 +657,7 @@ class eirp_tx(allInitDefinitions):
 
         if len(self.status) > 0:
             self.eirptxStatus.set("Fail")
-            play_text('e i r p Test Fail')
+            # play_text('e i r p Test Fail')
             self.eirptxLbl.config(bg="tomato")
             for index, element in enumerate(self.tx_check_arr):
                 if element == 'tx_is_off':
@@ -668,7 +668,7 @@ class eirp_tx(allInitDefinitions):
             set_has_test_failed(True)
         else:
             self.eirptxStatus.set("Pass")
-            play_text('e i r p Test Pass')
+            # play_text('e i r p Test Pass')
             self.eirptxLbl.config(bg="pale green")
 
         if len(self.tx_check_arr) == 0:
@@ -707,7 +707,7 @@ class eirp_tx(allInitDefinitions):
         get_file_debugger().debug(f"e i r p  ended at {self.end_time}")
         print(f"e i r p  test duration: {self.test_duration}")
         get_file_debugger().debug(f"gps test duration: {self.test_duration}")
-        play_text('e i r p Test finised')
+        # play_text('e i r p Test finised')
         print(f"e i r p  test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"e i r p  test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"e i r p  test duration: {self.test_duration}")

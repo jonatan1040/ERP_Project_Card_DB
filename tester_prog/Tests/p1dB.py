@@ -285,7 +285,7 @@ class p1db(allInitDefinitions):
     def activate(self, id_general):
         get_file_debugger().debug(f"p1db Test Started at {datetime.now()}! ")
         print(f"p1db Test Started at {datetime.now()}! ")
-        play_text('p 1 d b Test Started')
+        # play_text('p 1 d b Test Started')
 
         self.p1dbStat.set("Execution")
         self.p1dbLabel.config(bg="gold2")
@@ -516,11 +516,11 @@ class p1db(allInitDefinitions):
                     self.status.append(
                         f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
             set_has_test_failed(True)
-            play_text('p 1 d b Test fail')
+            # play_text('p 1 d b Test fail')
         else:
             self.p1dbStat.set("Pass")
             self.p1dbLabel.config(bg="pale green")
-            play_text('p 1 d b Test pass')
+            # play_text('p 1 d b Test pass')
 
         freq_id = id_general
         for freq_i in self.freq_s:
@@ -570,7 +570,7 @@ class p1db(allInitDefinitions):
         get_file_debugger().debug(f"p1db ended at {self.end_time}")
         print(f"p1db test duration: {self.test_duration}")
         get_file_debugger().debug(f"p1db test duration: {self.test_duration}")
-        play_text('p 1 d b Test finished')
+        # play_text('p 1 d b Test finished')
         print(f"p1db test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"p1db test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"p1db test duration: {self.test_duration}")

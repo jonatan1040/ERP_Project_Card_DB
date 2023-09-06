@@ -170,8 +170,8 @@ class CreateJabilEcos():
                     if len(pn_no_matches) != 0:
                         print(f'pn_no_matches:{pn_no_matches}')
                         get_file_debugger().debug(f'pn_no_matches:{pn_no_matches}')
-                        print(f'pn_no_matches[pn_index]:{pn_no_matches[pn_index]}')
-                        get_file_debugger().debug(f'pn_no_matches[pn_index]:{pn_no_matches[pn_index]}')
+                        print(f'pn_no_matches[pn_index]:{pn_no_matches}')
+                        get_file_debugger().debug(f'pn_no_matches[pn_index]:{pn_no_matches}')
                         t= {'MST_PN': f'd{pn_no_matches[pn_index]}',
                             'MST_REV': f'd{revs[pn_index]}',
                             'MST_CHECK': "dFAIL"}

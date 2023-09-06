@@ -111,7 +111,7 @@ class tcxo_cal(allInitDefinitions):
     def activate(self, id_general):
         get_file_debugger().debug(f"TCXO Test Started at {datetime.now()}! ")
         print(f"TCXO Test Started at {datetime.now()}! ")
-        play_text('T C X O Test Started')
+        # play_text('T C X O Test Started')
 
         self.TcxoCalStatus.set("Execution")
         self.tcxocalLbl.config(bg="gold2")
@@ -239,7 +239,7 @@ class tcxo_cal(allInitDefinitions):
             self.TcxoCalStatus.set("Pass")
             self.tcxocalLbl.config(bg="pale green")
             self.tcxo_cal_dict["status"] = 'Pass'
-            play_text('t c x o Test pass')
+            # play_text('t c x o Test pass')
             get_file_debugger().debug(f"tcxo Test pass")
         else:
             self.TcxoCalStatus.set("Fail")
@@ -250,7 +250,7 @@ class tcxo_cal(allInitDefinitions):
                         f'the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}')
             self.tcxo_cal_dict["status"] = 'Fail'
             set_has_test_failed(True)
-            play_text('t c x o Test fail')
+            # play_text('t c x o Test fail')
             get_file_debugger().debug(f"tcxo Test pass")
 
         self.create_test_duration()
@@ -279,7 +279,7 @@ class tcxo_cal(allInitDefinitions):
         get_file_debugger().debug(f"tcxo ended at {self.end_time}")
         print(f"tcxo test duration: {self.test_duration}")
         get_file_debugger().debug(f"tcxo test duration: {self.test_duration}")
-        play_text('t c x o Test finished')
+        # play_text('t c x o Test finished')
         print(f"tcxo test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"tcxo test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"tcxo test duration: {self.test_duration}")

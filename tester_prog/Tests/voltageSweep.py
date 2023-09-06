@@ -123,7 +123,7 @@ class VoltageSweepTest(allInitDefinitions):
     def activate(self):
         get_file_debugger().debug(f"Voltage Sweep Test Started at {self.init_time}! ")
         print(f"Voltage Sweep Test Started at {self.init_time}! ")
-        play_text('Voltage Sweep Test Started')
+        # play_text('Voltage Sweep Test Started')
         self.voltageStatus.set("Execution")
         self.voltageSweepLbl.config(bg="gold2")
 
@@ -224,14 +224,14 @@ class VoltageSweepTest(allInitDefinitions):
             self.voltageSweepLbl.config(bg="pale green")
             get_file_debugger().debug(f"Voltage Sweep Test Pass'")
             print(f'Voltage Sweep Test Pass')
-            play_text('Voltage Sweep Test Pass')
+            # play_text('Voltage Sweep Test Pass')
         else:
             self.voltageStatus.set("Fail")
             self.voltageSweepLbl.config(bg="tomato")
             set_has_test_failed(True)
             get_file_debugger().debug(f"Voltage Sweep Test Fail")
             print(f'Voltage Sweep Test Fail')
-            play_text('Voltage Sweep Test Fail')
+            # play_text('Voltage Sweep Test Fail')
 
         self.create_test_duration()
 
@@ -262,7 +262,7 @@ class VoltageSweepTest(allInitDefinitions):
         print(f"voltage sweep test duration: {self.test_duration}")
         get_file_debugger().debug(f"voltage sweep test duration: {self.test_duration}")
         self.rcvD.disconnect()
-        play_text('voltage sweep Test finished')
+        # play_text('voltage sweep Test finished')
         print(f"voltage sweep test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"voltage sweep test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"voltage sweep test duration: {self.test_duration}")
