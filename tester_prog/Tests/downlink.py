@@ -240,7 +240,7 @@ class down_link(allInitDefinitions):
 
     def activate_down_link(self):
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
-        play_text('down Link Test Started')
+        # play_text('down Link Test Started')
         self.down_linkStatus.set("Execution")
         self.downLinkLabl.config(bg="gold2")
 
@@ -274,12 +274,12 @@ class down_link(allInitDefinitions):
 
         if not self.downlink_pass:
             self.down_linkStatus.set("Fail")
-            play_text('down Link Test Fail')
+            # play_text('down Link Test Fail')
             self.downLinkLabl.config(bg="tomato")
             set_has_test_failed(True)
         else:
             self.down_linkStatus.set("Pass")
-            play_text('down Link Test Pass')
+            # play_text('down Link Test Pass')
             self.downLinkLabl.config(bg="pale green")
 
         self.create_test_duration()
@@ -312,7 +312,7 @@ class down_link(allInitDefinitions):
         print(f"down Link test duration: {self.test_duration}")
         get_file_debugger().debug(f"down Link test duration: {self.test_duration}")
         self.rcvD.disconnect()
-        play_text('down Link Test finished')
+        # play_text('down Link Test finished')
         print(f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")

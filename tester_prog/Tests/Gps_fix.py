@@ -80,7 +80,7 @@ class gpsfix(allInitDefinitions):
     def activate(self, id_general):
         get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
         print(f"gps Test Started at {datetime.now()}! ")
-        play_text('g p s Test Started')
+        # play_text('g p s Test Started')
         self.GpsfixStatus.set("Execution")
         self.gpsFixLabl.config(bg="gold2")
 
@@ -112,12 +112,12 @@ class gpsfix(allInitDefinitions):
             self.gpsFixLabl.config(bg="tomato")
             self.gps_status_dict["final_result"] = "Fail"
             set_has_test_failed(True)
-            play_text('g p s Test fail')
+            # play_text('g p s Test fail')
         else:
             self.GpsfixStatus.set("Pass")
             self.gpsFixLabl.config(bg="pale green")
             self.gps_status_dict["final_result"] = "Pass"
-            play_text('g p s Test pass')
+            # play_text('g p s Test pass')
 
         # save to db
         self.create_test_duration()
@@ -142,7 +142,7 @@ class gpsfix(allInitDefinitions):
         get_file_debugger().debug(f"gps ended at {self.end_time}")
         print(f"gps test duration: {self.test_duration}")
         get_file_debugger().debug(f"gps test duration: {self.test_duration}")
-        play_text('g p s Test finished')
+        # play_text('g p s Test finished')
         print(f"gps test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"gps test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"gps test duration: {self.test_duration}")

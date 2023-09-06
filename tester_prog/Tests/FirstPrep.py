@@ -161,7 +161,7 @@ class firstPrep(allInitDefinitions):
                  stOrDy, last_id_in_col, firstPrepLbl, hw_version):
         get_file_debugger().debug(f"First Prep Test Started at {datetime.now()}! ")
         print(f"First Prep Test Started at {datetime.now()}! ")
-        play_text('first prep Test Started')
+        # play_text('first prep Test Started')
 
         self.firstPrepStatus.set("Execution")
         self.firstPrepLabl.config(bg="gold2")
@@ -370,6 +370,8 @@ class firstPrep(allInitDefinitions):
                 from SW.burn_version_to_terminal import MongoConn
                 from SW.main import BurnSwVersion
                 print('start burnning version')
+                get_file_debugger().debug(f"start burnning version")
+                im.logger.log(logging.INFO, "start burnning version")
                 swu_init = MongoConn()
                 swu_init.upload_terminal_version_file_to_mongo()
                 swu_init.download_terminal_version_file_to_mongo()
@@ -613,14 +615,14 @@ class firstPrep(allInitDefinitions):
             self.firstPrepLabl.config(bg="tomato")
             get_file_debugger().debug(f"first prep Test Fail")
             print(f'first prep Test Fail')
-            play_text('first prep Test Fail')
+            # play_text('first prep Test Fail')
             set_has_test_failed(True)
         else:
             self.firstPrepStatus.set("Pass")
             self.firstPrepLabl.config(bg="pale green")
             get_file_debugger().debug(f"first prep Test pass")
             print(f'first prep Test pass')
-            play_text('first prep Test pass')
+            # play_text('first prep Test pass')
 
         self.create_test_duration()
 
@@ -660,7 +662,7 @@ class firstPrep(allInitDefinitions):
         get_file_debugger().debug(f"first prep ended at {self.end_time}")
         print(f"first prep test duration: {self.test_duration}")
         get_file_debugger().debug(f"first prep test duration: {self.test_duration}")
-        play_text('first prep Test finished')
+        # play_text('first prep Test finished')
         print(f"first prep test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"first prep test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"first prep test duration: {self.test_duration}")
