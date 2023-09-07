@@ -4,7 +4,7 @@ from time import *
 import subprocess
 import datetime
 from Drivers.ledScanner.ft_function import FTlib
-from Tests.commFunctions import get_base_dir
+from Tests.commFunctions import get_base_dir, get_file_debugger
 import pathlib
 
 
@@ -114,19 +114,25 @@ class LedScanner:
 
     def read_data_registers(self):
         data0 = self.write_and_read_register(0x88)
+        get_file_debugger().debug(f"data0: {data0}")
         sleep(0.1)
         data1 = self.write_and_read_register(0x89)
+        get_file_debugger().debug(f"data1: {data1}")
         sleep(0.1)
         data2 = self.write_and_read_register(0x8A)
+        get_file_debugger().debug(f"data2: {data2}")
         sleep(0.1)
         data3 = self.write_and_read_register(0x8B)
+        get_file_debugger().debug(f"data3: {data3}")
         print(f'data0:{data0}')
         print(f'data1:{data1}')
         print(f'data2:{data2}')
         print(f'data3:{data3}')
         try:
             channel_1_data = (data1[0] << 8) | data0[0]
+            get_file_debugger().debug(f"channel_1_data: {channel_1_data}")
             channel_0_data = (data3[0] << 8) | data2[0]
+            get_file_debugger().debug(f"channel_0_data: {channel_0_data}")
             truth_factor = 1
             print(f'channel_1_data:{channel_1_data}')
             print(f'channel_0_data:{channel_0_data}')
@@ -144,12 +150,16 @@ class LedScanner:
         lux1 = 0
         if truth_factor == 1:
             ratio = channel_1_data / (channel_0_data + channel_1_data)
+            get_file_debugger().debug(f"ratio: {ratio}")
             if ratio < 0.45:
                 lux1 = ((1.7743 * channel_0_data) + (1.1059 * channel_1_data)) / self.als_gain / self.als_int_time
+                get_file_debugger().debug(f"lux1_1: {lux1}")
             elif 0.45 <= ratio < 0.64:
                 lux1 = ((4.2785 * channel_0_data) - (1.9548 * channel_1_data)) / self.als_gain / self.als_int_time
+                get_file_debugger().debug(f"lux1_2: {lux1}")
             elif 0.64 <= ratio < 0.85:
                 lux1 = ((0.5926 * channel_0_data) + (0.1185 * channel_1_data)) / self.als_gain / self.als_int_time
+                get_file_debugger().debug(f"lux1_3: {lux1}")
         print(f'lux1:{lux1}')
         return lux1
 
@@ -168,6 +178,7 @@ class LedScanner:
                 print(f'meow:{meow}')
         lux2 = self.calculate_lux(channel_1_data, channel_0_data, truth_factor)
         print(f'lux23:{lux2}')
+        get_file_debugger().debug(f"lux23: {lux2}")
         return lux2
 
 

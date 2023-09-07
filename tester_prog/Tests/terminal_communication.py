@@ -8,6 +8,7 @@ from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
+import datetime
 
 
 def convert_sample2power(buffer, bits, volt, impedance):
@@ -77,7 +78,7 @@ class IcdGUIUda:
 
 
 class TerminalDevice:
-    def __init__(self, all_strck,ip,port):
+    def __init__(self, all_strck, ip, port):
         self.connection = None
         self.all_strcks = all_strck
         self.__ip = ip or '192.168.1.5'
@@ -450,15 +451,21 @@ class TerminalDevice:
         self.SendCommand(addr, '3d')
         res = self.get_opcode('3d')
         get_file_debugger().debug(f"res: {res}")
-        while res == -1:
+        start_time = datetime.datetime.now()
+        time_diff = 0
+        while res == -1 and time_diff >= 20:
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
+            time_diff = int((datetime.datetime.now() - start_time).total_seconds())
             get_file_debugger().debug(f"res3: {res}")
-        print(f'get_ver:{res}')
-        ver = ''.join(c for c in res.decode() if c in '.0123456789')
-        print(f'get_ver3:{ver}')
-        get_file_debugger().debug(f"res5: {res}")
-        return ver
+        if res != -1:
+            print(f'get_ver:{res}')
+            ver = ''.join(c for c in res.decode() if c in '.0123456789')
+            print(f'get_ver3:{ver}')
+            get_file_debugger().debug(f"res5: {res}")
+            return ver
+        else:
+            return None
 
     def get_digital_temp(self):
         res = self.get_opcode("de")
@@ -538,35 +545,35 @@ class TerminalDevice:
     def get_gps_173(self):
         res = self.get_opcode("ad")
         print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
-        while str(res).split("\\x")[2] != '01':
-            if not get_gps_state():
-                res = self.get_opcode("ad")
-                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
-            else:
-                change_gps_state()
-                print(f'get_gps_state() in get_gps_173_3:{get_gps_state()}')
-        print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
-        res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
-        print(f'get_gps_173:{res}')
-        opcode = res[0],
-        gpsTypeMsg = res[1]
-        status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
-        latitude = res[3]
-        nsIndicator = res[4]  # // North/South Indicator.
-        longitude = res[5]
-        ewIndicator = res[6]  # // East/West Indicator.
-        altitude = res[7]
-        res = [
-            opcode[0],
-            gpsTypeMsg,
-            status,
-            latitude,
-            nsIndicator,
-            longitude,
-            ewIndicator,
-            altitude
-        ]
-        print(f'get_gps_1731:{res}')
+        while str(res).split("\\x")[2] != '01' and not get_gps_state():
+            res = self.get_opcode("ad")
+            print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
+        if str(res).split("\\x")[2] == '01':
+            change_gps_state()
+            print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
+            res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
+            print(f'get_gps_173:{res}')
+            opcode = res[0],
+            gpsTypeMsg = res[1]
+            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+            latitude = res[3]
+            nsIndicator = res[4]  # // North/South Indicator.
+            longitude = res[5]
+            ewIndicator = res[6]  # // East/West Indicator.
+            altitude = res[7]
+            res = [
+                opcode[0],
+                gpsTypeMsg,
+                status,
+                latitude,
+                nsIndicator,
+                longitude,
+                ewIndicator,
+                altitude
+            ]
+            print(f'get_gps_1731:{res}')
+        else:
+            res = -1
         return res
 
     def RX_on(self):
@@ -609,7 +616,7 @@ class TerminalDevice:
             modemEnN0Rem = res[4]
             res = [
                 opcode,
-                modemSnr/16,
+                modemSnr / 16,
                 modemEstFreq,
                 modemSync,
                 modemEnN0Rem,
@@ -999,7 +1006,7 @@ class TerminalDevice:
                    self.all_strcks.PICReadWriteMsg["data"])
         message_format = struct.Struct(self.all_strcks.strFormats['PICReadWriteMsg'])
         self.SendCommand2(message, message_format,
-                            hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
+                          hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
         res = self.get_opcode('aa')
         print(f'get_PICReadWriteMsg:{res}')
         res = struct.unpack(self.all_strcks.strFormats_for_read['PICReadWriteMsg'], res)
@@ -1090,7 +1097,8 @@ class TerminalDevice:
             self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
             struc = self.all_strcks.strFormats['modemConfigMsg_v2']
             message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],self.all_strcks.modemConfigMsg_v2["codeRate"])
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
+                       self.all_strcks.modemConfigMsg_v2["codeRate"])
         elif hwVersion == "V1":
             self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
             struc = self.all_strcks.strFormats['modemConfigMsg']
@@ -1108,7 +1116,8 @@ class TerminalDevice:
             self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
             struc = self.all_strcks.strFormats['modemConfigMsg_v2']
             message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],self.all_strcks.modemConfigMsg_v2["codeRate"])
+                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
+                       self.all_strcks.modemConfigMsg_v2["codeRate"])
         elif hwVersion == "V1":
             self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
             struc = self.all_strcks.strFormats['modemConfigMsg']
@@ -1227,11 +1236,12 @@ class TerminalDevice:
         print(f'self.all_strcks.phaseSetDynamicMsg["verShift"]:{self.all_strcks.phaseSetDynamicMsg["verShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["horShift"]:{self.all_strcks.phaseSetDynamicMsg["horShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["leftRight"]:{self.all_strcks.phaseSetDynamicMsg["leftRight"]}')
-        get_file_debugger().debug(f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
-                                  f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
-                                  f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
-                                  f"self.all_strcks.phaseSetDynamicMsg['horShift']:{self.all_strcks.phaseSetDynamicMsg['horShift']},"
-                                  f"self.all_strcks.phaseSetDynamicMsg['leftRight']:{self.all_strcks.phaseSetDynamicMsg['leftRight']},")
+        get_file_debugger().debug(
+            f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
+            f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
+            f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
+            f"self.all_strcks.phaseSetDynamicMsg['horShift']:{self.all_strcks.phaseSetDynamicMsg['horShift']},"
+            f"self.all_strcks.phaseSetDynamicMsg['leftRight']:{self.all_strcks.phaseSetDynamicMsg['leftRight']},")
         message = (self.all_strcks.phaseSetDynamicMsg["rtx"], self.all_strcks.phaseSetDynamicMsg["freqRf"],
                    self.all_strcks.phaseSetDynamicMsg["verShift"], self.all_strcks.phaseSetDynamicMsg["horShift"],
                    self.all_strcks.phaseSetDynamicMsg["leftRight"])
@@ -1327,7 +1337,7 @@ class TerminalDevice:
             print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
-    def signal_select(self,cmd='005000000000af'): # cw freq 005000000000af = 0 ,00508026c2061d
+    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d
         # cmd = '00508026c2061d' # '00500000000af'
         try:
             self.SendCommand(cmd, '27')
@@ -1340,10 +1350,11 @@ class TerminalDevice:
 if __name__ == '__main__':
     import pdb
     from Drivers.Terminal.terminalStrucks import icd_strucks
-    from Tests.commFunctions import ConfigHubTxAtt,check_ping_exist
+    from Tests.commFunctions import ConfigHubTxAtt, check_ping_exist
+
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck,'192.168.1.5', 8889)
+    ter = TerminalDevice(all_strck, '192.168.1.5', 8889)
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
@@ -1396,7 +1407,7 @@ if __name__ == '__main__':
     #     ter.get_imu()
     #     ter.get_ver("0")  # sw
     #     ter.get_data_packets_status()
-        # ter.check_tx_state()
+    # ter.check_tx_state()
     # ConfigHubTxAtt(40.50)
     # pdb.set_trace()
     # ter.turn_search_mode(0)

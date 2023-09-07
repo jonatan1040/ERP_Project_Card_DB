@@ -32,18 +32,17 @@ def connect_to_raspberry_and_transmit(hostname, port, username, password, attenu
     print(f'stdin:{stdin}')
     print(f'stdout:{stdout}')
     print(f'stderr:{stderr}')
-    if not stderr:
-        for line in stdout:
-            print(f'line:{line}')
-            if "* Acquiring TX device" in line:
-                connection_to_pluto = True
-            elif "* Transmit starts..." in line:
-                transmit_success = True
-                start_time = datetime.now()
-                print('transmitting')
-            elif 'Done.' in line:
-                res = 'done'
-                # break    # break from function or it waits 2.5 minutes (transmit time)
+    for line in stdout:
+        print(f'line:{line}')
+        if "* Acquiring TX device" in line:
+            connection_to_pluto = True
+        elif "* Transmit starts..." in line:
+            transmit_success = True
+            start_time = datetime.now()
+            print('transmitting')
+        elif 'Done.' in line:
+            res = 'done'
+            # break    # break from function or it waits 2.5 minutes (transmit time)
     return connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res
 
 
@@ -109,23 +108,24 @@ def wait_for_reachable():
                 break
 
 
-# Call the function to reboot the Raspberry Pi and wait for ping
-# reboot_raspberry_pi()
+if __name__ == '__main__':
+    # Call the function to reboot the Raspberry Pi and wait for ping
+    # reboot_raspberry_pi()
 
 
-connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-    hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
-print(f'res:{res}')
-counter = 1
-while res == 'done':
     connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
         hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
-    print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
-    counter += 1
-    if counter == 200:
-        res= ''
+    print(f'res:{res}')
+    counter = 1
+    while res == 'done':
+        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+        print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+        counter += 1
+        if counter == 200:
+            res= ''
 
 
-# Ping the hostname with elevated privileges on Windows and capture the response
-# ping_with_elevated_privileges()
+    # Ping the hostname with elevated privileges on Windows and capture the response
+    # ping_with_elevated_privileges()
 
