@@ -1,3 +1,4 @@
+from Drivers.gps_raspberry.gps_generator import ping_with_elevated_privileges, wait_for_reachable
 from Tests.commFunctions import *
 from datetime import  datetime
 import TesterGUI.init_gui as im
@@ -51,6 +52,8 @@ class gpsfix(allInitDefinitions):
 
     def generate_gps_amulator(self):
         from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
+        # reset_gps_amulator()
+        wait_for_reachable()
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
             hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
@@ -68,14 +71,16 @@ class gpsfix(allInitDefinitions):
                 res = ''
                 change_gps_state()
                 print(f'get_gps_state()4:{get_gps_state()}')
+        turn_gps_amulator_off()
 
     def check_gps_signal(self):
         gps_res = self.rcvD.get_gps_173()
-        self.gps_status_dict['gps_status'] = gps_res[2]
-        self.gps_status_dict['longitude'] = gps_res[5]
-        self.gps_status_dict['latitude'] = gps_res[3]
-        self.gps_status_dict['altitude'] = gps_res[7]
-        print(f'gps_res[2]:{gps_res[2]}')
+        if gps_res != -1:
+            self.gps_status_dict['gps_status'] = gps_res[2]
+            self.gps_status_dict['longitude'] = gps_res[5]
+            self.gps_status_dict['latitude'] = gps_res[3]
+            self.gps_status_dict['altitude'] = gps_res[7]
+            print(f'gps_res[2]:{gps_res[2]}')
 
     def activate(self, id_general):
         get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")

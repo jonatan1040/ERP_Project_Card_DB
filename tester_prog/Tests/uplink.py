@@ -4,6 +4,7 @@ import datetime
 from Drivers.DigAtt64bit import DigAtt64
 from datetime import datetime
 import TesterGUI.init_gui as im
+import pdb
 
 
 class up_link(allInitDefinitions):
@@ -55,7 +56,7 @@ class up_link(allInitDefinitions):
         self.term_tx = self.freq_tx
         self.term_rx = self.freq_rx
         self.hub_tx = 1370
-        self.hub_rx = get_params_file()["tests"][8]["down_link"]["hub_rx"]
+        self.hub_rx = get_params_file()["tests"][9]["up_link"]["hub_rx"]
         self.hub_rx_ku_downconverter = get_params_file()["tests"][9]["up_link"]["hub_rx_ku_downconverter"]
         self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"uplink Test Started at {self.init_time}! ")

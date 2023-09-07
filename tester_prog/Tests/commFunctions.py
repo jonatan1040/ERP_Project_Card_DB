@@ -491,19 +491,19 @@ def reset_tester_card():
 
 
 def reset_gps_amulator():
-    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn off
+    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn off
     time.sleep(2)
-    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn on
+    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn on
     time.sleep(1)
 
 
 def turn_gps_amulator_on():
-    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn on
+    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn on
     time.sleep(1)
 
 
 def turn_gps_amulator_off():
-    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn off
     time.sleep(1)
 
 
@@ -851,6 +851,7 @@ def ctrl_relay(chNum=1, openOclose=1,ip = "192.168.1.100"):
 
 if __name__ == '__main__':
     # play_text('hi this is a test')
+    reset_gps_amulator()
     # turn_gps_amulator_on()
     # turn_gps_amulator_off()
     # reset_gps_amulator()
@@ -869,7 +870,7 @@ if __name__ == '__main__':
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)
     # reset_hub_card()
-    reset_tester_card()
+    # reset_tester_card()
     # time.sleep(10)
     # change_tx_state(1)
     # self.rcvD.poly_and_enable_status()
