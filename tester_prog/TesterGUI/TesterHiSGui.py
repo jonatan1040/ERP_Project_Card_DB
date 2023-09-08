@@ -171,7 +171,7 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000001127')
         # self.unitSnumber.set('29500000000877')
         # self.unitSnumber.set('29500000000876')
-        # self.unitSnumber.set('29200100000206')
+        self.unitSnumber.set('29200100000206')
         # self.unitSnumber.set('29200100000197')
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()

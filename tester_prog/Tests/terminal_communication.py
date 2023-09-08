@@ -429,18 +429,21 @@ class TerminalDevice:
             return -1
 
     def get_opcode(self, opcode):
+        start_time = datetime.datetime.now()
+        time_diff = 0
         try:
             res = self.connection.recv(1000)
             res_str = str(res.hex())
             counter = 0
             print(f'get_opcode2:{res}')
             print(f'res_str2:{res_str}')
-            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 20:
                 res = self.connection.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
                 print(f'res_str3:{res_str}')
+                time_diff = int((datetime.datetime.now() - start_time).total_seconds())
             print(f'res_str5:{res_str}')
             print(f'res:{res}')
             return res
@@ -453,7 +456,7 @@ class TerminalDevice:
         get_file_debugger().debug(f"res: {res}")
         start_time = datetime.datetime.now()
         time_diff = 0
-        while res == -1 and time_diff >= 20:
+        while res == -1 and time_diff <= 20:
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
             time_diff = int((datetime.datetime.now() - start_time).total_seconds())
