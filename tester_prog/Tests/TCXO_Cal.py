@@ -3,7 +3,7 @@ from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
-    turn_ps_on, set_has_test_failed
+    turn_ps_on, set_has_test_failed, set_rx_freq_offset
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -187,13 +187,14 @@ class tcxo_cal(allInitDefinitions):
                 print(f"tcxo_res: {tcxo_res}")
                 get_file_debugger().debug(f"tcxo_res: {tcxo_res}")
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
+                set_rx_freq_offset(self.rx_freq_offset)
                 if abs(self.rx_freq_offset) > self.rx_freq_max_limit:
                     self.status.append(
                         f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
                 print(f"self.rx_freq_offset: {self.rx_freq_offset}")
                 im.logger.log(logging.INFO, f"tcxo rx freq offset is {self.rx_freq_offset}")
                 get_file_debugger().debug(
-                    f"self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
+                    f"self.rx_freq_offset1 is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}")
 
                 # change params in mtd2 file
                 mtd_to_burn = "2"
