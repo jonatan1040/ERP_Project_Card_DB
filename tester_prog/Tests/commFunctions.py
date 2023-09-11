@@ -57,6 +57,7 @@ debug_to_file = ''
 mytestercard = ''
 times_trying = 0
 gps_state = False
+rx_freq_offset = 0.0
 
 
 def get_db_collection_names():
@@ -115,6 +116,15 @@ class mongo_db:
 
     def get_myclient(self):
         return self.myclient
+
+
+def set_rx_freq_offset(the_rx_freq_offset):
+    global rx_freq_offset
+    rx_freq_offset = the_rx_freq_offset
+
+
+def get_rx_freq_offset():
+    return rx_freq_offset
 
 
 def get_gps_state():

@@ -122,7 +122,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db}
+        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
