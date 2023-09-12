@@ -81,6 +81,8 @@ class gpsfix(allInitDefinitions):
             self.gps_status_dict['latitude'] = gps_res[3]
             self.gps_status_dict['altitude'] = gps_res[7]
             print(f'gps_res[2]:{gps_res[2]}')
+        else:
+            self.status.append(f'could not get gps message from terminal')
 
     def activate(self, id_general):
         get_file_debugger().debug(f"gps Test Started at {datetime.now()}! ")
@@ -97,11 +99,14 @@ class gpsfix(allInitDefinitions):
             if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
                 self.mytestercard.turn_gps()
                 gps_res = self.rcvD.get_gps_173()
-                im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
-                self.gps_status_dict['gps_status'] = gps_res[2]
-                self.gps_status_dict['longitude'] = gps_res[5]
-                self.gps_status_dict['latitude'] = gps_res[3]
-                self.gps_status_dict['altitude'] = gps_res[7]
+                if gps_res != -1:
+                    im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+                    self.gps_status_dict['gps_status'] = gps_res[2]
+                    self.gps_status_dict['longitude'] = gps_res[5]
+                    self.gps_status_dict['latitude'] = gps_res[3]
+                    self.gps_status_dict['altitude'] = gps_res[7]
+                else:
+                    self.status.append(f'could not get gps message from terminal')
             else:
                 thread1 = threading.Thread(target=self.generate_gps_amulator)
                 thread2 = threading.Thread(target=self.check_gps_signal)
@@ -110,7 +115,7 @@ class gpsfix(allInitDefinitions):
                 thread1.join()
                 thread2.join()
         else:
-            self.status.append(f'could not ping to terminal in imu test start')
+            self.status.append(f'could not ping to terminal in gps test start')
 
         if len(self.status) > 0:
             self.GpsfixStatus.set("Fail")
