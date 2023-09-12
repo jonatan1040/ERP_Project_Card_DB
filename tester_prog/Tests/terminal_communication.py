@@ -454,13 +454,12 @@ class TerminalDevice:
         self.SendCommand(addr, '3d')
         res = self.get_opcode('3d')
         get_file_debugger().debug(f"res: {res}")
-        start_time = datetime.datetime.now()
-        time_diff = 0
-        while res == -1 and time_diff <= 20:
+        count = 0
+        while res == -1 and count <= 5:
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
-            time_diff = int((datetime.datetime.now() - start_time).total_seconds())
             get_file_debugger().debug(f"res3: {res}")
+            count += 1
         if res != -1:
             print(f'get_ver:{res}')
             ver = ''.join(c for c in res.decode() if c in '.0123456789')
@@ -548,9 +547,12 @@ class TerminalDevice:
     def get_gps_173(self):
         res = self.get_opcode("ad")
         print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
-        while str(res).split("\\x")[2] != '01' and not get_gps_state():
+        count = 0
+        while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 5:
             res = self.get_opcode("ad")
             print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
+            count += 1
+            print(f'count:{count}')
         if str(res).split("\\x")[2] == '01':
             change_gps_state()
             print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
