@@ -218,21 +218,15 @@ class CreateJabilEcos():
                 for k, v in self.for_jabil_log_file.items():
                     print(f'key:{k},value:{v}')
                     get_file_debugger().debug(f'key:{k},value:{v}')
-                    pdb.set_trace()
                     if eco_result['MST_PN'] == k:
                         eco_result1={}
-                        pdb.set_trace()
                         for k1,v1 in eco_result.items():
                             print(f'key1:{k1},value1:{v1}')
                             get_file_debugger().debug(f'key1:{k1},value1:{v1}')
                             words = k1.split('_')
                             words[0] = v
-                            pdb.set_trace()
                             eco_result1['_'.join(words)] = v1
-                            pdb.set_trace()
                         eco_results_for_jabil2.append(eco_result1)
-                        pdb.set_trace()
-            pdb.set_trace()
             set_ecos_results(eco_results_for_jabil2)
 
             if not pn_no_matches and not rev_no_match:
