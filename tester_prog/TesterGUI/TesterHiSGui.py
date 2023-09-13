@@ -11,7 +11,7 @@ from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name,
     set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
-    set_testercard, saveMtdFile
+    set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -169,12 +169,27 @@ class HiSkyTGui():
         # self.unitSnumber.set('29500000001127')
         # self.unitSnumber.set('29500000001054')
         # self.unitSnumber.set('29500000001127')
-        self.unitSnumber.set('29500000000876')
+        # self.unitSnumber.set('29500000000876')
         # self.unitSnumber.set('29500000002805')
         # self.unitSnumber.set('29200100000206')
         # self.unitSnumber.set('29200100000197')
+
+        def validate_input(event):
+            input_text = textbox.get()
+            if len(input_text) == 14:
+                # messagebox.showinfo("Validation", "Input is 14 characters long.")
+                set_sn_input(True)
+                if change_tester_can_run():
+                    self.start_test.configure(state='active')
+            else:
+                # messagebox.showinfo("No Validation", "Input is 14 characters long.")
+                set_sn_input(False)
+                if not change_tester_can_run():
+                    self.start_test.configure(state='disabled')
+
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
         textbox.pack()
+        textbox.bind("<KeyRelease>", validate_input)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
         # ------------ product choose combobox
@@ -544,7 +559,9 @@ class HiSkyTGui():
                             if k == k1:
                                 print(f'k1:{k1},v1:{v1}')
                                 real_tests_var[k1].set(v)
-                    self.start_test.configure(state='active')  # Enable the button.
+                    set_tester_type(True)
+                    if change_tester_can_run():
+                        self.start_test.configure(state='active')  # Enable the button.
             print(f'real_tests_var:{real_tests_var}')
             self.toggle_input_fields_chbxs()
         else:
@@ -554,7 +571,9 @@ class HiSkyTGui():
             self.select_all_tests()
             self.tester_selected = []
             self.toggle_input_fields_chbxs()
-            self.start_test.configure(state='disabled')  # Enable the button.
+            set_tester_type(False)
+            if not change_tester_can_run():
+                self.start_test.configure(state='disabled')  # Enable the button.
             tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
             set_params_file({})
             return
@@ -605,6 +624,7 @@ class HiSkyTGui():
         self.start_test.grid(column=1, row=self.prodtabRowI, ipady=5, ipadx=5,
                              padx=5, pady=5, sticky=tk.W)
         self.start_test.image = tImg1
+        self.start_test.configure(state='disabled')
 
         # ---------------------- stop the test btn ---------------------
         stopImg = tk.PhotoImage(
@@ -617,6 +637,7 @@ class HiSkyTGui():
         self.stop_test.grid(column=2, row=self.prodtabRowI, ipady=5, ipadx=5,
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
+
 
     def start_test_click(self):
         # everything that has .get() is if the checkbox/input field was checked or not,

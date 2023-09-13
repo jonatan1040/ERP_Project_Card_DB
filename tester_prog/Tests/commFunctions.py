@@ -58,6 +58,9 @@ mytestercard = ''
 times_trying = 0
 gps_state = False
 rx_freq_offset = 0.0
+tester_type = False
+sn_input = False
+tester_can_run = False
 
 
 def get_db_collection_names():
@@ -116,6 +119,26 @@ class mongo_db:
 
     def get_myclient(self):
         return self.myclient
+
+
+def set_tester_type(the_tester_type):
+    global tester_type
+    tester_type = the_tester_type
+    # change_tester_can_run()
+
+
+def set_sn_input(the_sn_input):
+    global sn_input
+    sn_input = the_sn_input
+    # change_tester_can_run()
+
+
+def change_tester_can_run():
+    if sn_input == True and tester_type == True:
+        tester_can_run = True
+    else:
+        tester_can_run = False
+    return tester_can_run
 
 
 def set_rx_freq_offset(the_rx_freq_offset):
