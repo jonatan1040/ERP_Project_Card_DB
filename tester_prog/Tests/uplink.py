@@ -111,6 +111,7 @@ class up_link(allInitDefinitions):
         start_time = datetime.now()
         time_diff = 0
         while self.totPacksH < 500 and time_diff < 60:
+            self.rcvDH.disconnect_reconnect()
             data_packets_status = self.rcvDH.get_hub_data_packets_status()
             print(f'data_packets_status:{data_packets_status}')
             get_file_debugger().debug(f"data_packets_status:{data_packets_status}")
