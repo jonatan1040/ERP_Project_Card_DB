@@ -39,10 +39,10 @@ class HiSkyTGui():
         self.var_holder = {}
         self.win = tk.Tk()
         self.win.title("Tester hiSky GUI")
-        self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta",
-                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey"]
-        self.win.configure(background=self.colors[10])
-        self.entryLen = 25
+        self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta", # 0-5
+                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey","#add8e6"] # 6-14
+        self.win.configure(background=self.colors[14])
+        self.entryLen = 20
         self.myPrintText = tk.StringVar()
         self.tester_names = []
         self.tester_names_with_location = []
@@ -71,18 +71,77 @@ class HiSkyTGui():
         # Change the main window icon
         self.win.iconbitmap(pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'hisky2.ico').as_posix())
         style = ttk.Style()
-        style.configure("BW.TFrame", background=self.colors[9])
-        tabControl = ttk.Notebook(self.win)
-        self.prodTab = ttk.Frame(tabControl)
-        self.prodTab.configure(style="BW.TFrame")
-        tabControl.add(self.prodTab, text="Tests options")
-        tabControl.grid(column=0, row=4)
-        tab2 = ttk.Frame(tabControl)
-
-        # ---------------Create Tests frame -----------------------
-        self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
-        self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
+        style.configure("BW.TFrame", background=self.colors[9], font=("Helvetica", 12))
+        # tabControl = ttk.Notebook(self.win)
+        # self.prodTab = ttk.Frame(tabControl)
+        # self.prodTab.configure(style="BW.TFrame")
+        # tabControl.add(self.prodTab, text="Tests options")
+        # tabControl.grid(column=0, row=4)
+        # tab2 = ttk.Frame(tabControl)
+        #
+        # # ---------------Create Tests frame -----------------------
+        # self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
+        # self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
         self.prodtabRowI = 1
+
+
+
+
+
+
+        # # Create the main window
+        # root = tk.Tk()
+        # root.title("Two Frames in One Tab")
+        self.win.grid_rowconfigure(0, weight=1)
+        self.win.grid_columnconfigure(0, weight=1)
+        #
+        # # Create a Notebook
+        self.main_frame = ttk.Frame(self.win)
+        # self.main_frame.grid(column=0, row=0, sticky="nsew")
+        self.main_frame.pack(fill="both", expand=True)
+        # self.win.add(self.main_frame, text="Tests options22222")
+
+        self.upper_frame = ttk.Frame(self.main_frame)
+        self.upper_frame.pack(fill="both", expand=True)
+
+        self.lower_frame = ttk.Frame(self.main_frame)
+        self.lower_frame.pack(fill="both", expand=True)
+
+
+        # self.notebook = ttk.Notebook(self.win)
+        # self.notebook.grid(column=0, row=1, sticky="nsew")
+        # self.notebook.pack(fill="both", expand=True)
+        #
+        # # Create a parent frame to act as the tab's content
+        # self.main_frame = ttk.Frame(self.notebook)
+        # self.main_frame.grid(row=1, column=0, sticky="nsew")
+        # self.main_frame.pack(fill="both", expand=True)
+        #
+        # # Add the parent frame as a tab to the Notebook
+        # self.notebook.add(self.main_frame, text="Tests options")
+        #
+        # # Create the first frame within the parent frame
+        self.frame1 = ttk.Frame(self.lower_frame)
+        # self.frame1.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
+        self.frame1.pack(side="left", fill="both", expand=True)
+        #
+        # # Create the second frame within the parent frame
+        self.frame2 = ttk.Frame(self.lower_frame)
+        # self.frame2.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
+        self.frame2.pack(side="right", fill="both", expand=True)
+        #
+        # # Add widgets to frame1
+        self.prodTab = tk.Label(self.frame1, text="")
+        self.prodTab.pack()
+        #
+        # self.testsFrame = ttk.LabelFrame(self.prodTab, text='322343')
+        # self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
+
+
+
+
+
+
 
         self.test_type()
         self.create_test_chbxs()
@@ -90,8 +149,8 @@ class HiSkyTGui():
         self.allprintedTextToClient()
 
         # Add some space around each label
-        for child in self.win.winfo_children():
-            child.grid_configure(padx=3, pady=2)
+        # for child in self.win.winfo_children():
+        #     child.grid_configure(padx=3, pady=2)
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -108,29 +167,55 @@ class HiSkyTGui():
         style = ttk.Style()
         style.configure("BW.TLabel", background=self.colors[3])
 
-        # Creaet a container to hold labels
-        self.type_frame = ttk.LabelFrame(self.win, text='Test Configuration: ')
-        self.type_frame.grid(column=0, row=0, sticky=tk.W)
+        # Create a container to hold labels
+        # self.type_frame = ttk.LabelFrame(self.upper_frame, text='Test Configuration: ')
+        # self.type_frame.grid(column=0, row=0, sticky="nsew")
+        # self.type_frame.pack(fill="both", expand=True)
 
         # ---------Test type entry
-        self.type_lbl = ttk.Label(self.type_frame, text="Test Type: ", font=("Tahoma", 12))
-        self.type_lbl.grid(column=0, row=1, sticky=tk.W)
+        # self.frame3 = ttk.Frame(self.before_main_frame)
+        # self.frame2.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
+        # self.frame3.pack(fill="both", expand=True)
+        #
+        # # Add widgets to frame1
+        # self.prodTab = tk.Label(self.frame3, text="fdnffnsdnf")
+        # self.prodTab.pack()
+
+        self.frame3 = ttk.Frame(self.upper_frame)
+        # self.frame3.grid(column=0, row=0)
+        self.frame3.pack(fill="both", expand=True)
+
+        self.frame4 = ttk.Frame(self.frame3)
+        # self.frame3.grid(column=0, row=0)
+        self.frame4.pack(side="left",fill="both", expand=True)
+
+        self.type_lbl = ttk.Label(self.frame4, text="Test Type: ", font=("Helvetica", 12))
+        # self.type_lbl.pack()
+        self.type_lbl.grid(column=1, row=0)
         self.testType = tk.StringVar(value='system')
-        self.testTypeEntry = ttk.Entry(self.type_frame, width=self.entryLen,
+        self.testTypeEntry = ttk.Entry(self.frame4, width=self.entryLen,
                                        textvariable=self.testType)
-        self.testTypeEntry.grid(column=1, row=1, sticky=tk.W)
+        self.testTypeEntry.grid(column=2, row=0)
         tt.create_ToolTip(self.testTypeEntry, 'What is the test type: system, tx, rx, etc.')
 
+        # ---------Test show debugger
+        self.frame5 = ttk.Frame(self.frame3)
+        self.frame5.pack(side="right",fill="both", expand=True)
+        # self.frame4.grid(column=1, row=0)
         self.show_debugger = tk.IntVar()
-        self.show_debuggercheck = tk.Checkbutton(self.type_frame, text="Show Debug Testers"
+        self.show_debuggercheck = tk.Checkbutton(self.frame4, text="Show Debug Testers"
                                                  , variable=self.show_debugger, command=self.toggle_show_debugger)
         self.show_debuggercheck.deselect()
         self.show_debuggercheck.configure(state='normal')
-        self.show_debuggercheck.grid(column=2, row=1, sticky=tk.W)
+        self.show_debuggercheck.grid(column=3, row=0)
 
         # ---------Tester name entry
-        self.tester_lbl = ttk.Label(self.type_frame, text="Tester Name: ", font=("Tahoma", 12))
-        self.tester_lbl.grid(column=0, row=2, sticky=tk.W)
+        self.frame6 = ttk.Frame(self.upper_frame)
+        self.frame6.pack(fill="both", expand=True)
+        # self.frame5.grid(column=0, row=1)
+        # self.frame4.pack(fill="both", expand=True)
+        self.tester_lbl = ttk.Label(self.frame6, text="Tester Name: ", font=("Helvetica", 12))
+        self.tester_lbl.grid(column=0, row=0)
 
         for item in self.tester_names:
             print(f'444:{item[1]}')
@@ -149,30 +234,33 @@ class HiSkyTGui():
             if tester_name_arr[1] != 'debug':
                 print(f'tester_name_arr[1]2:{tester_name_arr[1]}')
                 self.var_holder[f'{tester_name_arr[0]}'] = tk.IntVar()
-                self.Choose_all1check = tk.Checkbutton(self.type_frame, text=tester_name_arr[0],
+                self.Choose_all1check = tk.Checkbutton(self.frame6, text=tester_name_arr[0],
                                                        variable=self.var_holder[f'{tester_name_arr[0]}'],
                                                        command=self.set_tester_config)
                 self.Choose_all1check.deselect()
-                self.Choose_all1check.grid(column=i + 1, row=2, sticky=tk.W)
+                self.Choose_all1check.grid(column=i + 1, row=0)
+                # self.Choose_all1check.pack(side="left",fill="both", expand=True)
 
         # ---------unit serial number entry
-        self.sn_lbl = ttk.Label(self.type_frame, text="Unit Serial Number: ", font=("Tahoma", 12))
-        self.sn_lbl.grid(column=0, row=3, sticky=tk.W)
+        self.frame7 = ttk.Frame(self.upper_frame)
+        self.frame7.pack(fill="both", expand=True)
+        self.sn_lbl = ttk.Label(self.frame7, text="Unit Serial Number: ", font=("Helvetica", 12))
+        self.sn_lbl.grid(column=0, row=0)
         self.unitSnumber = tk.StringVar()
-        self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
+        self.serialNumEntry = ttk.Entry(self.frame7, width=self.entryLen,
                                         textvariable=self.unitSnumber)
-        self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
-        # self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('29200100000086')
-        # self.unitSnumber.set('29500000000890')
-        # self.unitSnumber.set('29500000001142')
-        # self.unitSnumber.set('29500000001127')
-        # self.unitSnumber.set('29500000001054')
-        # self.unitSnumber.set('29500000001127')
-        # self.unitSnumber.set('29500000000876')
-        # self.unitSnumber.set('29500000002805')
-        # self.unitSnumber.set('29200100000206')
-        # self.unitSnumber.set('29200100000197')
+        self.serialNumEntry.grid(column=1, row=0)
+        # # self.unitSnumber.set('29500000000005')
+        # # self.unitSnumber.set('29200100000086')
+        # # self.unitSnumber.set('29500000000890')
+        # # self.unitSnumber.set('29500000001142')
+        # # self.unitSnumber.set('29500000001127')
+        # # self.unitSnumber.set('29500000001054')
+        # # self.unitSnumber.set('29500000001127')
+        # # self.unitSnumber.set('29500000000876')
+        # # self.unitSnumber.set('29500000002805')
+        # # self.unitSnumber.set('29200100000206')
+        # # self.unitSnumber.set('29200100000197')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -188,40 +276,54 @@ class HiSkyTGui():
                     self.start_test.configure(state='disabled')
 
         textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
-        textbox.pack()
+        textbox.grid(column=1, row=3, sticky=tk.W)
         textbox.bind("<KeyRelease>", validate_input)
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
         # ------------ product choose combobox
-        self.type_lbl = ttk.Label(self.type_frame, text="Tester type : ", font=("Tahoma", 12))
-        self.type_lbl.grid(column=0, row=4, sticky=tk.W)
+        self.frame8 = ttk.Frame(self.upper_frame)
+        self.frame8.pack(fill="both", expand=True)
+        self.type_lbl = ttk.Label(self.frame8, text="Tester type: ", font=("Helvetica", 12))
+        self.type_lbl.grid(column=0, row=0)
         self.stOrDy = tk.StringVar()
-        self.type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.stOrDy
+        self.type_cmbx = ttk.Combobox(self.frame8, width=14, textvariable=self.stOrDy
                                       , state='readonly')
         self.type_cmbx['values'] = ("dynamic", "static")
-        self.type_cmbx.grid_forget()
+        self.type_cmbx.grid(column=1, row=0)
+        # self.type_cmbx.grid_forget()
+        self.type_cmbx.configure(state='disabled')
         self.type_cmbx.current(0)
         tt.create_ToolTip(self.type_cmbx, 'What is the Terminal type.')
 
         # ------------ product choose combobox
-        self.product_type_lbl = ttk.Label(self.type_frame, text="Tester product : ", font=("Tahoma", 12))
-        self.product_type_lbl.grid_forget()
+        self.frame9 = ttk.Frame(self.upper_frame)
+        self.frame9.pack(fill="both", expand=True)
+        self.product_type_lbl = ttk.Label(self.frame9, text="Tester product: ", font=("Helvetica", 12))
+        # self.product_type_lbl.grid_forget()
+        self.product_type_lbl.grid(column=0, row=0)
         self.product_type = tk.StringVar()
-        self.product_type_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.product_type
+        self.product_type_cmbx = ttk.Combobox(self.frame9, width=14, textvariable=self.product_type
                                               , state='readonly')
         self.product_type_cmbx['values'] = ("Ku", "Ka")
-        self.product_type_cmbx.grid_forget()
+        # self.product_type_cmbx.grid_forget()
+        self.product_type_cmbx.configure(state='disabled')
+        self.product_type_cmbx.grid(column=1, row=0)
         self.product_type_cmbx.current(0)
         tt.create_ToolTip(self.product_type_cmbx, 'What is the Terminal type.')
 
         # ------------ HW version choose combobox
-        self.hw_version_lbl = ttk.Label(self.type_frame, text="HW version : ", font=("Tahoma", 12))
-        self.hw_version_lbl.grid_forget()
+        self.frame10 = ttk.Frame(self.upper_frame)
+        self.frame10.pack(fill="both", expand=True)
+        self.hw_version_lbl = ttk.Label(self.frame10, text="HW version : ", font=("Helvetica", 12))
+        self.hw_version_lbl.grid(column=0, row=0)
+        # self.hw_version_lbl.grid_forget()
         self.hw_version = tk.StringVar()
-        self.hw_version_cmbx = ttk.Combobox(self.type_frame, width=14, textvariable=self.hw_version
+        self.hw_version_cmbx = ttk.Combobox(self.frame10, width=14, textvariable=self.hw_version
                                             , state='readonly')
         self.hw_version_cmbx['values'] = ("V2", "V1")
-        self.hw_version_cmbx.grid_forget()
+        self.hw_version_cmbx.grid(column=1, row=0)
+        # self.hw_version_cmbx.grid_forget()
+        self.hw_version_cmbx.configure(state='disabled')
         self.hw_version_cmbx.current(0)
         tt.create_ToolTip(self.hw_version_cmbx, 'What is the HW version.')
 
@@ -252,208 +354,209 @@ class HiSkyTGui():
         # -------- checkboxes of all tests to choose from:
         # ------------Choose all ---------
         self.Choose_all = tk.IntVar()
-        Choose_allcheck = tk.Checkbutton(self.testsFrame, text="Choose all"
+        Choose_allcheck = tk.Checkbutton(self.prodTab, text="Choose all"
                                          , variable=self.Choose_all, command=self.select_all_tests)
         Choose_allcheck.deselect()
         Choose_allcheck.configure(state='disabled')
         Choose_allcheck.grid(column=1, row=0, sticky=tk.W)
 
         self.isjabil = tk.IntVar()
-        isjabilcheck = tk.Checkbutton(self.testsFrame, text="Jabil Location"
+        isjabilcheck = tk.Checkbutton(self.prodTab, text="Jabil Location"
                                       , variable=self.isjabil)
         isjabilcheck.deselect()
         # isjabilcheck.select()
         isjabilcheck.configure(state='disabled')
         isjabilcheck.grid(column=2, row=0, sticky=tk.W)
 
-        ttk.Label(self.testsFrame, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
+        ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
                                                                                      sticky=tk.W)
-        tk.Label(self.testsFrame, text="-------------Test Status: ----------").grid(column=1, row=self.prodtabRowI,
+        tk.Label(self.prodTab, text="-------------Test Status: ----------").grid(column=2, row=self.prodtabRowI,
                                                                                     sticky=tk.W)
         # ------------Test 1 ---------
         self.prodtabRowI += 1
         self.firstprep = tk.IntVar()
-        Test1check = tk.Checkbutton(self.testsFrame, text="Check Ethernet/Wifi connection+sw ver+PICregs"
+        Test1check = tk.Checkbutton(self.prodTab, text="Check Ethernet/Wifi connection+sw ver+PICregs"
                                     , variable=self.firstprep)
         Test1check.deselect()
         Test1check.configure(state='disabled')
         Test1check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.firstprepStatus = tk.StringVar()
-        self.firstPrepLbl = tk.Label(self.testsFrame, textvariable=self.firstprepStatus)
-        self.firstPrepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.firstPrepLbl = tk.Label(self.prodTab, textvariable=self.firstprepStatus)
+        self.firstPrepLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.firstprepStatus.set('N/A')
 
         # ------------Test 2 ---------
         self.prodtabRowI += 1
         self.imuGps = tk.IntVar()
-        Test2check = tk.Checkbutton(self.testsFrame, text="IMU test"
+        Test2check = tk.Checkbutton(self.prodTab, text="IMU test"
                                     , variable=self.imuGps)
         Test2check.deselect()
         Test2check.configure(state='disabled')
         Test2check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         self.imuGpsStatus = tk.StringVar()
-        self.imuGpsLbl = tk.Label(self.testsFrame, textvariable=self.imuGpsStatus)
-        self.imuGpsLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.imuGpsLbl = tk.Label(self.prodTab, textvariable=self.imuGpsStatus)
+        self.imuGpsLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.imuGpsStatus.set('N/A')
 
         # ------------Test Voltage Sweep ---------
         self.prodtabRowI += 1
         self.voltage_sweep = tk.IntVar()
-        self.TestVoltagecheck = tk.Checkbutton(self.testsFrame, text="Voltage sweep"
+        self.TestVoltagecheck = tk.Checkbutton(self.prodTab, text="Voltage sweep"
                                                , variable=self.voltage_sweep)
         self.TestVoltagecheck.deselect()
         self.TestVoltagecheck.configure(state='disabled')
         self.TestVoltagecheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         self.voltageSweepStatus = tk.StringVar()
-        self.voltageSweepLbl = tk.Label(self.testsFrame, textvariable=self.voltageSweepStatus)
-        self.voltageSweepLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.voltageSweepLbl = tk.Label(self.prodTab, textvariable=self.voltageSweepStatus)
+        self.voltageSweepLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.voltageSweepStatus.set('N/A')
 
         # ------------Test 3 ---------
         self.prodtabRowI += 1
         self.TcxoCal = tk.IntVar()
-        Test3check = tk.Checkbutton(self.testsFrame, text="TCXO calibration test"
+        Test3check = tk.Checkbutton(self.prodTab, text="TCXO calibration test"
                                     , variable=self.TcxoCal)
         Test3check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         Test3check.deselect()
         Test3check.configure(state='disabled')
         self.TcxoCalStatus = tk.StringVar()
-        self.tcxoCalLbl = tk.Label(self.testsFrame, textvariable=self.TcxoCalStatus)
-        self.tcxoCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.tcxoCalLbl = tk.Label(self.prodTab, textvariable=self.TcxoCalStatus)
+        self.tcxoCalLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.TcxoCalStatus.set('N/A')
         # ------------Test 4 ---------
         self.prodtabRowI += 1
         self.EirpTx = tk.IntVar()
-        Test4check = tk.Checkbutton(self.testsFrame, text="EIRP Tx test"
+        Test4check = tk.Checkbutton(self.prodTab, text="EIRP Tx test"
                                     , variable=self.EirpTx)
         Test4check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         Test4check.deselect()
         Test4check.configure(state='disabled')
         self.EirpTxtatus = tk.StringVar()
-        self.eirpTxLbl = tk.Label(self.testsFrame, textvariable=self.EirpTxtatus)
-        self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.eirpTxLbl = tk.Label(self.prodTab, textvariable=self.EirpTxtatus)
+        self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.EirpTxtatus.set('N/A')
         # ------------Test 5 ---------
         self.prodtabRowI += 1
         self.p1dB = tk.IntVar()
-        Test5check = tk.Checkbutton(self.testsFrame, text="p1dB test"
+        Test5check = tk.Checkbutton(self.prodTab, text="p1dB test"
                                     , variable=self.p1dB)
         Test5check.deselect()
         Test5check.configure(state='disabled')
         Test5check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.p1dBStatus = tk.StringVar()
-        self.p1dbLbl = tk.Label(self.testsFrame, textvariable=self.p1dBStatus)
-        self.p1dbLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.p1dbLbl = tk.Label(self.prodTab, textvariable=self.p1dBStatus)
+        self.p1dbLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.p1dBStatus.set('N/A')
         # ------------Test 6 ---------
         self.prodtabRowI += 1
         self.TxCal = tk.IntVar()
-        Test6check = tk.Checkbutton(self.testsFrame, text="Tx Calibration test"
+        Test6check = tk.Checkbutton(self.prodTab, text="Tx Calibration test"
                                     , variable=self.TxCal)
         Test6check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         Test6check.deselect()
         Test6check.configure(state='disabled')
         self.TxCalStatus = tk.StringVar()
-        self.txCalLbl = tk.Label(self.testsFrame, textvariable=self.TxCalStatus)
-        self.txCalLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.txCalLbl = tk.Label(self.prodTab, textvariable=self.TxCalStatus)
+        self.txCalLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.TxCalStatus.set('N/A')
         # ------------Test 7 ---------
         self.prodtabRowI += 1
         self.EirpRx = tk.IntVar()
-        Test7check = tk.Checkbutton(self.testsFrame, text="EIRP Rx test"
+        Test7check = tk.Checkbutton(self.prodTab, text="EIRP Rx test"
                                     , variable=self.EirpRx)
         Test7check.deselect()
         Test7check.configure(state='disabled')
         Test7check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.EirpRxStatus = tk.StringVar()
-        self.eirpRxLbl = tk.Label(self.testsFrame, textvariable=self.EirpRxStatus)
-        self.eirpRxLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.eirpRxLbl = tk.Label(self.prodTab, textvariable=self.EirpRxStatus)
+        self.eirpRxLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.EirpRxStatus.set('N/A')
         # ------------Test 8 ---------
         self.prodtabRowI += 1
         self.RxGainNF = tk.IntVar()
-        Test8check = tk.Checkbutton(self.testsFrame, text="Rx Gain and NF test"
+        Test8check = tk.Checkbutton(self.prodTab, text="Rx Gain and NF test"
                                     , variable=self.RxGainNF)
         Test8check.deselect()
         Test8check.configure(state='disabled')
         Test8check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.RxGainNFStatus = tk.StringVar()
-        self.rxGainNFLbl = tk.Label(self.testsFrame, textvariable=self.RxGainNFStatus)
-        self.rxGainNFLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.rxGainNFLbl = tk.Label(self.prodTab, textvariable=self.RxGainNFStatus)
+        self.rxGainNFLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.RxGainNFStatus.set('N/A')
         # ------------Test Gps fix ---------
         self.prodtabRowI += 1
         self.gps_fix = tk.IntVar()
-        TestGpscheck = tk.Checkbutton(self.testsFrame, text="Gps fix"
+        TestGpscheck = tk.Checkbutton(self.prodTab, text="Gps fix"
                                       , variable=self.gps_fix)
         TestGpscheck.deselect()
         TestGpscheck.configure(state='disabled')
         TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.gpsfixStatus = tk.StringVar()
-        self.gpsFixLbl = tk.Label(self.testsFrame, textvariable=self.gpsfixStatus)
-        self.gpsFixLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.gpsFixLbl = tk.Label(self.prodTab, textvariable=self.gpsfixStatus)
+        self.gpsFixLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.gpsfixStatus.set('N/A')
 
         # ------------Test Down link ---------------------------------------------
         self.prodtabRowI += 1
         self.down_link = tk.IntVar()
-        downcheck = tk.Checkbutton(self.testsFrame, text="Down Link"
+        downcheck = tk.Checkbutton(self.prodTab, text="Down Link"
                                    , variable=self.down_link)
         downcheck.deselect()
         downcheck.configure(state='disabled')
         downcheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.down_linkStatus = tk.StringVar()
-        self.downLinkLbl = tk.Label(self.testsFrame, textvariable=self.down_linkStatus)
-        self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.downLinkLbl = tk.Label(self.prodTab, textvariable=self.down_linkStatus)
+        self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.down_linkStatus.set('N/A')
         # ------------Test up link ---------------------------------------------
         self.prodtabRowI += 1
         self.up_link = tk.IntVar()
-        upcheck = tk.Checkbutton(self.testsFrame, text="Up Link"
+        upcheck = tk.Checkbutton(self.prodTab, text="Up Link"
                                  , variable=self.up_link)
         upcheck.deselect()
         upcheck.configure(state='disabled')
         upcheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.up_linkStatus = tk.StringVar()
-        self.upLinkLbl = tk.Label(self.testsFrame, textvariable=self.up_linkStatus)
-        self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.upLinkLbl = tk.Label(self.prodTab, textvariable=self.up_linkStatus)
+        self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.up_linkStatus.set('N/A')
 
         # --------------Test logs_and_burnning---------------------------------------------------
         self.prodtabRowI += 1
         self.logs_and_burnning = tk.IntVar()
-        logs_and_burnning_check = tk.Checkbutton(self.testsFrame, text="logs_and_burnning"
+        logs_and_burnning_check = tk.Checkbutton(self.prodTab, text="logs_and_burnning"
                                                  , variable=self.logs_and_burnning)
         logs_and_burnning_check.deselect()
         logs_and_burnning_check.configure(state='disabled')
         logs_and_burnning_check.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
 
         self.logs_and_burnning_status = tk.StringVar()
-        self.logs_and_burnning_lbl = tk.Label(self.testsFrame, textvariable=self.logs_and_burnning_status)
-        self.logs_and_burnning_lbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.logs_and_burnning_lbl = tk.Label(self.prodTab, textvariable=self.logs_and_burnning_status)
+        self.logs_and_burnning_lbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.logs_and_burnning_status.set('N/A')
 
         # ------------------ result summary -------------------------
         self.prodtabRowI += 1
         self.passFailGen = tk.StringVar()
-        tk.Label(self.testsFrame, text="General result : ", bg=self.colors[4]).grid(column=1,
+        tk.Label(self.prodTab, text="General result : ", bg=self.colors[4]).grid(column=1,
                                                                                     row=self.prodtabRowI,
                                                                                     sticky=tk.W)
-        self.generalResLbl = tk.Label(self.testsFrame, textvariable=self.passFailGen)
-        self.generalResLbl.grid(column=2, row=self.prodtabRowI, sticky=tk.W)
+        self.generalResLbl = tk.Label(self.prodTab, textvariable=self.passFailGen)
+        self.generalResLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.passFailGen.set('N/A')
 
     def allprintedTextToClient(self):
         # ---------------Create print frame -----------------------
-        self.console_frame = ttk.LabelFrame(self.prodTab, text='System Messages : ')
-        self.console_frame.grid(column=1, row=0, sticky='WE', padx=10, pady=5)
+        self.console_frame = ttk.LabelFrame(self.frame2, text='System Messages:')
+        self.console_frame.pack(fill="both", expand=True)
+        # self.console_frame.grid(column=1, row=0, sticky='WE', padx=10, pady=5)
         self.console = cu.ConsoleUi(self.console_frame)
 
     def updateTextArea(self, msg):
@@ -474,11 +577,11 @@ class HiSkyTGui():
                     print('here')
                     self.var_holder[f'{val[0]}'] = tk.IntVar()
                     print(f'self.var_holder:{self.var_holder}')
-                    self.Choose_all2check = tk.Checkbutton(self.type_frame, text=val[0],
+                    self.Choose_all2check = tk.Checkbutton(self.frame6, text=val[0],
                                                            variable=self.var_holder[f'{val[0]}'],
                                                            command=self.set_tester_config)
                     self.Choose_all2check.deselect()
-                    self.Choose_all2check.grid(column=i + 1, row=2, sticky=tk.W)
+                    self.Choose_all2check.grid(column=i + 1, row=0)
                     self.check_vars.append(self.Choose_all2check)
         else:
             for i in range(len(self.check_vars)):
@@ -511,13 +614,13 @@ class HiSkyTGui():
             self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
             self.hw_version_cmbx.set(params['hardware_version'])
             self.hw_version_cmbx.configure(state='disabled')
-        else:
-            self.type_lbl.grid_remove()
-            self.type_cmbx.grid_remove()
-            self.product_type_lbl.grid_remove()
-            self.product_type_cmbx.grid_remove()
-            self.hw_version_lbl.grid_remove()
-            self.hw_version_cmbx.grid_remove()
+        # else:
+        #     self.type_lbl.grid_remove()
+        #     self.type_cmbx.grid_remove()
+        #     self.product_type_lbl.grid_remove()
+        #     self.product_type_cmbx.grid_remove()
+        #     self.hw_version_lbl.grid_remove()
+        #     self.hw_version_cmbx.grid_remove()
 
     def set_tester_config(self):
         self.Choose_all.set(0)
@@ -611,13 +714,13 @@ class HiSkyTGui():
 
     def activate_buttons(self):
         s = ttk.Style()
-        s.configure('my.TButton', font=('tahoma', 14))
+        s.configure('my.TButton', font=('Helvetica', 14))
         # ---------------------- start the test btn ---------------------
         playImg = tk.PhotoImage(
             file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'play2image.png').as_posix())
         tImg1 = playImg.subsample(2, 2)
         self.prodtabRowI += 1
-        self.start_test = ttk.Button(self.testsFrame, text="Start the test !",
+        self.start_test = ttk.Button(self.prodTab, text="Start the test !",
                                      image=tImg1,
                                      command=self.start_test_click,
                                      style='my.TButton')
@@ -630,7 +733,7 @@ class HiSkyTGui():
         stopImg = tk.PhotoImage(
             file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'stop1image.png').as_posix())
         tImg2 = stopImg.subsample(2, 2)
-        self.stop_test = ttk.Button(self.testsFrame, text="Stop the test !",
+        self.stop_test = ttk.Button(self.prodTab, text="Stop the test !",
                                     image=tImg2,
                                     command=self.stop_test_click,
                                     style='my.TButton')
