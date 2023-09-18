@@ -72,34 +72,15 @@ class HiSkyTGui():
         self.win.iconbitmap(pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'hisky2.ico').as_posix())
         style = ttk.Style()
         style.configure("BW.TFrame", background=self.colors[9], font=("Helvetica", 12))
-        # tabControl = ttk.Notebook(self.win)
-        # self.prodTab = ttk.Frame(tabControl)
-        # self.prodTab.configure(style="BW.TFrame")
-        # tabControl.add(self.prodTab, text="Tests options")
-        # tabControl.grid(column=0, row=4)
-        # tab2 = ttk.Frame(tabControl)
-        #
-        # # ---------------Create Tests frame -----------------------
-        # self.testsFrame = ttk.LabelFrame(self.prodTab, text='')
-        # self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
         self.prodtabRowI = 1
 
-
-
-
-
-
-        # # Create the main window
-        # root = tk.Tk()
-        # root.title("Two Frames in One Tab")
+        # Create the main window
         self.win.grid_rowconfigure(0, weight=1)
         self.win.grid_columnconfigure(0, weight=1)
-        #
+
         # # Create a Notebook
         self.main_frame = ttk.Frame(self.win)
-        # self.main_frame.grid(column=0, row=0, sticky="nsew")
         self.main_frame.pack(fill="both", expand=True)
-        # self.win.add(self.main_frame, text="Tests options22222")
 
         self.upper_frame = ttk.Frame(self.main_frame)
         self.upper_frame.pack(fill="both", expand=True)
@@ -107,50 +88,22 @@ class HiSkyTGui():
         self.lower_frame = ttk.Frame(self.main_frame)
         self.lower_frame.pack(fill="both", expand=True)
 
-
-        # self.notebook = ttk.Notebook(self.win)
-        # self.notebook.grid(column=0, row=1, sticky="nsew")
-        # self.notebook.pack(fill="both", expand=True)
-        #
-        # # Create a parent frame to act as the tab's content
-        # self.main_frame = ttk.Frame(self.notebook)
-        # self.main_frame.grid(row=1, column=0, sticky="nsew")
-        # self.main_frame.pack(fill="both", expand=True)
-        #
-        # # Add the parent frame as a tab to the Notebook
-        # self.notebook.add(self.main_frame, text="Tests options")
-        #
-        # # Create the first frame within the parent frame
+        # Create the first frame within the parent frame
         self.frame1 = ttk.Frame(self.lower_frame)
-        # self.frame1.grid(row=0, column=0, padx=10, pady=10, sticky="nsew")
         self.frame1.pack(side="left", fill="both", expand=True)
-        #
-        # # Create the second frame within the parent frame
+
+        # Create the second frame within the parent frame
         self.frame2 = ttk.Frame(self.lower_frame)
-        # self.frame2.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
         self.frame2.pack(side="right", fill="both", expand=True)
-        #
-        # # Add widgets to frame1
+
+        # Add widgets to frame1
         self.prodTab = tk.Label(self.frame1, text="")
         self.prodTab.pack()
-        #
-        # self.testsFrame = ttk.LabelFrame(self.prodTab, text='322343')
-        # self.testsFrame.grid(column=0, row=0, sticky='WE', padx=10, pady=5)
-
-
-
-
-
-
 
         self.test_type()
         self.create_test_chbxs()
         self.activate_buttons()
         self.allprintedTextToClient()
-
-        # Add some space around each label
-        # for child in self.win.winfo_children():
-        #     child.grid_configure(padx=3, pady=2)
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -167,30 +120,13 @@ class HiSkyTGui():
         style = ttk.Style()
         style.configure("BW.TLabel", background=self.colors[3])
 
-        # Create a container to hold labels
-        # self.type_frame = ttk.LabelFrame(self.upper_frame, text='Test Configuration: ')
-        # self.type_frame.grid(column=0, row=0, sticky="nsew")
-        # self.type_frame.pack(fill="both", expand=True)
-
-        # ---------Test type entry
-        # self.frame3 = ttk.Frame(self.before_main_frame)
-        # self.frame2.grid(row=0, column=1, padx=10, pady=10, sticky="nsew")
-        # self.frame3.pack(fill="both", expand=True)
-        #
-        # # Add widgets to frame1
-        # self.prodTab = tk.Label(self.frame3, text="fdnffnsdnf")
-        # self.prodTab.pack()
-
         self.frame3 = ttk.Frame(self.upper_frame)
-        # self.frame3.grid(column=0, row=0)
         self.frame3.pack(fill="both", expand=True)
 
         self.frame4 = ttk.Frame(self.frame3)
-        # self.frame3.grid(column=0, row=0)
         self.frame4.pack(side="left",fill="both", expand=True)
 
         self.type_lbl = ttk.Label(self.frame4, text="Test Type: ", font=("Helvetica", 12))
-        # self.type_lbl.pack()
         self.type_lbl.grid(column=1, row=0)
         self.testType = tk.StringVar(value='system')
         self.testTypeEntry = ttk.Entry(self.frame4, width=self.entryLen,
@@ -201,7 +137,6 @@ class HiSkyTGui():
         # ---------Test show debugger
         self.frame5 = ttk.Frame(self.frame3)
         self.frame5.pack(side="right",fill="both", expand=True)
-        # self.frame4.grid(column=1, row=0)
         self.show_debugger = tk.IntVar()
         self.show_debuggercheck = tk.Checkbutton(self.frame4, text="Show Debug Testers"
                                                  , variable=self.show_debugger, command=self.toggle_show_debugger)
@@ -212,8 +147,6 @@ class HiSkyTGui():
         # ---------Tester name entry
         self.frame6 = ttk.Frame(self.upper_frame)
         self.frame6.pack(fill="both", expand=True)
-        # self.frame5.grid(column=0, row=1)
-        # self.frame4.pack(fill="both", expand=True)
         self.tester_lbl = ttk.Label(self.frame6, text="Tester Name: ", font=("Helvetica", 12))
         self.tester_lbl.grid(column=0, row=0)
 
@@ -239,7 +172,6 @@ class HiSkyTGui():
                                                        command=self.set_tester_config)
                 self.Choose_all1check.deselect()
                 self.Choose_all1check.grid(column=i + 1, row=0)
-                # self.Choose_all1check.pack(side="left",fill="both", expand=True)
 
         # ---------unit serial number entry
         self.frame7 = ttk.Frame(self.upper_frame)
@@ -265,12 +197,10 @@ class HiSkyTGui():
         def validate_input(event):
             input_text = textbox.get()
             if len(input_text) == 14:
-                # messagebox.showinfo("Validation", "Input is 14 characters long.")
                 set_sn_input(True)
                 if change_tester_can_run():
                     self.start_test.configure(state='active')
             else:
-                # messagebox.showinfo("No Validation", "Input is 14 characters long.")
                 set_sn_input(False)
                 if not change_tester_can_run():
                     self.start_test.configure(state='disabled')
@@ -614,13 +544,7 @@ class HiSkyTGui():
             self.hw_version_cmbx.grid(column=1, row=6, sticky=tk.W)
             self.hw_version_cmbx.set(params['hardware_version'])
             self.hw_version_cmbx.configure(state='disabled')
-        # else:
-        #     self.type_lbl.grid_remove()
-        #     self.type_cmbx.grid_remove()
-        #     self.product_type_lbl.grid_remove()
-        #     self.product_type_cmbx.grid_remove()
-        #     self.hw_version_lbl.grid_remove()
-        #     self.hw_version_cmbx.grid_remove()
+
 
     def set_tester_config(self):
         self.Choose_all.set(0)
@@ -760,7 +684,6 @@ class HiSkyTGui():
         filename = pathlib.Path(filename, "test_run_logs")
         filename.mkdir(exist_ok=True, parents=True)
         log_file = pathlib.Path(filename) / f'{get_serial_number()}_{dt2}_log_file'
-        # # file_logger = logging.basicConfig(level=logging.DEBUG, filename=log_file, format='%(levelname)s - %(message)s')
         logging.basicConfig(level=logging.DEBUG)
         file_logger = logging.getLogger('file')
         file_handler = logging.FileHandler(log_file)
