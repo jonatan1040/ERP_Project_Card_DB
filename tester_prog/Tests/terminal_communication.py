@@ -444,6 +444,8 @@ class TerminalDevice:
                 print(f'get_opcode3:{res}')
                 print(f'res_str3:{res_str}')
                 time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+            if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                res = -1
             print(f'res_str5:{res_str}')
             print(f'res:{res}')
             return res
