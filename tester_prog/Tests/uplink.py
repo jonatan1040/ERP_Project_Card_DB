@@ -8,7 +8,8 @@ import pdb
 
 
 class up_link(allInitDefinitions):
-    def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version,all_strck,rcvD,rcvDH,rcvC):
+    def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version, all_strck, rcvD, rcvDH,
+                 rcvC):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -19,7 +20,8 @@ class up_link(allInitDefinitions):
         self.parameters = get_params_file()
         self.freq_tx = get_params_file()["tests"][9]["up_link"]["freq_tx_tested"][0]
         self.freq_rx = get_params_file()["tests"][9]["up_link"]["freq_rx_tested"][0]
-        self.droped_crc_precentage_from_total = get_params_file()["tests"][9]["up_link"]["droped_crc_precentage_from_total"]
+        self.droped_crc_precentage_from_total = get_params_file()["tests"][9]["up_link"][
+            "droped_crc_precentage_from_total"]
         self.uplink_rx_freq_offset_limit = get_params_file()["tests"][9]["up_link"]["uplink_rx_freq_offset_limit"]
         self.digital_att_upper_limit = get_params_file()["tests"][9]["up_link"]["digital_att_upper_limit"]
         self.digital_att_lower_limit = get_params_file()["tests"][9]["up_link"]["digital_att_lower_limit"]
@@ -33,7 +35,7 @@ class up_link(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.get_hub_ebno_res = 0
-        self.modemSnr = 0
+        self.modemSnr = 100
         self.modemEstFreq = 0
         self.modemSync = 0
         self.modemEnN0Rem = 0
@@ -96,10 +98,24 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(f"config tester card uplink...")
         self.mytestercard.recover_connection()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6,
+                                                      ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
+                                                                  self.parameters["downconverter_config"][
+                                                                      "symbol_rate"] *
+                                                                  self.parameters["downconverter_config"][
+                                                                      "spread_factor"] *
+                                                                  self.parameters["downconverter_config"][
+                                                                      "constant"] * 1000))
             self.rcvD.signal_select()
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6, ifFreq=self.hub_rx_ku_downconverter * 1e6 + (self.parameters["downconverter_config"]["symbol_rate"] * self.parameters["downconverter_config"]["spread_factor"] * self.parameters["downconverter_config"]["constant"]*1000))
+            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
+                                                      ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
+                                                                  self.parameters["downconverter_config"][
+                                                                      "symbol_rate"] *
+                                                                  self.parameters["downconverter_config"][
+                                                                      "spread_factor"] *
+                                                                  self.parameters["downconverter_config"][
+                                                                      "constant"] * 1000))
             if self.antena_type == 'dynamic':
                 self.rcvD.signal_select()
             elif self.antena_type == 'static':
@@ -120,9 +136,11 @@ class up_link(allInitDefinitions):
             self.dropedH += data_packets_status[5]
             time_diff = int((datetime.now() - start_time).total_seconds())
             print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
-            get_file_debugger().debug(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
+            get_file_debugger().debug(
+                f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
         print(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
-        get_file_debugger().debug(f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
+        get_file_debugger().debug(
+            f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
 
     def terminal_config(self):
         self.rcvD.disconnect_reconnect()
@@ -143,7 +161,7 @@ class up_link(allInitDefinitions):
     def hub_config(self):
         config_Hub_modem_tx(self.rcvDH, self.all_strck)
         config_Hub_modem_rx(self.rcvDH, self.all_strck)
-        ConfigHubTxAtt(self.rcvC,self.all_strck,float(89))
+        ConfigHubTxAtt(self.rcvC, self.all_strck, float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
 
@@ -196,7 +214,8 @@ class up_link(allInitDefinitions):
                 get_file_debugger().debug(f"self.modemSync:{self.modemSync}")
                 get_file_debugger().debug(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
                 if self.modemSync == 1:
-                    while -0.25 > self.modemSnr or self.modemSnr > 0.25:
+                    outer_count = 0
+                    while -0.25 > self.modemSnr or self.modemSnr > 0.25 and outer_count <= 50:
                         print(f"self.digital_att: {self.digital_att}")
                         get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
                         if 0 <= self.digital_att <= 40:  # and times < 6:
@@ -214,6 +233,7 @@ class up_link(allInitDefinitions):
                             self.modemSnr_avg = self.modemSnr_avg / (count + 1)
                         else:
                             break
+                        outer_count = + 1
                 else:
                     self.rcvDH.disconnect_reconnect()
                     self.myAtt.reconnect()
@@ -241,9 +261,10 @@ class up_link(allInitDefinitions):
                               f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                         get_file_debugger().debug(f"digital fixed: {self.digital_att}")
                         get_file_debugger().debug(f"self.modemEstFreq:{self.modemEstFreq}")
-                        get_file_debugger().debug(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                        get_file_debugger().debug(
+                            f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                         get_file_debugger().debug(f"------------UPLINK ESTABLISHED--------------- "
-                              f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                                  f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                         im.logger.log(logging.INFO, f"------------UPLINK ESTABLISHED--------------- "
                                                     f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr}, "
                                                     f"modemSnr_avg is: {self.modemSnr_avg}, freq offset is: "
@@ -252,12 +273,12 @@ class up_link(allInitDefinitions):
                                                     f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
                                                     f"self.dropedH: {self.dropedH}")
                         get_file_debugger().debug(f"------------UPLINK ESTABLISHED--------------- "
-                                                    f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr}, "
-                                                    f"modemSnr_avg is: {self.modemSnr_avg}, freq offset is: "
-                                                    f"{self.modemEstFreq}, digital_att_calculated is: "
-                                                    f"{self.digital_att_calculated}, att is: {self.digital_att}, "
-                                                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
-                                                    f"self.dropedH: {self.dropedH}")
+                                                  f"modemSync is: {self.modemSync},modemSnr is: {self.modemSnr}, "
+                                                  f"modemSnr_avg is: {self.modemSnr_avg}, freq offset is: "
+                                                  f"{self.modemEstFreq}, digital_att_calculated is: "
+                                                  f"{self.digital_att_calculated}, att is: {self.digital_att}, "
+                                                  f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
+                                                  f"self.dropedH: {self.dropedH}")
                         self.uplink_pass = True
                     break
                 print(f"self.modemEstFreq:{self.modemEstFreq}")
@@ -265,7 +286,8 @@ class up_link(allInitDefinitions):
                 print(f"digital_att1: {self.digital_att}")
                 print(f"self.digit_att2: {self.digital_att_calculated}")
                 get_file_debugger().debug(f"self.modemEstFreq:{self.modemEstFreq}")
-                get_file_debugger().debug(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                get_file_debugger().debug(
+                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                 get_file_debugger().debug(f"digital_att1: {self.digital_att}")
                 get_file_debugger().debug(f"self.digit_att2: {self.digital_att_calculated}")
         else:
@@ -312,13 +334,13 @@ class up_link(allInitDefinitions):
                                                 f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
                                                 f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     get_file_debugger().debug(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                                f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
-                                                f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
-                                                f"digital_att_calculated is :{self.digital_att_calculated}, "
-                                                f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
-                                                f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                              f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
+                                              f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
+                                              f"digital_att_calculated is :{self.digital_att_calculated}, "
+                                              f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
+                                              f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
                     self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                              f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                                              f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
             else:
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
         finally:
@@ -351,13 +373,13 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic["details"].append(self.uplink_status)
 
             col_name = self.collection_names[12]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.up_link_UL_toHub_dynamic.copy())
 
             myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(),col_name)
-            newvalues = {"$set": {'uplink results':self.up_link_UL_toHub_dynamic}}
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {'uplink results': self.up_link_UL_toHub_dynamic}}
             mycol.update_one(myquery, newvalues)
 
         self.rcvDH.disconnect()
