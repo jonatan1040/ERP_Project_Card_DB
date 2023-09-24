@@ -436,18 +436,25 @@ class TerminalDevice:
             res_str = str(res.hex())
             counter = 0
             print(f'get_opcode2:{res}')
+            get_file_debugger().debug(f"get_opcode2: {res}")
             print(f'res_str2:{res_str}')
+            get_file_debugger().debug(f"res_str2: {res_str}")
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 20:
                 res = self.connection.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
+                get_file_debugger().debug(f"get_opcode3: {res}")
                 print(f'res_str3:{res_str}')
+                get_file_debugger().debug(f"res_str3: {res_str}")
                 time_diff = int((datetime.datetime.now() - start_time).total_seconds())
             if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
-                res = -1
+                if not ('a' == opcode[0] and 'd' == opcode[1]):
+                    res = -1
             print(f'res_str5:{res_str}')
+            get_file_debugger().debug(f"res_str5: {res_str}")
             print(f'res:{res}')
+            get_file_debugger().debug(f"res: {res}")
             return res
         except:
             return -1
