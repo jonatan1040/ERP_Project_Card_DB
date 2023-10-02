@@ -448,6 +448,7 @@ class TerminalDevice:
                 print(f'res_str3:{res_str}')
                 get_file_debugger().debug(f"res_str3: {res_str}")
                 time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+                get_file_debugger().debug(f"time_diff: {time_diff}")
             if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
                 if not ('a' == opcode[0] and 'd' == opcode[1]):
                     res = -1
@@ -456,7 +457,8 @@ class TerminalDevice:
             print(f'res:{res}')
             get_file_debugger().debug(f"res: {res}")
             return res
-        except:
+        except Exception as e:
+            get_file_debugger().debug(f"get_opcode except: {e}")
             return -1
 
     def get_ver(self, addr):
@@ -556,17 +558,28 @@ class TerminalDevice:
     def get_gps_173(self):
         res = self.get_opcode("ad")
         print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
+        get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
         count = 0
+        get_file_debugger().debug(f"count:{count}")
         while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 5:
+            y = str(res).split('\\x')[2]
+            get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
+            get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
+            get_file_debugger().debug(f"count3333:{count}")
             res = self.get_opcode("ad")
             print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
-            count += 1
+            get_file_debugger().debug(f'get_gps_state() res:{res}')
+            get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
+            count = count + 1
             print(f'count:{count}')
+            get_file_debugger().debug(f"count:{count}")
         if str(res).split("\\x")[2] == '01':
             change_gps_state()
             print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
+            get_file_debugger().debug(f"get_gps_state() in get_gps_173_4:{get_gps_state()}")
             res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
             print(f'get_gps_173:{res}')
+            get_file_debugger().debug(f"get_gps_173:{res}")
             opcode = res[0],
             gpsTypeMsg = res[1]
             status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
@@ -586,6 +599,7 @@ class TerminalDevice:
                 altitude
             ]
             print(f'get_gps_1731:{res}')
+            get_file_debugger().debug(f"get_gps_1731:{res}")
         else:
             res = -1
         return res

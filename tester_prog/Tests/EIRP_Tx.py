@@ -706,7 +706,7 @@ class eirp_tx(allInitDefinitions):
         print(f"this is the working point: {get_working_point()}")
         get_file_debugger().debug(f"e i r p  ended at {self.end_time}")
         print(f"e i r p  test duration: {self.test_duration}")
-        get_file_debugger().debug(f"gps test duration: {self.test_duration}")
+        get_file_debugger().debug(f"e i r p test duration: {self.test_duration}")
         # play_text('e i r p Test finised')
         print(f"e i r p  test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"e i r p  test finished at {datetime.now()} !")

@@ -1,5 +1,7 @@
 import requests
 import xmltodict
+import tkinter.messagebox
+from Tests.commFunctions import get_file_debugger
 
 
 class GetJabilXML:
@@ -17,8 +19,12 @@ class GetJabilXML:
         res = self.r.text
         try:
             if self.r.status_code == 200:
+                get_file_debugger().debug(f"get_data_from_serial_number:{res}")
                 return res
         except Exception as e:
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
+                                                    message="Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
+            get_file_debugger().debug("Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
             print(
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
 
@@ -30,6 +36,7 @@ class GetJabilXML:
         res3 = dict(filter(lambda item: item[0].endswith('_PN'), res2.items()))
         res4 = dict(filter(lambda item: item[0].endswith('_REV'), res2.items()))
         print(f'res4:{res4}')
+        get_file_debugger().debug(f"res4:{res4}")
 
         rev_values = []
         for k, v in res4.items():
@@ -38,7 +45,9 @@ class GetJabilXML:
         for k, v in res3.items():
             pn_values.append(v)
         print(f'rev_values:{rev_values}')
+        get_file_debugger().debug(f"rev_values:{rev_values}")
         print(f'pn_values:{pn_values}')
+        get_file_debugger().debug(f"pn_values:{pn_values}")
         set_eco_part_number(pn_values[0])
         set_eco_rev(rev_values[0])
         return pn_values[0]
