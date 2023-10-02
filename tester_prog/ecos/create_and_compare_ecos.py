@@ -100,7 +100,7 @@ class CreateJabilEcos():
 
             # for creating the ecos jabil Part_Number values needs to be the same as hisky Part_Number!!!
             self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
-            del self.jabil_ecos_from_hisky_copy['_id']
+            # del self.jabil_ecos_from_hisky_copy['_id']
             self.jabil_ecos_from_hisky_copy['Date'] = datetime.now()
 
             d = {}
