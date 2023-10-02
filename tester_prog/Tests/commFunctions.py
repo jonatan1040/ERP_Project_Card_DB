@@ -334,26 +334,30 @@ def get_eco_rev():
 
 class GetParamsFromTerminal:
     def __init__(self, tester_name):
-        self.tester_name = tester_name
-        # get from jabil xml the terminal name according to terminal serial number
-        print("get terminal system name from jabil xml")
-        # im.logger.log(logging.INFO, "get terminal system name from jabil xml")
-        debug_to_file.debug("get terminal system name from jabil xml")
-        jabil_init = GetJabilXML(unitSerialnum)
-        jabil_init.get_data_from_serial_number()
-        self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
-        print(f"self.terminal_name:{self.terminal_name}")
-        debug_to_file.debug(f"self.terminal_name:{self.terminal_name}")
-        print("setting system parameters")
-        debug_to_file.debug("setting system parameters")
-        # im.logger.log(logging.INFO, "setting system parameters")
-        self.terminal_name_arr = self.terminal_name.split('_')
-        print(f"self.terminal_name_arr:{self.terminal_name_arr}")
-        debug_to_file.debug(f"self.terminal_name_arr:{self.terminal_name_arr}")
-        # now that we have he terminal name from jabil lets set all the terminal global params
-        set_product_type(self.terminal_name_arr[1])
-        set_hw_version(self.terminal_name_arr[2])
-        set_static_or_dynamic(self.terminal_name_arr[1])
+        try:
+            self.tester_name = tester_name
+            # get from jabil xml the terminal name according to terminal serial number
+            print("get terminal system name from jabil xml")
+            # im.logger.log(logging.INFO, "get terminal system name from jabil xml")
+            debug_to_file.debug("get terminal system name from jabil xml")
+            jabil_init = GetJabilXML(unitSerialnum)
+            jabil_init.get_data_from_serial_number()
+            self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
+            print(f"self.terminal_name:{self.terminal_name}")
+            debug_to_file.debug(f"self.terminal_name:{self.terminal_name}")
+            print("setting system parameters")
+            debug_to_file.debug("setting system parameters")
+            # im.logger.log(logging.INFO, "setting system parameters")
+            self.terminal_name_arr = self.terminal_name.split('_')
+            print(f"self.terminal_name_arr:{self.terminal_name_arr}")
+            debug_to_file.debug(f"self.terminal_name_arr:{self.terminal_name_arr}")
+            # now that we have he terminal name from jabil lets set all the terminal global params
+            set_product_type(self.terminal_name_arr[1])
+            set_hw_version(self.terminal_name_arr[2])
+            set_static_or_dynamic(self.terminal_name_arr[1])
+        except Exception as e:
+            print(
+                f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
 
 
 def set_base_dir(BASE_DIR):
