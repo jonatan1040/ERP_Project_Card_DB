@@ -284,9 +284,9 @@ def set_hw_version(hw_version, isjabil=1):
     print(f"set_hw_version1:{type(hw_version)}")
     debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
-        hwVersion = hw_version.substring(2)
-        print(f"set_hw_version2:{hw_version.substring(2)}")
-        debug_to_file.debug(f"set_hw_version2:{hw_version.substring(2)}")
+        hwVersion = hw_version[2:]
+        print(f"set_hw_version2:{hw_version[2:]}")
+        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
     else:
         hwVersion = hw_version
     return hwVersion
