@@ -227,7 +227,9 @@ class CreateJabilEcos():
                             words[0] = v
                             eco_result1['_'.join(words)] = v1
                         eco_results_for_jabil2.append(eco_result1)
+                        get_file_debugger().debug(f'eco_results_for_jabil:{eco_results_for_jabil2}')
             set_ecos_results(eco_results_for_jabil2)
+            get_file_debugger().debug(f'eco_results_for_jabil2:{eco_results_for_jabil2}')
 
             if not pn_no_matches and not rev_no_match:
                 self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
