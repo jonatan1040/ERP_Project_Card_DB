@@ -218,18 +218,38 @@ class CreateJabilEcos():
                 for k, v in self.for_jabil_log_file.items():
                     print(f'key:{k},value:{v}')
                     get_file_debugger().debug(f'key:{k},value:{v}')
+                    print(f"eco_result['MST_PN']:{eco_result['MST_PN']}")
+                    get_file_debugger().debug(f"eco_result['MST_PN']:{eco_result['MST_PN']}")
                     if eco_result['MST_PN'] == k:
-                        eco_result1={}
-                        for k1,v1 in eco_result.items():
+                        print(f"eco_result['MST_PN']22222:{eco_result['MST_PN']}")
+                        get_file_debugger().debug(f"eco_result['MST_PN']22222:{eco_result['MST_PN']}")
+                        print(f"k:{k}")
+                        get_file_debugger().debug(f"k:{k}")
+                        eco_result1 = {}
+                        for k1, v1 in eco_result.items():
                             print(f'key1:{k1},value1:{v1}')
                             get_file_debugger().debug(f'key1:{k1},value1:{v1}')
                             words = k1.split('_')
+                            print(f"words:{words}")
+                            get_file_debugger().debug(f"words:{words}")
                             words[0] = v
+                            print(f"v:{v}")
+                            get_file_debugger().debug(f"v:{v}")
+                            print(f"words[0]:{words[0]}")
+                            get_file_debugger().debug(f"words[0]:{words[0]}")
                             eco_result1['_'.join(words)] = v1
+                            print(f"v1:{v1}")
+                            get_file_debugger().debug(f"v1:{v1}")
+                            print(f"eco_result1['_'.join(words)]:{eco_result1['_'.join(words)]}")
+                            get_file_debugger().debug(f"eco_result1['_'.join(words)]:{eco_result1['_'.join(words)]}")
                         eco_results_for_jabil2.append(eco_result1)
-                        get_file_debugger().debug(f'eco_results_for_jabil:{eco_results_for_jabil2}')
+                        print(f"eco_result1:{eco_result1}")
+                        get_file_debugger().debug(f"eco_result1:{eco_result1}")
+                        print(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
+                        get_file_debugger().debug(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
             set_ecos_results(eco_results_for_jabil2)
-            get_file_debugger().debug(f'eco_results_for_jabil2:{eco_results_for_jabil2}')
+            print(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
+            get_file_debugger().debug(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
 
             if not pn_no_matches and not rev_no_match:
                 self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})
