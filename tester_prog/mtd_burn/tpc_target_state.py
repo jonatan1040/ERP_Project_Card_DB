@@ -7,6 +7,8 @@ import time
 import threading
 from enum import Enum
 
+from Tests.commFunctions import reset_check_ping_ext_count
+
 
 class Target_state(Enum):
     OFF = 0  # NO CONNECTIVITY
@@ -122,6 +124,7 @@ class Target:
             # time.sleep(18)
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         return False, None

@@ -767,6 +767,7 @@ class HiSkyTGui():
         turn_ps_on()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2

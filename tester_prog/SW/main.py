@@ -12,7 +12,7 @@ from SW.idc_swu_udm import SwuUdmProto
 from SW.target_state import Target, Target_state
 from Tests.terminal_communication import TerminalDevice
 from Drivers.Terminal.terminalStrucks import icd_strucks
-from Tests.commFunctions import get_file_debugger
+from Tests.commFunctions import get_file_debugger, reset_check_ping_ext_count
 
 
 class BurnSwVersion:
@@ -151,6 +151,7 @@ class BurnSwVersion:
         target.flash_tx_socket()
         time.sleep(10)
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         target.close_udp_comm()
@@ -309,6 +310,7 @@ class BurnSwVersion:
         time.sleep(90)
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print('after4')
         get_file_debugger().debug(f'after4')
