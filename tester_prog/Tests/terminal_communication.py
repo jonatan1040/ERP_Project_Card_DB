@@ -561,7 +561,7 @@ class TerminalDevice:
         get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
         count = 0
         get_file_debugger().debug(f"count:{count}")
-        while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 5:
+        while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 15:
             y = str(res).split('\\x')[2]
             get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
             get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
@@ -572,7 +572,7 @@ class TerminalDevice:
             get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
             count = count + 1
             print(f'count:{count}')
-            get_file_debugger().debug(f"count:{count}")
+            get_file_debugger().debug(f"count444:{count}")
         if str(res).split("\\x")[2] == '01':
             change_gps_state()
             print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
@@ -582,7 +582,7 @@ class TerminalDevice:
             get_file_debugger().debug(f"get_gps_173:{res}")
             opcode = res[0],
             gpsTypeMsg = res[1]
-            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Diffcheckerential GPS fix
             latitude = res[3]
             nsIndicator = res[4]  # // North/South Indicator.
             longitude = res[5]

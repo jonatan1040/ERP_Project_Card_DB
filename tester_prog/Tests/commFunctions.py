@@ -61,6 +61,7 @@ rx_freq_offset = 0.0
 tester_type = False
 sn_input = False
 tester_can_run = False
+ext_count = 0
 
 
 def get_db_collection_names():
@@ -78,6 +79,21 @@ def get_db_collection_names():
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner'  # 35-38
                         ]
     return collection_names
+
+
+def reset_check_ping_ext_count():
+    global ext_count
+    ext_count = 0
+
+
+def increment_check_ping_ext_count():
+    global ext_count
+    ext_count = ext_count + 1
+
+
+def get_check_ping_ext_count():
+    global ext_count
+    return ext_count
 
 
 class mongo_db:
@@ -735,7 +751,9 @@ def check_ping_exist(host, type='terminal'):
             time.sleep(3)
             my_ps.send_cmd("OUT1")
             my_ps.close()
-            check_ping_exist(get_params_file()['ips']['unit_ip'])
+            if get_check_ping_ext_count() < 3:
+                increment_check_ping_ext_count()
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
     my_ps.close()
 
     if not no_responses: # got ping
