@@ -11,7 +11,7 @@ from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name,
     set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
-    set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type
+    set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -697,7 +697,7 @@ class HiSkyTGui():
         file_logger.debug(f'keys:{self.tester_selected_name}')
 
         self.testerName = tk.StringVar(value=self.tester_selected_name)
-        self.testerNameEntry = ttk.Entry(self.type_frame, width=self.entryLen,
+        self.testerNameEntry = ttk.Entry(width=self.entryLen,
                                          textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
         file_logger.debug(f'self.testerName:{self.testerName}')
