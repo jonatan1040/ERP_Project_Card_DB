@@ -5,6 +5,8 @@ from paramiko import SSHClient, AutoAddPolicy
 import subprocess
 import time
 
+from Tests.commFunctions import reset_gps_amulator
+
 
 def connect_to_raspberry_and_transmit(hostname, port, username, password, attenuation):
     """
@@ -111,21 +113,21 @@ def wait_for_reachable():
 if __name__ == '__main__':
     # Call the function to reboot the Raspberry Pi and wait for ping
     # reboot_raspberry_pi()
-
-
-    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-        hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
-    print(f'res:{res}')
-    counter = 1
-    while res == 'done':
-        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
-        print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
-        counter += 1
-        if counter == 200:
-            res= ''
+    # reset_gps_amulator()
+    # wait_for_reachable()
+    # connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+    #     hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    # print(f'res:{res}')
+    # counter = 1
+    # while res == 'done':
+    #     connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+    #         hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    #     print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+    #     counter += 1
+    #     if counter == 200:
+    #         res= ''
 
 
     # Ping the hostname with elevated privileges on Windows and capture the response
-    # ping_with_elevated_privileges()
+    ping_with_elevated_privileges()
 

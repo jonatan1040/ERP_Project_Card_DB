@@ -113,10 +113,10 @@ class gpsfix(allInitDefinitions):
             else:
                 thread1 = threading.Thread(target=self.generate_gps_amulator)
                 thread2 = threading.Thread(target=self.check_gps_signal)
-                thread1.start()
                 thread2.start()
-                thread1.join()
+                thread1.start()
                 thread2.join()
+                thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
 

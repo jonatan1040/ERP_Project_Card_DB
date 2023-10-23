@@ -3,7 +3,7 @@ from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
-    turn_ps_on, set_has_test_failed, set_rx_freq_offset
+    turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -95,6 +95,7 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.signal_select()
         self.rcvD.set_TPC(20, 'tcxo')
         self.rcvD.change_tx_state(2)
+        time.sleep(3)
         counter = 0
         counter_bool = True
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))) and counter_bool:
