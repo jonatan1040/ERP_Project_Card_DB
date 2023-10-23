@@ -247,7 +247,7 @@ class up_link(allInitDefinitions):
                     get_file_debugger().debug(f"self.digit_att2: {self.digital_att}")
                 if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                     self.digital_att = float(self.myAtt.get_att())
-                    self.digital_att_calculated = float(self.digital_att) + self.digital_att_calib - self.getmodemSnr_avg
+                    self.digital_att_calculated = float(self.digital_att) + self.digital_att_calib - self.modemSnr_avg
                     print(f'self.digital_att_calculated: {self.digital_att_calculated}')
                     get_file_debugger().debug(f"self.digital_att_calculated: {self.digital_att_calculated}")
                     self.update_link_params_H()
