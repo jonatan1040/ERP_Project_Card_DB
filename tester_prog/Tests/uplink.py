@@ -179,6 +179,7 @@ class up_link(allInitDefinitions):
         self.hub_config()
         self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
+        time.sleep(3)
         counter = 0
         counter_bool = True
         while (self.rcvD.check_tx_state() or not (sum_ch_i(self.p1db_tpc_val_arr[1]))) and counter_bool:

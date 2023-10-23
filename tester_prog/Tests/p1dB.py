@@ -326,6 +326,7 @@ class p1db(allInitDefinitions):
 
                 self.rcvD.set_TPC(self.tpc_val)
                 self.rcvD.change_tx_state(2)
+                time.sleep(3)
                 counter = 0
                 counter_bool = True
                 while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))) and counter_bool:

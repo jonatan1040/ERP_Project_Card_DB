@@ -4,7 +4,7 @@ import numpy as np
 import struct
 import logging
 import math
-from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state
+from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -561,18 +561,28 @@ class TerminalDevice:
         get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
         count = 0
         get_file_debugger().debug(f"count:{count}")
-        while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 15:
-            y = str(res).split('\\x')[2]
-            get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
-            get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
-            get_file_debugger().debug(f"count3333:{count}")
-            res = self.get_opcode("ad")
-            print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
-            get_file_debugger().debug(f'get_gps_state() res:{res}')
-            get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
-            count = count + 1
-            print(f'count:{count}')
-            get_file_debugger().debug(f"count444:{count}")
+        if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
+            while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 15:
+                y = str(res).split('\\x')[2]
+                get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
+                get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
+                get_file_debugger().debug(f"count3333:{count}")
+                res = self.get_opcode("ad")
+                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
+                get_file_debugger().debug(f'get_gps_state() res:{res}')
+                get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
+                count = count + 1
+                print(f'count:{count}')
+                get_file_debugger().debug(f"count444:{count}")
+        else:
+            while str(res).split("\\x")[2] != '01' and not get_gps_state():
+                y = str(res).split('\\x')[2]
+                get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
+                get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
+                res = self.get_opcode("ad")
+                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
+                get_file_debugger().debug(f'get_gps_state() res:{res}')
+                get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
         if str(res).split("\\x")[2] == '01':
             change_gps_state()
             print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
