@@ -70,7 +70,6 @@ class p1db(allInitDefinitions):
         self.get_rf_temp = 0
         self.tx_check_arr = []
         self.mytestercard = get_testercard()
-        self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         self.rftemp_max = self.parameters["tests"][4]["p1db"]["rftemp_max"]
         self.rftemp_min = self.parameters["tests"][4]["p1db"]["rftemp_min"]
         self.init_time = datetime.now()
@@ -221,6 +220,7 @@ class p1db(allInitDefinitions):
         get_file_debugger().debug(f"freq2:{freq}")
         print(f'rf_temp_arr:{rf_temp_arr}')
         get_file_debugger().debug(f"rf_temp_arr:{rf_temp_arr}")
+        pdb.set_trace()
         return p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
 
     def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
