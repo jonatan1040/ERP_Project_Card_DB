@@ -99,13 +99,15 @@ class up_link(allInitDefinitions):
         self.mytestercard.recover_connection()
         if self.prodType == "Ka":
             self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6,
-                                                      ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
-                                                                  self.parameters["downconverter_config"][
-                                                                      "symbol_rate"] *
-                                                                  self.parameters["downconverter_config"][
-                                                                      "spread_factor"] *
-                                                                  self.parameters["downconverter_config"][
-                                                                      "constant"] * 1000))
+                                                      ifFreq=self.hub_rx_ku_downconverter * 1e6
+                                                             # + (
+                                                             #      self.parameters["downconverter_config"][
+                                                             #          "symbol_rate"] *
+                                                             #      self.parameters["downconverter_config"][
+                                                             #          "spread_factor"] *
+                                                             #      self.parameters["downconverter_config"][
+                                                             #          "constant"] * 1000)
+                                                      )
             self.rcvD.signal_select()
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
@@ -347,6 +349,7 @@ class up_link(allInitDefinitions):
             else:
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
         finally:
+            pdb.set_trace()
             if not self.uplink_pass:
                 self.up_linkStatus.set("Fail")
                 self.upLinkLabl.config(bg="tomato")
