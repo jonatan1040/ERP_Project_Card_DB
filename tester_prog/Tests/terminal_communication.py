@@ -433,30 +433,68 @@ class TerminalDevice:
         time_diff = 0
         try:
             res = self.connection.recv(1000)
+            get_file_debugger().debug(f"res in get_opcode:{res}")
+            print(f'res in get_opcode:{res}')
             res_str = str(res.hex())
+            get_file_debugger().debug(f"res_str in get_opcode:{res_str}")
+            print(f'res_str in get_opcode:{res_str}')
             counter = 0
-            print(f'get_opcode2:{res}')
-            get_file_debugger().debug(f"get_opcode2: {res}")
-            print(f'res_str2:{res_str}')
-            get_file_debugger().debug(f"res_str2: {res_str}")
-            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 20:
-                res = self.connection.recv(1000)
-                res_str = str(res.hex())
-                counter = counter + 1
-                print(f'get_opcode3:{res}')
-                get_file_debugger().debug(f"get_opcode3: {res}")
-                print(f'res_str3:{res_str}')
-                get_file_debugger().debug(f"res_str3: {res_str}")
-                time_diff = int((datetime.datetime.now() - start_time).total_seconds())
-                get_file_debugger().debug(f"time_diff: {time_diff}")
-            if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
-                if not ('a' == opcode[0] and 'd' == opcode[1]):
+            get_file_debugger().debug(f"counter in get_opcode:{counter}")
+            print(f'counter in get_opcode:{counter}')
+            gps = True
+            if 'a' == opcode[0] and 'd' == opcode[1]:
+                get_file_debugger().debug(f"opcode in get_opcode:{opcode[0] + opcode[1]}")
+                print(f'opcode in get_opcode:{opcode[0] + opcode[1]}')
+                while time_diff <= 20 and gps:
+                    res = self.connection.recv(1000)
+                    get_file_debugger().debug(f"res2 in get_opcode:{res}")
+                    print(f'res2 in get_opcode:{res}')
+                    if ('a' == res_str[0] and 'd' == res_str[1]) and str(res).split("\\x")[2] == '01':
+                        gps = False
+                        get_file_debugger().debug(f"gps in get_opcode:{gps}")
+                        print(f'gps in get_opcode:{gps}')
+                    res_str = str(res.hex())
+                    get_file_debugger().debug(f"res_str2 in get_opcode:{res_str}")
+                    print(f'res_str2 in get_opcode:{res_str}')
+                    counter = counter + 1
+                    get_file_debugger().debug(f"counter2 in get_opcode:{counter}")
+                    print(f'counter2 in get_opcode:{counter}')
+                    time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+                    get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
+                    print(f'time_diff in get_opcode:{time_diff}')
+                if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) or (
+                        (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and str(res).split("\\x")[2] == '02'):
                     res = -1
-            print(f'res_str5:{res_str}')
-            get_file_debugger().debug(f"res_str5: {res_str}")
-            print(f'res:{res}')
-            get_file_debugger().debug(f"res: {res}")
-            return res
+                    get_file_debugger().debug(f"res3 in get_opcode:{res}")
+                    print(f'res3 in get_opcode:{res}')
+                get_file_debugger().debug(f"res4 in get_opcode:{res}")
+                print(f'res4 in get_opcode:{res}')
+                get_file_debugger().debug(f"res_str3 in get_opcode:{res_str}")
+                print(f'res_str3 in get_opcode:{res_str}')
+                return res
+            else:
+                while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 20:
+                    res = self.connection.recv(1000)
+                    get_file_debugger().debug(f"res5 in get_opcode:{res}")
+                    print(f'res5 in get_opcode:{res}')
+                    res_str = str(res.hex())
+                    get_file_debugger().debug(f"res_str4 in get_opcode:{res_str}")
+                    print(f'res_str4 in get_opcode:{res_str}')
+                    counter = counter + 1
+                    get_file_debugger().debug(f"counter3 in get_opcode:{counter}")
+                    print(f'counter3 in get_opcode:{counter}')
+                    time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+                    get_file_debugger().debug(f"time_diff2 in get_opcode:{time_diff}")
+                    print(f'time_diff2 in get_opcode:{time_diff}')
+                if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                    res = -1
+                    get_file_debugger().debug(f"res6 in get_opcode:{res}")
+                    print(f'res6 in get_opcode:{res}')
+                get_file_debugger().debug(f"res7 in get_opcode:{res}")
+                print(f'res7 in get_opcode:{res}')
+                get_file_debugger().debug(f"res_str5 in get_opcode:{res_str}")
+                print(f'res_str5 in get_opcode:{res_str}')
+                return res
         except Exception as e:
             get_file_debugger().debug(f"get_opcode except: {e}")
             return -1
@@ -557,42 +595,38 @@ class TerminalDevice:
 
     def get_gps_173(self):
         res = self.get_opcode("ad")
+        print(f'res in get_gps_173:{res}')
+        get_file_debugger().debug(f"res in get_gps_173:{res}")
         print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
         get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
         count = 0
-        get_file_debugger().debug(f"count:{count}")
-        if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
-            while str(res).split("\\x")[2] != '01' and not get_gps_state() and count <= 15:
-                y = str(res).split('\\x')[2]
-                get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
-                get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
-                get_file_debugger().debug(f"count3333:{count}")
-                res = self.get_opcode("ad")
-                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
-                get_file_debugger().debug(f'get_gps_state() res:{res}')
-                get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
-                count = count + 1
-                print(f'count:{count}')
-                get_file_debugger().debug(f"count444:{count}")
-        else:
-            while str(res).split("\\x")[2] != '01' and not get_gps_state():
-                y = str(res).split('\\x')[2]
-                get_file_debugger().debug(f"str(res).split(x)[2]3333:{y}")
-                get_file_debugger().debug(f"get_gps_state()3333:{get_gps_state()}")
-                res = self.get_opcode("ad")
-                print(f'get_gps_state() in get_gps_173_2:{get_gps_state()}')
-                get_file_debugger().debug(f'get_gps_state() res:{res}')
-                get_file_debugger().debug(f"get_gps_state() in get_gps_173_2:{get_gps_state()}")
-        if str(res).split("\\x")[2] == '01':
+        get_file_debugger().debug(f"count in get_gps_173:{count}")
+        print(f'count in get_gps_173:{count}')
+        while res == -1 and not get_gps_state() and count <= 15:
+            # y = str(res).split('\\x')[2]
+            # get_file_debugger().debug(f"str(res).split(x)[2] in get_gps_173:{y}")
+            get_file_debugger().debug(f"res2 in get_gps_173:{res}")
+            get_file_debugger().debug(f"get_gps_state()2 in get_gps_173:{get_gps_state()}")
+            get_file_debugger().debug(f"count2 in get_gps_173:{count}")
+            # pdb.set_trace()
+            res = self.get_opcode("ad")
+            print(f'get_gps_state()3 in get_gps_173_2:{get_gps_state()}')
+            get_file_debugger().debug(f"res3 in get_gps_173:{res}")
+            get_file_debugger().debug(f"get_gps_state()3 in get_gps_173:{get_gps_state()}")
+            get_file_debugger().debug(f"count3 in get_gps_173:{count}")
+            count = count + 1
+            print(f'count4 in get_gps_173:{count}')
+            get_file_debugger().debug(f"count4 in get_gps_173:{count}")
+        if res != -1:
             change_gps_state()
-            print(f'get_gps_state() in get_gps_173_4:{get_gps_state()}')
-            get_file_debugger().debug(f"get_gps_state() in get_gps_173_4:{get_gps_state()}")
+            print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
+            get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
             res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
             print(f'get_gps_173:{res}')
             get_file_debugger().debug(f"get_gps_173:{res}")
             opcode = res[0],
             gpsTypeMsg = res[1]
-            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Diffcheckerential GPS fix
+            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
             latitude = res[3]
             nsIndicator = res[4]  # // North/South Indicator.
             longitude = res[5]
@@ -1375,7 +1409,7 @@ class TerminalDevice:
             print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
-    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d
+    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d, 3 = 270050333333135b
         # cmd = '00508026c2061d' # '00500000000af'
         try:
             self.SendCommand(cmd, '27')

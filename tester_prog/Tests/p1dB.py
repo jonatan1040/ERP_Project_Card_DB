@@ -148,6 +148,7 @@ class p1db(allInitDefinitions):
         self.bb60c.open_device()
         self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
 
+        sa_results = {}
         for id, val in enumerate(tpc_arr):
             print(f'tpc_arr1:{tpc_arr}')
             get_file_debugger().debug(f"tpc_arr1:{tpc_arr}")
@@ -155,6 +156,14 @@ class p1db(allInitDefinitions):
             self.rcvD.set_TPC(val)
             print(f'val1:{val}')
             get_file_debugger().debug(f"val1:{val}")
+
+            sa_res = []
+            for x in range(20):
+                sa_res_ex = self.bb60c.peak_search()
+                print(f'sa_res_ex:{sa_res_ex[1]}')
+                get_file_debugger().debug(f"sa_res_ex:{sa_res_ex[1]}")
+                sa_res.append(sa_res_ex[1])
+            sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
             if stop < 10:
@@ -208,6 +217,7 @@ class p1db(allInitDefinitions):
                 print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
                 get_file_debugger().debug(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
                 raw_sa_res_arr.append(raw_sa_res_arr[id - 1] - 1)
+        get_file_debugger().debug(f"sa_results:{sa_results}")
         self.bb60c.close_device()
 
         print(f'p1db_selected_tpc:{p1db_selected_tpc}')
@@ -220,7 +230,6 @@ class p1db(allInitDefinitions):
         get_file_debugger().debug(f"freq2:{freq}")
         print(f'rf_temp_arr:{rf_temp_arr}')
         get_file_debugger().debug(f"rf_temp_arr:{rf_temp_arr}")
-        pdb.set_trace()
         return p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
 
     def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
