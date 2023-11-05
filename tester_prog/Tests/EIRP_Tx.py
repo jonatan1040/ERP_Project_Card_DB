@@ -570,8 +570,8 @@ class eirp_tx(allInitDefinitions):
                 print(f"self.angle_x_arr: {self.angle_x_arr}")
                 get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
         else:
-            self.status.append(f'tx check did not pass at test eirp, tx is off')
-            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
+            self.status.append(f'1tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"1tx check did not pass at test eirp, tx is off")
 
         # check that the working point azimute is correct and in limit
         if len(self.tx_check_arr) == 0:
@@ -585,8 +585,8 @@ class eirp_tx(allInitDefinitions):
                     f"then {self.vershift_limit_from_zero} which means the engine ang x for max pout is too far and not "
                     f"centered with tester antena")
         else:
-            self.status.append(f'tx check did not pass at test eirp, tx is off')
-            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
+            self.status.append(f'2tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"2tx check did not pass at test eirp, tx is off")
 
         if len(self.tx_check_arr) == 0:
             self.lobe_width()
@@ -596,8 +596,8 @@ class eirp_tx(allInitDefinitions):
             self.eirp_dict_dynamic_shift["main_to_left_lobe_pout"] = float(self.main_to_left_lobe)
             self.eirp_dict_dynamic_shift["main_to_right_lobe_pout"] = float(self.main_to_right_lobe)
         else:
-            self.status.append(f'tx check did not pass at test eirp, tx is off')
-            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
+            self.status.append(f'3tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"3tx check did not pass at test eirp, tx is off")
 
         self.create_test_duration()
         self.eirp_dict_dynamic_shift["end_date"] = self.end_time
@@ -649,8 +649,8 @@ class eirp_tx(allInitDefinitions):
                     get_file_debugger().debug(
                         f"for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena")
         else:
-            self.status.append(f'tx check did not pass at test eirp, tx is off')
-            get_file_debugger().debug(f"tx check did not pass at test eirp, tx is off")
+            self.status.append(f'4tx check did not pass at test eirp, tx is off')
+            get_file_debugger().debug(f"4tx check did not pass at test eirp, tx is off")
 
         self.bb60c.close_device()
         print(f"self.status:{self.status}")
