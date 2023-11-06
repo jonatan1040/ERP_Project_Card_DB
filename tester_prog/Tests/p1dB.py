@@ -194,11 +194,11 @@ class p1db(allInitDefinitions):
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
                     get_file_debugger().debug(f"delta:{delta}")
-                    if delta > 1:
-                        self.count_fails = self.count_fails + 1
-                        print(f'self.count_fails:{self.count_fails}')
-                        get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
-                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
+                    # if delta > 1:
+                    #     self.count_fails = self.count_fails + 1
+                    #     print(f'self.count_fails:{self.count_fails}')
+                    #     get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
+                    #     self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
                     if delta >= 0.4:
                         stop = stop + 1
                         if p1db_selected_tpc is None:

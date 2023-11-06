@@ -216,7 +216,7 @@ def turn_ps_output_on():
     # print(f'turn on {ans1}')
     from Tests.commFunctions import check_ping_exist,get_params_file
     # import pdb
-    pdb.set_trace()
+    # pdb.set_trace()
     my_ps.send_cmd("OUT0")
     time.sleep(3)
     my_ps.send_cmd('STATUS?')

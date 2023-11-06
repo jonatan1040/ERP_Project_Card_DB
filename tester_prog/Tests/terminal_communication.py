@@ -1409,7 +1409,7 @@ class TerminalDevice:
             print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
-    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d, 3 = 270050333333135b
+    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d, 3 = 0050333333135b,6 = 00506666662607
         # cmd = '00508026c2061d' # '00500000000af'
         try:
             self.SendCommand(cmd, '27')
