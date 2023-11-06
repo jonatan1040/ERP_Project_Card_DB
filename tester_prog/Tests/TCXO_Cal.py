@@ -167,6 +167,7 @@ class tcxo_cal(allInitDefinitions):
                 sa_results = self.bb60c.peak_search()
                 print(f'tcxo sa_results:{sa_results}')
                 get_file_debugger().debug(f"tcxo sa_results:{sa_results}")
+                # pdb.set_trace()
                 self.pout = sa_results[1]
                 print(f'self.pout:{self.pout}')
                 im.logger.log(logging.INFO, f"tcxo rx freq pout is {self.pout}")

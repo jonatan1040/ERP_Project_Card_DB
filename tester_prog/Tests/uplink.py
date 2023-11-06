@@ -98,7 +98,7 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(f"config tester card uplink...")
         self.mytestercard.recover_connection()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6,
+            self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6 - 6 * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6
                                                              # + (
                                                              #      self.parameters["downconverter_config"][
@@ -108,7 +108,7 @@ class up_link(allInitDefinitions):
                                                              #      self.parameters["downconverter_config"][
                                                              #          "constant"] * 1000)
                                                       )
-            self.rcvD.signal_select()
+            self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
