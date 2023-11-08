@@ -121,10 +121,12 @@ class p1db(allInitDefinitions):
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
-                    self.parameters["downconverter_config"]["symbol_rate"] *
-                    self.parameters["downconverter_config"]["spread_factor"] *
-                    self.parameters["downconverter_config"]["constant"] * 1000))
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6
+                    #                                                                 + (
+                    # self.parameters["downconverter_config"]["symbol_rate"] *
+                    # self.parameters["downconverter_config"]["spread_factor"] *
+                    # self.parameters["downconverter_config"]["constant"] * 1000)
+                                                      )
             self.rcvD.signal_select('00508026c2061d')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
@@ -194,7 +196,7 @@ class p1db(allInitDefinitions):
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
                     get_file_debugger().debug(f"delta:{delta}")
-                    # if delta > 1:
+                    # if delta > 1.5:
                     #     self.count_fails = self.count_fails + 1
                     #     print(f'self.count_fails:{self.count_fails}')
                     #     get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
@@ -343,6 +345,7 @@ class p1db(allInitDefinitions):
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
 
+                pdb.set_trace()
                 self.rcvD.set_TPC(self.tpc_val)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)

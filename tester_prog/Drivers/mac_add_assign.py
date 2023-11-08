@@ -16,12 +16,12 @@ class mac_management(all_init.allInitDefinitions):
         first_false = self.col_name_mac.find_one({'isTaken': 'FALSE'})
         print(f"first_false: {first_false}")
         get_file_debugger().debug(f"first_false: {first_false}")
-        print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
-        get_file_debugger().debug(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
-        print(f"first_false['_id']: {first_false['_id']}")
-        get_file_debugger().debug(f"first_false['_id']: {first_false['_id']}")
         if first_false is not None:
             if len(first_false) != 0:
+                print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+                get_file_debugger().debug(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+                print(f"first_false['_id']: {first_false['_id']}")
+                get_file_debugger().debug(f"first_false['_id']: {first_false['_id']}")
                 return first_false['Mac_Address']
         else:
             messagebox.showwarning(title="hiSky Automation",
