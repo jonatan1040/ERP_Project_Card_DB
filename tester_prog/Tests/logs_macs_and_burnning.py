@@ -180,7 +180,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         print(f"mac_serial_exist:{mac_serial_exist}")
         print(f"self.isjabil:{self.isjabil}")
         count_mac_left = self.count_mac_left()
-        if count_mac_left < 100:
+        if count_mac_left < 300:
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
                       receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
                                         'leiag@hiskysat.com',
