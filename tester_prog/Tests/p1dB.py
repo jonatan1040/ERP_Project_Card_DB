@@ -121,13 +121,13 @@ class p1db(allInitDefinitions):
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6 - 6 * 1e6, ifFreq=freqTo * 1e6
                     #                                                                 + (
                     # self.parameters["downconverter_config"]["symbol_rate"] *
                     # self.parameters["downconverter_config"]["spread_factor"] *
                     # self.parameters["downconverter_config"]["constant"] * 1000)
                                                       )
-            self.rcvD.signal_select('00508026c2061d')
+            self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
                     self.parameters["downconverter_config"]["symbol_rate"] *
@@ -170,7 +170,7 @@ class p1db(allInitDefinitions):
             # sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
-            if stop < 10:
+            if stop < 54:
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
@@ -196,11 +196,11 @@ class p1db(allInitDefinitions):
                     delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
                     get_file_debugger().debug(f"delta:{delta}")
-                    # if delta > 1.5:
-                    #     self.count_fails = self.count_fails + 1
-                    #     print(f'self.count_fails:{self.count_fails}')
-                    #     get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
-                    #     self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
+                    if abs(delta) > 1:
+                        # self.count_fails = self.count_fails + 1
+                        print(f'self.count_fails:{self.count_fails}')
+                        get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
+                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
                     if delta >= 0.4:
                         stop = stop + 1
                         if p1db_selected_tpc is None:
@@ -290,6 +290,7 @@ class p1db(allInitDefinitions):
                 pout_anoki_inside.append(0)
                 print(f'delta is:{delta}')
                 get_file_debugger().debug(f"delta is:{delta}")
+                get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
                 if delta >= 0.4:
                     if p1db_selected_tpc_inside is None:
                         p1db_selected_tpc_inside = id - 1
@@ -344,8 +345,8 @@ class p1db(allInitDefinitions):
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
+                # pdb.set_trace()
 
-                pdb.set_trace()
                 self.rcvD.set_TPC(self.tpc_val)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
@@ -361,6 +362,8 @@ class p1db(allInitDefinitions):
                         counter_bool = False
                         self.tx_check_arr.append('tx_is_off')
                 self.rcvD.set_TPC(self.tpc_val)
+
+                # pdb.set_trace()
 
                 if len(self.tx_check_arr) == 0:
                     tpc_arr = []
@@ -392,6 +395,7 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
                     print(f'self.rf_temp_arr: {self.rf_temp_arr}')
                     get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
+                    # pdb.set_trace()
                 else:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails2:{self.count_fails}')
