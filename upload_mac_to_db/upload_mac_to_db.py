@@ -10,6 +10,8 @@ db = client["testers_config"]  # Replace with your database name
 # Create or access the collection
 collection = db["mac_addresses"]
 
+print(f'are you sure you want to continue and insert macs to db?')
+pdb.set_trace()
 # Define the common MAC address prefix
 mac_prefix = "8C:1F:64:C1:"
 

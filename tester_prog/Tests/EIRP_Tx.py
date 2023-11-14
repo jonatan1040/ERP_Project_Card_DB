@@ -143,11 +143,13 @@ class eirp_tx(allInitDefinitions):
             self.mytestercard.turn_on_amp_to_sa()
 
             if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
-                            self.parameters["downconverter_config"]["symbol_rate"] *
-                            self.parameters["downconverter_config"]["spread_factor"] *
-                            self.parameters["downconverter_config"]["constant"] * 1000))
-                self.rcvD.signal_select('00508026c2061d')
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6 - 6 * 1e6, ifFreq=3000 * 1e6
+                            #                                                           + (
+                            # self.parameters["downconverter_config"]["symbol_rate"] *
+                            # self.parameters["downconverter_config"]["spread_factor"] *
+                            # self.parameters["downconverter_config"]["constant"] * 1000)
+                                                          )
+                self.rcvD.signal_select('00506666662607')
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
                             self.parameters["downconverter_config"]["symbol_rate"] *
@@ -256,6 +258,9 @@ class eirp_tx(allInitDefinitions):
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
                         print(f'freq tested is: {freq_i}')
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
+
+                        # if ang==0:
+                        #     pdb.set_trace()
 
                         while abs(result[1] - result[3]) > 2.5:
                             print(f'eirp_result1111111:{result}')
@@ -656,6 +661,7 @@ class eirp_tx(allInitDefinitions):
         print(f"self.status:{self.status}")
         get_file_debugger().debug(f"self.status:{self.status}")
 
+        # pdb.set_trace()
         if len(self.status) > 0:
             self.eirptxStatus.set("Fail")
             # play_text('e i r p Test Fail')
