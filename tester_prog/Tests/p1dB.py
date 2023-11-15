@@ -170,7 +170,7 @@ class p1db(allInitDefinitions):
             # sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
-            if stop < 54:
+            if stop < 10:
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
