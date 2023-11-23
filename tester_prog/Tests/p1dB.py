@@ -175,6 +175,8 @@ class p1db(allInitDefinitions):
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
                 self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                print(f"self.get_rf_temp is in {self.get_rf_temp}")
+                get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")
                 rf_temp_arr.append(self.get_rf_temp)
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
