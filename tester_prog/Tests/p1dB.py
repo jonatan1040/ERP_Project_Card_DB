@@ -7,6 +7,7 @@ from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from datetime import datetime
 from Tests.commFunctions import saveMtdFile
+import time
 
 
 class p1db(allInitDefinitions):
@@ -174,6 +175,7 @@ class p1db(allInitDefinitions):
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
+                time.sleep(1)
                 self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
                 print(f"self.get_rf_temp is in {self.get_rf_temp}")
                 get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")

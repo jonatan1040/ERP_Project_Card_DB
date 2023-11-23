@@ -235,8 +235,8 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.create_test_duration()
 
-        self.voltage_sweep_dict['end_time'] = self.end_time
-        self.voltage_sweep_dict['test_duration'] = self.test_duration
+        self.voltage_sweep_dict['end_date'] = self.end_time
+        self.voltage_sweep_dict['duration'] = self.test_duration
         self.voltage_sweep_dict['status'] = self.voltageStatus.get()
         self.voltage_sweep_dict['tx_volages'] = self.tx_on_voltage
         self.voltage_sweep_dict['tx_currents'] = self.tx_on_currents
