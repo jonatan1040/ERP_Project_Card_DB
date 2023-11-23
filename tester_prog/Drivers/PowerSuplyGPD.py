@@ -46,7 +46,7 @@ class PowerSuplyGPD:
             'VOUT1?',
             'VOUT2?',
             "VSET1:13.5",
-            "ISET1:3.1"
+            "ISET1:3.1",
         ]
 
     def reconnect(self):
