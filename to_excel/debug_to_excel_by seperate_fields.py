@@ -60,7 +60,7 @@ def from_date_to_id(start_date, end_date):
     return ids_list
 
 
-ids_list = from_date_to_id("20/11/2023", "23/11/2023")
+ids_list = from_date_to_id("05/09/2023", "23/11/2023")
 print(ids_list)
 
 
@@ -165,7 +165,7 @@ def all(sn_or_ids_list):
                 p1db_selected_tpc = test['p1db_test_result']['p1db_results']['p1db_selected_tpc']
                 p1db_sat = test['p1db_test_result']['p1db_results']['p1db_sat']
                 p1db_pout_in_wp = test['p1db_test_result']['p1db_results']['p1db_pout_in_wp']
-                p1db_rftemp = test['p1db_test_result']['p1db_results']['p1db_Rftemp']
+                p1db_rftemp = test['p1db_test_result']['p1db_results']['p1db_Rftemp'][0]
             except KeyError:
                 p1db_selected_tpc,p1db_sat, p1db_pout_in_wp, p1db_rftemp = "x", "x", "x", "x"  # if test didnt reach that far for results it
                 # stays as "x" and not empty/zeroes
