@@ -134,7 +134,7 @@ class VoltageSweepTest(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))) and counter_bool:
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))[0]) and counter_bool:
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -143,6 +143,22 @@ class VoltageSweepTest(allInitDefinitions):
             if counter == 10:
                 counter_bool = False
                 self.tx_check_arr.append('tx_is_off')
+                self.my_ps.reconnect()
+                time.sleep(3)
+                self.my_ps.send_cmd("VOUT1?")
+                time.sleep(1)
+                self.tx_on_voltage = self.my_ps.read_data()
+                self.tx_on_voltage = (float(self.tx_on_voltage[:-1]))
+                get_file_debugger().debug(f"self.tx_on_voltage1:{self.tx_on_voltage}")
+                print(f'self.tx_on_voltage1:{self.tx_on_voltage}')
+                time.sleep(1)
+                self.my_ps.close()
+                self.tx_on_currents = sum_ch_i(self.tpc_val,'voltage_sweep')[1]
+                get_file_debugger().debug(f"self.tx_on_currents1:{self.tx_on_currents}")
+                print(f'self.tx_on_currents1:{self.tx_on_currents}')
+                self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
+                get_file_debugger().debug(f"self.tx_on_powers1:{self.tx_on_powers}")
+                print(f'self.tx_on_powers1:{self.tx_on_powers}')
         self.rcvD.set_TPC(self.tpc_val)
 
 

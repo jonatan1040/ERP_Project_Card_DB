@@ -98,7 +98,7 @@ class tcxo_cal(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))) and counter_bool:
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))[0]) and counter_bool:
             self.rcvD.set_TPC(20, 'tcxo')
             self.rcvD.change_tx_state(2)
             time.sleep(3)
