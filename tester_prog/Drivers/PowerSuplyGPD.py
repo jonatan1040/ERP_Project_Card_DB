@@ -158,7 +158,7 @@ def sum_ch_i(tpc_val, test_name=''):
         terminal_current = True
     get_file_debugger().debug(f"terminal_current:{terminal_current}")
     print(f'terminal_current:{terminal_current}')
-    return terminal_current
+    return [terminal_current,sum]
 
 
 def sum_ch_i_original():
