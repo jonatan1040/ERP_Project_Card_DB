@@ -60,7 +60,7 @@ def from_date_to_id(start_date, end_date):
     return ids_list
 
 
-ids_list = from_date_to_id("05/09/2023", "23/11/2023")
+ids_list = from_date_to_id("20/11/2023", "23/11/2023")
 print(ids_list)
 
 
