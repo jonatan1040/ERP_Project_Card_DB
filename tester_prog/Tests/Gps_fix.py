@@ -96,7 +96,7 @@ class gpsfix(allInitDefinitions):
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
-            self.rcvD.turn_search_mode('0')
+            # self.rcvD.turn_search_mode('0')
             if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
                 self.mytestercard.turn_gps()
                 gps_res = self.rcvD.get_gps_173()

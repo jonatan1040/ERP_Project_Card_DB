@@ -602,7 +602,7 @@ class TerminalDevice:
         count = 0
         get_file_debugger().debug(f"count in get_gps_173:{count}")
         print(f'count in get_gps_173:{count}')
-        while res == -1 and not get_gps_state() and count <= 15:
+        while res == -1 and not get_gps_state() and count <= 30:
             # y = str(res).split('\\x')[2]
             # get_file_debugger().debug(f"str(res).split(x)[2] in get_gps_173:{y}")
             get_file_debugger().debug(f"res2 in get_gps_173:{res}")
