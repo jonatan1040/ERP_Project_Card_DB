@@ -119,7 +119,7 @@ class gpsfix(allInitDefinitions):
                 thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
-
+        pdb.set_trace()
         if len(self.status) > 0:
             self.GpsfixStatus.set("Fail")
             self.gpsFixLabl.config(bg="tomato")

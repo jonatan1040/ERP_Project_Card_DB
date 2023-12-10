@@ -413,7 +413,7 @@ class firstPrep(allInitDefinitions):
 
             # save to db
             self.create_test_duration()
-
+            pdb.set_trace()
             self.sw_version_burned_dict['end_date'] = self.end_time
             self.sw_version_burned_dict['duration'] = self.test_duration
             self.sw_version_burned_dict['sw_version_burned'] = self.sw_version

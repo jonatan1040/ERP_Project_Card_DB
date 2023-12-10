@@ -226,6 +226,7 @@ def turn_ps_output_on():
     # check_ping_exist(get_params_file()["ips"]["unit_ip"])
     # my_ps.send_cmd("OUT1")
     my_ps.close()
+    pdb.set_trace()
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("TRACK2")
     my_ps.send_cmd("OUT1")
