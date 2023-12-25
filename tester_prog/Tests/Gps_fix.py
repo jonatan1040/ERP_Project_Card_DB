@@ -56,13 +56,13 @@ class gpsfix(allInitDefinitions):
         wait_for_reachable()
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(f'res:{res}')
         counter = 1
         print(f'get_gps_state()2:{get_gps_state()}')
         while res == 'done' and not get_gps_state():
             connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-                hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+                hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
             print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
             print(f'res2:{res}')
             print(f'get_gps_state()3:{get_gps_state()}')
@@ -119,7 +119,7 @@ class gpsfix(allInitDefinitions):
                 thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
-        pdb.set_trace()
+        # pdb.set_trace()
         if len(self.status) > 0:
             self.GpsfixStatus.set("Fail")
             self.gpsFixLabl.config(bg="tomato")

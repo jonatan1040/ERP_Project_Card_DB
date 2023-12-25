@@ -16,7 +16,6 @@ class Wifi_Connection:
         self.hub_net_exist = False
         self.iface = ''
         self.parameters = get_params_file()
-
         self.pc_wifi = self.parameters["wifi_devices"]["hub_device_name"] # 'TP-Link Wireless'
         self.usb_device_wifi = self.parameters["wifi_devices"]["terminal_device_name"] # 'Realtek'
 
