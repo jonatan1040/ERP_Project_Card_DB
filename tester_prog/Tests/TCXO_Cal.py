@@ -176,8 +176,8 @@ class tcxo_cal(allInitDefinitions):
                 self.bb60c.close_device()
 
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
-                    tkinter.messagebox.showwarning(title="Automation Warning",
-                                                   message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
+                    # tkinter.messagebox.showwarning(title="Automation Warning",
+                    #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
                     self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
 
                 print(f"sa_results[0]: {sa_results[0]}")

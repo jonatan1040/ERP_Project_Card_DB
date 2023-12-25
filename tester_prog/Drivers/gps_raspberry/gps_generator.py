@@ -121,7 +121,7 @@ if __name__ == '__main__':
     counter = 1
     while res == 'done':
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
         counter += 1
         if counter == 200:

@@ -75,7 +75,8 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',  # 31-34
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
+                        # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner'  # 35-38
                         ]
     return collection_names
@@ -396,7 +397,7 @@ def saveMtdFile(path_to_copy):
     filename = str(filename).replace('{sn}', get_serial_number())
     filename = str(filename).replace('{dt}', dt)
     filename = pathlib.Path(filename, "mtd")
-    filename.mkdir(exist_ok=True,parents=True)
+    filename.mkdir(exist_ok=True, parents=True)
     shutil.copy(path_to_copy, filename)
 
 
@@ -486,7 +487,7 @@ def play_text(text):
     filename.unlink()
 
 
-def turn_ps_on(onoff=1,test=''):
+def turn_ps_on(onoff=1, test=''):
     my_ps = PowerSuplyGPD()
     if get_static_or_dynamic().lower() == 'dynamic':
         try:
@@ -544,14 +545,15 @@ def reset_tester_card():
 
 
 def reset_gps_amulator():
-    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.200') # turn off
-    time.sleep(2)
-    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn on
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn off
+    time.sleep(5)
+    print("y")
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn on
     time.sleep(1)
 
 
 def turn_gps_amulator_on():
-    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.200') # turn on
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn on
     time.sleep(1)
 
 
@@ -562,7 +564,7 @@ def turn_gps_amulator_off():
 
 def checkWifi():
     global unitSerialnum
-    global times_trying
+    wifi_times_trying=0
     uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
@@ -570,6 +572,20 @@ def checkWifi():
             print("Could not ping to terminal wifi")
             debug_to_file.debug("Could not ping to terminal wifi")
             # im.logger.log(logging.INFO, "Could not ping to terminal wifi")
+            myWifi = Wifi_Connection()
+            pdb.set_trace()
+            net = myWifi.wifi_connect_to_terminal(unitSerialnum)
+            pdb.set_trace()
+            while net is None or a == -1 and wifi_times_trying<5:
+                net = myWifi.wifi_connect_to_terminal(unitSerialnum)
+                pdb.set_trace()
+                a = CheckPingAllAngles(uut_ip, 3)
+                print(f"ping to wifi is: {a}")
+                debug_to_file.debug(f"ping to wifi is: {a}")
+                pdb.set_trace()
+                wifi_times_trying = wifi_times_trying + 1
+            if net is not None:
+                return [1, myWifi]
         else:
             print("Ping to terminal wifi is ok")
             debug_to_file.debug("Ping to terminal wifi is ok")
@@ -577,42 +593,6 @@ def checkWifi():
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
         debug_to_file.debug(f"OSError: [WinError 10055] ping was error, trying ping again ...")
-
-        time.sleep(2)
-        a = CheckPingAllAngles(uut_ip, 3)
-    if a == -1:
-        # check wifi to the unit
-        myWifi = Wifi_Connection()
-        try:
-            print("trying to connect to Terminal wifi...")
-            debug_to_file.debug("trying to connect to Terminal wifi...")
-            # im.logger.log(logging.INFO, "trying to connect to Terminal wifi...")
-            times_trying += 1
-            net = myWifi.wifi_connect_to_terminal(unitSerialnum)
-            if times_trying > 5:
-                ctrl_relay()
-                time.sleep(1)
-                tkinter.messagebox.showwarning(title="Automation wifi",
-                                               message="couldn't connect to unit wifi, check the unit.")
-                times_trying = 0
-                checkWifi()
-            elif net == None:
-                print("couldn't connect to unit wifi, trying again...")
-                debug_to_file.debug("couldn't connect to unit wifi, trying again...")
-                # im.logger.log(logging.WARNING, "couldn't connect to unit wifi, trying again...")
-                checkWifi()
-            else:
-                print(f"connected to {net}")
-                debug_to_file.debug(f"connected to {net}")
-                # im.logger.log(logging.INFO, f"connected to {net}")
-                times_trying = 0
-                return [1, myWifi]
-        except:
-            print("Exception occured, trying again.")
-            debug_to_file.debug("Exception occured, trying again.")
-
-            # im.logger.log(logging.ERROR, "Exception occured, trying again.")
-            checkWifi()
 
 
 # def DigAtt_putMax():
@@ -756,7 +736,7 @@ def check_ping_exist(host, type='terminal'):
                 check_ping_exist(get_params_file()['ips']['unit_ip'])
     my_ps.close()
 
-    if not no_responses: # got ping
+    if not no_responses:  # got ping
         for addr, rtt in responses.items():
             print(f'responses{addr} got replay in {rtt}')
             debug_to_file.debug(f'responses{addr} got replay in {rtt}')
@@ -863,7 +843,7 @@ def find_calib(freq):
         # im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
 
 
-def ctrl_relay(chNum=1, openOclose=1,ip = "192.168.1.100"):
+def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     '''
     controls the AC relay.
     :param chNum:
@@ -884,7 +864,7 @@ def ctrl_relay(chNum=1, openOclose=1,ip = "192.168.1.100"):
         print(f'pingToRelay:{pingToRelay}')
         debug_to_file.debug(f'pingToRelay:{pingToRelay}')
         index_connection += 1
-        ctrl_relay(chNum, openOclose,ip)
+        ctrl_relay(chNum, openOclose, ip)
     pingToRelay = 0
 
     relaySock = relD.Sr201(host_ip)

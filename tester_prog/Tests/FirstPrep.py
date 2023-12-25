@@ -366,7 +366,9 @@ class firstPrep(allInitDefinitions):
             # burnning NMS sw version to terminal
             # self.sw_version=-1
             print(f"before burnning sw_version: {self.sw_version}")
+            get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
             print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+            get_file_debugger().debug(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
             if get_params_file()['paths']['sw_version'] != self.sw_version:
                 from SW.burn_version_to_terminal import MongoConn
                 from SW.main import BurnSwVersion
@@ -413,7 +415,7 @@ class firstPrep(allInitDefinitions):
 
             # save to db
             self.create_test_duration()
-            pdb.set_trace()
+            # pdb.set_trace()
             self.sw_version_burned_dict['end_date'] = self.end_time
             self.sw_version_burned_dict['duration'] = self.test_duration
             self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
