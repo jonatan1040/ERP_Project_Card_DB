@@ -244,8 +244,14 @@ def set_hw_version(hw_version, isjabil=1):
     print(f"set_hw_version:{hw_version}")
     print(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
+<<<<<<< Updated upstream
         hwVersion = hw_version.partition('ID')[-1]
         print(f"set_hw_version2:{hw_version.partition('ID')[-1]}")
+=======
+        hwVersion = hw_version[2:]
+        print(f"set_hw_version2:{hw_version[2:]}")
+        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
+>>>>>>> Stashed changes
     else:
         hwVersion = hw_version
     return hwVersion
@@ -376,7 +382,19 @@ def ipus_all(rcvC, all_strck):
     # signal_off()
     # checkWifi()
     # connectToHubWifi()
-    Engine_GoToHome()
+    # Engine_GoToHome()
+
+    my_eng = MyStepEngine("azimuth")
+    # my_eng.check_communication()
+    my_eng.set_speed("10")
+    # my_eng.get_to_home()
+    my_eng.rotate_absolute("0")
+    time.sleep(1)
+    my_eng.engineType = "elevation"
+    my_eng.rotate_absolute("0")
+    my_eng.close_engine()
+    # my_eng.get_to_home()
+
     Hub_Gold_Unit_off(rcvC, all_strck)
     # self.rcvD.turn_search_mode()  # turning search off
     reset_tester_card()
@@ -577,7 +595,7 @@ def signal_off():
 
 def Engine_GoToHome():
     my_eng = MyStepEngine("azimuth")
-    my_eng.check_communication()
+    # my_eng.check_communication()
     my_eng.set_speed("10")
     my_eng.get_to_home()
     time.sleep(1)

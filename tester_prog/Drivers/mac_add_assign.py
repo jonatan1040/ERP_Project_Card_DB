@@ -30,10 +30,21 @@ class mac_management(all_init.allInitDefinitions):
     def get_mac_from_db(self):
         first_false = self.col_name_mac.find_one({'isTaken': 'FALSE'})
         print(f"first_false: {first_false}")
+<<<<<<< Updated upstream
         print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
         print(f"first_false['_id']: {first_false['_id']}")
         if len(first_false) != 0:
             return first_false['Mac_Address']
+=======
+        get_file_debugger().debug(f"first_false: {first_false}")
+        if first_false is not None:
+            if len(first_false) != 0:
+                print(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+                get_file_debugger().debug(f"first_false['Mac_Address']: {first_false['Mac_Address']}")
+                print(f"first_false['_id']: {first_false['_id']}")
+                get_file_debugger().debug(f"first_false['_id']: {first_false['_id']}")
+                return first_false['Mac_Address']
+>>>>>>> Stashed changes
         else:
             messagebox.showwarning(title="hiSky Automation",
                                    message="It seems there is no mac address availibale in DB please check")

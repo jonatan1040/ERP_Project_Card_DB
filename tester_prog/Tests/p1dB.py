@@ -320,6 +320,7 @@ class p1db(allInitDefinitions):
             print(f'val1:{val}')
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
             if stop < 10:
+<<<<<<< Updated upstream
                 # self.bb60c.open_device()
                 # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 # old_ref_level = ref_lvl
@@ -328,6 +329,27 @@ class p1db(allInitDefinitions):
                 # print(f'self.bb60c.peak_search():{self.bb60c.peak_search()}')
                 self.rcvD.change_tx_state(2)
                 self.rcvD.check_tx_state()
+=======
+                self.all_strck.PICReadWriteMsg["cmd"] = 1
+                self.all_strck.PICReadWriteMsg["addr"] = 8
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                ### BENNY 18.12.23 ###
+                counter_leia = 0
+                while self.get_rf_temp >= 100 and counter_leia < 10:
+                    get_file_debugger().debug(f"problematic measure:{self.get_rf_temp}")
+                    self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                    counter_leia = counter_leia+1
+                    # get_file_debugger().debug(f"counter:{counter_leia}")
+                get_file_debugger().debug(f"final counter LEIA :{counter_leia}")
+                print(f"self.get_rf_temp is in {self.get_rf_temp}")
+                get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")
+                if self.get_rf_temp >= 100 and counter_leia < 10:
+                    self.status.append(
+                        f'temp from reg 8 was above the limit, temp measure is:{self.get_rf_temp} with counter times: {counter_leia}')
+                ### BENNY 18.12.23 ###
+                rf_temp_arr.append(self.get_rf_temp)
+>>>>>>> Stashed changes
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
 
@@ -340,12 +362,21 @@ class p1db(allInitDefinitions):
                     self.rcvD.change_tx_state(2)
                     self.rcvD.check_tx_state()
                     sa_res = self.bb60c.peak_search()
+<<<<<<< Updated upstream
                 print(f'eirp_result2:{sa_res}')
                 print(f'eirp_result[1]2:{sa_res[1]}')
 
                 # while sa_res[1] < -40:
                 #     sa_res = self.bb60c.peak_search()
                 #     print(f'sa_res max:{sa_res[1]}')
+=======
+                    print(f'sa_res max2:{sa_res[1]}')
+                    get_file_debugger().debug(f"sa_res max2:{sa_res[1]}")
+                print(f'p1db_result2:{sa_res}')
+                get_file_debugger().debug(f"p1db_result2:{sa_res}")
+                print(f'p1db_result[1]2:{sa_res[1]}')
+                get_file_debugger().debug(f"p1db_result[1]2:{sa_res[1]}")
+>>>>>>> Stashed changes
                 raw_sa_res_arr.append(sa_res[1])
                 print(f'sa_res:{sa_res}')
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
@@ -488,10 +519,98 @@ class p1db(allInitDefinitions):
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
                 # time.sleep(0.1)
 
+<<<<<<< Updated upstream
                 # self.rcvD.change_tx_state(2)
                 # self.rcvD.check_tx_state()
                 # time.sleep(1)
                 print(f'freq_i in loop is: {freq_i}')
+=======
+                self.rcvD.set_TPC(self.tpc_val)
+                self.rcvD.change_tx_state(2)
+                counter = 0
+                counter_bool = True
+                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
+                    self.rcvD.set_TPC(self.tpc_val)
+                    self.rcvD.change_tx_state(2)
+                    time.sleep(3)
+                    self.rcvD.set_TPC(0)
+                    counter = counter + 1
+                    if counter == 10:
+                        counter_bool = False
+                        self.tx_check_arr.append('tx_is_off')
+                self.rcvD.set_TPC(self.tpc_val)
+
+                if len(self.tx_check_arr) == 0:
+                    tpc_arr = []
+                    if freq_i == self.freq_s[0]:
+                        tpc_arr = [0]
+                    elif freq_i == self.freq_s[1]:
+                        tpc_arr = list(range(self.tpc_table_size))
+                    elif freq_i == self.freq_s[2]:
+                        tpc_arr = [0]
+
+                    print(f'freq_i in loop is1: {freq_i}')
+                    get_file_debugger().debug(f"freq_i in loop is1: {freq_i}")
+                    print(f'tpc_arr: {tpc_arr}')
+                    get_file_debugger().debug(f"tpc_arr: {tpc_arr}")
+                    (p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr) = self.get_sa_and_temp_results(
+                        tpc_arr,
+                        freq_i)
+                    print(f'p1db_selected_tpc: {p1db_selected_tpc}')
+                    get_file_debugger().debug(f"p1db_selected_tpc: {p1db_selected_tpc}")
+                    print(f'raw_sa_res_arr: {raw_sa_res_arr}')
+                    get_file_debugger().debug(f"raw_sa_res_arr: {raw_sa_res_arr}")
+                    print(f'tpc_arr: {tpc_arr}')
+                    get_file_debugger().debug(f"tpc_arr: {tpc_arr}")
+                    print(f'freq: {freq}')
+                    get_file_debugger().debug(f"freq: {freq}")
+                    self.all_freq_sa_res.append(raw_sa_res_arr)
+                    self.rf_temp_arr.append(rf_temp_arr)
+                    print(f'self.all_freq_sa_res: {self.all_freq_sa_res}')
+                    get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
+                    print(f'self.rf_temp_arr: {self.rf_temp_arr}')
+                    get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
+                else:
+                    self.status.append(f'tx check did not pass at test p1db, tx is off')
+                    get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
+
+            if len(self.tx_check_arr) == 0:
+                print(f'self.all_freq_sa_res1: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res1: {self.all_freq_sa_res}")
+                print(f'self.rf_temp_arr1: {self.rf_temp_arr}')
+                get_file_debugger().debug(f"self.rf_temp_arr1: {self.rf_temp_arr}")
+                first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr = self.create_sa_res_for_all_freqs(
+                    self.all_freq_sa_res[0], self.all_freq_sa_res[1], self.all_freq_sa_res[2])
+                print(f'first_sa_freq_arr: {first_sa_freq_arr}')
+                get_file_debugger().debug(f"first_sa_freq_arr: {first_sa_freq_arr}")
+                print(f'second_sa_freq_arr: {second_sa_freq_arr}')
+                get_file_debugger().debug(f"second_sa_freq_arr: {second_sa_freq_arr}")
+                print(f'third_sa_freq_arr: {third_sa_freq_arr}')
+                get_file_debugger().debug(f"third_sa_freq_arr: {third_sa_freq_arr}")
+
+                self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal = self.adding_calib_to_all_freqs(
+                    first_sa_freq_arr,
+                    second_sa_freq_arr,
+                    third_sa_freq_arr)
+                print(f'self.first_sa_with_cal: {self.first_sa_with_cal}')
+                get_file_debugger().debug(f"self.first_sa_with_cal: {self.first_sa_with_cal}")
+                print(f'self.second_sa_with_cal: {self.second_sa_with_cal}')
+                get_file_debugger().debug(f"self.second_sa_with_cal: {self.second_sa_with_cal}")
+                print(f'self.third_sa_with_cal: {self.third_sa_with_cal}')
+                get_file_debugger().debug(f"self.third_sa_with_cal: {self.third_sa_with_cal}")
+                print(f'len self.p1db_freqs:{len(self.p1db_freqs)}')
+                get_file_debugger().debug(f"len self.p1db_freqs:{len(self.p1db_freqs)}")
+                self.p1db_freqs = [self.freq_s[0], self.freq_s[1], self.freq_s[2]]
+                print(f'self.p1db_freqs:{self.p1db_freqs}')
+                get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
+                print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
+                get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
+            else:
+                self.status.append(f'tx check did not pass at test p1db, tx is off')
+                get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
+
+            count_passes = 0
+>>>>>>> Stashed changes
 
                 # pdb.set_trace()
                 tpc_arr = []

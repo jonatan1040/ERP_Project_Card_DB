@@ -135,6 +135,59 @@ class VoltageSweepTest(allInitDefinitions):
         print(f'voltages are {self.voltages}')
         print(f'currents are {self.currents}')
         print(f'powers are {self.powers}')
+<<<<<<< Updated upstream
+=======
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
+    def activate(self):
+        get_file_debugger().debug(f"Voltage Sweep Test Started at {self.init_time}! ")
+        print(f"Voltage Sweep Test Started at {self.init_time}! ")
+        # play_text('Voltage Sweep Test Started')
+        self.voltageStatus.set("Execution")
+        self.voltageSweepLbl.config(bg="gold2")
+
+        self.my_ps.close()
+        turn_ps_on(1,'voltage_sweep')
+        time.sleep(3)
+        self.rcvD.set_TPC(20)
+        self.rcvD.change_tx_state(2)
+        counter = 0
+        counter_bool = True
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))[0]) and counter_bool:
+            self.rcvD.set_TPC(20)
+            self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val)
+            counter = counter + 1
+            if counter == 10:
+                counter_bool = False
+                self.tx_check_arr.append('tx_is_off')
+                self.my_ps.reconnect()
+                time.sleep(3)
+                self.my_ps.send_cmd("VOUT1?")
+                time.sleep(1)
+                self.tx_on_voltage = self.my_ps.read_data()
+                self.tx_on_voltage = (float(self.tx_on_voltage[:-1]))
+                get_file_debugger().debug(f"self.tx_on_voltage1:{self.tx_on_voltage}")
+                print(f'self.tx_on_voltage1:{self.tx_on_voltage}')
+                time.sleep(1)
+                self.my_ps.close()
+                self.tx_on_currents = sum_ch_i(self.tpc_val, 'voltage_sweep')[1]
+                get_file_debugger().debug(f"self.tx_on_currents1:{self.tx_on_currents}")
+                print(f'self.tx_on_currents1:{self.tx_on_currents}')
+                self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
+                get_file_debugger().debug(f"self.tx_on_powers1:{self.tx_on_powers}")
+                print(f'self.tx_on_powers1:{self.tx_on_powers}')
+        self.rcvD.set_TPC(self.tpc_val)
+
+
+
+>>>>>>> Stashed changes
         # pdb.set_trace()
         # self.ws10.append([])
         # self.ws10.append(['v[V]', 'I[A]', 'P[W]'])
@@ -162,6 +215,7 @@ class VoltageSweepTest(allInitDefinitions):
             self.voltageSweepLbl.config(bg="tomato")
             set_has_test_failed(True)
 
+<<<<<<< Updated upstream
         # db
         from Tests.commFunctions import get_tester_db_name, get_serial_number
         voltage_sweep_dict = {
@@ -175,6 +229,18 @@ class VoltageSweepTest(allInitDefinitions):
             "powers": self.powers,
             'details': self.status
         }
+=======
+        self.voltage_sweep_dict['end_date'] = self.end_time
+        self.voltage_sweep_dict['test_duration'] = self.test_duration
+        self.voltage_sweep_dict['status'] = self.voltageStatus.get()
+        self.voltage_sweep_dict['tx_volages'] = self.tx_on_voltage
+        self.voltage_sweep_dict['tx_currents'] = self.tx_on_currents
+        self.voltage_sweep_dict['tx_powers'] = self.tx_on_powers
+        self.voltage_sweep_dict['volages'] = self.voltages
+        self.voltage_sweep_dict['currents'] = self.currents
+        self.voltage_sweep_dict['powers'] = self.powers
+        self.voltage_sweep_dict['details'] = self.status
+>>>>>>> Stashed changes
 
         im.logger.log(logging.INFO, "saving to DB.")
         col_name = self.collection_names[30]

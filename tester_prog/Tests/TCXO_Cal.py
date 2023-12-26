@@ -121,6 +121,7 @@ class tcxo_cal(allInitDefinitions):
         # self.rcvD.get_PICReadWriteMsg()
         time.sleep(0.1)
         self.rcvD.change_tx_state(2)
+<<<<<<< Updated upstream
         self.rcvD.check_tx_state()
 
     # def get_sa_result(self):
@@ -145,6 +146,20 @@ class tcxo_cal(allInitDefinitions):
     #         time.sleep(8)
     #         self.mybb60csa.recover()
     #         self.get_sa_result()
+=======
+        counter = 0
+        counter_bool = True
+        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))[0]) and counter_bool:
+            self.rcvD.set_TPC(20, 'tcxo')
+            self.rcvD.change_tx_state(2)
+            time.sleep(3)
+            self.rcvD.set_TPC(self.tpc_val, 'tcxo')
+            counter = counter + 1
+            if counter == 10:
+                counter_bool = False
+                self.tx_check_arr.append('tx_is_off')
+        self.rcvD.set_TPC(self.tpc_val, 'tcxo')
+>>>>>>> Stashed changes
 
     def activate(self, id_general):
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")

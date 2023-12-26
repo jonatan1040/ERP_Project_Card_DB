@@ -1,6 +1,12 @@
+<<<<<<< Updated upstream
 from Drivers.ExcelCtrl import *
 from Drivers.Terminal.SendDataMsg import *
 # from Drivers.Terminal.ReadEthData import *
+=======
+import pdb
+
+from Drivers.gps_raspberry.gps_generator import ping_with_elevated_privileges, wait_for_reachable
+>>>>>>> Stashed changes
 from Tests.commFunctions import *
 from Drivers.StepEngineCtrl import *
 from datetime import *
@@ -33,6 +39,7 @@ class gpsfix(allInitDefinitions):
 
         super().__init__()
 
+<<<<<<< Updated upstream
     # read imu - roll, pitch, yaw
     # def rcv_the_packets(self):
     #     FORMAT_CONS = '%(asctime)s %(name)-12s %(levelname)8s\t%(message)s'
@@ -115,6 +122,47 @@ class gpsfix(allInitDefinitions):
     #             self.status.append(f"can not find gps signal, Gps status is {self.rcvD.all_strck.gpsGgaMsg['status']}")
     #             self.stop_thread = True
     #             break
+=======
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
+    def generate_gps_amulator(self):
+        from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
+        # reset_gps_amulator()
+        wait_for_reachable()
+        print(f'get_gps_state():{get_gps_state()}')
+        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+        print(f'res:{res}')
+        counter = 1
+        print(f'get_gps_state()2:{get_gps_state()}')
+        while res == 'done' and not get_gps_state():
+            connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
+                hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+            print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+            print(f'res2:{res}')
+            print(f'get_gps_state()3:{get_gps_state()}')
+            counter += 1
+            if counter == 2:
+                res = ''
+                change_gps_state()
+                print(f'get_gps_state()4:{get_gps_state()}')
+        turn_gps_amulator_off()
+
+    def check_gps_signal(self):
+        gps_res = self.rcvD.get_gps_173()
+        if gps_res != -1:
+            self.gps_status_dict['gps_status'] = gps_res[2]
+            self.gps_status_dict['longitude'] = gps_res[5]
+            self.gps_status_dict['latitude'] = gps_res[3]
+            self.gps_status_dict['altitude'] = gps_res[7]
+            print(f'gps_res[2]:{gps_res[2]}')
+        else:
+            self.status.append(f'could not get gps message from terminal')
+>>>>>>> Stashed changes
 
     def activate(self, id_general):
         try:
@@ -138,6 +186,7 @@ class gpsfix(allInitDefinitions):
             # time.sleep(15)  # for the reading from UUT to refresh
             self.mytestercard.turn_gps()
             self.rcvD.turn_search_mode('0')
+<<<<<<< Updated upstream
             start_time = datetime.now()
             print(start_time)
             im.logger.log(logging.INFO, f"test gps fix starts at: {start_time}")
@@ -232,6 +281,72 @@ class gpsfix(allInitDefinitions):
 
             print(datetime.now())
             im.logger.log(logging.INFO, f"Test ends at {datetime.now()}")
+=======
+            if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
+                self.mytestercard.turn_gps()
+                gps_res = self.rcvD.get_gps_173()
+                get_file_debugger().debug(f"gps_res: {gps_res}")
+                print(f"gps_res: {gps_res}")
+                if gps_res != -1:
+                    im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+                    self.gps_status_dict['gps_status'] = gps_res[2]
+                    self.gps_status_dict['longitude'] = gps_res[5]
+                    self.gps_status_dict['latitude'] = gps_res[3]
+                    self.gps_status_dict['altitude'] = gps_res[7]
+                else:
+                    self.status.append(f'could not get gps message from terminal')
+            else:
+                thread1 = threading.Thread(target=self.generate_gps_amulator)
+                thread2 = threading.Thread(target=self.check_gps_signal)
+                thread1.start()
+                thread2.start()
+                thread1.join()
+                thread2.join()
+        else:
+            self.status.append(f'could not ping to terminal in gps test start')
+
+        # pdb.set_trace()
+        if len(self.status) > 0:
+            self.GpsfixStatus.set("Fail")
+            self.gpsFixLabl.config(bg="tomato")
+            self.gps_status_dict["final_result"] = "Fail"
+            set_has_test_failed(True)
+            # play_text('g p s Test fail')
+        else:
+            self.GpsfixStatus.set("Pass")
+            self.gpsFixLabl.config(bg="pale green")
+            self.gps_status_dict["final_result"] = "Pass"
+            # play_text('g p s Test pass')
+
+        # save to db
+        self.create_test_duration()
+
+        self.gps_status_dict['end_date'] = self.end_time
+        self.gps_status_dict['duration'] = self.test_duration
+        self.gps_status_dict['details'] = self.status
+
+        col_name = self.collection_names[21]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.gps_status_dict)
+
+        # add test results to general_tester_data
+        myquery = {"_id": id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'gps_test_result': self.gps_status_dict}}
+        mycol.update_one(myquery, newvalues)
+        self.rcvD.turn_search_mode()
+        print('Done gps fix test !')
+
+        get_file_debugger().debug(f"gps ended at {self.end_time}")
+        print(f"gps test duration: {self.test_duration}")
+        get_file_debugger().debug(f"gps test duration: {self.test_duration}")
+        # play_text('g p s Test finished')
+        print(f"gps test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"gps test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"gps test duration: {self.test_duration}")
+        get_file_debugger().debug(f"gps test finished at {datetime.now()} !")
+>>>>>>> Stashed changes
 
 
 if __name__ == '__main__':

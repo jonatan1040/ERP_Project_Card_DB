@@ -12,9 +12,16 @@ class MyStepEngine():
     def __init__(self, engine_type):
         from Tests.commFunctions import get_params_file
         try:
+<<<<<<< Updated upstream
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
+=======
+            from Tests.commFunctions import get_params_file,get_file_debugger
+            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial('COM7', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
+>>>>>>> Stashed changes
             # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            get_file_debugger().debug(f"self.ser:{self.ser}")
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
@@ -39,9 +46,17 @@ class MyStepEngine():
         self.location_flag = False
 
     def reconnect(self):
+<<<<<<< Updated upstream
         from Tests.commFunctions import get_params_file
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=115200, timeout=None)
+=======
+        from Tests.commFunctions import get_file_debugger
+        try:
+            from Tests.commFunctions import get_params_file
+            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0)
+            get_file_debugger().debug(f"self.ser reconnect:{self.ser}")
+>>>>>>> Stashed changes
         except:
             print("turn engine ON... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
@@ -55,10 +70,12 @@ class MyStepEngine():
                 self.reconnect()
 
     def thread_func(self):
+        from Tests.commFunctions import get_file_debugger
         err_indx = 0
         while True:
             try:
                 if self.ser.in_waiting:
+                    get_file_debugger().debug(f"self.ser.in_waiting thread_func:{self.ser.in_waiting}")
                     self.read_data()
                 time.sleep(0.0000001)
                 if self.stop_threads:
@@ -73,47 +90,70 @@ class MyStepEngine():
                 self.thread_func()
 
     def read_data(self):
+        from Tests.commFunctions import get_file_debugger
         if self.ser.in_waiting:
+            get_file_debugger().debug(f"self.ser.in_waiting read_data:{self.ser.in_waiting}")
             self.data_from_serial = self.ser.readline().decode('utf-8')
+            get_file_debugger().debug(f"self.data_from_serial read_data:{self.data_from_serial}")
             print(self.data_from_serial)
 
             if self.data_from_serial == "LOCATION1\r\n":
                 self.location_flag = True
+                get_file_debugger().debug(f"self.location_flag read_data:{self.location_flag}")
                 self.location = self.ser.readline().decode('utf-8')
+                get_file_debugger().debug(f"self.location read_data:{self.location}")
                 print("the location is {}".format(self.location))
 
             if self.data_from_serial == "LOCATION2\r\n":
                 self.location_flag = True
+                get_file_debugger().debug(f"self.location_flag read_data2:{self.location_flag}")
                 self.location = self.ser.readline().decode('utf-8')
+                get_file_debugger().debug(f"self.location read_data2:{self.location}")
                 print("the location is {}".format(self.location))
 
             if self.data_from_serial == "FINISHED1\r\n":
                 self.finish_flag = True
+                get_file_debugger().debug(f"self.finish_flag read_data:{self.finish_flag}")
             if "FINISHED1" in self.data_from_serial:
                 self.finish_flag = True
+                get_file_debugger().debug(f"self.finish_flag2 read_data:{self.finish_flag}")
 
             if self.data_from_serial == "NOW HOME1\r\n":
                 self.home_flag = True
+                get_file_debugger().debug(f"self.home_flag read_data:{self.home_flag}")
 
             if self.data_from_serial == "FINISHED2\r\n":
                 self.finish_flag = True
+                get_file_debugger().debug(f"self.finish_flag3 read_data:{self.finish_flag}")
             if "FINISHED2" in self.data_from_serial:
                 self.finish_flag = True
+                get_file_debugger().debug(f"self.finish_flag4 read_data:{self.finish_flag}")
 
             if self.data_from_serial == "NOW HOME2\r\n":
                 self.home_flag = True
+                get_file_debugger().debug(f"self.home_flag2 read_data:{self.home_flag}")
 
     def rotate_relative_cw(self, degrees):
+        from Tests.commFunctions import get_file_debugger
         if self.engineType == "azimuth":
+            get_file_debugger().debug(f"self.engineType rotate_relative_cw:{self.engineType}")
             cmd = "w"
+            get_file_debugger().debug(f"cmd rotate_relative_cw:{cmd}")
         elif self.engineType == "elevation":
+            get_file_debugger().debug(f"self.engineType2 rotate_relative_cw:{self.engineType}")
             cmd = "w".upper()
+            get_file_debugger().debug(f"cmd rotate_relative_cw:{cmd}")
         else:
             print("No Engine !")
+            get_file_debugger().debug(f"No Engine !")
         try:
             self.finish_flag = False
+            get_file_debugger().debug(f"self.finish_flag rotate_relative_cw:{self.finish_flag}")
+            get_file_debugger().debug(f"cmd.encode() rotate_relative_cw:{cmd.encode()}")
             self.ser.write(cmd.encode())
+            # get_file_debugger().debug(f"(degrees + '\n').encode() rotate_relative_cw:{(degrees + '\n').encode()}")
             self.ser.write((degrees + '\n').encode())
+            get_file_debugger().debug(f"self.finish_flag2 rotate_relative_cw:{self.finish_flag}")
             while not self.finish_flag:
                 time.sleep(0.0001)
         except ValueError:
@@ -136,23 +176,33 @@ class MyStepEngine():
             print("some error", ValueError)
 
     def rotate_absolute(self, degrees):
+        from Tests.commFunctions import get_file_debugger
         degrees = str(degrees)
+        get_file_debugger().debug(f"degrees rotate_absolute:{degrees}")
         if self.engineType == "azimuth":
+            get_file_debugger().debug(f"self.engineType rotate_absolute:{self.engineType}")
             cmd = "a"
+            get_file_debugger().debug(f"cmd rotate_absolute:{cmd}")
         elif self.engineType == "elevation":
+            get_file_debugger().debug(f"self.engineType2 rotate_absolute:{self.engineType}")
             cmd = "a".upper()
+            get_file_debugger().debug(f"cmd2 rotate_absolute:{cmd}")
         else:
             print("No Engine !")
+            get_file_debugger().debug(f"No Engine ! rotate_absolute:{degrees}")
         try:
             self.finish_flag = False
             print(f'degrees:{degrees}')
             print(f'type(degrees):{type(degrees)}')
+            get_file_debugger().debug(f"degrees rotate_absolute:{degrees}")
+            get_file_debugger().debug(f"cmd.encode() rotate_absolute:{cmd.encode()}")
             self.ser.write(cmd.encode())
             self.ser.write((degrees + '\n').encode())
             while not self.finish_flag:
                 time.sleep(0.0001)
         except ValueError:
             print("some error", ValueError)
+            get_file_debugger().debug(f"some error rotate_absolute")
 
     def stop(self):
         if self.engineType == "azimuth":
@@ -184,20 +234,29 @@ class MyStepEngine():
             print("some error", ValueError)
 
     def get_to_home(self):
+        from Tests.commFunctions import get_file_debugger
         self.rotate_absolute("-10")
         if self.engineType == "azimuth":
+            get_file_debugger().debug(f"self.engineType get_to_home:{self.engineType}")
             cmd = "h"
+            get_file_debugger().debug(f"cmd get_to_home:{cmd}")
         elif self.engineType == "elevation":
+            get_file_debugger().debug(f"self.engineType2 get_to_home:{self.engineType}")
             cmd = "h".upper()
+            get_file_debugger().debug(f"cmd2 get_to_home:{cmd}")
         else:
             print("No Engine !")
+            get_file_debugger().debug(f"No Engine ! get_to_home:{self.engineType}")
         try:
             self.home_flag = False
+            get_file_debugger().debug(f"self.home_flag get_to_home:{self.home_flag}")
+            get_file_debugger().debug(f"cmd.encode() get_to_home:{cmd.encode()}")
             self.ser.write(cmd.encode())
             while not self.home_flag:
                 time.sleep(0.0001)
         except ValueError:
             print("some error", ValueError)
+            get_file_debugger().debug(f"self.engineType set_speed:{self.engineType}")
 
     def set_zero(self):
         if self.engineType == "azimuth":
@@ -214,33 +273,50 @@ class MyStepEngine():
             print("some error", ValueError)
 
     def set_speed(self, speed):
+        from Tests.commFunctions import get_file_debugger
+        get_file_debugger().debug(f"speed set_speed:{speed}")
         if self.engineType == "azimuth":
+            get_file_debugger().debug(f"self.engineType set_speed:{self.engineType}")
             cmd = "d"
+            get_file_debugger().debug(f"cmd set_speed:{cmd}")
         elif self.engineType == "elevation":
+            get_file_debugger().debug(f"self.engineType set_speed:{self.engineType}")
             cmd = "d".upper()
+            get_file_debugger().debug(f"cmd2 set_speed:{cmd}")
         else:
             print("No Engine !")
+            get_file_debugger().debug(f"No Engine ! set_speed")
         if int(speed) > 10 or int(speed) < 1:
             print("speed is only between 1 to 10.")
+            get_file_debugger().debug(f"speed is only between 1 to 10.")
         try:
+            get_file_debugger().debug(f"cmd.encode() set_speed:{cmd.encode()}")
             self.ser.write(cmd.encode())
+            # get_file_debugger().debug(f"(speed + '\n').encode() set_speed:{(speed + '\n').encode()}")
             self.ser.write((speed + '\n').encode())
             time.sleep(1)
         except ValueError:
             print("some error", ValueError)
+            get_file_debugger().debug(f"some error set_speed")
 
     def check_communication(self):
+        from Tests.commFunctions import get_file_debugger
         try:
+            get_file_debugger().debug(f"check_communication")
             time.sleep(0.5)
             self.ser.write('q'.encode())
         except ValueError:
             print('some error', ValueError)
+            get_file_debugger().debug(f"some error")
 
     def change_engine_type(self):
+        from Tests.commFunctions import get_file_debugger
         if self.engineType == "azimuth":
             self.engineType = "elevation"
+            get_file_debugger().debug(f"self.engineType change_engine_type:{self.engineType}")
         elif self.engineType == "elevation":
             self.engineType = "azimuth"
+            get_file_debugger().debug(f"self.engineType change_engine_type:{self.engineType}")
         else:
             print("No Engine !")
 
@@ -253,6 +329,8 @@ class MyStepEngine():
         return (a - b)
 
     def close_engine(self):
+        from Tests.commFunctions import get_file_debugger
+        get_file_debugger().debug(f"close_engine")
         time.sleep(2)
         self.stop_threads = True
         while self.read_from_engine.is_alive():

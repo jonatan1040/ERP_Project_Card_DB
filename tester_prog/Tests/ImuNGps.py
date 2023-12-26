@@ -328,6 +328,7 @@ class imuNgps(allInitDefinitions):
         # self.rcvD.poly_and_enable_status()
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+<<<<<<< Updated upstream
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         try:
@@ -335,6 +336,11 @@ class imuNgps(allInitDefinitions):
             print(self.start_time)
             im.logger.log(logging.INFO, f"test imu gps starts at: {self.start_time}")
             self.my_eng.check_communication()
+=======
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
+            # self.my_eng.check_communication()
+>>>>>>> Stashed changes
             self.my_eng.set_speed(self.speed)
             self.mytestercard.turn_gps()
 
@@ -342,9 +348,14 @@ class imuNgps(allInitDefinitions):
             im.logger.log(logging.INFO, f"imu test ...")
             print("imu test ...")
             self.my_eng.engineType = "azimuth"
+<<<<<<< Updated upstream
             # self.ws2.append(["imU Test", "azimuth - X axis", ""])
             # self.ws2.append(
             #     ["X", "Y", "imuRoll", "imuPitch(y)", "imuYaw(x)", "gps Status", "latitude", "longitude", "altitude"])
+=======
+            # self.my_eng.get_to_home()
+            self.my_eng.rotate_absolute(str(0))
+>>>>>>> Stashed changes
 
             # self.stop_thread = False
             # t1 = threading.Thread(target=self.rcv_the_packets)

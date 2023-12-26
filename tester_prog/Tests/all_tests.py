@@ -1097,6 +1097,17 @@ class all_tests:
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
 
+<<<<<<< Updated upstream
+=======
+        self.create_test_duration()
+        self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
+        newvalues = {"$set": {"Test_Date_duration": f"{self.test_duration}"}}
+        self.mycol.update_one(myquery, newvalues)
+
+        newvalues = {"$set": {"Test_Date_end": f"{self.end_time}"}}
+        self.mycol.update_one(myquery, newvalues)
+
+>>>>>>> Stashed changes
         print("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
         # pdb.set_trace()
