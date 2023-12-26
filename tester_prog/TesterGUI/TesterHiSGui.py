@@ -99,6 +99,22 @@ class HiSkyTGui:
         self.serialNumEntry = ttk.Entry(self.type_frame, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=3, sticky=tk.W)
+<<<<<<< Updated upstream
+=======
+        # self.unitSnumber.set('29500000000005')
+        # self.unitSnumber.set('29200100000086')
+        # self.unitSnumber.set('29500000000890')
+        # self.unitSnumber.set('29500000001142')
+        # self.unitSnumber.set('29500000001127')
+        # self.unitSnumber.set('29500000001054')
+        # self.unitSnumber.set('29500000001127')
+        # self.unitSnumber.set('29500000000877')
+        # self.unitSnumber.set('29500000000876')
+        # self.unitSnumber.set('29200100000206')
+        # self.unitSnumber.set('29200100000197')
+        textbox = ttk.Entry(self.serialNumEntry, textvariable=self.unitSnumber)
+        textbox.pack()
+>>>>>>> Stashed changes
         tt.create_ToolTip(self.serialNumEntry, 'Scan/Insert Unit Serial Number from Barcode')
 
     def create_test_chbxs(self):
@@ -427,6 +443,8 @@ class HiSkyTGui:
             from Tests.commFunctions import get_params_path
             set_product_type(self.product_type.get())
             set_hw_version(self.hw_version.get(), self.isjabil.get())
+            # print(f'self.hw_version.get():{self.hw_version.get()}')
+            # print(f'get_hw_version():{get_hw_version()}')
             set_static_or_dynamic(self.stOrDy.get())
             # get the params file from db
             set_params_file()

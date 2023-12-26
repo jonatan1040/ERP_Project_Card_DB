@@ -14,6 +14,14 @@ import logging
 import json
 import threading
 import pdb
+<<<<<<< Updated upstream
+=======
+from bb_series.examples.python.bb60c import bb60c_scpi2
+from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+from datetime import datetime
+from Tests.commFunctions import saveMtdFile
+import time
+>>>>>>> Stashed changes
 
 
 class p1db(allInitDefinitions):
@@ -227,12 +235,191 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, "configuring the tester card...")
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
+<<<<<<< Updated upstream
         for i in range(2):
             if self.prodType == "Ka":
                 self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6)
             time.sleep(2)
+=======
+        if self.prodType == "Ka":
+            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
+                    self.parameters["downconverter_config"]["symbol_rate"] *
+                    self.parameters["downconverter_config"]["spread_factor"] *
+                    self.parameters["downconverter_config"]["constant"] * 1000))
+            self.rcvD.signal_select('00508026c2061d')
+        elif self.prodType == "Ku":
+            self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
+                    self.parameters["downconverter_config"]["symbol_rate"] *
+                    self.parameters["downconverter_config"]["spread_factor"] *
+                    self.parameters["downconverter_config"]["constant"] * 1000))
+            if self.antena_type == 'dynamic':
+                self.rcvD.signal_select()
+            elif self.antena_type == 'static':
+                self.rcvD.signal_select('00508026c2061d')
+
+    def get_sa_and_temp_results(self, tpc_arr, freq):  # ([0,1,2,3...],13750)
+        p1db_selected_tpc = None
+        raw_sa_res_arr = []
+        rf_temp_arr = []
+        stop = 0
+        print(f'tpc_arr:{tpc_arr}')
+        get_file_debugger().debug(f"tpc_arr:{tpc_arr}")
+        print(f'freq:{freq}')
+        get_file_debugger().debug(f"freq:{freq}")
+
+        self.bb60c.open_device()
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+
+        for id, val in enumerate(tpc_arr):
+            print(f'tpc_arr1:{tpc_arr}')
+            get_file_debugger().debug(f"tpc_arr1:{tpc_arr}")
+
+            self.rcvD.set_TPC(val)
+            print(f'val1:{val}')
+            get_file_debugger().debug(f"val1:{val}")
+
+            im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
+            if stop < 10:
+                self.all_strck.PICReadWriteMsg["cmd"] = 1
+                self.all_strck.PICReadWriteMsg["addr"] = 8
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                time.sleep(1)
+                self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                ### BENNY 18.12.23 ###
+                counter_leia = 0
+                while self.get_rf_temp >= 100 and counter_leia < 10:
+                    get_file_debugger().debug(f"problematic measure:{self.get_rf_temp}")
+                    self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
+                    counter_leia = counter_leia+1
+                    # get_file_debugger().debug(f"counter:{counter_leia}")
+                get_file_debugger().debug(f"final counter LEIA :{counter_leia}")
+                print(f"self.get_rf_temp is in {self.get_rf_temp}")
+                get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")
+                if self.get_rf_temp >= 100 and counter_leia < 10:
+                    self.status.append(
+                        f'temp from reg 8 was above the limit, temp measure is:{self.get_rf_temp} with counter times: {counter_leia}')
+                ### BENNY 18.12.23 ###
+                rf_temp_arr.append(self.get_rf_temp)
+                sa_res = self.bb60c.peak_search()
+                print(f'sa_res max:{sa_res[1]}')
+                get_file_debugger().debug(f"sa_res max:{sa_res[1]}")
+                while abs(sa_res[1] - sa_res[3]) > 2.5:
+                    sa_res = self.bb60c.peak_search()
+                print(f'p1db_result2:{sa_res}')
+                get_file_debugger().debug(f"p1db_result2:{sa_res}")
+                print(f'p1db_result[1]2:{sa_res[1]}')
+                get_file_debugger().debug(f"p1db_result[1]2:{sa_res[1]}")
+                raw_sa_res_arr.append(sa_res[1])
+                print(f'sa_res:{sa_res}')
+                get_file_debugger().debug(f"sa_res:{sa_res}")
+                print(f'raw_sa_res_arr:{raw_sa_res_arr}')
+                get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
+
+                self.bb60c.plot(f'tpc is {val},freq is {freq}')
+                if id > 0:
+                    delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
+                    if delta >= 0.4:
+                        stop = stop + 1
+                        if p1db_selected_tpc is None:
+                            p1db_selected_tpc = val
+                            print(f'p1db_selected_tpc:{p1db_selected_tpc}')
+                            get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
+                            print(f'val:{val}')
+                            get_file_debugger().debug(f"val:{val}")
+            else:
+                rf_temp_arr.append(self.get_rf_temp)
+                print(f"self.get_rf_temp is {self.get_rf_temp}")
+                get_file_debugger().debug(f"self.get_rf_temp is {self.get_rf_temp}")
+                print(f"rf_temp_arr is {rf_temp_arr}")
+                get_file_debugger().debug(f"rf_temp_arr is {rf_temp_arr}")
+                print(f"stop is {stop}")
+                get_file_debugger().debug(f"stop is {stop}")
+                print(f"tpc_arr is {tpc_arr}")
+                get_file_debugger().debug(f"tpc_arr is {tpc_arr}")
+                print(f"freq is {freq}")
+                get_file_debugger().debug(f"freq is {freq}")
+                print(f"val is {val}")
+                get_file_debugger().debug(f"val is {val}")
+                print(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
+                get_file_debugger().debug(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
+                print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
+                get_file_debugger().debug(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
+                raw_sa_res_arr.append(raw_sa_res_arr[id - 1] - 1)
+        self.bb60c.close_device()
+
+        print(f'p1db_selected_tpc:{p1db_selected_tpc}')
+        get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
+        print(f'raw_sa_res_arr:{raw_sa_res_arr}')
+        get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
+        print(f'tpc_arr:{tpc_arr}')
+        get_file_debugger().debug(f"tpc_arr:{tpc_arr}")
+        print(f'freq:{freq}')
+        get_file_debugger().debug(f"freq2:{freq}")
+        print(f'rf_temp_arr:{rf_temp_arr}')
+        get_file_debugger().debug(f"rf_temp_arr:{rf_temp_arr}")
+        return p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
+
+    def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
+        first_freq_delta_at_tpc_zero = None
+        third_freq_delta_at_tpc_zero = None
+        for id, val in enumerate(second_sa_freq_arr):
+            if id == 0:
+                first_freq_delta_at_tpc_zero = val - first_sa_freq_arr[id]
+                third_freq_delta_at_tpc_zero = val - third_sa_freq_arr[id]
+            elif id > 0 and first_freq_delta_at_tpc_zero is not None and third_freq_delta_at_tpc_zero is not None:
+                first_sa_freq_arr.append(val - first_freq_delta_at_tpc_zero)
+                third_sa_freq_arr.append(val - third_freq_delta_at_tpc_zero)
+        return first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr
+
+    def adding_calib_to_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
+        first_freq_cal = find_calib(self.freq_s[0])
+        second_freq_cal = find_calib(self.freq_s[1])
+        third_freq_cal = find_calib(self.freq_s[2])
+        first_sa_with_cal = [x + first_freq_cal for x in first_sa_freq_arr]
+        second_sa_with_cal = [x + second_freq_cal for x in second_sa_freq_arr]
+        third_sa_with_cal = [x + third_freq_cal for x in third_sa_freq_arr]
+        return first_sa_with_cal, second_sa_with_cal, third_sa_with_cal
+
+    def modem_config(self):
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
+    def get_p1db_selected_tpc_arr(self, freq, sa_freq_arr):
+        pout_sa_inside = []
+        pout_anoki_inside = []
+        p1db_selected_tpc_inside = None
+        for id, val in enumerate(sa_freq_arr):
+            if id > 0:
+                delta = abs(sa_freq_arr[id] - sa_freq_arr[id - 1])
+                pout_sa_inside.append(round(delta, 2))
+                pout_anoki_inside.append(0)
+                print(f'delta is:{delta}')
+                get_file_debugger().debug(f"delta is:{delta}")
+                if delta >= 0.4:
+                    if p1db_selected_tpc_inside is None:
+                        p1db_selected_tpc_inside = id - 1
+                        self.p1db_selected_tpc.append(id - 1)
+                        print(f'p1db_selected_tpc_inside:{p1db_selected_tpc_inside}')
+                        get_file_debugger().debug(f"p1db_selected_tpc_inside:{p1db_selected_tpc_inside}")
+                        print(f'val:{val}')
+                        get_file_debugger().debug(f"val:{val}")
+            else:
+                pout_sa_inside.append(round(val, 2))
+                pout_anoki_inside.append(0)
+        self.pout_sa[str(freq)] = pout_sa_inside
+        self.pout_anoki[freq] = pout_anoki_inside
+>>>>>>> Stashed changes
 
     def activate(self, id_general):
         self.p1dbStat.set("Execution")

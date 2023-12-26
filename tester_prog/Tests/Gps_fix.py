@@ -114,11 +114,25 @@ class gpsfix(allInitDefinitions):
                 break
 
 
+<<<<<<< Updated upstream
+=======
+    def check_gps_signal(self):
+        gps_res = self.rcvD.get_gps_173()
+        if gps_res != -1:
+            self.gps_status_dict['gps_status'] = gps_res[2]
+            self.gps_status_dict['longitude'] = gps_res[5]
+            self.gps_status_dict['latitude'] = gps_res[3]
+            self.gps_status_dict['altitude'] = gps_res[7]
+            print(f'gps_res[2]:{gps_res[2]}')
+        else:
+            self.status.append(f'could not get gps message from terminal')
+>>>>>>> Stashed changes
 
     def activate(self, id_general):
         try:
             im.logger.log(logging.INFO, f"GPS Test Started at {datetime.now()}! ")
 
+<<<<<<< Updated upstream
             self.GpsfixStatus.set("Execution")
             self.gpsFixLabl.config(bg="gold2")
 
@@ -200,6 +214,35 @@ class gpsfix(allInitDefinitions):
                 self.ws2.append(["", "test status is:"])
                 self.ws2.append(["", "Pass"])
                 gps_status_dict["final_result"] = "Pass"
+=======
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt != '':
+            self.rcvD.turn_search_mode('0')
+            if get_params_file()["tests"][11]["gps"]["run_amulator"] == 0:
+                self.mytestercard.turn_gps()
+                gps_res = self.rcvD.get_gps_173()
+                get_file_debugger().debug(f"gps_res: {gps_res}")
+                print(f"gps_res: {gps_res}")
+                if gps_res != -1:
+                    im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
+                    self.gps_status_dict['gps_status'] = gps_res[2]
+                    self.gps_status_dict['longitude'] = gps_res[5]
+                    self.gps_status_dict['latitude'] = gps_res[3]
+                    self.gps_status_dict['altitude'] = gps_res[7]
+                else:
+                    self.status.append(f'could not get gps message from terminal')
+            else:
+                thread1 = threading.Thread(target=self.generate_gps_amulator)
+                thread2 = threading.Thread(target=self.check_gps_signal)
+                thread1.start()
+                thread2.start()
+                thread1.join()
+                thread2.join()
+        else:
+            self.status.append(f'could not ping to terminal in gps test start')
+>>>>>>> Stashed changes
 
             self.ws2.append(["", "started fix test", "fixed Time"])
             self.ws2.append(["time to fix", start_fix_test, self.fixedTime])

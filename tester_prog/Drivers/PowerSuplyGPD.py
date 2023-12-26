@@ -25,8 +25,15 @@ class PowerSuplyGPD:
     def __init__(self):
         from Tests.commFunctions import get_params_path
         try:
+<<<<<<< Updated upstream
             self.ser = serial.Serial(get_params_path()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_path()['com_ports']['power_supply_gpd']
+=======
+            # from Tests.commFunctions import get_params_file
+            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+>>>>>>> Stashed changes
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
             tkinter.messagebox.showwarning(title="Automation Power Supply",
@@ -102,6 +109,58 @@ def sum_ch_i():
     ans1 = my_ps.read_data()
     my_ps.send_cmd("IOUT2?")
     ans2 = my_ps.read_data()
+<<<<<<< Updated upstream
+=======
+    my_ps.close()
+    sum = float(ans1[:-1]) + float(ans2[:-1])
+    get_file_debugger().debug(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    terminal_current = False
+    check_current = 0
+    from Tests.commFunctions import get_params_file
+    tx_check_current_options = get_params_file()["tx_check_current_options"]
+    if test_name == 'tcxo':
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic_tcxo_only_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_tcxo_only_15_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static_tcxo_only_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_tcxo_only_25_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic_tcxo_only_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_tcxo_only_15_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static_tcxo_only_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_tcxo_only_25_volts"]["tx_check_current"]
+    elif test_name == 'voltage_sweep':
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic_voltage_sweep_only_12_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ku_dynamic_voltage_sweep_only_12_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static_voltage_sweep_only_25_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ku_static_voltage_sweep_only_25_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic_voltage_sweep_only_12_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ka_dynamic_voltage_sweep_only_12_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static_voltage_sweep_only_25_volts"]["current_for_tpc"][tpc_val] - \
+                            tx_check_current_options["ka_static_voltage_sweep_only_25_volts"]["tx_check_current"]
+    else:
+        if get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ku_dynamic_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_dynamic_15_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ku' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ku_static_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ku_static_25_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'dynamic':
+            check_current = tx_check_current_options["ka_dynamic_15_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_dynamic_15_volts"]["tx_check_current"]
+        elif get_params_file()['product_type'] == 'Ka' and get_params_file()["stORdy"] == 'static':
+            check_current = tx_check_current_options["ka_static_25_volts"]["current_for_tpc"][tpc_val] - tx_check_current_options["ka_static_25_volts"]["tx_check_current"]
+    get_file_debugger().debug(f"sum:{sum}")
+    get_file_debugger().debug(f"check_current:{check_current}")
+    print(f'check_current:{check_current}')
+    get_file_debugger().debug(f"tpc_val:{tpc_val}")
+    print(f'tpc_val:{tpc_val}')
+    if sum >= check_current:
+        terminal_current = True
+    get_file_debugger().debug(f"terminal_current:{terminal_current}")
+    print(f'terminal_current:{terminal_current}')
+    return [terminal_current,sum]
+>>>>>>> Stashed changes
 
     my_ps.close()
     print(f"I1 - {ans1} , I2 - {ans2} , sum= {float(ans1[:-1]) + float(ans2[:-1])}")

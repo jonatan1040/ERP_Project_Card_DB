@@ -161,8 +161,14 @@ def set_hw_version(hw_version, isjabil=1):
     print(f"set_hw_version:{hw_version}")
     print(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
+<<<<<<< Updated upstream
         hwVersion = hw_version.partition('ID')[-1]
         print(f"set_hw_version2:{hw_version.partition('ID')[-1]}")
+=======
+        hwVersion = hw_version[2:]
+        print(f"set_hw_version2:{hw_version[2:]}")
+        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
+>>>>>>> Stashed changes
     else:
         hwVersion = hw_version
     return hwVersion

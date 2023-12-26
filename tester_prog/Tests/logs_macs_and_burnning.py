@@ -1,0 +1,244 @@
+from Tests.all_init import *
+from datetime import datetime
+from Drivers.mac_add_assign import mac_management
+from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
+    get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile
+from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+import TesterGUI.init_gui as im
+from pymongo import MongoClient
+
+
+class logs_macs_and_burnning(allInitDefinitions):
+    def __init__(self, stOrDy, logs_macs_and_burnning_status,logs_macs_and_burnning_lbl, id_general, product_type, hw_version,isjabil,all_strck,rcvD,rcvDH,rcvC,p1dBStatus):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
+        self.rcvDH = rcvDH
+        self.rcvC = rcvC
+        self.stOrDy = stOrDy
+        self.isjabil = isjabil
+        self.p1dbStat = p1dBStatus
+        self.status = []
+        self.db_col = get_db_col()
+        self.collection_names = get_db_collection_names()
+        self.logs_macs_and_burnning_status = logs_macs_and_burnning_status
+        self.logs_macs_and_burnning_lbl = logs_macs_and_burnning_lbl
+        self.id_general = id_general
+        self.product_type = product_type
+        self.hw_version = hw_version
+        self.mac_address = 0
+
+        self.logs_macs_and_burnning_dict = {
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            'date': datetime.now(),
+            "_id": id_general,
+            "start_time": datetime.now(),
+            "status": '',  # pass / fail
+            "details": self.status,  # reasons of fail
+            "end_time": datetime.now()
+        }
+
+    def burn_mac_address_to_mtds(self,mac_address):
+        # change params in mtd0 file
+        mtd_to_burn = "0"
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        kwargs = {"hiskyid": "hiSkyId","macaddr": mac_address}
+        db3.change_mtd0_file(**kwargs)
+        # burn mtd0 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            print('mtd0 was changed and burn to terminal')
+        except:
+            print("burn mtd0 failed")
+            self.status.append(f'burn mtd0 failed')
+        print('mtd0 was changed and burn to terminal')
+        im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        kwargs = {"mac_address": mac_address}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
+            print('mtd2 was changed and burn to terminal')
+        except:
+            print("burn mtd2 failed")
+            self.status.append(f'burn mtd0 and mtd2 failed')
+
+    def burn_defults_to_mtd(self):
+        # change mtd1
+        # change params in mtd1 file
+        mtd_to_burn = "1"
+        extention_type = get_params_file()["paths"]["mtd1_extention"]
+        db1 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db1.upload_mtd_file_to_mongo()
+        db1.download_mtd_file_to_mongo()
+        kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
+            , 'i': 'i', 'i_val': '0', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt', 'fms': 'fms'
+            , 'fms_gpspeed': 'fms-gpspeed'}
+        db1.change_mtd1_file(**kwargs)
+
+        # burn mtd1 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            print('mtd1 was changed and burn to terminal')
+        except:
+            print("burn mtd1 failed")
+            self.status.append(f'burn mtd1 failed')
+
+        # reboot after mtd file burn
+        print(f'self.p1dbStat.get():{self.p1dbStat.get()}')
+        tpc_arr_from_p1db = get_arr_tpc_from_p1db()
+        if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
+            tpc_num_p1db = tpc_arr_from_p1db
+        else:
+            tpc_num_p1db = [10, 10, 10]
+
+        # change mtd2
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            print('mtd2 was changed and burn to terminal')
+        except:
+            print("burn mtd2 failed")
+            self.status.append(f'burn mtd2 failed')
+
+    def count_mac_left(self):
+        start_time = datetime.now()
+        col_name = self.collection_names[31]
+        self.db_col = get_db_col()
+        mycol = self.db_col.change_to_another_db_and_col(self.collection_names[35], col_name)
+
+        # Key and value for the query
+        key = 'isTaken'
+        value = 'FALSE'
+
+        # Build the query
+        query = {key: value}
+
+        # Count documents with the specific value in the key
+        count = mycol.count_documents(query)
+        print(f"Number of documents with the specific value: {count}")
+
+        end_time = datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[1]  # (minutes, seconds)
+        print(f'time_diff_arr:{time_diff_arr}')
+        return count
+
+    def activate_logs_macs_and_burnning(self):
+        im.logger.log(logging.INFO, f"logs macs and burnning Test Started at {datetime.now()}! ")
+        print('logs_macs_and_burnning')
+
+        self.logs_macs_and_burnning_status.set("Execution")
+        self.logs_macs_and_burnning_lbl.config(bg="gold2")
+
+        self.rcvD.disconnect()
+        self.rcvDH.disconnect()
+        self.rcvC.disconnect()
+
+        # SAVING MAC ADDRESS TO DB AND TERMINAL
+        mac_obj = mac_management()
+        mac_serial_exist = mac_obj.checkIfSNExist(get_serial_number())
+        print(f"mac_serial_exist:{mac_serial_exist}")
+        print(f"self.isjabil:{self.isjabil}")
+        count_mac_left = self.count_mac_left()
+        if count_mac_left < 300:
+            send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                                        'leiag@hiskysat.com',
+                                        ],
+                      message_subject=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB",
+                      mail_content=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB"
+                                   f"please contact hisky tester support\n"
+                                   f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                   f"unattended, and cannot help with questions or requests.")
+        if mac_serial_exist == '':
+            self.mac_address = mac_obj.add_mac(get_serial_number())
+            if self.mac_address is not None:
+                self.burn_mac_address_to_mtds(self.mac_address)
+            else:
+                self.mac_address = 0
+                self.status.append(f'It seems there is no mac address availibale in DB please check')
+        elif mac_serial_exist != '':
+            self.mac_address = mac_serial_exist
+            self.burn_mac_address_to_mtds(self.mac_address)
+
+        # add test results to general_tester_data
+        myquery = {"_id": get_id_for_db_doc()}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {
+            'mac_address': self.mac_address}}
+        mycol.update_one(myquery, newvalues)
+
+        self.burn_defults_to_mtd()
+
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if addr and rtt == '':
+            self.status.append(f'could not ping to terminal in log_macs_and_burnning after mtd2 burn')
+
+        if len(self.status) == 0:
+            self.logs_macs_and_burnning_status.set("Pass")
+            self.logs_macs_and_burnning_lbl.config(bg="pale green")
+            self.logs_macs_and_burnning_dict["status"] = 'Pass'
+        else:
+            self.logs_macs_and_burnning_status.set("Fail")
+            self.logs_macs_and_burnning_lbl.config(bg="tomato")
+            self.logs_macs_and_burnning_dict["status"] = 'Fail'
+            set_has_test_failed(True)
+
+        self.logs_macs_and_burnning_dict["end_time"] = datetime.now()
+
+        im.logger.log(logging.INFO, "saving to DB...")
+        col_name = self.collection_names[37]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.logs_macs_and_burnning_dict)
+
+        # add test results to general_tester_data
+        myquery = {"_id": self.id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
+        mycol.update_one(myquery, newvalues)

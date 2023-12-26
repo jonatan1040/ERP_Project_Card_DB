@@ -10,13 +10,24 @@ class PcSensor:
         from Tests.commFunctions import get_params_path
         print(f"get_params_path()['paths']['pcsensor_result_file']: {get_params_path()['paths']['pcsensor_result_file']}")
         self.temp = 0
+<<<<<<< Updated upstream
         self.myfile = get_params_path()['paths']['pcsensor_result_file']
+=======
+        self.myfile = get_params_file()['paths']['pcsensor_result_file']
+        # self.myfile = r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\TEMPerX\TEMPerX\1.csv'
+>>>>>>> Stashed changes
 
     def check_pc_sensor(self):
         from Tests.commFunctions import get_params_path
         if not ("TEMPer.exe" in (p.name() for p in psutil.process_iter())):
+<<<<<<< Updated upstream
             os.startfile(get_params_path()['paths']['pcsensor_run_file_location'])
             time.sleep(5.5)
+=======
+            os.startfile(get_params_file()['paths']['pcsensor_run_file_location'])
+            # os.startfile(r'C:/Program Files (x86)/PCsensor/TEMPer/TEMPer.exe')
+            time.sleep(0.05)
+>>>>>>> Stashed changes
 
     def print_all_proccess(self):
         for p in psutil.process_iter():
