@@ -178,18 +178,19 @@ class p1db(allInitDefinitions):
                 time.sleep(1)
                 self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
                 ### BENNY 18.12.23 ###
-                counter_leia = 0
-                while self.get_rf_temp >= 100 and counter_leia < 10:
+                counter = 0
+                while self.get_rf_temp >= 100 and counter < 10:
                     get_file_debugger().debug(f"problematic measure:{self.get_rf_temp}")
                     self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
-                    counter_leia = counter_leia+1
-                    # get_file_debugger().debug(f"counter:{counter_leia}")
-                get_file_debugger().debug(f"final counter LEIA :{counter_leia}")
+                    counter = counter+1
+                    # get_file_debugger().debug(f"counter:{counter}")
+                get_file_debugger().debug(f"final counter LEIA :{counter}")
                 print(f"self.get_rf_temp is in {self.get_rf_temp}")
                 get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")
-                if self.get_rf_temp >= 100 and counter_leia < 10:
+                if self.get_rf_temp >= 100:
                     self.status.append(
-                        f'for tpc {val} temp from reg 8 was above the limit, temp measure is:{self.get_rf_temp} with counter times: {counter_leia}')
+                        f'for tpc {val} temp from reg 8 was above the limit, temp measure is:{self.get_rf_temp} with counter times: {counter}')
+                    self.count_fails = self.count_fails + 1
                 ### BENNY 18.12.23 ###
                 rf_temp_arr.append(self.get_rf_temp)
                 sa_res = self.bb60c.peak_search()
@@ -201,6 +202,7 @@ class p1db(allInitDefinitions):
                     check_again = check_again + 1
                 if abs(sa_res[1] - sa_res[3]) > 2.5:
                     self.status.append(f'for tpc {val} peak search min to max values > 2.5, sa_res[1] is:{sa_res[1]}, sa_res[3] is:{sa_res[3]} and their abs(sa_res[1] - sa_res[3]) > {abs(sa_res[1] - sa_res[3])}')
+                    self.count_fails = self.count_fails + 1
                 print(f'p1db_result2:{sa_res}')
                 get_file_debugger().debug(f"p1db_result2:{sa_res}")
                 print(f'p1db_result[1]2:{sa_res[1]}')

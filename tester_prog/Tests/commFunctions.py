@@ -573,16 +573,12 @@ def checkWifi():
             debug_to_file.debug("Could not ping to terminal wifi")
             # im.logger.log(logging.INFO, "Could not ping to terminal wifi")
             myWifi = Wifi_Connection()
-            pdb.set_trace()
             net = myWifi.wifi_connect_to_terminal(unitSerialnum)
-            pdb.set_trace()
             while net is None or a == -1 and wifi_times_trying<5:
                 net = myWifi.wifi_connect_to_terminal(unitSerialnum)
-                pdb.set_trace()
                 a = CheckPingAllAngles(uut_ip, 3)
                 print(f"ping to wifi is: {a}")
                 debug_to_file.debug(f"ping to wifi is: {a}")
-                pdb.set_trace()
                 wifi_times_trying = wifi_times_trying + 1
             if net is not None:
                 return [1, myWifi]
