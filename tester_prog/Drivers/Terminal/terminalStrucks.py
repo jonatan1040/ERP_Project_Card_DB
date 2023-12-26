@@ -77,7 +77,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg": '=BBBdcdcd',
+            "gpsGgaMsg": '=BBBdBdBdI',
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',
