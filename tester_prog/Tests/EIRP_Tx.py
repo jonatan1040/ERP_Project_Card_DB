@@ -258,11 +258,8 @@ class eirp_tx(allInitDefinitions):
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
                         print(f'freq tested is: {freq_i}')
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
-
-                        # if ang==0:
-                        #     pdb.set_trace()
-
-                        while abs(result[1] - result[3]) > 2.5:
+                        counter = 0
+                        while abs(result[1] - result[3]) > 2.5 and counter < 3:
                             print(f'eirp_result1111111:{result}')
                             get_file_debugger().debug(f"eirp_result1111111:{result}")
                             print(f'eirp_result[1]111111:{result[1]}')
@@ -273,6 +270,10 @@ class eirp_tx(allInitDefinitions):
                             get_file_debugger().debug(
                                 f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}")
                             result = self.bb60c.peak_search()
+                            counter = counter + 1
+                        if abs(result[1] - result[3]) > 2.5:
+                            self.status.append(
+                                f'peak search1 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                         print(f'eirp_result2:{result}')
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
@@ -338,8 +339,13 @@ class eirp_tx(allInitDefinitions):
                         result = self.bb60c.peak_search()
                         print(f'eirp result:{result}')
                         get_file_debugger().debug(f"eirp result:{result}")
-                        while abs(result[1] - result[3]) > 2.5:
+                        counter = 0
+                        while abs(result[1] - result[3]) > 2.5 and counter < 3:
                             result = self.bb60c.peak_search()
+                            counter = counter + 1
+                        if abs(result[1] - result[3]) > 2.5:
+                            self.status.append(
+                                f'peak search2 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                         print(f'eirp_result2:{result}')
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
@@ -543,10 +549,14 @@ class eirp_tx(allInitDefinitions):
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 result = self.bb60c.peak_search()
-
-                while abs(result[1] - result[3]) > 2.5:
+                counter = 0
+                while abs(result[1] - result[3]) > 2.5 and counter < 3:
                     time.sleep(0.1)
                     result = self.bb60c.peak_search()
+                    counter = counter + 1
+                if abs(result[1] - result[3]) > 2.5:
+                    self.status.append(
+                        f'peak search3 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                 print(f'eirp_result2:{result}')
                 get_file_debugger().debug(f"eirp_result2:{result}")
                 print(f'eirp_result[1]2:{result[1]}')
