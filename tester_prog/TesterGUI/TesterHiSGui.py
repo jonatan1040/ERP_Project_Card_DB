@@ -191,7 +191,7 @@ class HiSkyTGui():
         # # self.unitSnumber.set('29500000001127')
         # # self.unitSnumber.set('29500000000876')
         # # self.unitSnumber.set('29500000002805')
-        # self.unitSnumber.set('29200100000206')
+        self.unitSnumber.set('29200100000206')
         # # self.unitSnumber.set('29200100000197')
 
         def validate_input(event):
