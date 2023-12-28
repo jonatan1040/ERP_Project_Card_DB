@@ -609,7 +609,6 @@ class TerminalDevice:
             get_file_debugger().debug(f"res2 in get_gps_173:{res}")
             get_file_debugger().debug(f"get_gps_state()2 in get_gps_173:{get_gps_state()}")
             get_file_debugger().debug(f"count2 in get_gps_173:{count}")
-            # pdb.set_trace()
             res = self.get_opcode("ad")
             print(f'get_gps_state()3 in get_gps_173_2:{get_gps_state()}')
             get_file_debugger().debug(f"res3 in get_gps_173:{res}")
@@ -622,7 +621,7 @@ class TerminalDevice:
             change_gps_state()
             print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
             get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
-            if get_sw_version() == '1.5.1':
+            if len(res) == 29:
                 res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_old'], res)
                 print(f'get_gps_173:{res}')
                 get_file_debugger().debug(f"get_gps_173:{res}")
@@ -644,7 +643,7 @@ class TerminalDevice:
                     ewIndicator,
                     altitude
                 ]
-            else:
+            elif len(res) == 33:
                 res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_new'], res)
                 print(f'get_gps_173_1:{res}')
                 get_file_debugger().debug(f"get_gps_173_1:{res}")
@@ -668,8 +667,12 @@ class TerminalDevice:
                     altitude,
                     utc
                 ]
-            print(f'get_gps_173_2:{res}')
-            get_file_debugger().debug(f"get_gps_173_2:{res}")
+            else:
+                import tkinter.messagebox
+                tkinter.messagebox.showerror(title='GPS Error', message=f"gps message len(res) is: {len(res)}")
+                print(f'get_gps_173_2:{res}')
+                get_file_debugger().debug(f"get_gps_173_2:{res}")
+                res = -1
         else:
             res = -1
         return res
