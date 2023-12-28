@@ -4,7 +4,8 @@ import numpy as np
 import struct
 import logging
 import math
-from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file
+from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file, \
+    get_sw_version
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -621,29 +622,54 @@ class TerminalDevice:
             change_gps_state()
             print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
             get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
-            res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res)
-            print(f'get_gps_173:{res}')
-            get_file_debugger().debug(f"get_gps_173:{res}")
-            opcode = res[0],
-            gpsTypeMsg = res[1]
-            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
-            latitude = res[3]
-            nsIndicator = res[4]  # // North/South Indicator.
-            longitude = res[5]
-            ewIndicator = res[6]  # // East/West Indicator.
-            altitude = res[7]
-            res = [
-                opcode[0],
-                gpsTypeMsg,
-                status,
-                latitude,
-                nsIndicator,
-                longitude,
-                ewIndicator,
-                altitude
-            ]
-            print(f'get_gps_1731:{res}')
-            get_file_debugger().debug(f"get_gps_1731:{res}")
+            if get_sw_version() == '1.5.1':
+                res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_old'], res)
+                print(f'get_gps_173:{res}')
+                get_file_debugger().debug(f"get_gps_173:{res}")
+                opcode = res[0],
+                gpsTypeMsg = res[1]
+                status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+                latitude = res[3]
+                nsIndicator = res[4]  # // North/South Indicator.
+                longitude = res[5]
+                ewIndicator = res[6]  # // East/West Indicator.
+                altitude = res[7]
+                res = [
+                    opcode[0],
+                    gpsTypeMsg,
+                    status,
+                    latitude,
+                    nsIndicator,
+                    longitude,
+                    ewIndicator,
+                    altitude
+                ]
+            else:
+                res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_new'], res)
+                print(f'get_gps_173_1:{res}')
+                get_file_debugger().debug(f"get_gps_173_1:{res}")
+                opcode = res[0],
+                gpsTypeMsg = res[1]
+                status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+                latitude = res[3]
+                nsIndicator = res[4]  # // North/South Indicator.
+                longitude = res[5]
+                ewIndicator = res[6]  # // East/West Indicator.
+                altitude = res[7]
+                utc = res[8]
+                res = [
+                    opcode[0],
+                    gpsTypeMsg,
+                    status,
+                    latitude,
+                    nsIndicator,
+                    longitude,
+                    ewIndicator,
+                    altitude,
+                    utc
+                ]
+            print(f'get_gps_173_2:{res}')
+            get_file_debugger().debug(f"get_gps_173_2:{res}")
         else:
             res = -1
         return res

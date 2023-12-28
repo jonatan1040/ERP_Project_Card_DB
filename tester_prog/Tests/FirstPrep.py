@@ -412,6 +412,7 @@ class firstPrep(allInitDefinitions):
                                   f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
                     get_file_debugger().debug(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
 
+            set_sw_version(self.sw_version)
 
             # save to db
             self.create_test_duration()
