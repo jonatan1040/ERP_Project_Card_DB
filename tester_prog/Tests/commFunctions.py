@@ -62,6 +62,7 @@ tester_type = False
 sn_input = False
 tester_can_run = False
 ext_count = 0
+sw_version = 0
 
 
 def get_db_collection_names():
@@ -95,6 +96,15 @@ def increment_check_ping_ext_count():
 def get_check_ping_ext_count():
     global ext_count
     return ext_count
+
+
+def set_sw_version(sw_ver):
+    global sw_version
+    sw_version = sw_ver
+
+
+def get_sw_version():
+    return sw_version
 
 
 class mongo_db:
