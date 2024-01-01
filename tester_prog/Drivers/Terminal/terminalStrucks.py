@@ -31,8 +31,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg_new": '=BBBdBdBdI',
-            "gpsGgaMsg_old": '=BBBdcdcd',
+            "gpsGgaMsg": '=BBBdcdcdI',
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',
@@ -78,8 +77,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg_new": '=BBBdBdBdI',
-            "gpsGgaMsg_old": '=BBBdcdcd',
+            "gpsGgaMsg": '=BBBdcdcd',
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',
@@ -468,7 +466,7 @@ class icd_strucks:
             "satSnr4": 0
         }
 
-        self.gpsGgaMsg_new = {
+        self.gpsGgaMsg = {
             "opcode": self.iCD.GPS_MSG,
             "gpsTypeMsg": 0,
             "status": 0,  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
@@ -478,17 +476,6 @@ class icd_strucks:
             "ewIndicator": 0,  # // East/West Indicator.
             "altitude": 0,
             "utc": 0
-        }
-
-        self.gpsGgaMsg_old = {
-            "opcode": self.iCD.GPS_MSG,
-            "gpsTypeMsg": 0,
-            "status": 0,  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
-            "latitude": 0,
-            "nsIndicator": 0,  # // North/South Indicator.
-            "longitude": 0,
-            "ewIndicator": 0,  # // East/West Indicator.
-            "altitude": 0
         }
 
         self.dynPointParamMsg = {

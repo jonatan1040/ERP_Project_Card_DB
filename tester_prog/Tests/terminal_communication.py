@@ -621,60 +621,33 @@ class TerminalDevice:
             change_gps_state()
             print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
             get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
-            if len(res) == 29:
-                res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_old'], res)
-                print(f'get_gps_173:{res}')
-                get_file_debugger().debug(f"get_gps_173:{res}")
-                opcode = res[0],
-                gpsTypeMsg = res[1]
-                status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
-                latitude = res[3]
-                nsIndicator = res[4]  # // North/South Indicator.
-                longitude = res[5]
-                ewIndicator = res[6]  # // East/West Indicator.
-                altitude = res[7]
-                res = [
-                    opcode[0],
-                    gpsTypeMsg,
-                    status,
-                    latitude,
-                    nsIndicator,
-                    longitude,
-                    ewIndicator,
-                    altitude
-                ]
-            elif len(res) == 33:
-                res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg_new'], res)
-                print(f'get_gps_173_1:{res}')
-                get_file_debugger().debug(f"get_gps_173_1:{res}")
-                opcode = res[0],
-                gpsTypeMsg = res[1]
-                status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
-                latitude = res[3]
-                nsIndicator = res[4]  # // North/South Indicator.
-                longitude = res[5]
-                ewIndicator = res[6]  # // East/West Indicator.
-                altitude = res[7]
-                utc = res[8]
-                res = [
-                    opcode[0],
-                    gpsTypeMsg,
-                    status,
-                    latitude,
-                    nsIndicator,
-                    longitude,
-                    ewIndicator,
-                    altitude,
-                    utc
-                ]
-            else:
-                import tkinter.messagebox
-                tkinter.messagebox.showerror(title='GPS Error', message=f"gps message len(res) is: {len(res)}")
-                print(f'get_gps_173_2:{res}')
-                get_file_debugger().debug(f"get_gps_173_2:{res}")
-                res = -1
+            pdb.set_trace()
+            message = self.all_strcks.strFormats_for_read['gpsGgaMsg']
+            size = struct.calcsize(message)
+            res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res[0:size])
+            print(f'get_gps_173:{res}')
+            get_file_debugger().debug(f"get_gps_173:{res}")
+            opcode = res[0],
+            gpsTypeMsg = res[1]
+            status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
+            latitude = res[3]
+            nsIndicator = res[4]  # // North/South Indicator.
+            longitude = res[5]
+            ewIndicator = res[6]  # // East/West Indicator.
+            altitude = res[7]
+            res = [
+                opcode[0],
+                gpsTypeMsg,
+                status,
+                latitude,
+                nsIndicator,
+                longitude,
+                ewIndicator,
+                altitude
+            ]
         else:
             res = -1
+        pdb.set_trace()
         return res
 
     def RX_on(self):
