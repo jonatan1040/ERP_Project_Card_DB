@@ -621,7 +621,6 @@ class TerminalDevice:
             change_gps_state()
             print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
             get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
-            pdb.set_trace()
             message = self.all_strcks.strFormats_for_read['gpsGgaMsg']
             size = struct.calcsize(message)
             res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res[0:size])
@@ -647,7 +646,6 @@ class TerminalDevice:
             ]
         else:
             res = -1
-        pdb.set_trace()
         return res
 
     def RX_on(self):
