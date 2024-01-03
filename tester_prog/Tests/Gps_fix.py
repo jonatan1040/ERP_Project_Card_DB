@@ -116,7 +116,7 @@ class gpsfix(allInitDefinitions):
                 thread2.start()
                 thread1.start()
                 thread2.join()
-                thread1.join()
+                # thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
         # pdb.set_trace()
