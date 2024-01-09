@@ -10,8 +10,8 @@ class MyStepEngine():
         try:
             from Tests.commFunctions import get_params_file,get_file_debugger
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM5', baudrate=115200,timeout=None)  # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM3', baudrate=115200, timeout=None) # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial('COM5', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial('COM3', baudrate=9600, timeout=None) # get_params_file()['com_ports']['step_engine']
             # get_file_debugger().debug(f"self.ser:{self.ser}")
         except:
             print("turn engine ON ( and check if connected ) ... and press yes")

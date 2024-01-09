@@ -1,4 +1,5 @@
-import pandas as pd
+import pdb
+from pandas import json_normalize
 from pymongo import MongoClient
 from pathlib import Path
 
@@ -44,20 +45,20 @@ for db_name in database_names:
                           f"Enter the query for database '{db_name}' {num_docs} docs: ")
         query = eval(query_str)  # Evaluate the query string into a dictionary
 
-        projection_str = input("example:{'SN'}\n"
-                               f"Enter the filter for database '{db_name}' {num_docs} docs: ")
-        projection = eval(projection_str)  # Evaluate the query string into a dictionary
+        # projection_str = input("example:{'SN'}\n"
+        #                        f"Enter the filter for database '{db_name}' {num_docs} docs: ")
+        # projection = eval(projection_str)  # Evaluate the query string into a dictionary
 
         # Execute the query
-        result = collection.find(query,projection)
+        result = collection.find(query)
     else:
         quantity = int(input(f'How many docs to get from last one?'))
 
-        projection_str = input("example:{'SN'}\n"
-                               f"Enter the filter for database '{db_name}' {num_docs} docs: ")
-        projection = eval(projection_str)  # Evaluate the query string into a dictionary
+        # projection_str = input("example:{'SN'}\n"
+        #                        f"Enter the filter for database '{db_name}' {num_docs} docs: ")
+        # projection = eval(projection_str)  # Evaluate the query string into a dictionary
 
-        result = collection.find({},projection).sort("_id", -1).limit(quantity)
+        result = collection.find({}).sort("_id", -1).limit(quantity)
 
     # for item in result:
     #     print(f'item:{item}')
@@ -66,9 +67,8 @@ for db_name in database_names:
     for document in result:
         documents.append(document)
 
-
-df = pd.DataFrame(documents)
-
+df = json_normalize(documents)
+# df = pd.DataFrame(documents)
 # Export the DataFrame to Excel
 desktop_path = Path.home() / "Desktop"
 excel_file = "query_results.xlsx"
