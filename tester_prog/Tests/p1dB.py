@@ -359,6 +359,34 @@ class p1db(allInitDefinitions):
             self.rcvD.dynamic_antenna()
             self.rcvD.turn_rx_off()
 
+            # pdb.set_trace()
+            # from Tests.commFunctions import get_product_type, get_static_or_dynamic
+            # self.rcvD.set_TPC(20)
+            # self.rcvD.change_tx_state(2)
+            # time.sleep(3)
+            # a = []
+            # r = 0
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
+            # for x in range(r):
+            #     self.rcvD.set_TPC(x)
+            #     time.sleep(3)
+            #     print(f'tpc val is: {x}')
+            #     a.append(sum_ch_i_original())
+            # print(f'len(a) is: {len(a)}')
+            # print(f'eirp a is: {a}')
+            # pdb.set_trace()
+
+
+
+
+
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
