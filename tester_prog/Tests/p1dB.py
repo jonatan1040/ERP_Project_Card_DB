@@ -357,6 +357,7 @@ class p1db(allInitDefinitions):
             self.rcvD.turn_tpc_calib(0)
             self.rcvD.turn_lo_calib(0)
             self.rcvD.dynamic_antenna()
+            self.rcvD.turn_rx_off()
 
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
