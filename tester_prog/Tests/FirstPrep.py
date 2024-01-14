@@ -54,6 +54,7 @@ class firstPrep(allInitDefinitions):
         im.logger.log(logging.INFO, f"first prep Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.burn_status = False
         super().__init__()
 
         self.led_read_dict = {
@@ -378,9 +379,10 @@ class firstPrep(allInitDefinitions):
                 swu_init = MongoConn()
                 swu_init.upload_terminal_version_file_to_mongo()
                 swu_init.download_terminal_version_file_to_mongo()
+                pdb.set_trace()
                 try:
                     b = BurnSwVersion(self.rcvD)
-                    b.burn_sw_version()
+                    self.burn_status = b.burn_sw_version()
                     im.logger.log(logging.INFO, "sw version burnning process pass")
                     get_file_debugger().debug(f"sw version burnning process pass")
                 except:
@@ -389,12 +391,13 @@ class firstPrep(allInitDefinitions):
                     im.logger.log(logging.INFO, "sw version burnning process failed")
                     get_file_debugger().debug(f"sw version burnning process failed")
                 self.rcvD.disconnect_reconnect()
-
+                print(f'self.burn_status by default is False: {self.burn_status}')
+                # pdb.set_trace()
                 self.sw_version = self.rcvD.get_ver("0")  # sw
-                print(f'burnning process finished successfully. current version is: {self.sw_version}')
+                print(f'current version is: {self.sw_version}')
                 im.logger.log(logging.INFO,
-                              f'burnning process finished successfully. current version is: {self.sw_version}')
-                get_file_debugger().debug(f"burnning process finished successfully. current version is: {self.sw_version}")
+                              f'current version is: {self.sw_version}')
+                get_file_debugger().debug(f"current version is: {self.sw_version}")
 
                 print(f"last version install: {self.sw_version}")
                 print('finish burnning version')

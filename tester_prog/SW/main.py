@@ -12,7 +12,7 @@ from SW.idc_swu_udm import SwuUdmProto
 from SW.target_state import Target, Target_state
 from Tests.terminal_communication import TerminalDevice
 from Drivers.Terminal.terminalStrucks import icd_strucks
-from Tests.commFunctions import get_file_debugger, reset_check_ping_ext_count
+from Tests.commFunctions import get_file_debugger, reset_check_ping_ext_count, turn_ps_on
 
 
 class BurnSwVersion:
@@ -66,7 +66,9 @@ class BurnSwVersion:
         target.target_state = Target_state.OFF
         print(f'after_reboot')
         get_file_debugger().debug(f'after_reboot')
-        while Target_state.NORMAL_CONNECT != target.target_state:
+        flag_out = False
+
+        while Target_state.NORMAL_CONNECT != target.target_state and not flag_out:
             try:
                 print('1')
                 get_file_debugger().debug(f'1')
@@ -96,7 +98,9 @@ class BurnSwVersion:
                 else:
                     print(f'NOT CONNECTED')
                     get_file_debugger().debug(f'NOT CONNECTED')
-
+                    print(f'out with break0.5 {recive_ok}')
+                    flag_out = True
+                    break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
@@ -105,11 +109,10 @@ class BurnSwVersion:
             finally:
                 time.sleep(1)
 
-        while Target_state.REBOOT_TO_SWU != target.target_state:
+        while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out:
             try:
                 print('2')
                 get_file_debugger().debug(f'decoded data: {decoded_data}')
-
                 packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
                 logging.info(f'Uses1           :{packed_data.__len__()} bytes')
                 logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
@@ -139,6 +142,12 @@ class BurnSwVersion:
 
                     if decoded_data[1] == IcdMtUda.TX_MSG_SWU_MODE_ACK:
                         target.target_state = Target_state.REBOOT_TO_SWU
+                else:
+                    print(f'NOT CONNECTED')
+                    get_file_debugger().debug(f'NOT CONNECTED')
+                    print(f'out with break0.5 {recive_ok}')
+                    flag_out = True
+                    break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
@@ -157,7 +166,7 @@ class BurnSwVersion:
         target.close_udp_comm()
         target.rx_port = 20000
 
-        while Target_state.SWU_INIT != target.target_state:
+        while Target_state.SWU_INIT != target.target_state and not flag_out:
             try:
                 print('3.')
                 get_file_debugger().debug('3.')
@@ -188,6 +197,12 @@ class BurnSwVersion:
                     get_file_debugger().debug(f'decoded data: {decoded_data}')
                     if decoded_data[1] == SwuUdmProto.CONNECTION_RSPNS:
                         target.target_state = Target_state.SWU_INIT
+                else:
+                    print(f'NOT CONNECTED')
+                    get_file_debugger().debug(f'NOT CONNECTED')
+                    print(f'out with break0.5 {recive_ok}')
+                    flag_out = True
+                    break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
@@ -214,7 +229,7 @@ class BurnSwVersion:
         if frac > 0:
             print(f'Last pkt size {round(frac * downloadFile.read_count)}')
             get_file_debugger().debug(f'Last pkt size {round(frac * downloadFile.read_count)}')
-        while Target_state.SOFTWARE_DOWNLOADING != target.target_state:
+        while Target_state.SOFTWARE_DOWNLOADING != target.target_state and not flag_out:
             try:
                 print('4')
                 get_file_debugger().debug('4')
@@ -246,6 +261,12 @@ class BurnSwVersion:
                         print('9')
                         get_file_debugger().debug(f'9')
                         target.target_state = Target_state.SOFTWARE_DOWNLOADING
+                else:
+                    print(f'NOT CONNECTED')
+                    get_file_debugger().debug(f'NOT CONNECTED')
+                    print(f'out with break0.5 {recive_ok}')
+                    flag_out = True
+                    break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
         print('10')
@@ -279,7 +300,7 @@ class BurnSwVersion:
         print('12')
         get_file_debugger().debug(f'12')
 
-        while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state:
+        while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state and not flag_out:
             try:
                 print('5')
                 get_file_debugger().debug(f'5')
@@ -295,6 +316,12 @@ class BurnSwVersion:
                     logging.info(f'decoded data: {decoded_data}')
                     if decoded_data[1] == SwuUdmProto.FILE_STREAM_END_RSPNS:
                         target.target_state = Target_state.SOFTWARE_DOWNLOADING_END
+                else:
+                    print(f'NOT CONNECTED')
+                    get_file_debugger().debug(f'NOT CONNECTED')
+                    print(f'out with break0.5 {recive_ok}')
+                    flag_out = True
+                    break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
 
@@ -307,13 +334,22 @@ class BurnSwVersion:
         print('after2')
         get_file_debugger().debug(f'after2')
 
-        time.sleep(90)
+        if not flag_out:
+            time.sleep(90)
+            print(f'after sleep 90 flag_out: {flag_out}')
+            get_file_debugger().debug(f'after sleep 90 flag_out: {flag_out}')
+        else:
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            print(f'after reboot flag_out: {flag_out}')
+            get_file_debugger().debug(f'after reboot flag_out: {flag_out}')
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        print('after4')
-        get_file_debugger().debug(f'after4')
+        print(f'after all')
+        get_file_debugger().debug(f'after all')
         self.comm_end = True
         print('after5')
         get_file_debugger().debug(f'after5')
@@ -323,6 +359,7 @@ class BurnSwVersion:
         print('End')
         get_file_debugger().debug(f'End')
         logging.info('End')
+        return flag_out
 
 
 if __name__ == '__main__':
