@@ -19,6 +19,7 @@ print(f'database_names:{database_names}')
 
 # Create an empty list
 documents = []
+file_name = input_str
 
 # Iterate over each database name
 for db_name in database_names:
@@ -71,7 +72,7 @@ df = json_normalize(documents)
 # df = pd.DataFrame(documents)
 # Export the DataFrame to Excel
 desktop_path = Path.home() / "Desktop"
-excel_file = "query_results.xlsx"
+excel_file = f"{file_name}.xlsx"
 file_path = desktop_path / excel_file
 df.to_excel(file_path, index=False)
 
