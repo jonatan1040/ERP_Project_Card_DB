@@ -156,15 +156,16 @@ class BurnSwVersion:
             finally:
                 time.sleep(1)
 
-        time.sleep(3)
-        target.flash_tx_socket()
-        time.sleep(10)
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        reset_check_ping_ext_count()
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        if not flag_out:
+            time.sleep(3)
+            target.flash_tx_socket()
+            time.sleep(10)
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-        target.close_udp_comm()
-        target.rx_port = 20000
+            target.close_udp_comm()
+            target.rx_port = 20000
 
         while Target_state.SWU_INIT != target.target_state and not flag_out:
             try:
@@ -207,28 +208,32 @@ class BurnSwVersion:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
                 get_file_debugger().debug(f"error udp send target {target.ip_addr}: status {e}")
-        x = threading.Thread(target=self.thread_status_function, args=('Status', target))
-        x.start()
 
-        time.sleep(30)
-        downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
-        downloadFile.get_file_size()
-        print(f'File {downloadFile.filename},filetype is:{type({downloadFile.filename})}, size is {downloadFile.file_size}')
-        get_file_debugger().debug(f'File {downloadFile.filename},filetype is:{type({downloadFile.filename})}, size is {downloadFile.file_size}')
+        if not flag_out:
+            x = threading.Thread(target=self.thread_status_function, args=('Status', target))
+            x.start()
 
-        num_of_pkt = downloadFile.file_size / downloadFile.read_count
-        frac, whole = math.modf(num_of_pkt)
-        if frac > 0:
-            total_num_of_pkt = int(whole + 1)
-        else:
-            total_num_of_pkt = int(whole)
-        print(f'Total pkt num {int(total_num_of_pkt)}')
-        get_file_debugger().debug(f'Total pkt num {int(total_num_of_pkt)}')
-        print(f'Pkt size {downloadFile.read_count}')
-        get_file_debugger().debug(f'Pkt size {downloadFile.read_count}')
-        if frac > 0:
-            print(f'Last pkt size {round(frac * downloadFile.read_count)}')
-            get_file_debugger().debug(f'Last pkt size {round(frac * downloadFile.read_count)}')
+            time.sleep(30)
+            downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
+            downloadFile.get_file_size()
+            print(f'File {downloadFile.filename},filetype is:{type({downloadFile.filename})}, size is {downloadFile.file_size}')
+            get_file_debugger().debug(f'File {downloadFile.filename},filetype is:{type({downloadFile.filename})}, '
+                                      f'size is {downloadFile.file_size}')
+
+            num_of_pkt = downloadFile.file_size / downloadFile.read_count
+            frac, whole = math.modf(num_of_pkt)
+            if frac > 0:
+                total_num_of_pkt = int(whole + 1)
+            else:
+                total_num_of_pkt = int(whole)
+            print(f'Total pkt num {int(total_num_of_pkt)}')
+            get_file_debugger().debug(f'Total pkt num {int(total_num_of_pkt)}')
+            print(f'Pkt size {downloadFile.read_count}')
+            get_file_debugger().debug(f'Pkt size {downloadFile.read_count}')
+            if frac > 0:
+                print(f'Last pkt size {round(frac * downloadFile.read_count)}')
+                get_file_debugger().debug(f'Last pkt size {round(frac * downloadFile.read_count)}')
+
         while Target_state.SOFTWARE_DOWNLOADING != target.target_state and not flag_out:
             try:
                 print('4')
@@ -269,36 +274,38 @@ class BurnSwVersion:
                     break
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
-        print('10')
-        get_file_debugger().debug(f'10')
-        downloadFile.open_file()
 
-        for i in range(1, total_num_of_pkt+1):
-            read_bytes = downloadFile.read_data()
-            logging.info(f'Read {i} got {len(read_bytes)}')
+        if not flag_out:
+            print('10')
+            get_file_debugger().debug(f'10')
+            downloadFile.open_file()
 
-            try:
-                packed_data = SwuUdmProto.encode_file_stream_message(target.message_counter,i,total_num_of_pkt,read_bytes)
-                logging.info(f'Uses           :{packed_data.__len__()} bytes')
-                logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+            for i in range(1, total_num_of_pkt+1):
+                read_bytes = downloadFile.read_data()
+                logging.info(f'Read {i} got {len(read_bytes)}')
+
                 try:
-                    self.ka_lock.acquire()
-                    target.send_udp(packed_data)
-                    recive_ok, recieved_data = target.recive_udp_stream()
-                finally:
-                    self.ka_lock.release()
-                if recive_ok:
-                    logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
-                    decoded_data = SwuUdmProto.decode_target_date(recieved_data)
-                    logging.info(f'decoded data: {decoded_data}')
-            except Exception as e:
-                logging.info(f"error udp send target {target.ip_addr}: status {e}")
-        print('11')
-        get_file_debugger().debug(f'11')
+                    packed_data = SwuUdmProto.encode_file_stream_message(target.message_counter,i,total_num_of_pkt,read_bytes)
+                    logging.info(f'Uses           :{packed_data.__len__()} bytes')
+                    logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+                    try:
+                        self.ka_lock.acquire()
+                        target.send_udp(packed_data)
+                        recive_ok, recieved_data = target.recive_udp_stream()
+                    finally:
+                        self.ka_lock.release()
+                    if recive_ok:
+                        logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
+                        decoded_data = SwuUdmProto.decode_target_date(recieved_data)
+                        logging.info(f'decoded data: {decoded_data}')
+                except Exception as e:
+                    logging.info(f"error udp send target {target.ip_addr}: status {e}")
+            print('11')
+            get_file_debugger().debug(f'11')
 
-        downloadFile.close_file()
-        print('12')
-        get_file_debugger().debug(f'12')
+            downloadFile.close_file()
+            print('12')
+            get_file_debugger().debug(f'12')
 
         while Target_state.SOFTWARE_DOWNLOADING_END != target.target_state and not flag_out:
             try:
@@ -325,16 +332,16 @@ class BurnSwVersion:
             except Exception as e:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
 
-        print('after')
-        get_file_debugger().debug(f'after')
-        self.ka_printout = True
-        print('after1')
-        get_file_debugger().debug(f'after1')
-        time.sleep(10)
-        print('after2')
-        get_file_debugger().debug(f'after2')
-
         if not flag_out:
+            print('after')
+            get_file_debugger().debug(f'after')
+            self.ka_printout = True
+            print('after1')
+            get_file_debugger().debug(f'after1')
+            time.sleep(10)
+            print('after2')
+            get_file_debugger().debug(f'after2')
+
             time.sleep(90)
             print(f'after sleep 90 flag_out: {flag_out}')
             get_file_debugger().debug(f'after sleep 90 flag_out: {flag_out}')
@@ -350,10 +357,12 @@ class BurnSwVersion:
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print(f'after all')
         get_file_debugger().debug(f'after all')
+
         self.comm_end = True
         print('after5')
         get_file_debugger().debug(f'after5')
-        x.join()
+        if not flag_out:
+            x.join()
         print('after6')
         get_file_debugger().debug(f'after6')
         print('End')
