@@ -183,7 +183,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
         # # self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('2920010000008')
+        self.unitSnumber.set('2920010000008')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
         # # self.unitSnumber.set('29500000001127')

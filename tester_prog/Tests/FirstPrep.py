@@ -390,7 +390,7 @@ class firstPrep(allInitDefinitions):
                     im.logger.log(logging.INFO, "sw version burnning process failed")
                     get_file_debugger().debug(f"sw version burnning process failed")
                 self.rcvD.disconnect_reconnect()
-                print(f'self.burn_status by default is False: {self.burn_status}')
+                print(f'self.burn_status by default is False: {self.burn_status}') # true=did not burn
                 # pdb.set_trace()
                 self.sw_version = self.rcvD.get_ver("0")  # sw
                 print(f'current version is: {self.sw_version}')
