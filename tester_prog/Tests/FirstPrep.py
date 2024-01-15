@@ -379,7 +379,6 @@ class firstPrep(allInitDefinitions):
                 swu_init = MongoConn()
                 swu_init.upload_terminal_version_file_to_mongo()
                 swu_init.download_terminal_version_file_to_mongo()
-                pdb.set_trace()
                 try:
                     b = BurnSwVersion(self.rcvD)
                     self.burn_status = b.burn_sw_version()
