@@ -1,12 +1,13 @@
-import pdb
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Drivers.ledScanner.main import LedScanner
+from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.all_init import *
 from ecos.create_and_compare_ecos import *
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from datetime import datetime
 from Tests.commFunctions import saveMtdFile
+import pdb
 
 
 class firstPrep(allInitDefinitions):
@@ -55,6 +56,7 @@ class firstPrep(allInitDefinitions):
         self.end_time = 0
         self.test_duration = 0
         self.burn_status = False
+        self.md5_check = True
         super().__init__()
 
         self.led_read_dict = {
@@ -187,10 +189,10 @@ class firstPrep(allInitDefinitions):
             has_non_zero = any(num != 0 for num in ledscanner_arr)
             if has_non_zero:
                 print("The list contains numbers not equal to zero.")
-                led_res = 'pass' # pass the test
+                led_res = 'pass'  # pass the test
             else:
                 print("The list contains only zeros.")
-                led_res = 'fail' # fail the test
+                led_res = 'fail'  # fail the test
                 self.status.append('led scanner did not found light from terminal led')
             print(f'led_res: {led_res}')
 
@@ -343,12 +345,15 @@ class firstPrep(allInitDefinitions):
                 print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
                 im.logger.log(logging.INFO,
                               f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(
+                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
             else:
-                print(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                print(
+                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
                 im.logger.log(logging.INFO,
                               f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(
+                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
 
             # save to db
             self.create_test_duration()
@@ -365,11 +370,12 @@ class firstPrep(allInitDefinitions):
 
             self.sw_version = self.rcvD.get_ver("0")  # sw
             # burnning NMS sw version to terminal
-            # self.sw_version=-1
             print(f"before burnning sw_version: {self.sw_version}")
             get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
             print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
-            get_file_debugger().debug(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+            get_file_debugger().debug(
+                f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+            pdb.set_trace()
             if get_params_file()['paths']['sw_version'] != self.sw_version:
                 from SW.burn_version_to_terminal import MongoConn
                 from SW.main import BurnSwVersion
@@ -382,6 +388,7 @@ class firstPrep(allInitDefinitions):
                 try:
                     b = BurnSwVersion(self.rcvD)
                     self.burn_status = b.burn_sw_version()
+                    print("sw version burnning process pass")
                     im.logger.log(logging.INFO, "sw version burnning process pass")
                     get_file_debugger().debug(f"sw version burnning process pass")
                 except:
@@ -390,37 +397,62 @@ class firstPrep(allInitDefinitions):
                     im.logger.log(logging.INFO, "sw version burnning process failed")
                     get_file_debugger().debug(f"sw version burnning process failed")
                 self.rcvD.disconnect_reconnect()
-                print(f'self.burn_status by default is False: {self.burn_status}') # true=did not burn
+                print(f'self.burn_status by default is False: {self.burn_status}')  # true=did not burn
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
                 if self.burn_status:
-                    pdb.set_trace()
+                    sw = SwViaSsh()
+                    sw.upload_files_to_mongo()
+                    sw.download_files_from_mongo()
+                    sw.conn_to_host()
+                    sw.ssh_mount()
+                    sw.ssh_transfer_files()
+                    sw.ssh_sync()
+                    sw.ssh_umount()
+                    sw.ssh_reboot_device()
+                    sw.close_ssh_conn()
+                    check_ping_exist(get_params_file()['ips']['unit_ip'])
+                    sw.create_ssh_conn()
+                    sw.conn_to_host()
+                    sw.ssh_mount()
+                    self.md5_check = sw.check_md5()
+                    sw.ssh_umount()
+                    sw.close_ssh_conn()
+                    turn_ps_on(0)
+                    time.sleep(2)
+                    turn_ps_on()
+                    reset_check_ping_ext_count()
+                    CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 self.sw_version = self.rcvD.get_ver("0")  # sw
                 print(f'current version is: {self.sw_version}')
                 im.logger.log(logging.INFO,
                               f'current version is: {self.sw_version}')
                 get_file_debugger().debug(f"current version is: {self.sw_version}")
-
                 print(f"last version install: {self.sw_version}")
                 print('finish burnning version')
-                if get_params_file()['paths']['sw_version'] != self.sw_version:
+                print(f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                get_file_debugger().debug(
+                    f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                if get_params_file()['paths'][
+                    'sw_version'] != self.sw_version or self.md5_check == False:  # check self.md5_check=false
                     self.status.append(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     print(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     im.logger.log(logging.INFO,
-                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
-                    get_file_debugger().debug(f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']}")
+                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                    get_file_debugger().debug(
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                 else:
-                    print(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                    print(
+                        f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     im.logger.log(logging.INFO,
-                                  f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
-                    get_file_debugger().debug(f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
-
-            # im.logger.log(logging.INFO, f'sw version exit on terminal is: {self.sw_version}')
+                                  f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                    get_file_debugger().debug(
+                        f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
             set_sw_version(self.sw_version)
 
             # save to db
             self.create_test_duration()
-            # pdb.set_trace()
             self.sw_version_burned_dict['end_date'] = self.end_time
             self.sw_version_burned_dict['duration'] = self.test_duration
             self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
@@ -451,7 +483,8 @@ class firstPrep(allInitDefinitions):
                     f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
                 im.logger.log(logging.INFO,
                               f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
-                get_file_debugger().debug(f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                get_file_debugger().debug(
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
             else:
                 print(
                     f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
@@ -466,7 +499,8 @@ class firstPrep(allInitDefinitions):
                     f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
                 im.logger.log(logging.INFO,
                               f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
-                get_file_debugger().debug(f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                get_file_debugger().debug(
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
             else:
                 print(
                     f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
@@ -498,7 +532,8 @@ class firstPrep(allInitDefinitions):
                         f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                     im.logger.log(logging.INFO,
                                   f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                    get_file_debugger().debug(f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
+                    get_file_debugger().debug(
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                 else:
                     print(
                         f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
@@ -514,7 +549,8 @@ class firstPrep(allInitDefinitions):
                         f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                     im.logger.log(logging.INFO,
                                   f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                    get_file_debugger().debug(f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
+                    get_file_debugger().debug(
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                 else:
                     print(
                         f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
