@@ -375,7 +375,6 @@ class firstPrep(allInitDefinitions):
             print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
             get_file_debugger().debug(
                 f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
-            pdb.set_trace()
             if get_params_file()['paths']['sw_version'] != self.sw_version:
                 from SW.burn_version_to_terminal import MongoConn
                 from SW.main import BurnSwVersion

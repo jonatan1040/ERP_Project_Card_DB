@@ -681,23 +681,27 @@ class TerminalDevice:
             res = self.get_opcode("26")
             print(f'res:{res}')
             res = struct.unpack(self.all_strcks.strFormats_for_read['modemParamMsg'], res)
-            opcode = res[0]
-            modemSnr = res[1]
-            modemEstFreq = res[2]
-            modemSync = res[3]
-            modemEnN0Rem = res[4]
-            res = [
-                opcode,
-                modemSnr / 16,
-                modemEstFreq,
-                modemSync,
-                modemEnN0Rem,
-            ]
-            print(f'get_terminal_ebno:{res}')
-            return res
+            if res != -1:
+                opcode = res[0]
+                modemSnr = res[1]
+                modemEstFreq = res[2]
+                modemSync = res[3]
+                modemEnN0Rem = res[4]
+                res = [
+                    opcode,
+                    modemSnr / 16,
+                    modemEstFreq,
+                    modemSync,
+                    modemEnN0Rem,
+                ]
+                print(f'get_terminal_ebno:{res}')
+                return res
+            else:
+                print(f'get_terminal_ebno2:{res}')
+                return -1
         except:
             print("get_EBNO failed")
-            return -200
+            return -1
 
     def set_scale(self, SCALE):
         try:
