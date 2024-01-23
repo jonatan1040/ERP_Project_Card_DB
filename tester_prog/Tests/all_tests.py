@@ -407,7 +407,7 @@ class all_tests:
                                          message="Couldn't connect to data base, check the internet connection.")
             exit(-1)
 
-        # ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
+        ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
         self.mytestercard.recover_connection()
         print("Starting the test...")
         get_file_debugger().debug("SSL handshake failed, check internet connection !")

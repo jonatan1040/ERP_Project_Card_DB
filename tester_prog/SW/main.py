@@ -210,8 +210,8 @@ class BurnSwVersion:
                 get_file_debugger().debug(f"error udp send target {target.ip_addr}: status {e}")
 
         if not flag_out:
-            x = threading.Thread(target=self.thread_status_function, args=('Status', target))
-            x.start()
+            self.x = threading.Thread(target=self.thread_status_function, args=('Status', target))
+            self.x.start()
 
             time.sleep(30)
             downloadFile = DownloadFileOp(conf.download_sw_file, 1452)
@@ -362,7 +362,7 @@ class BurnSwVersion:
         print('after5')
         get_file_debugger().debug(f'after5')
         if not flag_out:
-            x.join()
+            self.x.join()
         print('after6')
         get_file_debugger().debug(f'after6')
         print('End')

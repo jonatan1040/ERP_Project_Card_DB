@@ -3,38 +3,47 @@ from pathlib import Path
 import subprocess
 from pymongo import MongoClient
 from bson import Binary
-import paramiko
 import os
 import hashlib
 import pdb
+import subprocess
+import time
 
-from Tests.commFunctions import get_params_file
 
-
-class SW_VIA_SSH:
+class SwViaSsh:
     def __init__(self):
         # Connect to MongoDB
+        from Tests.commFunctions import get_params_file, get_base_dir, get_db_col, get_db_collection_names
+        self.db_name = Path(get_params_file()['paths']['swu_download']).name
+        self.uploaded_files_path = Path(get_base_dir().as_posix()+ fr'/burn_versions/uploaded_files\{self.db_name}')
+        self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
+        self.downloaded_files_path = Path(get_base_dir().as_posix()+ fr'/burn_versions/downloaded_files/{self.db_name}')
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net'
         self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
-        self.db_name = "KU9998"
-        self.db = self.mongo_client[f"{self.db_name + 'files'}"]
-        self.collection = db[f"{self.db_name.lower()}"]
-        # self.db_col = get_db_col()
+        # self.db = self.mongo_client[f"{self.db_name + 'files'}"]
+        # self.collection = self.db[f"{self.db_name.lower()}"]
+        self.db_col = get_db_col()
         # self.collection_names = get_db_collection_names()
-        # self.col_name = collection_names[15]
+        # self.col_name = self.collection_names[15]
         # self.col_name = 'ku151'
-        # self.mycol = self.db_col.change_to_another_db_and_col('KU151_files', self.col_name)
+        self.mycol = self.db_col.change_to_another_db_and_col(f"{self.db_name + 'files'}", f"{self.db_name.lower()}")
+        # self.client=''
+        import paramiko
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         self.host = get_params_file()["ips"]["unit_ip"] # '192.168.1.5'
         self.port = 22
         self.username = 'root'
         self.password = 'qwerty'
-        # self.source_directory = Path(get_base_dir(), r'\burn_versions\temp2')
-        self.source_directory = Path(
-            r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp_download')
+        self.source_directory = Path(get_base_dir().as_posix()+ fr'\burn_versions\downloaded_files\{self.db_name}')
+        # self.source_directory = Path(
+        #     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\downloaded_files')
         self.destination_directory = Path(r'/mnt')
+        self.tar_file = Path(get_base_dir().as_posix()+fr'\burn_versions\download\{self.db_name}\{self.db_name}')
+        self.tar_output_dir = Path(get_base_dir().as_posix()+fr'\burn_versions\uploaded_files\{self.db_name}')
+        self.zip_file_path = Path(get_base_dir().as_posix()+fr'\burn_versions\download\{self.db_name}.zip')
+        self.zip_output_directory = Path(get_base_dir().as_posix()+fr'\burn_versions\download\{self.db_name}')
 
     def calculate_md5(self, file_path):
         md5_hash = hashlib.md5()
@@ -44,9 +53,9 @@ class SW_VIA_SSH:
                 md5_hash.update(chunk)
         return md5_hash.hexdigest()
 
-    def compare_files_md5_by_name(self, path1, path2):
-        directory1 = Path(path1)
-        directory2 = Path(path2)
+    def compare_files_md5_by_name(self):
+        directory1 = Path(self.source_directory)
+        directory2 = Path(self.destination_directory)
 
         # Fetch the list of files in /mnt on the remote server
         stdin, stdout, stderr = self.client.exec_command("ls /mnt")
@@ -59,7 +68,7 @@ class SW_VIA_SSH:
             file1_name = file1.name
 
             if file1_name not in remote_files:
-                print(f"File not found in {path2}: {file1_name}")
+                print(f"File not found in {self.destination_directory}: {file1_name}")
                 all_files_match = False
                 continue
 
@@ -72,7 +81,7 @@ class SW_VIA_SSH:
             md5_2 = hashlib.md5(remote_file_content).hexdigest()
 
             if md5_1 != md5_2:
-                print(f"MD5 mismatch for files: {file1_name} in {path1} and {path2}")
+                print(f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
                 all_files_match = False
             else:
                 print(f"MD5 match for files: {file1_name}")
@@ -82,31 +91,36 @@ class SW_VIA_SSH:
     def is_database_exists(self):
         # Check if the specified database exists
         database_name = f"{self.db_name + 'files'}"
-        return database_name in self.db.list_database_names()
+        return database_name in self.db_col.get_db_list()
 
     def is_collection_exists(self):
         # Check if the specified collection exists within the database
         collection_name = f"{self.db_name.lower()}"
-        return collection_name in self.db.list_collection_names()
+        return collection_name in self.db_col.get_collection_list_of_db()
 
     # Function to upload files from a directory to MongoDB
-    def upload_files_to_mongo(self, directory_path):
-        for filename in os.listdir(directory_path):
-            file_path = os.path.join(directory_path, filename)
+    def upload_to_mongo(self):
+        for filename in os.listdir(self.uploaded_files_path):
+            file_path = os.path.join(self.uploaded_files_path, filename)
             with open(file_path, 'rb') as file:
                 content = file.read()
                 binary_data = Binary(content)
                 document = {'filename': filename, 'content': binary_data}
-                self.collection.insert_one(document)
+                self.mycol.insert_one(document)
 
     # Function to download files from MongoDB to a directory
-    def download_files_from_mongo(self, query, output_directory):
-        for document in self.collection.find(query):
-            filename = document['filename']
-            content = document['content']
-            file_path = os.path.join(output_directory, filename)
-            with open(file_path, 'wb') as file:
-                file.write(content)
+    def download_from_mongo(self):
+        query = {}
+        if self.is_database_exists() and self.is_collection_exists():
+            for document in self.mycol.find(query):
+                filename = document['filename']
+                content = document['content']
+                file_path = os.path.join(self.downloaded_files_path, filename)
+                with open(file_path, 'wb') as file:
+                    file.write(content)
+            return True
+        else:
+            return False
 
     def run_ssh_command(self, command):
         try:
@@ -141,32 +155,32 @@ class SW_VIA_SSH:
 
     def upload_files_to_mongo(self):
         # Upload file to MongoDB
-        # file_path = Path(get_base_dir(), r'\burn_versions\temp')
-        file_path = Path(
-            r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp')
-        self.upload_files_to_mongo(file_path)
-        print(f'Upload file to MongoDB finish')
+        # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
+        if not self.is_database_exists() and not self.is_collection_exists():
+            self.extract_zip()
+            time.sleep(2)
+            self.extract_tar_with_7zip()
+            self.upload_to_mongo()
+            print(f'Upload file to MongoDB finish')
 
-    def upload_files_to_mongo(self):
+    def download_files_from_mongo(self):
         # Download file from MongoDB to temp folder
-        query = {}
-        # temp_folder_path = Path(get_base_dir(), r'\burn_versions\temp_download')
-        temp_folder_path = Path(
-            r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp_download')
-        temp_folder_path.mkdir(exist_ok=True, parents=True)
-        self.download_files_from_mongo(query, temp_folder_path)
+        # downloaded_files_path = Path(get_base_dir(), r'\burn_versions\downloaded_files')
+        self.downloaded_files_path.mkdir(exist_ok=True, parents=True)
+        self.download_from_mongo()
         print(f'Download file from MongoDB finish')
 
     def create_ssh_conn(self):
         # connect the SSH connection
+        import paramiko
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
 
     def conn_to_host(self):
         # Connect to the remote host
-        self.client.connect(host, username=username, password=password, banner_timeout=60)
+        self.client.connect(self.host, username=self.username, password=self.password, banner_timeout=60)
 
-    def mount(self):
+    def ssh_mount(self):
         # 1. Mount command
         mount_command = "mount /dev/mmcblk0p1 /mnt"
         return_code, output, error = self.run_ssh_command(mount_command)
@@ -178,14 +192,14 @@ class SW_VIA_SSH:
             print("Error during mount:")
             print(error)
 
-    def transfer_files(self):
+    def ssh_transfer_files(self):
         # List of files in the source directory
-        source_files = list(source_directory.glob("*"))
+        source_files = list(self.source_directory.glob("*"))
 
         # Transfer each file to the remote destination
         for source_file in source_files:
             local_file_path = source_file.as_posix()
-            remote_file_path = (destination_directory / source_file.name).as_posix()
+            remote_file_path = (self.destination_directory / source_file.name).as_posix()
             return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
             if return_code == 0:
                 print(f"File name {Path(local_file_path).name} transfer successful")
@@ -194,21 +208,21 @@ class SW_VIA_SSH:
                 print(f"Error during file transfer")
                 print(error)
 
-    def sync(self):
+    def ssh_sync(self):
         # 3. Run 'sync' command
         sync_command = "sync"
         return_code, output, error = self.run_ssh_command(sync_command)
         if return_code == 0:
             print("sync successful!")
 
-    def umount(self):
+    def ssh_umount(self):
         # 4. Umount command
         umount_command = "umount /mnt"
         return_code, output, error = self.run_ssh_command(umount_command)
         if return_code == 0:
             print("Umount successful!")
 
-    def reboot_device(self):
+    def ssh_reboot_device(self):
         # 5. reboot command
         reboot_command = "/sbin/reboot -f > /dev/null 2>&1 &"
         return_code, output, error = self.run_ssh_command(reboot_command)
@@ -220,7 +234,7 @@ class SW_VIA_SSH:
 
     def check_md5(self):
         # check md5 between terminal to pc files
-        all_files_match = self.compare_files_md5_by_name(source_directory, destination_directory)
+        all_files_match = self.compare_files_md5_by_name()
 
         general_sw_result = False
 
@@ -231,6 +245,42 @@ class SW_VIA_SSH:
         else:
             print(f'md5 check result is: {all_files_match}')
             print(f'file transfer and files on terminal with md5 check result is: {general_sw_result}')
+        return general_sw_result
+
+    def delete_directory(self):
+        for child in self.zip_output_directory.iterdir():
+            if child.is_file():
+                child.unlink()  # Remove the file
+        self.zip_output_directory.rmdir()
+
+    def extract_tar_with_7zip(self):
+        try:
+            # Use 7-Zip to extract the .tar file
+            # Replace 'C:\\Program Files\\7-Zip\\7z.exe' with the actual path to your 7z.exe
+            command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.tar_file, f'-o{self.tar_output_dir}']
+            # Add input to automatically answer "Yes" to the overwrite prompt
+            input_data = 'Y\n'
+
+            subprocess.run(command, input=input_data, check=True, text=True)
+
+            print(f"Extraction successful. Output directory: {self.tar_output_dir}")
+
+            self.delete_directory()
+        except subprocess.CalledProcessError as e:
+            print(f"Error during extraction: {e}")
+
+    def extract_zip(self):
+        try:
+            # Use the 7-Zip command to extract the .zip file
+            command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.zip_file_path, f'-o{self.zip_output_directory}']
+            # Add input to automatically answer "Yes" to the overwrite prompt
+            input_data = 'Y\n'
+
+            subprocess.run(command, input=input_data, check=True, text=True)
+
+            print(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+        except subprocess.CalledProcessError as e:
+            print(f"Error during extraction: {e}")
 
 
 
@@ -252,18 +302,18 @@ class SW_VIA_SSH:
 #
 #
 # # # Upload file to MongoDB
-# # # file_path = Path(get_base_dir(), r'\burn_versions\temp')
-# # file_path = Path(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp')
+# # # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
+# # file_path = Path(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\uploaded_files')
 # # upload_files_to_mongo(file_path, collection)
 # # print(f'Upload file to MongoDB finish')
 #
 # # Download file from MongoDB to temp folder
 # query = {}
-# # temp_folder_path = Path(get_base_dir(), r'\burn_versions\temp_download')
-# temp_folder_path = Path(
-#     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp_download')
-# temp_folder_path.mkdir(exist_ok=True, parents=True)
-# download_files_from_mongo(query, temp_folder_path, collection)
+# # downloaded_files_path = Path(get_base_dir(), r'\burn_versions\downloaded_files')
+# downloaded_files_path = Path(
+#     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\downloaded_files')
+# downloaded_files_path.mkdir(exist_ok=True, parents=True)
+# download_files_from_mongo(query, downloaded_files_path, collection)
 # print(f'Download file from MongoDB finish')
 #
 # # Replace these values with your actual SSH credentials
@@ -273,7 +323,7 @@ class SW_VIA_SSH:
 # password = 'qwerty'
 # # source_directory = Path(get_base_dir(), r'\burn_versions\temp2')
 # source_directory = Path(
-#     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\temp_download')
+#     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\downloaded_files')
 # destination_directory = Path(r'/mnt')
 #
 # # connect the SSH connection
@@ -371,3 +421,6 @@ class SW_VIA_SSH:
 # # Close the SSH connection
 # client.close()
 # print("close ssh connection successful!")
+
+# sw = SwViaSsh()
+# sw.upload_to_mongo()
