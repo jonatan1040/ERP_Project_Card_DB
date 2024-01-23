@@ -398,8 +398,8 @@ class firstPrep(allInitDefinitions):
                     get_file_debugger().debug(f"sw version burnning process failed")
                 self.rcvD.disconnect_reconnect()
                 print(f'self.burn_status by default is False: {self.burn_status}')  # true=did not burn
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
                 if self.burn_status:
+                    check_ping_exist(get_params_file()['ips']['unit_ip'])
                     sw = SwViaSsh()
                     sw.upload_files_to_mongo()
                     sw.download_files_from_mongo()
