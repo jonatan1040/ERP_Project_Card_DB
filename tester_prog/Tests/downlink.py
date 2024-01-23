@@ -150,18 +150,26 @@ class down_link(allInitDefinitions):
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
     def destract_terminal_ebno_res(self):
-        self.modemSnr = self.get_terminal_ebno_res[1]
-        self.modemEstFreq = self.get_terminal_ebno_res[2]
-        self.modemSync = self.get_terminal_ebno_res[3]
-        self.modemEnN0Rem = self.get_terminal_ebno_res[4]
-        print(f"self.modemSnr:{self.modemSnr}")
-        print(f"self.modemEstFreq:{self.modemEstFreq}")
-        print(f"self.modemSync:{self.modemSync}")
-        print(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
-        get_file_debugger().debug(f"self.modemSnr:{self.modemSnr},"
-        f"self.modemEstFreq:{self.modemEstFreq}, "
-        f"self.modemSync:{self.modemSync}, "
-        f"self.modemEnN0Rem:{self.modemEnN0Rem}, ")
+        if self.get_terminal_ebno_res == -1:
+            self.modemSnr = None
+            self.modemEstFreq = None
+            self.modemSync = None
+            self.modemEnN0Rem = None
+            print(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+            get_file_debugger().debug(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+        else:
+            self.modemSnr = self.get_terminal_ebno_res[1]
+            self.modemEstFreq = self.get_terminal_ebno_res[2]
+            self.modemSync = self.get_terminal_ebno_res[3]
+            self.modemEnN0Rem = self.get_terminal_ebno_res[4]
+            print(f"self.modemSnr:{self.modemSnr}")
+            print(f"self.modemEstFreq:{self.modemEstFreq}")
+            print(f"self.modemSync:{self.modemSync}")
+            print(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
+            get_file_debugger().debug(f"self.modemSnr:{self.modemSnr},"
+            f"self.modemEstFreq:{self.modemEstFreq}, "
+            f"self.modemSync:{self.modemSync}, "
+            f"self.modemEnN0Rem:{self.modemEnN0Rem}, ")
 
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
