@@ -215,7 +215,7 @@ class p1db(allInitDefinitions):
 
                 self.bb60c.plot(f'tpc is {val},freq is {freq}')
                 if id > 0:
-                    delta = abs(raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
+                    delta = (raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
                     get_file_debugger().debug(f"delta:{delta}")
                     if abs(delta) > 1:
@@ -223,7 +223,7 @@ class p1db(allInitDefinitions):
                         print(f'self.count_fails:{self.count_fails}')
                         get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
                         self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
-                    if delta >= 0.4:
+                    if abs(delta) >= 0.4:
                         stop = stop + 1
                         if p1db_selected_tpc is None:
                             p1db_selected_tpc = val
@@ -248,10 +248,10 @@ class p1db(allInitDefinitions):
                 print(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
                 get_file_debugger().debug(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
                 print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
-                get_file_debugger().debug(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
+                get_file_debugger().debug(f"(raw_sa_res_arr[id-1][1]) is {(raw_sa_res_arr[id - 1])}")
                 print(f'delta2:{delta}')
                 get_file_debugger().debug(f"delta2:{delta}")
-                raw_sa_res_arr.append(raw_sa_res_arr[id - 1] - delta)
+                raw_sa_res_arr.append(raw_sa_res_arr[id - 1] + delta)
         # get_file_debugger().debug(f"sa_results:{sa_results}")
         self.bb60c.close_device()
 
