@@ -285,48 +285,57 @@ class firstPrep(allInitDefinitions):
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
+            if get_is_sau():
+                pdb.set_trace()
+                mycol = self.db_col.change_to_another_db_and_col('assembly', 'general_data')
+                doc = mycol.find_one({'Device_serial_number': str(get_serial_number())})
+                if doc['Catalog_number'] == 'HSK_ELTD_D1':
+                    self.test_wifi = True
+                elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
+                    self.test_wifi = False
 
-            # connect wifi and ping to wifi
-            print("Try to connect to terminal wifi")
-            get_file_debugger().debug(f"Try to connect to terminal wifi")
-            im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
+            if get_is_sau() is False or (get_is_sau() is True and self.test_wifi is True):
+                # connect wifi and ping to wifi
+                print("Try to connect to terminal wifi")
+                get_file_debugger().debug(f"Try to connect to terminal wifi")
+                im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
 
-            myWifi_arr = checkWifi()
-            myWifi = myWifi_arr[1]
-            print("Terminal wifi network connected")
-            get_file_debugger().debug(f"Terminal wifi network connected")
-            ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
-            if ping_wifi != -1:
-                round_ping_wifi = round(ping_wifi * 1000, 5)
-                get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
-                im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
-            else:
-                round_ping_wifi = ping_wifi
-                self.status.append("ping to wifi failed")
-                print("ping to wifi failed")
-                im.logger.log(logging.INFO, "ping to wifi failed")
-                get_file_debugger().debug(f"ping to wifi failed")
+                myWifi_arr = checkWifi()
+                myWifi = myWifi_arr[1]
+                print("Terminal wifi network connected")
+                get_file_debugger().debug(f"Terminal wifi network connected")
+                ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+                if ping_wifi != -1:
+                    round_ping_wifi = round(ping_wifi * 1000, 5)
+                    get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
+                    im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
+                else:
+                    round_ping_wifi = ping_wifi
+                    self.status.append("ping to wifi failed")
+                    print("ping to wifi failed")
+                    im.logger.log(logging.INFO, "ping to wifi failed")
+                    get_file_debugger().debug(f"ping to wifi failed")
 
-            status = "Pass"
-            if round_ping_eth == -1 or round_ping_wifi == -1:
-                status = "Fail"
+                status = "Pass"
+                if round_ping_eth == -1 or round_ping_wifi == -1:
+                    status = "Fail"
 
-            # disconnect from wifi
-            myWifi.wifi_disconnect_from_terminal()
+                # disconnect from wifi
+                myWifi.wifi_disconnect_from_terminal()
 
-            # save to db
-            self.create_test_duration()
+                # save to db
+                self.create_test_duration()
 
-            self.ping_stat_dict['end_date'] = self.end_time
-            self.ping_stat_dict['duration'] = self.test_duration
-            self.ping_stat_dict['status'] = status
-            self.ping_stat_dict['details'] = self.status
-            self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_eth
-            self.ping_stat_dict['pingEthStatus_msec'] = round_ping_wifi
+                self.ping_stat_dict['end_date'] = self.end_time
+                self.ping_stat_dict['duration'] = self.test_duration
+                self.ping_stat_dict['status'] = status
+                self.ping_stat_dict['details'] = self.status
+                self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_eth
+                self.ping_stat_dict['pingEthStatus_msec'] = round_ping_wifi
 
-            col_name = self.collection_names[6]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.ping_stat_dict)
+                col_name = self.collection_names[6]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                mycol.insert_one(self.ping_stat_dict)
 
             # get ambiant temp of tester
             self.get_temp_sens_temp()

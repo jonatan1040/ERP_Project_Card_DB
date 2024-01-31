@@ -11,7 +11,8 @@ from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name,
     set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
-    set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count
+    set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
+    set_is_sau
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -290,13 +291,21 @@ class HiSkyTGui():
         Choose_allcheck.configure(state='disabled')
         Choose_allcheck.grid(column=1, row=0, sticky=tk.W)
 
+        self.issau = tk.IntVar()
+        issaucheck = tk.Checkbutton(self.prodTab, text="is SAU"
+                                      , variable=self.issau)
+        issaucheck.deselect()
+        # issaucheck.select()
+        issaucheck.configure(state='disabled')
+        issaucheck.grid(column=2, row=0, sticky=tk.W)
+
         self.isjabil = tk.IntVar()
-        isjabilcheck = tk.Checkbutton(self.prodTab, text="Jabil Location"
+        self.isjabilcheck = tk.Checkbutton(self.prodTab, text="Jabil Location"
                                       , variable=self.isjabil)
-        isjabilcheck.deselect()
-        # isjabilcheck.select()
-        isjabilcheck.configure(state='disabled')
-        isjabilcheck.grid(column=2, row=0, sticky=tk.W)
+        self.isjabilcheck.deselect()
+        # self.isjabilcheck.select()
+        self.isjabilcheck.configure(state='disabled')
+        self.isjabilcheck.grid(column=3, row=0, sticky=tk.W)
 
         ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
                                                                                      sticky=tk.W)
@@ -522,6 +531,8 @@ class HiSkyTGui():
                 self.check_vars[len(self.check_vars)-1].deselect()
                 self.check_vars.pop(-1).destroy()
             self.Choose_all.set(0)
+            self.isjabil.set(0)
+            self.issau.set(0)
             self.select_all_tests()
             self.tester_selected = []
             self.toggle_input_fields_chbxs()
@@ -545,12 +556,13 @@ class HiSkyTGui():
             self.hw_version_cmbx.set(params['hardware_version'])
             self.hw_version_cmbx.configure(state='disabled')
 
-
     def set_tester_config(self):
         self.Choose_all.set(0)
+        self.isjabil.set(0)
+        self.issau.set(0)
         self.select_all_tests()
         self.tester_selected = []
-        real_tests_var = {'choose_all': self.Choose_all, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
+        real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'down_link': self.down_link,
@@ -594,6 +606,7 @@ class HiSkyTGui():
         else:
             for k, v in self.var_holder.items():
                 self.var_holder[f'{k}'].set(0)
+                print(f"jo self.var_holder[f'{k}']: {self.var_holder[f'{k}']}")
             self.Choose_all.set(0)
             self.select_all_tests()
             self.tester_selected = []
@@ -710,6 +723,7 @@ class HiSkyTGui():
             set_product_type(self.product_type.get())
             set_hw_version(self.hw_version.get(), self.isjabil.get())
             set_static_or_dynamic(self.stOrDy.get())
+            set_is_sau(self.issau.get())
 
         turn_ps_on()
         time.sleep(2)
@@ -782,7 +796,8 @@ class HiSkyTGui():
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
                      self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
-                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl  # 47-50
+                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
+                     self.issau.get()  # 51
                      ]
 
         # add test results to general_tester_data

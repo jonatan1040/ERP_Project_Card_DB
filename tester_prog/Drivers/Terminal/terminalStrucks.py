@@ -18,6 +18,8 @@ class icd_strucks:
             "ADMV4420RegMsg": '=BBHB',
             "MAX2112RegMsg": '=BBBB',
             "antPwrCtrlMsg": '=BB',
+            "sauantPwrCtrlMsg": '=BB',
+            "sauSelectRadioDeviceMsg": '=BB',
             "clkDacMsg": '=BH',
             "Lmx2592FreqMsg": '=Bd',
             "regReadWriteMsg": '=BBBI',
@@ -64,6 +66,8 @@ class icd_strucks:
             "ADMV4420RegMsg": '=BBHB',
             "MAX2112RegMsg": '=BBBB',
             "antPwrCtrlMsg": '=BBB',
+            "sauantPwrCtrlMsg": '=BBB',
+            "sauSelectRadioDeviceMsg": '=BBB',
             "clkDacMsg": '=BH',
             "Lmx2592FreqMsg": '=BBd',
             "regReadWriteMsg": '=BBBI',
@@ -617,6 +621,18 @@ class icd_strucks:
             "opcode": self.iCD.ANTENNA_PWR_CTRL,
             "antType": 0,  # 0 is for RX, 4 is for TX
             "pwrMode": 0,  # 0 is for OFF, 1 is SAVE, 2 is ON
+        }
+
+        self.sauantPwrCtrlMsg = {
+            "opcode": self.iCD.SAU_ANTENNA_PWR_CTRL,
+            "antType": 0,  # 0 is for RX, 4 is for TX
+            "pwrMode": 0,  # 0 is for OFF, 1 is SAVE, 2 is ON
+        }
+
+        self.sauSelectRadioDeviceMsg = {
+            "opcode": self.iCD.SAU_RADIO_DEVICE,
+            "cmd": 1,  # 0 is for RX, 4 is for TX
+            "device": 1,  # 0 is for OFF, 1 is SAVE, 2 is ON
         }
 
         ##--------------------CLOCK VOLTAGE DAC----------------
