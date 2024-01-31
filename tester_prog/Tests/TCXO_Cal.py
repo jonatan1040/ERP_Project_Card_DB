@@ -134,14 +134,18 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(3)
             # a = []
             # r=0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
+            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
+            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x, 'tcxo')
             #     time.sleep(3)

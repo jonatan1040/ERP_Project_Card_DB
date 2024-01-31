@@ -22,14 +22,18 @@ class p1db(allInitDefinitions):
         self.all_freq_sa_res = []
         self.id_p1db_pwr_results = None
         self.tpc_table_size = 0
-        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic':
+        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False:
             self.tpc_table_size = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static':
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' and get_is_sau() == False:
             self.tpc_table_size = len(self.iCD.TPC_VEC_KU_STATIC)
-        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic':
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False:
             self.tpc_table_size = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'static':
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'static' and get_is_sau() == False:
             self.tpc_table_size = len(self.iCD.TPC_VEC_KA_STATIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == True:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == True:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
         self.tpc_values = list(range(self.tpc_table_size))
         self.unitSnum = unitSnum.get()
         self.stOrDy = stOrDy
@@ -366,14 +370,18 @@ class p1db(allInitDefinitions):
             # time.sleep(3)
             # a = []
             # r = 0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
+            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
+            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x)
             #     time.sleep(3)

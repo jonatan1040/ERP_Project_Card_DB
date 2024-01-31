@@ -4,8 +4,10 @@ import numpy as np
 import struct
 import logging
 import math
+
+
 from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file, \
-    get_sw_version
+    get_sw_version, get_is_sau
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -1230,6 +1232,36 @@ class TerminalDevice:
         self.SendCommand2(message, message_format,
                           hex(self.all_strcks.antPwrCtrlMsg["opcode"]).replace('0x', '').zfill(8))
 
+    def sau_change_tx_state(self, stat=0):
+        # turn Tx off
+        from Tests.commFunctions import get_file_debugger
+        if stat == 0:
+            print("turning tx off...")
+            # get_file_debugger().debug(f"turning tx off...")
+            self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
+        # turn Tx on
+        elif stat == 1:
+            print("turning tx on...")
+            # get_file_debugger().debug(f"turning tx on...")
+            self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
+        time.sleep(1)
+
+    def sauantPwrCtrlMsg(self, antTyp=1, pwrMod=1):
+        self.all_strcks.sauantPwrCtrlMsg["antType"] = antTyp
+        self.all_strcks.sauantPwrCtrlMsg["pwrMode"] = pwrMod
+        message = (self.all_strcks.antPwrCtrlMsg["antType"], self.all_strcks.sauantPwrCtrlMsg["pwrMode"])
+        message_format = struct.Struct(self.all_strcks.strFormats['sauSelectRadioDeviceMsg'])
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.sauantPwrCtrlMsg["opcode"]).replace('0x', '').zfill(8))
+
+    def sauSelectRadioDeviceMsg(self, command=1, device=1):
+        self.all_strcks.sauSelectRadioDeviceMsg["cmd"] = command
+        self.all_strcks.sauSelectRadioDeviceMsg["device"] = device
+        message = (self.all_strcks.sauSelectRadioDeviceMsg["cmd"], self.all_strcks.sauSelectRadioDeviceMsg["device"])
+        message_format = struct.Struct(self.all_strcks.strFormats['sauSelectRadioDeviceMsg'])
+        self.SendCommand2(message, message_format,
+                          hex(self.all_strcks.sauSelectRadioDeviceMsg["opcode"]).replace('0x', '').zfill(8))
+
     def turn_rx_off(self):
         print("turning rx off...")
         im.logger.log(logging.INFO, "turning rx off...")
@@ -1252,31 +1284,43 @@ class TerminalDevice:
         tpc71val = 0
         tpcPIC4val = 0
         if test_name == 'tcxo':
-            if productType == "Ku" and stOrDy == 'dynamic':
+            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'static':
+            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic':
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'static':
+            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True:
+                tpc71val = 0x00
+                tpcPIC4val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][1]
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
+                tpc71val = 0x00
+                tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
         elif test_name != 'tcxo':
-            if productType == "Ku" and stOrDy == 'dynamic':
+            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False:
                 tpc71val = TPC_VEC_KU_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'static':
+            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False:
                 tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic':
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False:
                 tpc71val = TPC_VEC_KA_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'static':
+            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False:
                 tpc71val = TPC_VEC_KA_STATIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True:
+                tpc71val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][0]
+                tpcPIC4val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][1]
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
+                tpc71val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][0]
+                tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
         from Tests.commFunctions import get_file_debugger
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
         get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
@@ -1413,7 +1457,8 @@ class TerminalDevice:
             print(f"self.totPacksT, self.crcT, self.dropedT : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
         print(f"self.totPacksT1, self.crcT1, self.dropedT1 : {self.totPacksT}, {self.crcT}, {self.dropedT}\n")
 
-    def signal_select(self, cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d, 3 = 0050333333135b,6 = 00506666662607
+    def signal_select(self,
+                      cmd='005000000000af'):  # cw freq 005000000000af = 0 ,00508026c2061d, 3 = 0050333333135b,6 = 00506666662607
         # cmd = '00508026c2061d' # '00500000000af'
         try:
             self.SendCommand(cmd, '27')
@@ -1430,7 +1475,7 @@ if __name__ == '__main__':
 
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck, '192.168.1.5', 8889)
+    ter = TerminalDevice(all_strck, '192.168.10.33', 8889)
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
@@ -1475,7 +1520,7 @@ if __name__ == '__main__':
     # ter.get_terminal_ebno()
     # ter.get_digital_temp()
     # ter.connect2device()
-    ter.get_ver("0")  # sw
+    # ter.get_ver("0")  # sw
     # ter.get_ver("1")  # fpga
     # ter.get_IQ()
     # ter.get_terminal_ebno()
@@ -1504,3 +1549,11 @@ if __name__ == '__main__':
     # import pdb
     # pdb.set_trace()
     # ter.get_cpld()  # answer 128
+    # ter.sauSelectRadioDeviceMsg(0,1)
+    # all_strck.Lmx2592FreqMsg["val"] = 29000
+    # ter.send_lmx2592()
+    ter.sau_change_tx_state(0)
+    # from Drivers.testerCardDriver import TestCard
+    # testCard = TestCard()
+    # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
+

@@ -63,6 +63,7 @@ sn_input = False
 tester_can_run = False
 ext_count = 0
 sw_version = 0
+is_sau = 0
 
 
 def get_db_collection_names():
@@ -96,6 +97,19 @@ def increment_check_ping_ext_count():
 def get_check_ping_ext_count():
     global ext_count
     return ext_count
+
+
+def set_is_sau(issau):
+    global is_sau
+    is_sau = issau
+    if is_sau == 1:
+        is_sau = True
+    elif is_sau == 0:
+        is_sau = False
+
+
+def get_is_sau():
+    return is_sau
 
 
 def set_sw_version(sw_ver):
