@@ -53,9 +53,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-            print('mtd0 was changed and burn to terminal')
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd0 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd0()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd0 was changed and burn to terminal')
         except:
             print("burn mtd0 failed")
             self.status.append(f'burn mtd0 failed')
@@ -75,9 +85,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location,self.rcvD)
-            print('mtd2 was changed and burn to terminal')
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
             self.status.append(f'burn mtd0 and mtd2 failed')
@@ -101,9 +121,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd1 was changed and burn to terminal')
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd1 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd1()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd1 was changed and burn to terminal')
         except:
             print("burn mtd1 failed")
             self.status.append(f'burn mtd1 failed')
@@ -132,9 +162,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd2 was changed and burn to terminal')
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
             self.status.append(f'burn mtd2 failed')

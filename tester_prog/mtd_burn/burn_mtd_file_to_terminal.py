@@ -1,15 +1,17 @@
 import logging
 import binascii
+import os
 import time
 import math
 from mtd_burn.configuration import Configuration
 from mtd_burn.fileop import DownloadFileOp
 from mtd_burn.icd_gui import IcdGui_Req, IcdGui_Req_opcode, IcdGui_Resp, IcdGui_Resp_opcode, IcdGui_Resp_status
 from mtd_burn.tpc_target_state import Target_state, Target
-from Tests.commFunctions import get_file_debugger
+from Tests.commFunctions import get_file_debugger, get_serial_number, get_is_sau, base_dir
+from pathlib import Path
 
 
-def burn_mtd_file(download_file_type, download_sw_file,rcvD):
+def burn_mtd_file(download_file_type, download_sw_file, rcvD):
     # ToDo Add to configuration!!
     segment_size: int = 1000
     conf = ''
@@ -109,9 +111,12 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     else:
         segment_size = downloadFile.get_segment_size()
 
-    logging.info(f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
-    print(f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
-    get_file_debugger().debug(f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
+    logging.info(
+        f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
+    print(
+        f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
+    get_file_debugger().debug(
+        f'Total segments: {int(total_num_of_pkt)}; Segment size {segment_size}; Last segment size {last_segment_size}')
 
     tx_packet = IcdGui_Req(IcdGui_Req_opcode.FILE_STREAMING_REQ)
     should_send: bool = True
@@ -244,7 +249,8 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
                         get_file_debugger().debug(f"File Transfer DONE OK")
                     else:
                         logging.error(f"File Transfer finalishing Target returns ERROR({rx_packet.get_status()})!!")
-                        get_file_debugger().error(f"File Transfer finalishing Target returns ERROR({rx_packet.get_status()})!!")
+                        get_file_debugger().error(
+                            f"File Transfer finalishing Target returns ERROR({rx_packet.get_status()})!!")
         except Exception as e:
             # --- ToDo: Process error statuses!!---#
             logging.error(f"File Transfer finalishing FAIL!! status {e}")
@@ -253,5 +259,163 @@ def burn_mtd_file(download_file_type, download_sw_file,rcvD):
     print("Done burnning mtd")
     get_file_debugger().debug("Done burnning mtd")
 
-# if __name__ == '__main__':
-#     burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')
+
+class SauBurnMtd():
+    def __init__(self):
+        import paramiko
+        from Tests.commFunctions import get_params_file, get_base_dir, get_db_col, get_db_collection_names
+        self.param = get_params_file()
+        self.client = paramiko.SSHClient()
+        self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        self.host = '192.168.1.5'  # self.param["ips"]["unit_ip"]  # '192.168.1.5'
+        self.port = 22
+        self.username = 'root'
+        if get_is_sau:
+            self.password = 'root'
+        elif not get_is_sau:
+            self.password = 'qwerty'
+        self.source_directory = Path(base_dir, Path(get_params_file()["paths"]["mtd_download"]).parent)
+        self.destination_directory = Path(r'/opt/sau/bin/')
+
+    def create_ssh_conn(self):
+        # connect the SSH connection
+        import paramiko
+        self.client = paramiko.SSHClient()
+        self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+        print(f"create_ssh_conn")
+        # get_file_debugger().debug(f"create_ssh_conn")
+
+    def conn_to_host(self):
+        # Connect to the remote host
+        self.client.connect(self.host, username=self.username, password=self.password, banner_timeout=60)
+        print(f"conn_to_host")
+        # get_file_debugger().debug(f"conn_to_host")
+
+    def run_ssh_command(self, command):
+        print(f"run_ssh_command:{command}")
+        # get_file_debugger().debug(f"run_ssh_command:{command}")
+        try:
+            # Run the command
+            stdin, stdout, stderr = self.client.exec_command(command, timeout=3, get_pty=True)
+
+            print(f"stdin:{stdin}")
+            # get_file_debugger().debug(f"stdin:{stdin}")
+            print(f"stdout:{stdout}")
+            # get_file_debugger().debug(f"stdout:{stdout}")
+            print(f"stderr:{stderr}")
+            # get_file_debugger().debug(f"stderr:{stderr}")
+
+            # Get the output and error
+            output = stdout.read().decode('ascii').strip("/n ")
+            error = stderr.read().decode('ascii').strip("/n ")
+
+            # Return code is not directly available in paramiko, assuming success if no exception is raised
+            return 0, output, error
+
+        except Exception as e:
+            return 1, "", str(e)
+
+    def ssh_transfer_files(self):
+        # List of files in the source directory
+        source_files = list(self.source_directory.glob("*"))
+        print(f"ssh_transfer_files:{source_files}")
+        get_file_debugger().debug(f"Error during mount:{source_files}")
+        # Transfer each file to the remote destination
+        for source_file in source_files:
+            local_file_path = source_file.as_posix()
+            remote_file_path = ''
+            if not get_is_sau():
+                remote_file_path = (self.destination_directory / source_file.name).as_posix()
+            if get_is_sau():
+                remote_file_path = (self.destination_directory / "tpc.json").as_posix()
+            return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
+            if return_code == 0:
+                print(f"File name {Path(local_file_path).name} transfer successful")
+                # get_file_debugger().debug(f"File name {Path(local_file_path).name} transfer successful")
+                print(output)
+            else:
+                print(f"Error during file transfer")
+                print(error)
+
+    def run_scp_command(self, local_path, remote_path):
+        print(f"run_scp_command")
+        get_file_debugger().debug(f"run_scp_command")
+        try:
+            # Use SCP to transfer the file
+            file_name = Path(local_path).name
+            with self.client.get_transport().open_session() as session:
+                session.exec_command(f"scp -t {remote_path}")
+                with session.makefile("wb") as scp_out:
+                    with open(local_path, "rb") as local_file:
+                        scp_out.write(f"C0644 {os.path.getsize(local_path)} {os.path.basename(local_path)}\n".encode())
+                        scp_out.write(local_file.read())
+
+            return 0, f"File {Path(local_path).name} transferred successfully", ""
+
+        except Exception as e:
+            return 1, "", str(e)
+
+    def ssh_sync(self):
+        # 3. Run 'sync' command
+        sync_command = "sync"
+        return_code, output, error = self.run_ssh_command(sync_command)
+        if return_code == 0:
+            print("sync successful!")
+            # get_file_debugger().debug("sync successful!")
+
+    def ssh_reboot_device(self):
+        # 5. reboot command
+        reboot_command = "/sbin/reboot -f > /dev/null 2>&1 &"
+        return_code, output, error = self.run_ssh_command(reboot_command)
+        if return_code == 0:
+            print("reboot successful!")
+            print(f"ssh_reboot_device")
+            # get_file_debugger().debug(f"ssh_reboot_device")
+
+    def close_ssh_conn(self):
+        self.client.close()
+        print(f"close_ssh_conn")
+        # get_file_debugger().debug(f"close_ssh_conn")
+
+    def sau_burn_mtd0(self,macaddr):
+        self.conn_to_host()
+        # serial = '1565'
+        # self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + serial)
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
+        new_macaddr = str(macaddr)
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set macaddr=' + new_macaddr)
+
+    def sau_burn_mtd1(self):
+        wifip = "admin123"
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set wifip=' + wifip)
+        ssid = get_serial_number()
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + ssid)
+
+    def sau_burn_mtd2(self):
+        self.ssh_transfer_files()
+        self.ssh_sync()
+        self.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
+
+
+if __name__ == '__main__':
+    #     burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')
+    import pdb
+    sau = SauBurnMtd()
+    sau.conn_to_host()
+    pdb.set_trace()
+    serial = '1565'
+    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + serial)
+    # sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
+    new_macaddr = str("bf:35:36:et:3t:4g")
+    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set macaddr=' + new_macaddr)
+    wifip = "admin123"
+    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set wifip=' + wifip)
+    ssid = "12156633553"
+    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + ssid)
+    # sau.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + get_serial_number())
+    sau.run_scp_command('mtd_burn\download\mtd2', '/opt/sau/bin/')
+    sau.ssh_sync()
+    sau.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
+    sau.ssh_transfer_files()
+    sau.ssh_sync()
+    sau.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')

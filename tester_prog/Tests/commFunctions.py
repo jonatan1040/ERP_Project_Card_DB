@@ -64,6 +64,7 @@ tester_can_run = False
 ext_count = 0
 sw_version = 0
 is_sau = 0
+is_transmit = False
 
 
 def get_db_collection_names():
@@ -77,9 +78,9 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
-                        # 31-34
-                        'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner'  # 35-38
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', # 31-34
+                        'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
+                        'catalina_result'  # 39-
                         ]
     return collection_names
 
@@ -110,6 +111,19 @@ def set_is_sau(issau):
 
 def get_is_sau():
     return is_sau
+
+
+def set_transmit_fsk(istransmit):
+    global is_transmit
+    is_transmit = istransmit
+    if is_transmit == 1:
+        is_transmit = True
+    elif is_transmit == 0:
+        is_transmit = False
+
+
+def get_transmit_fsk():
+    return is_transmit
 
 
 def set_sw_version(sw_ver):
@@ -464,6 +478,24 @@ def ipus_all(rcvC, all_strck):
     reset_tester_card()
     if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
         reset_gps_amulator()
+    if get_is_sau():
+        from SW.sw_burn_via_ssh import SwViaSsh
+        sw = SwViaSsh()
+        pdb.set_trace()
+        sw.create_ssh_conn()
+        pdb.set_trace()
+        sw.conn_to_host()
+        pdb.set_trace()
+        sw.ssh_modify_json("/media/SDcard/json_files/rcp_db.json")
+        pdb.set_trace()
+        sw.delete_dir_files_from_device("/media/configs/")
+        pdb.set_trace()
+        sw.ssh_sync()
+        pdb.set_trace()
+        sw.ssh_reboot_device()
+        sw.close_ssh_conn()
+        check_ping_exist(get_params_file()['ips']['unit_ip'])
+        pdb.set_trace()
     # reset_hub_card()
 
 
@@ -538,7 +570,7 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
@@ -559,7 +591,7 @@ def reset_hub_card():
 def reset_tester_card():
     # im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
-    # debug_to_file.debug("Sending reset to tester card...")
+    debug_to_file.debug("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
     time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)

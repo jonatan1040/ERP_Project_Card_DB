@@ -12,7 +12,7 @@ from SW.idc_swu_udm import SwuUdmProto
 from SW.target_state import Target, Target_state
 from Tests.terminal_communication import TerminalDevice
 from Drivers.Terminal.terminalStrucks import icd_strucks
-from Tests.commFunctions import get_file_debugger, reset_check_ping_ext_count, turn_ps_on
+from Tests.commFunctions import get_file_debugger, reset_check_ping_ext_count, turn_ps_on, get_is_sau
 
 
 class BurnSwVersion:
@@ -68,7 +68,7 @@ class BurnSwVersion:
         get_file_debugger().debug(f'after_reboot')
         flag_out = False
 
-        while Target_state.NORMAL_CONNECT != target.target_state and not flag_out:
+        while Target_state.NORMAL_CONNECT != target.target_state and not flag_out and not get_is_sau():
             try:
                 print('1')
                 get_file_debugger().debug(f'1')
@@ -105,11 +105,10 @@ class BurnSwVersion:
                 logging.info(f"error udp send target {target.ip_addr}: status {e}")
                 print(f"error udp send target {target.ip_addr}: status {e}")
                 get_file_debugger().debug(f'error udp send target {target.ip_addr}: status {e}')
-
             finally:
                 time.sleep(1)
 
-        while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out:
+        while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out and not get_is_sau():
             try:
                 print('2')
                 get_file_debugger().debug(f'decoded data: {decoded_data}')

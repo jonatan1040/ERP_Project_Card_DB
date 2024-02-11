@@ -191,7 +191,7 @@ class HiSkyTGui():
         # # self.unitSnumber.set('29500000001054')
         # # self.unitSnumber.set('29500000001127')
         # # self.unitSnumber.set('29500000000876')
-        # self.unitSnumber.set('29500000003581')
+        self.unitSnumber.set('29500000003581')
         # self.unitSnumber.set('29200100000206')
         # # self.unitSnumber.set('29200100000197')
 
@@ -453,6 +453,21 @@ class HiSkyTGui():
         self.downLinkLbl = tk.Label(self.prodTab, textvariable=self.down_linkStatus)
         self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.down_linkStatus.set('N/A')
+
+        # ------------Test Catalina ---------------------------------------------
+        self.prodtabRowI += 1
+        self.catalina = tk.IntVar()
+        catalina = tk.Checkbutton(self.prodTab, text="Catalina"
+                                   , variable=self.catalina)
+        catalina.deselect()
+        catalina.configure(state='disabled')
+        catalina.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.catalinaStatus = tk.StringVar()
+        self.catalinaLbl = tk.Label(self.prodTab, textvariable=self.catalinaStatus)
+        self.catalinaLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.catalinaStatus.set('N/A')
+
         # ------------Test up link ---------------------------------------------
         self.prodtabRowI += 1
         self.up_link = tk.IntVar()
@@ -565,7 +580,7 @@ class HiSkyTGui():
         real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
-                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'down_link': self.down_link,
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'Catalina': self.catalina, 'down_link': self.down_link,
                           'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
@@ -631,6 +646,7 @@ class HiSkyTGui():
             self.RxGainNF.set(1)
             self.gps_fix.set(1)
             self.voltage_sweep.set(1)
+            self.catalina.set(1)
             self.down_link.set(1)
             self.up_link.set(1)
             self.logs_and_burnning.set(1)
@@ -645,6 +661,7 @@ class HiSkyTGui():
             self.RxGainNF.set(0)
             self.gps_fix.set(0)
             self.voltage_sweep.set(0)
+            self.catalina.set(0)
             self.down_link.set(0)
             self.up_link.set(0)
             self.logs_and_burnning.set(0)
@@ -767,10 +784,20 @@ class HiSkyTGui():
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd2 was changed and burn to terminal')
-            file_logger.debug(f'mtd2 was changed and burn to terminal')
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                file_logger.debug(f'mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
             file_logger.debug(f'burn mtd2 failed')
@@ -797,7 +824,7 @@ class HiSkyTGui():
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
                      self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
                      self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
-                     self.issau.get()  # 51
+                     self.issau.get(), self.catalina, self.catalinaStatus, self.catalinaLbl  # 51-54
                      ]
 
         # add test results to general_tester_data
@@ -809,6 +836,7 @@ class HiSkyTGui():
                                                'p1db': self.p1dB.get(), 'tx_calibration': self.TxCal.get(),
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
+                                               'Catalina': self.catalina.get(),
                                                'down_link': self.down_link.get(), 'up_link': self.up_link.get(),
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
