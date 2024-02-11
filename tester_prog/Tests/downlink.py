@@ -7,7 +7,7 @@ from datetime import datetime
 
 
 class down_link(allInitDefinitions):
-    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, id_general, product_type, hw_version, all_strck, rcvD,rcvDH,rcvC):
+    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD,rcvDH,rcvC):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -38,7 +38,7 @@ class down_link(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.hub_att_calculated = 0
-        self.id_general = id_general
+        self.id_general = get_id_for_db_doc()
         self.stop_thread = False
         self.mytestercard = get_testercard()
         self.hub_att = 60
@@ -50,7 +50,7 @@ class down_link(allInitDefinitions):
         self.test_duration = 0
 
         self.full_link_DL_toTerminal_dynamic = {
-            "_id": self.id_general,
+            "_id": get_id_for_db_doc(),
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
@@ -269,6 +269,7 @@ class down_link(allInitDefinitions):
             self.mytestercard.recover_connection()
 
             self.create_downlink_ku()
+            pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")

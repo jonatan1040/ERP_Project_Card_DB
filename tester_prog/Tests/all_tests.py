@@ -240,9 +240,15 @@ class all_tests:
 
     def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version):
         import Tests.downlink as dL
-        self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl, self.last_id_in_col,
+        self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
                                      product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
         self.downLink.activate_down_link()
+
+    def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
+        import Tests.catalina as dL
+        self.catalina = dL.catalina(self.stOrDy, catalinaStatus, catalinaLbl,
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
+        self.catalina.activate_catalina()
 
     def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
         import Tests.uplink as uL
@@ -377,6 +383,10 @@ class all_tests:
         logs_macs_and_burnning = guiInputs[48]
         logs_macs_and_burnning_status = guiInputs[49]
         logs_macs_and_burnning_lbl = guiInputs[50]
+        issau = guiInputs[51]
+        catalina = guiInputs[52]
+        catalinaStatus = guiInputs[53]
+        catalinaLbl = guiInputs[54]
 
         try:
             self.write_general_data_db()
@@ -445,13 +455,15 @@ class all_tests:
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
             if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
+            if catalina and not get_has_test_failed():
+                self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
             if logs_macs_and_burnning:
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
-                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not up_link:
+                    and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not catalina and not up_link:
                 print("No test was chosen. Choose a test and try again.")
                 get_file_debugger().debug("No test was chosen. Choose a test and try again.")
                 im.logger.log(logging.WARNING, "No test was chosen. Choose a test and try again.")
@@ -571,6 +583,14 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
+        if catalinaStatus.get().lower() == "fail":
+            self.tests_failed.append("catalina")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fcatalina"] = "qF"
+        elif catalinaStatus.get().lower() == "pass":
+            self.tests_passed.append("catalina")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mcatalina"] = "qP"
         if up_linkStatus.get().lower() == "fail":
             self.tests_failed.append("up_link")
             if self.jabil_ecos_obj != '':

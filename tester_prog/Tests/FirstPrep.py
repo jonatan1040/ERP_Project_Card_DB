@@ -237,10 +237,20 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd0 was changed and burn to terminal')
-            get_file_debugger().debug(f"mtd0 was changed and burn to terminal")
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd0 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd0 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd0()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd0 was changed and burn to terminal')
         except:
             self.status.append("burn mtd0 failed")
             print("burn mtd0 failed")
@@ -265,10 +275,20 @@ class firstPrep(allInitDefinitions):
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
-            saveMtdFile(file_location)
-            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-            print('mtd1 was changed and burn to terminal')
-            get_file_debugger().debug(f"mtd1 was changed and burn to terminal")
+            from Tests.commFunctions import get_is_sau
+            if get_is_sau():
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd1 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd1()
+                sau.ssh_sync()
+                sau.close_ssh_conn()
+                print('mtd1 was changed and burn to terminal')
         except:
             self.status.append("burn mtd1 failed")
             print("burn mtd1 failed")
@@ -285,6 +305,8 @@ class firstPrep(allInitDefinitions):
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
+            pdb.set_trace()
+            from Tests.commFunctions import get_is_sau
             if get_is_sau():
                 pdb.set_trace()
                 mycol = self.db_col.change_to_another_db_and_col('assembly', 'general_data')
@@ -293,13 +315,13 @@ class firstPrep(allInitDefinitions):
                     self.test_wifi = True
                 elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
                     self.test_wifi = False
-
+            pdb.set_trace()
             if get_is_sau() is False or (get_is_sau() is True and self.test_wifi is True):
                 # connect wifi and ping to wifi
                 print("Try to connect to terminal wifi")
                 get_file_debugger().debug(f"Try to connect to terminal wifi")
                 im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
-
+                pdb.set_trace()
                 myWifi_arr = checkWifi()
                 myWifi = myWifi_arr[1]
                 print("Terminal wifi network connected")
@@ -377,6 +399,7 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.ambient_temp_dict)
 
+            pdb.set_trace()
             self.sw_version = self.rcvD.get_ver("0")  # sw
             # burnning NMS sw version to terminal
             print(f"before burnning sw_version: {self.sw_version}")
@@ -384,6 +407,7 @@ class firstPrep(allInitDefinitions):
             print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
             get_file_debugger().debug(
                 f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
+            pdb.set_trace()
             if get_params_file()['paths']['sw_version'] != self.sw_version:
                 from SW.burn_version_to_terminal import MongoConn
                 from SW.main import BurnSwVersion
@@ -393,9 +417,23 @@ class firstPrep(allInitDefinitions):
                 swu_init = MongoConn()
                 swu_init.upload_terminal_version_file_to_mongo()
                 swu_init.download_terminal_version_file_to_mongo()
+                from Tests.commFunctions import get_is_sau
+                sw = SwViaSsh()
+                if get_is_sau():
+                    pdb.set_trace()
+                    sw.create_ssh_conn()
+                    sw.conn_to_host()
+                    sw.delete_file_from_device('/media/SDcard/fpga.bin')
+                    sw.ssh_sync()
+                    sw.ssh_reboot_device()
+                    sw.close_ssh_conn()
+                    pdb.set_trace()
+                    check_ping_exist(get_params_file()['ips']['unit_ip'])
                 try:
                     b = BurnSwVersion(self.rcvD)
+                    pdb.set_trace()
                     self.burn_status = b.burn_sw_version()
+                    pdb.set_trace()
                     print("sw version burnning process pass")
                     im.logger.log(logging.INFO, "sw version burnning process pass")
                     get_file_debugger().debug(f"sw version burnning process pass")
@@ -408,22 +446,30 @@ class firstPrep(allInitDefinitions):
                 print(f'self.burn_status by default is False: {self.burn_status}')  # true=did not burn
                 if self.burn_status:
                     check_ping_exist(get_params_file()['ips']['unit_ip'])
-                    sw = SwViaSsh()
+                    pdb.set_trace()
                     sw.upload_files_to_mongo()
                     sw.download_files_from_mongo()
+                    pdb.set_trace()
+                    sw.create_ssh_conn()
                     sw.conn_to_host()
-                    sw.ssh_mount()
+                    pdb.set_trace()
+                    if not get_is_sau():
+                        sw.ssh_mount()
                     sw.ssh_transfer_files()
                     sw.ssh_sync()
-                    sw.ssh_umount()
+                    if not get_is_sau():
+                        sw.ssh_umount()
+                    pdb.set_trace()
                     sw.ssh_reboot_device()
                     sw.close_ssh_conn()
                     check_ping_exist(get_params_file()['ips']['unit_ip'])
                     sw.create_ssh_conn()
                     sw.conn_to_host()
-                    sw.ssh_mount()
+                    if not get_is_sau():
+                        sw.ssh_mount()
                     self.md5_check = sw.check_md5()
-                    sw.ssh_umount()
+                    if not get_is_sau():
+                        sw.ssh_umount()
                     sw.close_ssh_conn()
                     turn_ps_on(0)
                     time.sleep(2)
@@ -458,7 +504,7 @@ class firstPrep(allInitDefinitions):
                     get_file_debugger().debug(
                         f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
             set_sw_version(self.sw_version)
-
+            pdb.set_trace()
             # save to db
             self.create_test_duration()
             self.sw_version_burned_dict['end_date'] = self.end_time
@@ -641,10 +687,20 @@ class firstPrep(allInitDefinitions):
             download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-                get_file_debugger().debug(f"mtd2 was changed and burn to terminal")
+                from Tests.commFunctions import get_is_sau
+                if get_is_sau():
+                    saveMtdFile(file_location)
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                    print('mtd2 was changed and burn to terminal')
+                    get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+                else:
+                    from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                    sau = SauBurnMtd()
+                    sau.conn_to_host()
+                    sau.sau_burn_mtd2()
+                    sau.ssh_sync()
+                    sau.close_ssh_conn()
+                    print('mtd2 was changed and burn to terminal')
             except:
                 self.status.append("burn mtd2 failed")
                 print("burn mtd2 failed")

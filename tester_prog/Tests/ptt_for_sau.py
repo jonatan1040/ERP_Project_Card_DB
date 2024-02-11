@@ -7,6 +7,8 @@ from scipy.signal import butter, lfilter, resample
 import adi
 import time
 
+from Tests.commFunctions import set_transmit_fsk
+
 
 def generate_random_bits(n):
     return [random.randint(0, 1) for _ in range(n)]
@@ -136,6 +138,7 @@ def transmit_fsk(number_of_bits, bit_rate, sample_rate, tone1, tone2, center_fre
     sdr.tx_cyclic_buffer = True
     sdr.tx(signal)
     print("transmitting")
+    set_transmit_fsk(True)
     time.sleep(120)  # ///// enter olegs tests here
     print("done")
     sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
@@ -143,6 +146,8 @@ def transmit_fsk(number_of_bits, bit_rate, sample_rate, tone1, tone2, center_fre
 
 
 # parameters for 710
+# self.rcvD.sauSelectRadioDeviceMsg(1,1)
+# self.rcvD.change_tx_state(1)
 transmit_fsk(number_of_bits=40960, bit_rate=21.332e3, sample_rate=1e6, tone1=20e3, tone2=10e3,
              center_frequency=400.849e6, sdr_ip="ip:192.168.2.1", attenuation=0)
 

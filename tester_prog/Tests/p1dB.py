@@ -582,10 +582,20 @@ class p1db(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    saveMtdFile(file_location)
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    print(f"rebooting terminal after mtd2 burn")
-                    get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+                    from Tests.commFunctions import get_is_sau
+                    if get_is_sau():
+                        saveMtdFile(file_location)
+                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                        print('mtd2 was changed and burn to terminal')
+                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+                    else:
+                        from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                        sau = SauBurnMtd()
+                        sau.conn_to_host()
+                        sau.sau_burn_mtd2()
+                        sau.ssh_sync()
+                        sau.close_ssh_conn()
+                        print('mtd2 was changed and burn to terminal')
                 except:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails7:{self.count_fails}')
@@ -621,7 +631,7 @@ class p1db(allInitDefinitions):
         self.my_eng.close_engine()
         set_tpc_arr_from_p1db(self.p1db_selected_tpc)
 
-        if self.count_fails != 0:
+        if self.count_fails > 0:
             self.p1dbStat.set("Fail")
             self.p1dbLabel.config(bg="tomato")
             set_has_test_failed(True)

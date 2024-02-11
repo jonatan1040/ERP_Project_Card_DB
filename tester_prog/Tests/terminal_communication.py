@@ -7,7 +7,7 @@ import math
 
 
 from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file, \
-    get_sw_version, get_is_sau
+    get_sw_version, get_is_sau, set_is_sau
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -280,6 +280,35 @@ class TerminalDevice:
 
         clc_checksum = 0
         message = header + op_code + data
+
+        for ch in range(0, len(message), 2):
+            clc_checksum += int(message[ch:ch + 2], 16)
+
+        checksum = hex(clc_checksum & 0xff)
+        checksum = str(checksum).replace('0x', '').zfill(2)
+        message = bytes.fromhex(message + checksum)
+        self.connection.send(message)
+        return 1
+
+    def SendCommand3(self, message, opcode):
+        print(f'message:{message}')
+        print(f'opcode:{opcode}')
+        cmd = message
+
+        # header = hex(int('deadbeef'.upper(), 16))
+        # header = header.replace('0x', '')
+
+        op_code = hex(int(opcode.upper().zfill(2), 16))
+        op_code = op_code.replace('0x', '').zfill(2)
+
+        data_size = len(cmd)
+        data = hex(int(cmd, 16))
+        data = data.replace('0x', '')
+
+        data = data.zfill(len(data) % 2 + len(data)).zfill(data_size)
+
+        clc_checksum = 0
+        message = op_code + data
 
         for ch in range(0, len(message), 2):
             clc_checksum += int(message[ch:ch + 2], 16)
@@ -1206,6 +1235,12 @@ class TerminalDevice:
                           hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
 
     def change_tx_state(self, stat=0):
+        if get_is_sau():
+            self.sau_change_tx_state(stat)
+        elif get_is_sau() is False:
+            self.iot_change_tx_state(stat)
+
+    def iot_change_tx_state(self, stat=0):
         # turn Tx off
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
@@ -1236,13 +1271,13 @@ class TerminalDevice:
         # turn Tx off
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
-            print("turning tx off...")
-            # get_file_debugger().debug(f"turning tx off...")
+            print("turning sau tx off...")
+            get_file_debugger().debug(f"turning sau tx off...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
         # turn Tx on
         elif stat == 1:
-            print("turning tx on...")
-            # get_file_debugger().debug(f"turning tx on...")
+            print("turning sautx on...")
+            get_file_debugger().debug(f"turning sau tx on...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
         time.sleep(1)
 
@@ -1250,7 +1285,7 @@ class TerminalDevice:
         self.all_strcks.sauantPwrCtrlMsg["antType"] = antTyp
         self.all_strcks.sauantPwrCtrlMsg["pwrMode"] = pwrMod
         message = (self.all_strcks.antPwrCtrlMsg["antType"], self.all_strcks.sauantPwrCtrlMsg["pwrMode"])
-        message_format = struct.Struct(self.all_strcks.strFormats['sauSelectRadioDeviceMsg'])
+        message_format = struct.Struct(self.all_strcks.strFormats['sauantPwrCtrlMsg'])
         self.SendCommand2(message, message_format,
                           hex(self.all_strcks.sauantPwrCtrlMsg["opcode"]).replace('0x', '').zfill(8))
 
@@ -1475,7 +1510,7 @@ if __name__ == '__main__':
 
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck, '192.168.10.33', 8889)
+    ter = TerminalDevice(all_strck, '192.168.1.5', 8889)
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
@@ -1552,7 +1587,8 @@ if __name__ == '__main__':
     # ter.sauSelectRadioDeviceMsg(0,1)
     # all_strck.Lmx2592FreqMsg["val"] = 29000
     # ter.send_lmx2592()
-    ter.sau_change_tx_state(0)
+    # set_is_sau(1)
+    # ter.change_tx_state(1)
     # from Drivers.testerCardDriver import TestCard
     # testCard = TestCard()
     # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
