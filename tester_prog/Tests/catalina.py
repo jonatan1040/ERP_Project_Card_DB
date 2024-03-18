@@ -4,8 +4,8 @@ import datetime
 import TesterGUI.init_gui as im
 import pdb
 from datetime import datetime
-
-from Tests.ptt_for_sau import transmit_fsk
+from Tests.commFunctions import get_is_sau
+from Tests.ptt_for_sau import transmit_fsk, configure_sdr, stop_transmit_fsk
 from bb_series.examples.python.bb60c import bb60c_scpi2
 
 
@@ -23,6 +23,7 @@ class catalina(allInitDefinitions):
         self.tone2 = self.parameters["tests"][12]["catalina"]["tone2"]
         self.center_frequency = self.parameters["tests"][12]["catalina"]["center_frequency"]
         self.sdr_ip = self.parameters["tests"][12]["catalina"]["sdr_ip"]
+        self.start_attenuation = self.parameters["tests"][12]["catalina"]["attenuation"]
         self.attenuation = self.parameters["tests"][12]["catalina"]["attenuation"]
         self.center = self.parameters["tests"][12]["catalina"]["bb_device_configs"][0]['center']
         self.span = self.parameters["tests"][12]["catalina"]["bb_device_configs"][0]['span']
@@ -41,13 +42,15 @@ class catalina(allInitDefinitions):
         self.catalina_status = []
         self.end_time = 0
         self.test_duration = 0
-        self.running_packets = True
-        self.pout = ''
+        self.running_packets = [True]
+        self.pout = 0
         self.pout_min = self.parameters["tests"][12]["catalina"]["pout_min"]
         self.count_attenuation_cycles = 0
-        self.attenuation_working_threshold = -100
+        self.attenuation_working_threshold = 100
         self.min_att = self.parameters["tests"][12]["catalina"]["min_att"]
         self.max_att = self.parameters["tests"][12]["catalina"]["max_att"]
+        self.search_downward_att_limit_running_packets = 0
+        self.search_upward_att_limit_running_packets = 0
         self.catalina_dict = {
             "_id": get_id_for_db_doc(),
             "location": get_tester_db_name(),
@@ -57,6 +60,7 @@ class catalina(allInitDefinitions):
             "status": "null",
             "running_packets": [],
             "pout": "",
+            "attenuation":100,
             'details': []
         }
 
@@ -71,91 +75,57 @@ class catalina(allInitDefinitions):
         # play_text('catalina Test Started')
         self.catalinaStatus.set("Execution")
         self.catalinaLbl.config(bg="gold2")
-
-        pdb.set_trace()
-        self.rcvD.change_tx_state(1)
+        self.rcvD.change_tx_state(2)
         time.sleep(0.5)
-        t1 = threading.Thread(target=transmit_fsk(number_of_bits=self.number_of_bits, bit_rate=self.bit_rate,
-                                                  sample_rate=self.sample_rate,
-                                                  tone1=self.tone1, tone2=self.tone2,
-                                                  center_frequency=self.center_frequency, sdr_ip=self.sdr_ip,
-                                                  attenuation=self.attenuation), daemon=True)
-        t1.start()
-        time.sleep(1)
-        count = 0
-        while not get_transmit_fsk() and count < 30:
-            time.sleep(0.5)
-            count = count + 1
-        # if get_transmit_fsk()
         self.bb60c.open_device()
-        time.sleep(0.5)
-        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-        time.sleep(0.5)
-        sa_results = self.bb60c.peak_search()
-        self.pout = sa_results[1]
-        self.bb60c.plot(f'Catalina pout for freq {str(self.pout)}')
-        self.bb60c.close_device()
-        self.running_packets = self.rcvD.check_tx_state()
-        self.count_attenuation_cycles = (int(self.attenuation) / 5)
-        count_out = 0
-        while self.running_packets or self.pout < self.pout_min and count_out <= self.count_attenuation_cycles and self.attenuation >= 0:
-            self.attenuation = (int(self.attenuation) - 5)
-            t1 = threading.Thread(target=transmit_fsk(number_of_bits=self.number_of_bits, bit_rate=self.bit_rate,
-                                                      sample_rate=self.sample_rate,
-                                                      tone1=self.tone1, tone2=self.tone2,
-                                                      center_frequency=self.center_frequency, sdr_ip=self.sdr_ip,
-                                                      attenuation=self.attenuation), daemon=True)
-            t1.start()
-            time.sleep(1)
-            count = 0
-            while not get_transmit_fsk() and count < 30:
-                time.sleep(0.5)
-                count = count + 1
-            # if get_transmit_fsk()
-            self.bb60c.open_device()
+
+        while self.running_packets[0] or self.pout < self.pout_min and self.attenuation >= 0:
+            print(f'self.attenuation:{self.attenuation}')
+            [sdr, signal] = configure_sdr(self.number_of_bits, self.bit_rate,self.sample_rate,self.tone1, self.tone2,self.center_frequency, self.sdr_ip,self.attenuation)
+            transmit_fsk(sdr, signal, self.attenuation)
             time.sleep(0.5)
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
             time.sleep(0.5)
             sa_results = self.bb60c.peak_search()
             self.pout = sa_results[1]
             self.bb60c.plot(f'Catalina pout for freq {str(self.pout)}')
-            self.bb60c.close_device()
             self.running_packets = self.rcvD.check_tx_state()
-            count_out = count_out + 1
-
-        if not self.running_packets or self.pout > self.pout_min:
+            self.search_downward_att_limit_running_packets = self.search_downward_att_limit_running_packets + self.running_packets[1][2]
+            stop_transmit_fsk(sdr)
             self.attenuation_working_threshold = self.attenuation
-            while not self.running_packets and self.pout > self.pout_min:
-                self.attenuation = (int(self.attenuation) + 1)
-                t1 = threading.Thread(target=transmit_fsk(number_of_bits=self.number_of_bits, bit_rate=self.bit_rate,
-                                                          sample_rate=self.sample_rate,
-                                                          tone1=self.tone1, tone2=self.tone2,
-                                                          center_frequency=self.center_frequency, sdr_ip=self.sdr_ip,
-                                                          attenuation=self.attenuation), daemon=True)
-                t1.start()
-                time.sleep(1)
-                count = 0
-                while not get_transmit_fsk() and count < 30:
-                    time.sleep(0.5)
-                    count = count + 1
-                # if get_transmit_fsk()
-                self.bb60c.open_device()
-                time.sleep(0.5)
-                self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-                time.sleep(0.5)
-                sa_results = self.bb60c.peak_search()
-                self.pout = sa_results[1]
-                self.bb60c.plot(f'Catalina pout for freq {str(self.pout)}')
-                self.bb60c.close_device()
-                self.running_packets = self.rcvD.check_tx_state()
-                self.attenuation_working_threshold = self.attenuation
-        if self.attenuation_working_threshold > self.max_att or self.attenuation_working_threshold < self.min_att:
+            self.attenuation = self.attenuation - 5
+
+        self.attenuation = self.attenuation_working_threshold
+
+        while not self.running_packets[0] and self.attenuation <= self.start_attenuation:
+            print(f'self.attenuation:{self.attenuation}')
+            [sdr, signal] = configure_sdr(self.number_of_bits, self.bit_rate,self.sample_rate,self.tone1, self.tone2,self.center_frequency, self.sdr_ip,self.attenuation)
+            transmit_fsk(sdr, signal, self.attenuation)
+            time.sleep(0.5)
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+            time.sleep(0.5)
+            sa_results = self.bb60c.peak_search()
+            self.pout = sa_results[1]
+            self.bb60c.plot(f'Catalina pout for freq {str(self.pout)}')
+            self.running_packets = self.rcvD.check_tx_state()
+            self.search_upward_att_limit_running_packets = self.search_upward_att_limit_running_packets + \
+                                                             self.running_packets[1][2]
+            stop_transmit_fsk(sdr)
+            self.attenuation_working_threshold = self.attenuation
+            self.attenuation = self.attenuation + 1
+        self.bb60c.close_device()
+
+        if self.max_att < self.attenuation_working_threshold or self.min_att > self.attenuation_working_threshold:
             self.catalina_status.append(
                 f'self.attenuation_working_threshold value is: {self.attenuation_working_threshold} and is not int range: {self.min_att}-{self.max_att}')
-        if self.running_packets:
+        if self.search_downward_att_limit_running_packets == 0 or self.search_upward_att_limit_running_packets == 0:
+            self.running_packets = False
             self.catalina_status.append(
-                f'data packets are not running, running_packets value is: {self.running_packets}')
-        if self.pout > self.pout_min:
+                f'data packets are not running, self.search_downward_att_limit_running_packets value is: {self.search_downward_att_limit_running_packets}'
+                f', self.search_upward_att_limit_running_packets value is: {self.search_upward_att_limit_running_packets}')
+        else:
+            self.running_packets = True
+        if self.pout < self.pout_min:
             self.catalina_status.append(
                 f'spike measuerment is: {self.pout} but its not bigger then the db value which is: {self.pout_min}')
 
@@ -170,14 +140,14 @@ class catalina(allInitDefinitions):
             set_has_test_failed(True)
 
         self.create_test_duration()
-
-        self.catalina_dict["pout"].append(self.pout)
-        self.catalina_dict["running_packets"].append(self.running_packets)
-        self.catalina_dict["details"].append(self.catalina_status)
+        self.catalina_dict["attenuation"] = self.attenuation_working_threshold
+        self.catalina_dict["pout"] = float(self.pout)
+        self.catalina_dict["running_packets"] = self.running_packets
+        self.catalina_dict["details"] = self.catalina_status
         self.catalina_dict["status"] = self.catalinaStatus.get()
         self.catalina_dict["duration"] = self.test_duration
 
-        col_name = self.collection_names[39]
+        col_name = self.collection_names[40]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.catalina_dict.copy())
 

@@ -111,8 +111,15 @@ def wait_for_reachable():
 
 
 if __name__ == '__main__':
+    import pdb
+    from Tests.commFunctions import turn_gps_amulator_off,turn_gps_amulator_on
     # Call the function to reboot the Raspberry Pi and wait for ping
     # reboot_raspberry_pi()
+    # pdb.set_trace()
+    # reboot_raspberry_pi()
+    # turn_gps_amulator_off()
+    # pdb.set_trace()
+    # turn_gps_amulator_on()
     reset_gps_amulator()
     wait_for_reachable()
     connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(

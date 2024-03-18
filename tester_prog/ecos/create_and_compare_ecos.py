@@ -77,7 +77,7 @@ class CreateJabilEcos():
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
 
-    def create_jabil_eco_and_compare_with_hisky(self):
+    def create_jabil_eco_and_compare_with_hisky(self,rma_status):
         print("check jabil and hisky ecos match")
         get_file_debugger().debug("check jabil and hisky ecos match")
         im.logger.log(logging.INFO, "check jabil and hisky ecos match")
@@ -102,6 +102,7 @@ class CreateJabilEcos():
             self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
             self.jabil_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.jabil_ecos_from_hisky_copy['Date'] = datetime.now()
+            self.jabil_ecos_from_hisky_copy['rma_status'] = rma_status
 
             d = {}
             res = []

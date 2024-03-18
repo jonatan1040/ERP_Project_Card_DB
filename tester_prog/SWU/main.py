@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration(r'C:\Users\3265883\PycharmProjects\ERP_Project_Card_DB\tester_prog\SWU\sw_download.ini')
+        conf = Configuration(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\tester_prog\SWU\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)
@@ -68,43 +68,43 @@ if __name__ == '__main__':
     #         logging.info(f"error ping target {target.ip_addr}: status {e}")
     #     time.sleep(5)
 
-    while Target_state.NORMAL_CONNECT != target.target_state:
-        print('SW version Connect to the target')
-        try:
-            packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
-            logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
-            target.send_udp(packed_data)
-            recive_ok, recieved_data = target.recive_udp()
-            if recive_ok:
-                logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
-                decoded_data = IcdMtUda.decode_target_date(recieved_data)
-                logging.info(f'decoded data: {decoded_data}')
-                if decoded_data[1] == IcdMtUda.TX_MSG_CONNECTION_STT:
-                    target.target_state = Target_state.NORMAL_CONNECT
-        except Exception as e:
-            logging.info(f"error udp send target {target.ip_addr}: status {e}")
-        finally:
-            time.sleep(1)
+    # while Target_state.NORMAL_CONNECT != target.target_state:
+    #     print('SW version Connect to the target')
+    #     try:
+    #         packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
+    #         logging.info(f'Uses           :{packed_data.__len__()} bytes')
+    #         logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+    #         target.send_udp(packed_data)
+    #         recive_ok, recieved_data = target.recive_udp()
+    #         if recive_ok:
+    #             logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
+    #             decoded_data = IcdMtUda.decode_target_date(recieved_data)
+    #             logging.info(f'decoded data: {decoded_data}')
+    #             if decoded_data[1] == IcdMtUda.TX_MSG_CONNECTION_STT:
+    #                 target.target_state = Target_state.NORMAL_CONNECT
+    #     except Exception as e:
+    #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    #     finally:
+    #         time.sleep(1)
 
-    while Target_state.REBOOT_TO_SWU != target.target_state:
-        print('SW version reboot to enter swu mode') #do reboot
-        try:
-            packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
-            logging.info(f'Uses           :{packed_data.__len__()} bytes')
-            logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
-            target.send_udp(packed_data)
-            recive_ok, recieved_data = target.recive_udp()
-            if recive_ok:
-                logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
-                decoded_data = IcdMtUda.decode_target_date(recieved_data)
-                logging.info(f'decoded data: {decoded_data}')
-                if decoded_data[1] == IcdMtUda.TX_MSG_SWU_MODE_ACK:
-                    target.target_state = Target_state.REBOOT_TO_SWU
-        except Exception as e:
-            logging.info(f"error udp send target {target.ip_addr}: status {e}")
-        finally:
-            time.sleep(1)
+    # while Target_state.REBOOT_TO_SWU != target.target_state:
+    #     print('SW version reboot to enter swu mode') #do reboot
+    #     try:
+    #         packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
+    #         logging.info(f'Uses           :{packed_data.__len__()} bytes')
+    #         logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
+    #         target.send_udp(packed_data)
+    #         recive_ok, recieved_data = target.recive_udp()
+    #         if recive_ok:
+    #             logging.info(f'got udp data target {target.ip_addr}: {recieved_data}')
+    #             decoded_data = IcdMtUda.decode_target_date(recieved_data)
+    #             logging.info(f'decoded data: {decoded_data}')
+    #             if decoded_data[1] == IcdMtUda.TX_MSG_SWU_MODE_ACK:
+    #                 target.target_state = Target_state.REBOOT_TO_SWU
+    #     except Exception as e:
+    #         logging.info(f"error udp send target {target.ip_addr}: status {e}")
+    #     finally:
+    #         time.sleep(1)
 
     time.sleep(3)
     target.flash_tx_socket()
@@ -158,7 +158,7 @@ if __name__ == '__main__':
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
-                                                                            "KU9997.ZIP")  # downloadFile.filename)
+                                                                            "SAU104.ZIP")  # downloadFile.filename)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)

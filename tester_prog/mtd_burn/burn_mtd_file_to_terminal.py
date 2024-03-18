@@ -9,6 +9,9 @@ from mtd_burn.icd_gui import IcdGui_Req, IcdGui_Req_opcode, IcdGui_Resp, IcdGui_
 from mtd_burn.tpc_target_state import Target_state, Target
 from Tests.commFunctions import get_file_debugger, get_serial_number, get_is_sau, base_dir
 from pathlib import Path
+from ftplib import FTP
+import paramiko
+
 
 
 def burn_mtd_file(download_file_type, download_sw_file, rcvD):
@@ -262,19 +265,19 @@ def burn_mtd_file(download_file_type, download_sw_file, rcvD):
 
 class SauBurnMtd():
     def __init__(self):
-        import paramiko
         from Tests.commFunctions import get_params_file, get_base_dir, get_db_col, get_db_collection_names
         self.param = get_params_file()
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        self.host = '192.168.1.5'  # self.param["ips"]["unit_ip"]  # '192.168.1.5'
+        self.host = self.param["ips"]["unit_ip"]  # self.param["ips"]["unit_ip"]  # '192.168.1.5'
         self.port = 22
         self.username = 'root'
         if get_is_sau:
             self.password = 'root'
         elif not get_is_sau:
             self.password = 'qwerty'
-        self.source_directory = Path(base_dir, Path(get_params_file()["paths"]["mtd_download"]).parent)
+        self.source_directory = Path(base_dir, Path(get_params_file()["paths"]["mtd_download"]).parent,'mtd2')
+        self.source_directory = r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\mtd_burn\download\mtd2.json'
         self.destination_directory = Path(r'/opt/sau/bin/')
 
     def create_ssh_conn(self):
@@ -283,27 +286,27 @@ class SauBurnMtd():
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         print(f"create_ssh_conn")
-        # get_file_debugger().debug(f"create_ssh_conn")
+        get_file_debugger().debug(f"create_ssh_conn")
 
     def conn_to_host(self):
         # Connect to the remote host
         self.client.connect(self.host, username=self.username, password=self.password, banner_timeout=60)
         print(f"conn_to_host")
-        # get_file_debugger().debug(f"conn_to_host")
+        get_file_debugger().debug(f"conn_to_host")
 
     def run_ssh_command(self, command):
         print(f"run_ssh_command:{command}")
-        # get_file_debugger().debug(f"run_ssh_command:{command}")
+        get_file_debugger().debug(f"run_ssh_command:{command}")
         try:
             # Run the command
             stdin, stdout, stderr = self.client.exec_command(command, timeout=3, get_pty=True)
 
             print(f"stdin:{stdin}")
-            # get_file_debugger().debug(f"stdin:{stdin}")
+            get_file_debugger().debug(f"stdin:{stdin}")
             print(f"stdout:{stdout}")
-            # get_file_debugger().debug(f"stdout:{stdout}")
+            get_file_debugger().debug(f"stdout:{stdout}")
             print(f"stderr:{stderr}")
-            # get_file_debugger().debug(f"stderr:{stderr}")
+            get_file_debugger().debug(f"stderr:{stderr}")
 
             # Get the output and error
             output = stdout.read().decode('ascii').strip("/n ")
@@ -316,26 +319,17 @@ class SauBurnMtd():
             return 1, "", str(e)
 
     def ssh_transfer_files(self):
-        # List of files in the source directory
-        source_files = list(self.source_directory.glob("*"))
-        print(f"ssh_transfer_files:{source_files}")
-        get_file_debugger().debug(f"Error during mount:{source_files}")
-        # Transfer each file to the remote destination
-        for source_file in source_files:
-            local_file_path = source_file.as_posix()
-            remote_file_path = ''
-            if not get_is_sau():
-                remote_file_path = (self.destination_directory / source_file.name).as_posix()
-            if get_is_sau():
-                remote_file_path = (self.destination_directory / "tpc.json").as_posix()
-            return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
-            if return_code == 0:
-                print(f"File name {Path(local_file_path).name} transfer successful")
-                # get_file_debugger().debug(f"File name {Path(local_file_path).name} transfer successful")
-                print(output)
-            else:
-                print(f"Error during file transfer")
-                print(error)
+        # Transfer file to the remote destination
+        local_file_path = self.source_directory
+        remote_file_path = (self.destination_directory / "tpc.json").as_posix()
+        return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
+        if return_code == 0:
+            print(f"File name {Path(local_file_path).name} transfer successful")
+            get_file_debugger().debug(f"File name {Path(local_file_path).name} transfer successful")
+            print(output)
+        else:
+            print(f"Error during file transfer")
+            print(error)
 
     def run_scp_command(self, local_path, remote_path):
         print(f"run_scp_command")
@@ -343,6 +337,7 @@ class SauBurnMtd():
         try:
             # Use SCP to transfer the file
             file_name = Path(local_path).name
+            # pdb.set_trace()
             with self.client.get_transport().open_session() as session:
                 session.exec_command(f"scp -t {remote_path}")
                 with session.makefile("wb") as scp_out:
@@ -361,61 +356,121 @@ class SauBurnMtd():
         return_code, output, error = self.run_ssh_command(sync_command)
         if return_code == 0:
             print("sync successful!")
-            # get_file_debugger().debug("sync successful!")
+            get_file_debugger().debug("sync successful!")
 
     def ssh_reboot_device(self):
         # 5. reboot command
-        reboot_command = "/sbin/reboot -f > /dev/null 2>&1 &"
+        reboot_command = "/sbin/reboot -f"
         return_code, output, error = self.run_ssh_command(reboot_command)
         if return_code == 0:
             print("reboot successful!")
             print(f"ssh_reboot_device")
-            # get_file_debugger().debug(f"ssh_reboot_device")
+            get_file_debugger().debug(f"ssh_reboot_device")
+            time.sleep(5)
 
     def close_ssh_conn(self):
         self.client.close()
         print(f"close_ssh_conn")
-        # get_file_debugger().debug(f"close_ssh_conn")
+        get_file_debugger().debug(f"close_ssh_conn")
 
-    def sau_burn_mtd0(self,macaddr):
-        self.conn_to_host()
-        # serial = '1565'
-        # self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + serial)
+    def sau_burn_mtd0_hiskyid(self):
         self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
+        print(f"sau_burn_mtd0_hiskyid done")
+        get_file_debugger().debug(f"sau_burn_mtd0_hiskyid done")
+
+    def sau_burn_mtd0_macaddr(self,macaddr):
         new_macaddr = str(macaddr)
         self.run_ssh_command('/media/SDcard/app/hsconf.elf set macaddr=' + new_macaddr)
+        print(f"sau_burn_mtd0_macaddr done")
+        get_file_debugger().debug(f"sau_burn_mtd0_macaddr done")
 
-    def sau_burn_mtd1(self):
+    def sau_burn_mtd1_wifi_pass(self):
         wifip = "admin123"
         self.run_ssh_command('/media/SDcard/app/hsconf.elf set wifip=' + wifip)
+        print(f"sau_burn_mtd1_wifi_pass done")
+        get_file_debugger().debug(f"sau_burn_mtd1_wifi_pass done")
+
+    def sau_burn_mtd1_ssid(self):
         ssid = get_serial_number()
         self.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + ssid)
+        print(f"sau_burn_mtd1_ssid done")
+        get_file_debugger().debug(f"sau_burn_mtd1_ssid done")
+
+    def sau_burn_mtd1_ble(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set ble=000000000000')
+        print(f"sau_burn_mtd1_ble done")
+        get_file_debugger().debug(f"sau_burn_mtd1_ble done")
+
+    def sau_burn_mtd1_servid(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set servid=0')
+        print(f"sau_burn_mtd1_servid done")
+        get_file_debugger().debug(f"sau_burn_mtd1_servid done")
+
+    def sau_burn_mtd1_udprx(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set udprx=8080')
+        print(f"sau_burn_mtd1_udprx done")
+        get_file_debugger().debug(f"sau_burn_mtd1_udprx done")
+
+    def sau_burn_mtd1_udptx(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set udptx=8080')
+        print(f"sau_burn_mtd1_udptx done")
+        get_file_debugger().debug(f"sau_burn_mtd1_udptx done")
+
+    def sau_burn_mtd1_i(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set i=1305')
+        print(f"sau_burn_mtd1_i done")
+        get_file_debugger().debug(f"sau_burn_mtd1_i done")
+
+    def sau_burn_mtd1_gpslat(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set gpslat=0')
+        print(f"sau_burn_mtd1_gpslat done")
+        get_file_debugger().debug(f"sau_burn_mtd1_gpslat done")
+
+    def sau_burn_mtd1_gpslong(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set gpslong=0')
+        print(f"sau_burn_mtd1_gpslong done")
+        get_file_debugger().debug(f"sau_burn_mtd1_gpslong done")
+
+    def sau_burn_mtd1_gpsalt(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set gpsalt=0')
+        print(f"sau_burn_mtd1_gpsalt done")
+        get_file_debugger().debug(f"sau_burn_mtd1_gpsalt done")
+
+    def sau_burn_mtd1_fms(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set fms=10')
+        print(f"sau_burn_mtd1_fms done")
+        get_file_debugger().debug(f"sau_burn_mtd1_fms done")
+
+    def sau_burn_mtd1_fmsgspeed(self):
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set fmsgspeed=0')
+        print(f"sau_burn_mtd1_fmsgspeed done")
+        get_file_debugger().debug(f"sau_burn_mtd1_fmsgspeed done")
 
     def sau_burn_mtd2(self):
         self.ssh_transfer_files()
-        self.ssh_sync()
+        time.sleep(5)
         self.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
+        print(f"sau_burn_mtd2 done")
+        get_file_debugger().debug(f"sau_burn_mtd2 done")
 
 
-if __name__ == '__main__':
-    #     burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')
-    import pdb
-    sau = SauBurnMtd()
-    sau.conn_to_host()
-    pdb.set_trace()
-    serial = '1565'
-    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + serial)
-    # sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
-    new_macaddr = str("bf:35:36:et:3t:4g")
-    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set macaddr=' + new_macaddr)
-    wifip = "admin123"
-    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set wifip=' + wifip)
-    ssid = "12156633553"
-    sau.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + ssid)
-    # sau.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + get_serial_number())
-    sau.run_scp_command('mtd_burn\download\mtd2', '/opt/sau/bin/')
-    sau.ssh_sync()
-    sau.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
-    sau.ssh_transfer_files()
-    sau.ssh_sync()
-    sau.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
+# if __name__ == '__main__':
+#     #     burn_mtd_file('3', 'D:\PycharmProjects\mvp\ERP_Project_Card_DB\mtd_burn\download\mtd2.json')
+#     import pdb
+#     sau = SauBurnMtd()
+#     sau.conn_to_host()
+#     # pdb.set_trace()
+#     serial = '1565'
+#     sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + serial)
+#     # sau.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
+#     new_macaddr = str("bf:35:36:et:3t:4g")
+#     sau.run_ssh_command('/media/SDcard/app/hsconf.elf set macaddr=' + new_macaddr)
+#     # pdb.set_trace()
+#     wifip = "admin123"
+#     sau.run_ssh_command('/media/SDcard/app/hsconf.elf set wifip=' + wifip)
+#     ssid = "12156633553"
+#     sau.run_ssh_command('/media/SDcard/app/hsconf.elf set ssid=' + ssid)
+#     # pdb.set_trace()
+#     sau.ssh_transfer_files()
+#     sau.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')
+#     sau.ssh_reboot_device()

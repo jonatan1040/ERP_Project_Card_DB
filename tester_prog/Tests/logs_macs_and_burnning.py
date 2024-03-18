@@ -1,10 +1,11 @@
+from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.all_init import *
 from datetime import datetime
 from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
-    reset_check_ping_ext_count
+    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -54,7 +55,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if get_is_sau():
+            if not get_is_sau():
                 saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd0 was changed and burn to terminal')
@@ -62,8 +63,7 @@ class logs_macs_and_burnning(allInitDefinitions):
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
-                sau.sau_burn_mtd0()
-                sau.ssh_sync()
+                sau.sau_burn_mtd0_macaddr(mac_address)
                 sau.close_ssh_conn()
                 print('mtd0 was changed and burn to terminal')
         except:
@@ -86,7 +86,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if get_is_sau():
+            if not get_is_sau():
                 saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
@@ -95,7 +95,6 @@ class logs_macs_and_burnning(allInitDefinitions):
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
-                sau.ssh_sync()
                 sau.close_ssh_conn()
                 print('mtd2 was changed and burn to terminal')
         except:
@@ -122,7 +121,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if get_is_sau():
+            if not get_is_sau():
                 saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd1 was changed and burn to terminal')
@@ -130,9 +129,20 @@ class logs_macs_and_burnning(allInitDefinitions):
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
-                sau.sau_burn_mtd1()
-                sau.ssh_sync()
+                sau.sau_burn_mtd1_ssid()
+                sau.sau_burn_mtd1_wifi_pass()
                 sau.close_ssh_conn()
+                sw = SwViaSsh()
+                sw.conn_to_host()
+                sw.create_ftp_conn()
+                sw.change_remote_path("/media/SDcard/json_files/config_db.json")
+                sw.ftp_download_file()
+                sw.modify_json("ssid")
+                sw.ftp_upload_file()
+                sw.delete_dir_files_from_device("/media/configs/")
+                sw.close_ftp_conn()
+                sw.ssh_sync()
+                sw.close_ssh_conn()
                 print('mtd1 was changed and burn to terminal')
         except:
             print("burn mtd1 failed")
@@ -141,10 +151,15 @@ class logs_macs_and_burnning(allInitDefinitions):
         # reboot after mtd file burn
         print(f'self.p1dbStat.get():{self.p1dbStat.get()}')
         tpc_arr_from_p1db = get_arr_tpc_from_p1db()
-        if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
-            tpc_num_p1db = tpc_arr_from_p1db
+        from Tests.commFunctions import get_is_sau
+
+        if get_product_type() == 'Ku':
+            if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
+                tpc_num_p1db = tpc_arr_from_p1db
+            else:
+                tpc_num_p1db = [10, 10, 10]
         else:
-            tpc_num_p1db = [10, 10, 10]
+            tpc_num_p1db = tpc_arr_from_p1db
 
         # change mtd2
         # change params in mtd2 file
@@ -163,7 +178,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if get_is_sau():
+            if not get_is_sau():
                 saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
@@ -172,7 +187,6 @@ class logs_macs_and_burnning(allInitDefinitions):
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
-                sau.ssh_sync()
                 sau.close_ssh_conn()
                 print('mtd2 was changed and burn to terminal')
         except:
@@ -284,3 +298,4 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
+        pdb.set_trace()

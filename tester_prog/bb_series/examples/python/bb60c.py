@@ -24,7 +24,7 @@ class bb60c_scpi2():
 
         # if main unit directory doesn't exist
         self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        self.filename = pathlib.Path(get_base_dir(), r'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\result\SN_{sn}_date_{dt}')
+        self.filename = pathlib.Path(get_base_dir(), r'result\SN_{sn}_date_{dt}')
         self.filename = str(self.filename).replace('{sn}', get_serial_number())
         self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
         self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
@@ -156,34 +156,34 @@ if __name__ == "__main__":
     # 10 Mhz operation
     bb60c = bb60c_scpi2()
     bb60c.open_device()
-    bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-80.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
+    bb60c.device_configure(center=3.0 * 1e9,span=1 * 1e9,ref_level=float(-30.0),rbw=1 * 1e6, vbw=1 * 1e6,sweep_time=0.001)
     res = bb60c.peak_search()
     bb60c.plot(f'first ')
     bb60c.close_device()
-    bb60c.open_device()
-    i=0
-    bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-50.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
-    while(i<5):
-        time.sleep(0.1)
+    # bb60c.open_device()
+    # i=0
+    # bb60c.device_configure(center=3.0 * 1e9,span=100 * 1e6,ref_level=float(-50.0),rbw=3 * 1e6, vbw=3 * 1e6,sweep_time=0.001)
+    # while(i<5):
+    #     time.sleep(0.1)
         # print(f'genrator.get_tx_power():{genrator.get_tx_power()}')
         # for j in range(5):
         #     print(f'peak_searcg:{j}')
         #     bb60c.peak_search()
-        res = bb60c.peak_search()
-        bb60c.plot(f'{i}')
+        # res = bb60c.peak_search()
+        # bb60c.plot(f'{i}')
 
         # pdb.set_trace()
         # if abs(abs(res[1]) - abs(res[2])) < 18:
         #     print(f'change ref level,delta is:{abs(abs(res[1]) - abs(res[2]))}')
         # print(f'delta is:{abs(abs(res[1]) - abs(res[2]))}')
         # genrator.set_tx_power(float(genrator.get_tx_power())+5)
-        i+=1
-        print(f'ERROR:{bb60c.get_err()}')
+        # i+=1
+        # print(f'ERROR:{bb60c.get_err()}')
     # bb60c.close_device()
     # bb60c.open_device()
     # bb60c.check()
     # bb60c.device_configure()
     # bb60c.peak_search()
     # bb60c.plot('with 10Mhz')
-    bb60c.close_device()
-    print('done')
+    # bb60c.close_device()
+    # print('done')

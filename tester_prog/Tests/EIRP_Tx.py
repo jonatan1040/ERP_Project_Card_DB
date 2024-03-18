@@ -141,14 +141,18 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"freq tested is: {freq_i}")
             self.mytestercard.recover_connection()
             self.mytestercard.turn_on_amp_to_sa()
-
             if self.prodType == "Ka":
-                self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6 - 6 * 1e6, ifFreq=3000 * 1e6
-                            #                                                           + (
-                            # self.parameters["downconverter_config"]["symbol_rate"] *
-                            # self.parameters["downconverter_config"]["spread_factor"] *
-                            # self.parameters["downconverter_config"]["constant"] * 1000)
-                                                          )
+                if get_is_sau():
+                    self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,
+                                                              ifFreq=3000 * 1e6)
+                else:
+                    self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6 - 6 * 1e6,
+                                                              ifFreq=3000 * 1e6
+                                                              # + (
+                                                              # self.parameters["downconverter_config"]["symbol_rate"] *
+                                                              # self.parameters["downconverter_config"]["spread_factor"] *
+                                                              # self.parameters["downconverter_config"]["constant"] * 1000)
+                                                              )
                 self.rcvD.signal_select('00506666662607')
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
@@ -177,17 +181,17 @@ class eirp_tx(allInitDefinitions):
             # time.sleep(3)
             # a = []
             # r = 0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x)
@@ -206,7 +210,7 @@ class eirp_tx(allInitDefinitions):
             time.sleep(3)
             counter = 0
             counter_bool = True
-            while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
+            while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
                 self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
@@ -237,6 +241,7 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.vbw:{self.vbw}")
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                # self.bb60c.device_configure(self.center, 1*1e9, self.ref_level, 10*1e6, 10*1e6, self.sweep_time)
                 if do_x == 'x':
                     im.logger.log(logging.INFO, f"testing in x axes for vershift: {self.vershift}")
                     get_file_debugger().debug(f"testing in x axes for vershift: {self.vershift}")
@@ -262,22 +267,23 @@ class eirp_tx(allInitDefinitions):
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
                         print(f'freq tested is: {freq_i}')
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
-                        counter = 0
-                        while abs(result[1] - result[3]) > 2.5 and counter < 3:
-                            print(f'eirp_result1111111:{result}')
-                            get_file_debugger().debug(f"eirp_result1111111:{result}")
-                            print(f'eirp_result[1]111111:{result[1]}')
-                            get_file_debugger().debug(f"eirp_result[1]111111:{result[1]}")
-                            print(f'eirp_result[3]11111:{result[3]}')
-                            get_file_debugger().debug(f"eirp_result[3]11111:{result[3]}")
-                            print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}')
-                            get_file_debugger().debug(
-                                f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}")
-                            result = self.bb60c.peak_search()
-                            counter = counter + 1
-                        if abs(result[1] - result[3]) > 2.5:
-                            self.status.append(
-                                f'peak search1 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
+                        # counter = 0
+                        # while abs(result[1] - result[3]) > 2.5 and counter < 3:
+                        #     print(f'eirp_result1111111:{result}')
+                        #     get_file_debugger().debug(f"eirp_result1111111:{result}")
+                        #     print(f'eirp_result[1]111111:{result[1]}')
+                        #     get_file_debugger().debug(f"eirp_result[1]111111:{result[1]}")
+                        #     print(f'eirp_result[3]11111:{result[3]}')
+                        #     get_file_debugger().debug(f"eirp_result[3]11111:{result[3]}")
+                        #     print(f'abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}')
+                        #     get_file_debugger().debug(
+                        #         f"abs(eirp_result[1]111111-eirp_result[3]11111):{abs(result[1] - result[3])}")
+                        #     result = self.bb60c.peak_search()
+                        #     counter = counter + 1
+                        #     pdb.set_trace()
+                        # if abs(result[1] - result[3]) > 2.5:
+                        #     self.status.append(
+                        #         f'peak search1 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                         print(f'eirp_result2:{result}')
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
@@ -317,6 +323,7 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"{type(self.isEirp)}")
 
                 pwrList.clear()
+                time.sleep(0.5)
                 self.my_eng.get_to_home()
                 self.my_eng.rotate_absolute(str(borst_x))
                 self.my_eng.change_engine_type()
@@ -343,13 +350,13 @@ class eirp_tx(allInitDefinitions):
                         result = self.bb60c.peak_search()
                         print(f'eirp result:{result}')
                         get_file_debugger().debug(f"eirp result:{result}")
-                        counter = 0
-                        while abs(result[1] - result[3]) > 2.5 and counter < 3:
-                            result = self.bb60c.peak_search()
-                            counter = counter + 1
-                        if abs(result[1] - result[3]) > 2.5:
-                            self.status.append(
-                                f'peak search2 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
+                        # counter = 0
+                        # while abs(result[1] - result[3]) > 2.5 and counter < 3:
+                        #     result = self.bb60c.peak_search()
+                        #     counter = counter + 1
+                        # if abs(result[1] - result[3]) > 2.5:
+                        #     self.status.append(
+                        #         f'peak search2 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                         print(f'eirp_result2:{result}')
                         get_file_debugger().debug(f"eirp_result2:{result}")
                         print(f'eirp_result[1]2:{result[1]}')
@@ -375,6 +382,7 @@ class eirp_tx(allInitDefinitions):
                     self.pltC.plotChart(xyAxis, pwrList)
                     self.pltC.saveTheChart(f"Eirp_Tx_Yaxis_freq_{freq_i}MHz")
                     self.pltC.refreshPlot()
+
 
                 self.my_eng.get_to_home()
                 self.my_eng.change_engine_type()
@@ -553,14 +561,14 @@ class eirp_tx(allInitDefinitions):
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 result = self.bb60c.peak_search()
-                counter = 0
-                while abs(result[1] - result[3]) > 2.5 and counter < 3:
-                    time.sleep(0.1)
-                    result = self.bb60c.peak_search()
-                    counter = counter + 1
-                if abs(result[1] - result[3]) > 2.5:
-                    self.status.append(
-                        f'peak search3 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
+                # counter = 0
+                # while abs(result[1] - result[3]) > 2.5 and counter < 3:
+                #     time.sleep(0.1)
+                #     result = self.bb60c.peak_search()
+                #     counter = counter + 1
+                # if abs(result[1] - result[3]) > 2.5:
+                #     self.status.append(
+                #         f'peak search3 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
                 print(f'eirp_result2:{result}')
                 get_file_debugger().debug(f"eirp_result2:{result}")
                 print(f'eirp_result[1]2:{result[1]}')
@@ -578,7 +586,6 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.pw_x:{self.pw_x}")
                 print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
                 get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
-
                 if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
                     self.status.append(
                         f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '

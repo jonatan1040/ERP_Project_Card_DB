@@ -1,7 +1,13 @@
+import ftplib
 import json
+import pathlib
 import time
 from pathlib import Path
 import subprocess
+
+import gridfs
+import paramiko
+from gridfs import GridFS
 from pymongo import MongoClient
 from bson import Binary
 import os
@@ -9,8 +15,9 @@ import hashlib
 import pdb
 import subprocess
 import time
-
-from Tests.commFunctions import get_file_debugger, get_is_sau
+from ftplib import FTP
+import io
+from Tests.commFunctions import get_is_sau, get_serial_number, get_db_collection_names, get_file_debugger
 
 
 class SwViaSsh:
@@ -18,65 +25,43 @@ class SwViaSsh:
         # Connect to MongoDB
         from Tests.commFunctions import get_params_file, get_base_dir, get_db_col
         self.param = get_params_file()
+        self.base_dir = get_base_dir()
         self.db_name = Path(self.param['paths']['swu_download']).name
-        self.uploaded_files_path = Path(get_base_dir().as_posix() + fr'/burn_versions/uploaded_files\{self.db_name}')
+        self.uploaded_files_path = Path(self.base_dir.as_posix() + fr'/burn_versions/uploaded_files\{self.db_name}')
         self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
         self.downloaded_files_path = Path(
-            get_base_dir().as_posix() + fr'/burn_versions/downloaded_files/{self.db_name}')
+            self.base_dir.as_posix() + fr'/burn_versions/downloaded_files/{self.db_name}')
         self.MONGO_DB_PASSWORD = "MG841752!"
         self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net'
         self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
-        # self.db = self.mongo_client[f"{self.db_name + 'files'}"]
-        # self.collection = self.db[f"{self.db_name.lower()}"]
+        self.db = self.mongo_client[f"{self.db_name + 'files'}"]
+        self.collection = self.db[f"{self.db_name.lower()}"]
         self.db_col = get_db_col()
-        # self.collection_names = get_db_collection_names()
-        # self.col_name = self.collection_names[15]
-        # self.col_name = 'ku151'
+        self.collection_names = get_db_collection_names()
+        self.col_name = self.collection_names[15]
+        self.col_name = 'ku151'
         self.mycol = self.db_col.change_to_another_db_and_col(f"{self.db_name + 'files'}", f"{self.db_name.lower()}")
-        # self.client=''
         import paramiko
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-        self.host = self.param["ips"]["unit_ip"]  # '192.168.1.5'
+        self.host = self.param["ips"]["unit_ip"]  # '192.168.10.33'
         self.port = 22
         self.username = 'root'
-        if get_is_sau:
+        if get_is_sau():
             self.password = 'root'
-        elif not get_is_sau:
+        elif not get_is_sau():
             self.password = 'qwerty'
-        self.source_directory = Path(get_base_dir().as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
-        # self.source_directory = Path(
-        #     r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\downloaded_files')
+        self.source_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
         self.destination_directory = Path(r'/mnt')
-        self.tar_file = Path(get_base_dir().as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
-        self.tar_output_dir = Path(get_base_dir().as_posix() + fr'\burn_versions\uploaded_files\{self.db_name}')
-        self.zip_file_path = Path(get_base_dir().as_posix() + fr'\burn_versions\download\{self.db_name}.zip')
-        self.zip_output_directory = Path(get_base_dir().as_posix() + fr'\burn_versions\download\{self.db_name}')
-        self.new_json_content = {
-            "CH1 Parameters": {
-                "RX_RF_FREQ": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["rx_rf_freq"],
-                "TX_RF_FREQ": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["tx_rf_freq"],
-                "SPR_FACTOR_RX": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_rx"],
-                "SYM_RATE_RX": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_rx"],
-                "SPR_FACTOR_TX": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_tx"],
-                "SYM_RATE_TX": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_tx"],
-                "pol_tx": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_tx"],
-                "pol_rx": self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_rx"],
-            },
-            "catalina_parameters": {
-                "pmr_tx_frequency": self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_tx_frequency"],
-                "pmr_rx_frequency": self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_rx_frequency"],
-            },
-            "wired_ip_address": {
-                "interface_name": self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["interface_name"],
-                "ip_address": self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["ip_address"],
-                "subnet_mask": self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["subnet_mask"],
-            },
-            "rcp_default": {
-                "sat_param": self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["pmr_rx_frequency"],
-                "radio_name": self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name"],
-            }
-        }
+        self.tar_file = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
+        self.tar_output_dir = Path(self.base_dir.as_posix() + fr'\burn_versions\uploaded_files\{self.db_name}')
+        self.zip_file_path = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}.zip')
+        self.zip_output_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}')
+        self.remote_path = ''
+        self.file_name = self.param["paths"]["swu_download"].split('\\')[-1]
+        self.upload_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_upload"])
+        self.download_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_download"])
+        self.mydb = self.db_col.change_to_another_db(self.db_name)
 
     def calculate_md5(self, file_path):
         print("calculate_md5:", file_path)
@@ -124,7 +109,8 @@ class SwViaSsh:
             if md5_1 != md5_2:
                 print(
                     f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
-                get_file_debugger().debug(f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
+                get_file_debugger().debug(
+                    f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
                 all_files_match = False
             else:
                 print(f"MD5 match for files: {file1_name}")
@@ -150,26 +136,47 @@ class SwViaSsh:
     def upload_to_mongo(self):
         print(f"upload_to_mongo")
         get_file_debugger().debug(f"upload_to_mongo")
-        for filename in os.listdir(self.uploaded_files_path):
-            file_path = os.path.join(self.uploaded_files_path, filename)
-            with open(file_path, 'rb') as file:
-                content = file.read()
-                binary_data = Binary(content)
-                document = {'filename': filename, 'content': binary_data}
-                self.mycol.insert_one(document)
+        print(f"upload_to_mongo")
+        get_file_debugger().debug(f"upload_to_mongo")
+        self.fs = GridFS(self.mydb)
+        for root, dirs, files in os.walk(self.uploaded_files_path):
+            for filename in files:
+                file_path = os.path.join(root, filename)
+                with open(file_path, 'rb') as file:
+                    self.fs.put(file, filename=file_path)
+                    # content = file.read()
+                    # binary_data = Binary(content)
+                    # document = {'filename': filename, 'content': binary_data}
+                    # self.mycol.insert_one(document)
+        pdb.set_trace()
 
     # Function to download files from MongoDB to a directory
     def download_from_mongo(self):
         print(f"download_from_mongo")
         get_file_debugger().debug(f"download_from_mongo")
-        query = {}
+        # query = {}
+        # if self.is_database_exists() and self.is_collection_exists():
+        #     for document in self.mycol.find(query):
+        #         filename = document['filename']
+        #         content = document['content']
+        #         file_path = os.path.join(self.downloaded_files_path, filename)
+        #         with open(file_path, 'wb') as file:
+        #             file.write(content)
+        #     pdb.set_trace()
+        #     return True
+        # else:
+        #     return False
+
         if self.is_database_exists() and self.is_collection_exists():
-            for document in self.mycol.find(query):
-                filename = document['filename']
-                content = document['content']
-                file_path = os.path.join(self.downloaded_files_path, filename)
-                with open(file_path, 'wb') as file:
-                    file.write(content)
+            files = self.fs.find()
+            for file in files:
+                # Create output directory if it doesn't exist
+                output_path = os.path.join(self.downloaded_files_path, os.path.dirname(file.filename))
+                os.makedirs(output_path, exist_ok=True)
+                # Open the file
+                with open(os.path.join(output_path, os.path.basename(file.filename)), 'wb') as output_file:
+                    # Read the file content
+                    output_file.write(file.read())
             return True
         else:
             return False
@@ -232,17 +239,16 @@ class SwViaSsh:
 
     def create_ssh_conn(self):
         # connect the SSH connection
-        import paramiko
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         print(f"create_ssh_conn")
-        get_file_debugger().debug(f"create_ssh_conn")
+        # get_file_debugger().debug(f"create_ssh_conn")
 
     def conn_to_host(self):
         # Connect to the remote host
         self.client.connect(self.host, username=self.username, password=self.password, banner_timeout=60)
         print(f"conn_to_host")
-        get_file_debugger().debug(f"conn_to_host")
+        # get_file_debugger().debug(f"conn_to_host")
 
     def ssh_mount(self):
         # 1. Mount command
@@ -276,6 +282,41 @@ class SwViaSsh:
                 print(f"Error during file transfer")
                 print(error)
 
+    def ssh_transfer_files_and_subdir(self, local_directory, remote_directory):
+        def transfer_file(local_file_path, remote_file_path):
+            # Run SCP command to transfer file
+            scp_command = f"scp {local_file_path} {remote_file_path}"
+            result = subprocess.run(scp_command, shell=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+            return result.returncode, result.stdout, result.stderr
+
+        def transfer_directory(local_directory1, remote_directory1):
+            # Create remote directory if it doesn't exist
+            if not remote_directory1.exists():
+                mkdir_command = f"mkdir -p {remote_directory1}"
+                subprocess.run(mkdir_command, shell=True)
+
+            # Transfer each file in the local directory
+            for item in local_directory1.iterdir():
+                if item.is_file():
+                    local_file_path = item.as_posix()
+                    remote_file_path = (remote_directory1 / item.name).as_posix()
+                    return_code, output, error = transfer_file(local_file_path, remote_file_path)
+                    if return_code == 0:
+                        print(f"File {item.name} transfer successful")
+                        print(output)
+                    else:
+                        print(f"Error during file transfer")
+                        print(error)
+                elif item.is_dir():
+                    local_subdirectory = item
+                    print(f'local_subdirectory:{local_subdirectory}')
+                    remote_subdirectory = remote_directory1 / item.name
+                    print(f'remote_subdirectory:{remote_subdirectory}')
+                    transfer_directory(local_subdirectory, remote_subdirectory)
+
+        # Start transferring files and directories recursively
+        transfer_directory(local_directory, remote_directory)
+
     def ssh_sync(self):
         # 3. Run 'sync' command
         sync_command = "sync"
@@ -301,11 +342,12 @@ class SwViaSsh:
             print("reboot successful!")
             print(f"ssh_reboot_device")
             get_file_debugger().debug(f"ssh_reboot_device")
+            time.sleep(5)
 
     def close_ssh_conn(self):
         self.client.close()
         print(f"close_ssh_conn")
-        get_file_debugger().debug(f"close_ssh_conn")
+        # get_file_debugger().debug(f"close_ssh_conn")
 
     def check_md5(self):
         # check md5 between terminal to pc files
@@ -318,12 +360,14 @@ class SwViaSsh:
             print(f'md5 check result is: {all_files_match}')
             get_file_debugger().debug(f"md5 check result is: {all_files_match}")
             print(f'file transfer and files on terminal with md5 check result is: {general_sw_result}')
-            get_file_debugger().debug(f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
+            get_file_debugger().debug(
+                f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
         else:
             print(f'md5 check result is: {all_files_match}')
             get_file_debugger().debug(f"md5 check result is: {all_files_match}")
             print(f'file transfer and files on terminal with md5 check result is: {general_sw_result}')
-            get_file_debugger().debug(f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
+            get_file_debugger().debug(
+                f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
         return general_sw_result
 
     def delete_directory(self):
@@ -371,26 +415,32 @@ class SwViaSsh:
         get_file_debugger().debug(f"delete_file_from_device")
 
     def delete_dir_files_from_device(self, directory_path):
-        # Open an SFTP session to list and delete files
-        sftp = self.client.open_sftp()
+        try:
+            # Connect to the FTP server
+            ftp = FTP(self.host)
+            ftp.login(self.username, self.password)
 
-        # Get a list of files in the directory
-        file_list = sftp.listdir(directory_path)
+            # Change directory to the specified directory
+            ftp.cwd(directory_path)
 
-        # Delete each file in the directory
-        for file_name in file_list:
-            file_path = f"{directory_path}/{file_name}"
-            sftp.remove(file_path)
-            print(f"File '{file_name}' deleted successfully.")
+            # List all files in the directory
+            files = ftp.nlst()
 
-        print("All files in the directory have been deleted.")
+            # Delete each file in the directory
+            for file in files:
+                ftp.delete(file)
+                print(f"Deleted file: {file}")
 
-        # Close the SFTP session and SSH connection
-        sftp.close()
+            # Close the FTP connection
+            ftp.quit()
+
+            print("All files deleted successfully.")
+        except Exception as e:
+            print(f"Error deleting files: {e}")
         print(f"delete_dir_files_from_device")
         get_file_debugger().debug(f"delete_dir_files_from_device")
 
-    def ssh_modify_json(self,file_path):
+    def ssh_modify_json(self, file_path, sw_or_mtd="sw"):
         try:
             # Open an SFTP session to transfer the file
             sftp = self.client.open_sftp()
@@ -399,8 +449,12 @@ class SwViaSsh:
             with sftp.open(file_path, 'r') as file:
                 old_json_content = json.load(file)
 
-            # Modify the JSON content
-            old_json_content.update(self.new_json_content)
+            if sw_or_mtd == "sw":
+                # Modify the JSON content
+                old_json_content.update(self.sw_new_json_content)
+            elif sw_or_mtd == "mtd":
+                # Modify the JSON content
+                old_json_content.update(self.mtd_new_json_content)
 
             # Write the modified JSON content back to the file
             with sftp.open(file_path, 'w') as file:
@@ -416,25 +470,189 @@ class SwViaSsh:
         except Exception as e:
             print(f"Error: {e}")
 
-# # Connect to MongoDB
-# MONGO_DB_PASSWORD = "MG841752!"
-# con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net'
-# client = MongoClient(con_str, tlsAllowInvalidCertificates=True)
-# db_name = "KU9998"
-# db = client[f"{db_name + 'files'}"]
-# collection = db[f"{db_name.lower()}"]
-# # db_col = get_db_col()
-# # collection_names = get_db_collection_names()
-# # col_name = collection_names[15]
-# # col_name = 'ku151'
-# # mycol = db_col.change_to_another_db_and_col('KU151_files', col_name)
+    def check_if_file_exist(self):
+        # Check if the file exists
+        if self.zip_file_path.exists():
+            return True
+        else:
+            return False
+
+    def download_terminal_version_file_from_mongo(self):
+        if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
+            print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+            get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+        else:
+            self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
+            fs = gridfs.GridFS(self.mydb)
+            data = self.mydb.fs.files.find_one({'filename': self.file_name})
+            my_id = data['_id']
+            outputdata = fs.get(my_id).read()
+            download_location = pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip')
+            output = open(download_location, "wb")
+            output.write(outputdata)
+            output.close()
+            print(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+            get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+
+    def upload_zip_to_iot(self):
+        try:
+            # Change to the remote directory
+            self.ftp_client.cwd(r'/mnt/')
+
+            # Open the local zip file in binary mode
+            with open(self.zip_file_path, 'rb') as file:
+                # Upload the file to the FTP server
+                self.ftp_client.storbinary(f'STOR {self.zip_file_path}', file)
+
+            print("Zip file uploaded successfully.")
+        except Exception as e:
+            print(f"Error: {e}")
+
+    def create_ftp_conn(self):
+        # Establish FTP connection
+        self.ftp_client = FTP()
+        self.ftp_client.connect(self.host, 21)
+        self.ftp_client.login(self.username)
+        # self.ftp_client = FTP(self.host, self.username, self.password)
+        get_file_debugger().debug(f"Create Ftp connection.")
+        print("Create Ftp connection.")
+
+    def change_remote_path(self,remote_path):
+        self.remote_path = remote_path
+
+    def ftp_download_file(self):
+        try:
+            print(f'remote_path:{self.remote_path}')
+            # Create an in-memory file-like object to store the downloaded content
+            file_content = io.BytesIO()
+
+            # Download the file from the IoT device
+            self.ftp_client.retrbinary(f'RETR {self.remote_path}', file_content.write)
+            file_content.seek(0)  # Reset the file pointer to the beginning
+
+            file_content_json = file_content.read().decode('utf-8')
+            self.downloaded_content = json.loads(file_content_json)
+            print("File download successfully via FTP.")
+            get_file_debugger().debug(f"File download successfully via FTP.")
+        except Exception as e:
+            print(f"Error downloading file via FTP: {e}")
+
+    def save_downloaded_content_to_file_path(self,file_path):
+        with open(file_path, "w") as f:
+            json.dump(self.downloaded_content, f)
+
+    def modify_json(self, sw_or_mtd="rcp"):
+        if sw_or_mtd == "rcp":
+            self.downloaded_content['CH1 Parameters']['RX_RF_FREQ'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["rx_rf_freq"]
+            self.downloaded_content['CH1 Parameters']['TX_RF_FREQ'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["tx_rf_freq"]
+            self.downloaded_content['CH1 Parameters']['SPR_FACTOR_RX'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_rx"]
+            self.downloaded_content['CH1 Parameters']['SYM_RATE_RX'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_rx"]
+            self.downloaded_content['CH1 Parameters']['SPR_FACTOR_TX'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_tx"]
+            self.downloaded_content['CH1 Parameters']['SYM_RATE_TX'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_tx"]
+            self.downloaded_content['CH1 Parameters']['pol_tx'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_tx"]
+            self.downloaded_content['CH1 Parameters']['pol_rx'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_rx"]
+            self.downloaded_content['catalina_parameters']['pmr_tx_frequency'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_tx_frequency"]
+            self.downloaded_content['catalina_parameters']['pmr_rx_frequency'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_rx_frequency"]
+            self.downloaded_content['wired_ip_address']['interface_name'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["interface_name"]
+            self.downloaded_content['wired_ip_address']['ip_address'] = \
+            self.param["ips"]['unit_ip']
+            self.downloaded_content['wired_ip_address']['subnet_mask'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["subnet_mask"]
+            self.downloaded_content['rcp_default']['sat_param'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["sat_param"]
+            self.downloaded_content['rcp_default']['radio_name'] = \
+            self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name"]
+        elif sw_or_mtd == "ssid":
+            self.downloaded_content['hostapd.conf']['ssid'] = get_serial_number()
+        print("modify json successfully")
+        get_file_debugger().debug(f"modify json successfully")
+
+    def ftp_upload_file(self):
+        try:
+            # Convert the modified JSON data back to a JSON string
+            modified_json_string = json.dumps(self.downloaded_content)
+
+            # Convert content to bytes-like object
+            content_bytes = modified_json_string.encode('utf-8')
+
+            # Upload the file
+            self.ftp_client.storbinary(f'STOR {self.remote_path}', io.BytesIO(content_bytes))
+            print("File uploaded successfully via FTP.")
+            get_file_debugger().debug(f"File uploaded successfully via FTP.")
+        except Exception as e:
+            print(f"Error uploading file via FTP: {e}")
+
+    def close_ftp_conn(self):
+        # Establish FTP connection
+        self.ftp_client.quit()
+        print("FTP connection established.")
+        get_file_debugger().debug(f"FTP connection established.")
+
+
+
+
+
+
+
+
+# Function to upload files from a directory to MongoDB
+# def upload_to_mongo():
+#     print(f"upload_to_mongo")
+#     print(f"upload_to_mongo")
+#     for root, dirs, files in os.walk(r"C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\uploaded_files"):
+#         for filename in files:
+#             file_path = os.path.join(root, filename)
+#             with open(file_path, 'rb') as file:
+#                 fs.put(file, filename=file_path)
 #
 #
-# # # Upload file to MongoDB
-# # # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
-# # file_path = Path(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\uploaded_files')
-# # upload_files_to_mongo(file_path, collection)
-# # print(f'Upload file to MongoDB finish')
+# # Function to download files from MongoDB to a directory
+# def download_from_mongo():
+#     print(f"download_from_mongo")
+#     files = fs.find()
+#     for file in files:
+#         # Create output directory if it doesn't exist
+#         output_path = os.path.join(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\downloaded_files\SAU104')
+#         os.makedirs(output_path, exist_ok=True)
+#         # Open the file
+#         with open(os.path.join(output_path, os.path.basename(file.filename)), 'wb') as output_file:
+#             # Read the file content
+#             output_file.write(file.read())
+
+
+
+# Connect to MongoDB
+MONGO_DB_PASSWORD = "MG841752!"
+con_str = f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net'
+client = MongoClient(con_str, tlsAllowInvalidCertificates=True)
+db_name = "SAU104"
+db = client[f"{db_name + 'files'}"]
+collection = db[f"{db_name.lower()}"]
+# db_col = get_db_col()
+# collection_names = get_db_collection_names()
+# col_name = collection_names[15]
+# col_name = 'ku151'
+# mycol = db_col.change_to_another_db_and_col('KU151_files', col_name)
+
+# fs = GridFS(db)
+# upload_to_mongo()
+# download_from_mongo()
+# # Upload file to MongoDB
+# # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
+# file_path = Path(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\uploaded_files')
+# upload_files_to_mongo(file_path, collection)
+# print(f'Upload file to MongoDB finish')
 #
 # # Download file from MongoDB to temp folder
 # query = {}
@@ -445,7 +663,7 @@ class SwViaSsh:
 # download_files_from_mongo(query, downloaded_files_path, collection)
 # print(f'Download file from MongoDB finish')
 #
-# # Replace these values with your actual SSH credentials
+# Replace these values with your actual SSH credentials
 # host = '192.168.1.5'
 # port = 22
 # username = 'root'
@@ -550,6 +768,7 @@ class SwViaSsh:
 # # Close the SSH connection
 # client.close()
 # print("close ssh connection successful!")
-
 # sw = SwViaSsh()
-# sw.upload_to_mongo()
+# sw.close_ssh_conn()
+# sw.create_ssh_conn()
+# sw.conn_to_host()

@@ -3,7 +3,8 @@ from Drivers.PowerSuplyGPD import *
 from Tests.all_init import *
 import TesterGUI.init_gui as im
 from Tests.commFunctions import play_text, get_db_collection_names, get_db_col, get_product_type, get_static_or_dynamic, \
-    get_params_file, get_file_debugger, turn_ps_on,get_tester_db_name,get_serial_number,set_has_test_failed
+    get_params_file, get_file_debugger, turn_ps_on, get_tester_db_name, get_serial_number, set_has_test_failed, \
+    get_is_sau
 import pdb
 from datetime import datetime
 
@@ -134,7 +135,7 @@ class VoltageSweepTest(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val,'voltage_sweep'))[0]) and counter_bool:
+        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val,'voltage_sweep'))[0]) and counter_bool:
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -162,7 +163,6 @@ class VoltageSweepTest(allInitDefinitions):
         self.rcvD.set_TPC(self.tpc_val)
 
 
-
         # pdb.set_trace()
         # from Tests.commFunctions import get_product_type, get_static_or_dynamic
         # self.rcvD.set_TPC(20)
@@ -170,17 +170,17 @@ class VoltageSweepTest(allInitDefinitions):
         # time.sleep(3)
         # a = []
         # r=0
-        # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+        # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
         #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
         #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
         #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
         #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-        # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+        # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic':
         #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-        # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+        # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
         #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
         # for x in range(r):
         #     self.rcvD.set_TPC(x)
@@ -217,7 +217,10 @@ class VoltageSweepTest(allInitDefinitions):
             self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
             get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers}")
             print(f'self.tx_on_powers:{self.tx_on_powers}')
-            self.rcvD.change_tx_state(1)
+            if get_is_sau():
+                self.rcvD.change_tx_state(0)
+            else:
+                self.rcvD.change_tx_state(1)
             self.test_in_range()
 
             for i, v in enumerate(self.powers):
