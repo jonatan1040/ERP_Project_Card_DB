@@ -184,20 +184,21 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
         # # self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('2920010000008')
+        # self.unitSnumber.set('29200100000086')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
         # # self.unitSnumber.set('29500000001127')
         # # self.unitSnumber.set('29500000001054')
         # # self.unitSnumber.set('29500000001127')
         # # self.unitSnumber.set('29500000000876')
-        self.unitSnumber.set('29500000003581')
+        # self.unitSnumber.set('29500000003581')
         # self.unitSnumber.set('29200100000206')
-        # # self.unitSnumber.set('29200100000197')
+        # self.unitSnumber.set('29500000004301')
+        # self.unitSnumber.set('29500000003887')
 
         def validate_input(event):
             input_text = textbox.get()
-            if len(input_text) == 14:
+            if len(input_text) <= 14:
                 set_sn_input(True)
                 if change_tester_can_run():
                     self.start_test.configure(state='active')
@@ -546,8 +547,6 @@ class HiSkyTGui():
                 self.check_vars[len(self.check_vars)-1].deselect()
                 self.check_vars.pop(-1).destroy()
             self.Choose_all.set(0)
-            self.isjabil.set(0)
-            self.issau.set(0)
             self.select_all_tests()
             self.tester_selected = []
             self.toggle_input_fields_chbxs()
@@ -571,6 +570,7 @@ class HiSkyTGui():
             self.hw_version_cmbx.set(params['hardware_version'])
             self.hw_version_cmbx.configure(state='disabled')
 
+
     def set_tester_config(self):
         self.Choose_all.set(0)
         self.isjabil.set(0)
@@ -580,7 +580,7 @@ class HiSkyTGui():
         real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
-                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'Catalina': self.catalina, 'down_link': self.down_link,
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina, 'down_link': self.down_link,
                           'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
@@ -700,6 +700,8 @@ class HiSkyTGui():
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         set_serial_number(self.unitSnumber.get())
+        # set_serial_number('29500000003887')
+
         self.start_test.configure(state='disabled')
 
         self.create_db_doc_id()
@@ -778,24 +780,23 @@ class HiSkyTGui():
             , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
         db3.change_mtd2_file(**kwargs)
 
-        # burn mtd2 file to terminal
+        # burn mtd2 file to terminal for mvp
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
         download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if get_is_sau():
+            if not get_is_sau(): # burn mtd2 file to terminal for mvp
                 saveMtdFile(file_location)
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
                 file_logger.debug(f'mtd2 was changed and burn to terminal')
-            else:
+            else:  # burn mtd2 file to terminal for sau
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
-                sau.ssh_sync()
                 sau.close_ssh_conn()
                 print('mtd2 was changed and burn to terminal')
         except:
@@ -841,9 +842,9 @@ class HiSkyTGui():
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
-        if len(self.unitSnumber.get()) < 14:
-            tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
-            return
+        # if len(self.unitSnumber.get()) != 14 or len(self.unitSnumber.get()) != 4:
+        #     tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
+        #     return
 
         self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)

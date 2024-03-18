@@ -117,7 +117,7 @@ def apply_lowpass_filter(data, cutoff_frequency, sampling_frequency, filter_orde
     return y
 
 
-def transmit_fsk(number_of_bits, bit_rate, sample_rate, tone1, tone2, center_frequency, sdr_ip, attenuation):
+def configure_sdr(number_of_bits, bit_rate, sample_rate, tone1, tone2, center_frequency, sdr_ip, attenuation):
     sdr = adi.Pluto(sdr_ip)
     sdr.sample_rate = int(sample_rate)
     bits_vector = generate_random_bits(number_of_bits)
@@ -132,22 +132,37 @@ def transmit_fsk(number_of_bits, bit_rate, sample_rate, tone1, tone2, center_fre
     sdr.tx_hardwaregain_chan0 = -attenuation  # -90 to 0 dB
     sdr.rx_lo = int(center_frequency - (tone2 + tone1) / 2)
     sdr.rx_rf_bandwidth = int(sample_rate)
-    sdr.rx_buffer_size = int(len(signal)/8)
+    sdr.rx_buffer_size = int(len(signal) / 8)
     sdr.gain_control_mode_chan0 = 'manual'
     sdr.rx_hardwaregain_chan0 = 60
     sdr.tx_cyclic_buffer = True
+    return [sdr, signal]
+
+
+def transmit_fsk(sdr, signal, attenuation):
     sdr.tx(signal)
     print("transmitting")
-    set_transmit_fsk(True)
-    time.sleep(120)  # ///// enter olegs tests here
+    # set_transmit_fsk(True)
+    time.sleep(3)  # ///// enter olegs tests here
     print("done")
-    sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
+    # sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
     return attenuation
+
+
+def stop_transmit_fsk(sdr):
+    sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
 
 
 # parameters for 710
 # self.rcvD.sauSelectRadioDeviceMsg(1,1)
 # self.rcvD.change_tx_state(1)
-transmit_fsk(number_of_bits=40960, bit_rate=21.332e3, sample_rate=1e6, tone1=20e3, tone2=10e3,
-             center_frequency=400.849e6, sdr_ip="ip:192.168.2.1", attenuation=0)
 
+# attenuation = 50
+# sdr = ''
+# while attenuation != 0:
+#     print(f'attenuation:{attenuation}')
+#     [sdr, signal] = configure_sdr(40960, 21.332e3, 1e6, 20e3, 10e3,400.849e6, "ip:192.168.2.1", attenuation)
+#     transmit_fsk(sdr, signal, attenuation)
+#     # stop_transmit_fsk(sdr)
+#     attenuation = attenuation - 5
+# stop_transmit_fsk(sdr)

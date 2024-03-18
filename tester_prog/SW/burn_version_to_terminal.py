@@ -1,7 +1,7 @@
 import pathlib
 import gridfs
 from Tests.commFunctions import get_file_debugger
-
+import pdb
 
 class MongoConn:
     def __init__(self):
@@ -20,7 +20,12 @@ class MongoConn:
             get_file_debugger().debug("Error in mongo connection:", e)
 
     def upload_terminal_version_file_to_mongo(self):
-        if self.file_name in self.db_names:
+        match_found = False
+        for name in self.db_names:
+            if name == self.file_name:
+                match_found = True
+                break
+        if match_found:
             print("File already exist")
             get_file_debugger().debug("File already exist")
         else:

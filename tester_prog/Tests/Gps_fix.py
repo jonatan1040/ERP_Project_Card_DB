@@ -56,13 +56,13 @@ class gpsfix(allInitDefinitions):
         wait_for_reachable()
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
+            hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(f'res:{res}')
         counter = 1
         print(f'get_gps_state()2:{get_gps_state()}')
         while res == 'done' and not get_gps_state():
             connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-                hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
+                hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
             print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
             print(f'res2:{res}')
             print(f'get_gps_state()3:{get_gps_state()}')
@@ -71,7 +71,7 @@ class gpsfix(allInitDefinitions):
                 res = ''
                 change_gps_state()
                 print(f'get_gps_state()4:{get_gps_state()}')
-        turn_gps_amulator_off()
+        # turn_gps_amulator_off()
 
     def check_gps_signal(self):
         gps_res = self.rcvD.get_gps_173()
@@ -152,6 +152,7 @@ class gpsfix(allInitDefinitions):
         self.rcvD.turn_search_mode()
         print('Done gps fix test !')
 
+        turn_gps_amulator_off()
         get_file_debugger().debug(f"gps ended at {self.end_time}")
         print(f"gps test duration: {self.test_duration}")
         get_file_debugger().debug(f"gps test duration: {self.test_duration}")

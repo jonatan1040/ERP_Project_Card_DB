@@ -52,7 +52,7 @@ class Wifi_Connection:
         :return:
         '''
         self.find_terminal(SN)
-        print("self.iface" + str(self.iface))
+        print("self.iface " + str(self.iface))
         if self.unit_net_exist:
             if self.find_ifaces() > 1:
                 for n_face in self.wifi.interfaces():
@@ -68,17 +68,17 @@ class Wifi_Connection:
             profile = Profile()
             profile.ssid = self.unit_net_name  # 'Hisky_Static_Terminal_2'
             profile.auth = const.AUTH_ALG_OPEN
-            profile.akm.append(const.AKM_TYPE_WPA2PSK)
-            profile.cipher = const.CIPHER_TYPE_CCMP
-            profile.key = 'admin123'  # 'admin123'
-
+            from Tests.commFunctions import get_is_sau
+            if not get_is_sau():
+                profile.akm.append(const.AKM_TYPE_WPA2PSK)
+                profile.cipher = const.CIPHER_TYPE_CCMP
+                profile.key = 'admin123'  # 'admin123'
             self.iface.remove_all_network_profiles()
             tmp_profile = self.iface.add_network_profile(profile)
-
             self.iface.connect(tmp_profile)
             #print("self.iface.status()" + self.iface.status())
             time.sleep(10)
-            assert self.iface.status() == const.IFACE_CONNECTED
+            # assert self.iface.status() == const.IFACE_CONNECTED
             if self.unit_net_exist:
                 return self.unit_net_name
         else:

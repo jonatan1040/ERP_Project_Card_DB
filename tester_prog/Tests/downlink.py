@@ -50,7 +50,7 @@ class down_link(allInitDefinitions):
         self.test_duration = 0
 
         self.full_link_DL_toTerminal_dynamic = {
-            "_id": get_id_for_db_doc(),
+            "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
             "date": datetime.now(),
@@ -269,7 +269,6 @@ class down_link(allInitDefinitions):
             self.mytestercard.recover_connection()
 
             self.create_downlink_ku()
-            pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
@@ -321,7 +320,7 @@ class down_link(allInitDefinitions):
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")
         get_file_debugger().debug(f"down Link test duration: {self.test_duration}")
-        self.rcvD.disconnect()
+        # self.rcvD.disconnect()
         # play_text('down Link Test finished')
         print(f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")

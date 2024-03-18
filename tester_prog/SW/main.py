@@ -70,7 +70,7 @@ class BurnSwVersion:
 
         while Target_state.NORMAL_CONNECT != target.target_state and not flag_out and not get_is_sau():
             try:
-                print('1')
+                print('1.')
                 get_file_debugger().debug(f'1')
                 packed_data = IcdMtUda.encode_connect_message(target.message_counter, 2)
                 logging.info(f'Uses           :{packed_data.__len__()} bytes')
@@ -110,7 +110,7 @@ class BurnSwVersion:
 
         while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out and not get_is_sau():
             try:
-                print('2')
+                print('2.')
                 get_file_debugger().debug(f'decoded data: {decoded_data}')
                 packed_data = IcdMtUda.encode_swu_mode_message(target.message_counter)
                 logging.info(f'Uses1           :{packed_data.__len__()} bytes')
@@ -340,23 +340,20 @@ class BurnSwVersion:
             time.sleep(10)
             print('after2')
             get_file_debugger().debug(f'after2')
-
             time.sleep(90)
             print(f'after sleep 90 flag_out: {flag_out}')
             get_file_debugger().debug(f'after sleep 90 flag_out: {flag_out}')
-        else:
             turn_ps_on(0)
             time.sleep(2)
             turn_ps_on()
             print(f'after reboot flag_out: {flag_out}')
             get_file_debugger().debug(f'after reboot flag_out: {flag_out}')
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        reset_check_ping_ext_count()
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         print(f'after all')
         get_file_debugger().debug(f'after all')
-
         self.comm_end = True
         print('after5')
         get_file_debugger().debug(f'after5')

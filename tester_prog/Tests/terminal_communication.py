@@ -665,6 +665,9 @@ class TerminalDevice:
             longitude = res[5]
             ewIndicator = res[6]  # // East/West Indicator.
             altitude = res[7]
+            # utc = res[8]
+            # Satellite_in_use = res[9]
+            # hdop = res[10]
             res = [
                 opcode[0],
                 gpsTypeMsg,
@@ -673,7 +676,10 @@ class TerminalDevice:
                 nsIndicator,
                 longitude,
                 ewIndicator,
-                altitude
+                altitude,
+                # utc,
+                # Satellite_in_use,
+                # hdop
             ]
         else:
             res = -1
@@ -1275,7 +1281,7 @@ class TerminalDevice:
             get_file_debugger().debug(f"turning sau tx off...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
         # turn Tx on
-        elif stat == 1:
+        elif stat == 2:
             print("turning sautx on...")
             get_file_debugger().debug(f"turning sau tx on...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
@@ -1443,6 +1449,7 @@ class TerminalDevice:
     def check_tx_state(self):
         tx = True
         counter_bool = True
+        data_packets_status = 0
         counter = 0
         while tx and counter_bool:
             self.disconnect()
@@ -1470,7 +1477,7 @@ class TerminalDevice:
             get_file_debugger().debug(f"counter:{counter}")
             if counter > 20:
                 counter_bool = False
-        return tx
+        return [tx,data_packets_status]
 
     def update_link_params_T(self):
         self.totPacksT = 0
@@ -1510,10 +1517,27 @@ if __name__ == '__main__':
 
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck, '192.168.1.5', 8889)
+    ter = TerminalDevice(all_strck, '192.168.10.33', 8889)
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
+    # all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.TX_SPI_WRITE
+    # all_strck.PICReadWriteMsg["addr"] = 4
+    # all_strck.PICReadWriteMsg["data"] = 0x300
+    # message = (all_strck.PICReadWriteMsg["cmd"], all_strck.PICReadWriteMsg["addr"],
+    #            all_strck.PICReadWriteMsg["data"])
+    # message_format = struct.Struct(all_strck.strFormats['PICReadWriteMsg'])
+    # ter.SendCommand2(message, message_format,
+    #                   hex(all_strck.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
+    # time.sleep(0.2)
+    # all_strck.MxFEAxiRegMsg["cmd"] = all_strck.iCD.TX_SPI_WRITE
+    # all_strck.MxFEAxiRegMsg["addr"] = 0x71
+    # all_strck.MxFEAxiRegMsg["data"] = 0x10
+    # message = (all_strck.MxFEAxiRegMsg["cmd"], all_strck.MxFEAxiRegMsg["addr"],
+    #            all_strck.MxFEAxiRegMsg["data"])
+    # message_format = struct.Struct(all_strck.strFormats['MxFEAxiRegMsg'])
+    # ter.SendCommand2(message, message_format,
+    #                   hex(all_strck.MxFEAxiRegMsg["opcode"]).replace('0x', '').zfill(8))
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
     # all_strck.modemConfigMsg_v2["symRate"] = 22
     # all_strck.modemConfigMsg_v2["spreadFact"] = 32
@@ -1585,8 +1609,10 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # ter.get_cpld()  # answer 128
     # ter.sauSelectRadioDeviceMsg(0,1)
-    # all_strck.Lmx2592FreqMsg["val"] = 29000
-    # ter.send_lmx2592()
+    all_strck.Lmx2592FreqMsg["val"] = 29000
+    ter.send_lmx2592()
+    ter.sau_change_tx_state(2)
+
     # set_is_sau(1)
     # ter.change_tx_state(1)
     # from Drivers.testerCardDriver import TestCard

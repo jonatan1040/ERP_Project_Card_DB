@@ -63,8 +63,6 @@ sn_input = False
 tester_can_run = False
 ext_count = 0
 sw_version = 0
-is_sau = 0
-is_transmit = False
 
 
 def get_db_collection_names():
@@ -80,7 +78,7 @@ def get_db_collection_names():
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
-                        'catalina_result'  # 39-
+                        'sealing_check','catalina_result'  # 39-40
                         ]
     return collection_names
 
@@ -481,21 +479,19 @@ def ipus_all(rcvC, all_strck):
     if get_is_sau():
         from SW.sw_burn_via_ssh import SwViaSsh
         sw = SwViaSsh()
-        pdb.set_trace()
         sw.create_ssh_conn()
-        pdb.set_trace()
         sw.conn_to_host()
-        pdb.set_trace()
-        sw.ssh_modify_json("/media/SDcard/json_files/rcp_db.json")
-        pdb.set_trace()
+        sw.create_ftp_conn()
+        sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+        sw.ftp_download_file()
+        sw.modify_json("rcp")
+        sw.ftp_upload_file()
         sw.delete_dir_files_from_device("/media/configs/")
-        pdb.set_trace()
+        sw.close_ftp_conn()
         sw.ssh_sync()
-        pdb.set_trace()
         sw.ssh_reboot_device()
         sw.close_ssh_conn()
         check_ping_exist(get_params_file()['ips']['unit_ip'])
-        pdb.set_trace()
     # reset_hub_card()
 
 
@@ -570,7 +566,7 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
@@ -597,15 +593,18 @@ def reset_tester_card():
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
-    # debug_to_file.debug(f'reset_tester_card')
+    debug_to_file.debug(f'reset_tester_card')
 
 
 def reset_gps_amulator():
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn off
     time.sleep(5)
-    print("y")
+    print(f"gps amulator turn off")
+    # debug_to_file.debug(f"gps amulator turn off")
     ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn on
     time.sleep(1)
+    print(f"gps amulator turn on")
+    # debug_to_file.debug(f"gps amulator turn on")
 
 
 def turn_gps_amulator_on():
@@ -618,7 +617,7 @@ def turn_gps_amulator_off():
     time.sleep(1)
 
 
-def checkWifi():
+def checkWifi(rcvD):
     global unitSerialnum
     wifi_times_trying=0
     uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
@@ -631,6 +630,61 @@ def checkWifi():
             myWifi = Wifi_Connection()
             net = myWifi.wifi_connect_to_terminal(unitSerialnum)
             while net is None or a == -1 and wifi_times_trying<5:
+                from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                from SW.sw_burn_via_ssh import SwViaSsh
+                # changing mtd1 file
+                mtd_to_burn = "1"
+                extention_type = get_params_file()["paths"]["mtd1_extention"]
+                db1 = MongoConn_mtd(mtd_to_burn, extention_type)
+                db1.upload_mtd_file_to_mongo()
+                db1.download_mtd_file_to_mongo()
+                kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx', 'udp_tx': 'udptx'
+                    , 'i': 'i', 'i_val': '1305', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt',
+                          'fms': 'fms'
+                    , 'fms_gpspeed': 'fms-gpspeed'}
+                db1.change_mtd1_file(**kwargs)
+
+                # burn mtd1 file to terminal
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                try:
+                    if not get_is_sau():
+                        saveMtdFile(file_location)
+                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, rcvD)
+                        print('mtd1 was changed and burn to terminal')
+                        get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
+                    else:
+                        sw = SwViaSsh()
+                        sw.conn_to_host()
+                        sw.create_ftp_conn()
+                        sw.change_remote_path("/media/SDcard/json_files/config_db.json")
+                        sw.ftp_download_file()
+                        sw.modify_json("ssid")
+                        sw.ftp_upload_file()
+                        sw.delete_dir_files_from_device("/media/configs/")
+                        sw.close_ftp_conn()
+                        sw.ssh_sync()
+                        # sw.ssh_reboot_device()
+                        sw.close_ssh_conn()
+                        print('mtd1 was changed and burn to terminal')
+                except:
+                    print("burn mtd1 failed")
+                    get_file_debugger().debug(f"burn mtd1 failed")
+
+                # reboot after mtd file burn
+                print(f"rebooting terminal after mtd1 burn")
+                get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs(rcvD)
+                reset_check_ping_ext_count()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
                 net = myWifi.wifi_connect_to_terminal(unitSerialnum)
                 a = CheckPingAllAngles(uut_ip, 3)
                 print(f"ping to wifi is: {a}")

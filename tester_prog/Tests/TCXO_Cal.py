@@ -3,7 +3,7 @@ from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
-    turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count
+    turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count,get_is_sau
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -98,7 +98,7 @@ class tcxo_cal(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val, 'tcxo'))[0]) and counter_bool:
+        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val, 'tcxo'))[0]) and counter_bool:
             self.rcvD.set_TPC(20, 'tcxo')
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -134,17 +134,17 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(3)
             # a = []
             # r=0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
             #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x, 'tcxo')
@@ -165,20 +165,18 @@ class tcxo_cal(allInitDefinitions):
                 time.sleep(0.5)
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(0.5)
-
                 print(f'self.tpc_val2:{self.tpc_val}')
                 get_file_debugger().debug(f"self.tpc_val2:{self.tpc_val}")
                 sa_results = self.bb60c.peak_search()
                 print(f'tcxo sa_results:{sa_results}')
                 get_file_debugger().debug(f"tcxo sa_results:{sa_results}")
-                # pdb.set_trace()
                 self.pout = sa_results[1]
                 print(f'self.pout:{self.pout}')
                 im.logger.log(logging.INFO, f"tcxo rx freq pout is {self.pout}")
                 get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
                 self.bb60c.close_device()
-
+                pdb.set_trace()
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                     # tkinter.messagebox.showwarning(title="Automation Warning",
                     #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
@@ -217,8 +215,7 @@ class tcxo_cal(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    from Tests.commFunctions import get_is_sau
-                    if get_is_sau():
+                    if not get_is_sau():
                         saveMtdFile(file_location)
                         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                         print('mtd2 was changed and burn to terminal')
@@ -228,7 +225,6 @@ class tcxo_cal(allInitDefinitions):
                         sau = SauBurnMtd()
                         sau.conn_to_host()
                         sau.sau_burn_mtd2()
-                        sau.ssh_sync()
                         sau.close_ssh_conn()
                         print('mtd2 was changed and burn to terminal')
                 except:
@@ -253,7 +249,10 @@ class tcxo_cal(allInitDefinitions):
             self.status.append(f'could not ping to terminal in tcxo test start')
             get_file_debugger().debug(f"could not ping to terminal in tcxo test start")
 
-        self.rcvD.change_tx_state(1)
+        if get_is_sau():
+            self.rcvD.change_tx_state(0)
+        else:
+            self.rcvD.change_tx_state(1)
         if len(self.status) == 0:
             self.TcxoCalStatus.set("Pass")
             self.tcxocalLbl.config(bg="pale green")

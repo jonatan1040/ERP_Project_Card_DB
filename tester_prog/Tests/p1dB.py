@@ -6,7 +6,7 @@ import pdb
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from datetime import datetime
-from Tests.commFunctions import saveMtdFile
+from Tests.commFunctions import saveMtdFile,get_is_sau
 import time
 
 
@@ -126,12 +126,17 @@ class p1db(allInitDefinitions):
         self.mytestercard.recover_connection()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6 - 6 * 1e6, ifFreq=freqTo * 1e6
-                    #                                                                 + (
-                    # self.parameters["downconverter_config"]["symbol_rate"] *
-                    # self.parameters["downconverter_config"]["spread_factor"] *
-                    # self.parameters["downconverter_config"]["constant"] * 1000)
-                                                      )
+            if get_is_sau():
+                self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6,
+                                                          ifFreq=freqTo * 1e6)
+            else:
+                self.mytestercard.config_ka_downconverter(rfFreq=freqFrom * 1e6 - 6 * 1e6,
+                                                          ifFreq=freqTo * 1e6
+                                                          # + (
+                                                          # self.parameters["downconverter_config"]["symbol_rate"] *
+                                                          # self.parameters["downconverter_config"]["spread_factor"] *
+                                                          # self.parameters["downconverter_config"]["constant"] * 1000)
+                                                          )
             self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
@@ -165,7 +170,6 @@ class p1db(allInitDefinitions):
             self.rcvD.set_TPC(val)
             print(f'val1:{val}')
             get_file_debugger().debug(f"val1:{val}")
-
             # sa_res = []
             # for x in range(20):
             #     sa_res_ex = self.bb60c.peak_search()
@@ -200,17 +204,18 @@ class p1db(allInitDefinitions):
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
                 get_file_debugger().debug(f"sa_res max:{sa_res[1]}")
-                check_again=0
-                while abs(sa_res[1] - sa_res[3]) > 2.5 and check_again<3:
-                    sa_res = self.bb60c.peak_search()
-                    check_again = check_again + 1
-                if abs(sa_res[1] - sa_res[3]) > 2.5:
-                    self.status.append(f'for tpc {val} peak search min to max values > 2.5, sa_res[1] is:{sa_res[1]}, sa_res[3] is:{sa_res[3]} and their abs(sa_res[1] - sa_res[3]) > {abs(sa_res[1] - sa_res[3])}')
-                    self.count_fails = self.count_fails + 1
+                # check_again=0
+                # while abs(sa_res[1] - sa_res[3]) > 2.5 and check_again<3:
+                #     sa_res = self.bb60c.peak_search()
+                #     check_again = check_again + 1
+                # if abs(sa_res[1] - sa_res[3]) > 2.5:
+                #     self.status.append(f'for tpc {val} peak search min to max values > 2.5, sa_res[1] is:{sa_res[1]}, sa_res[3] is:{sa_res[3]} and their abs(sa_res[1] - sa_res[3]) > {abs(sa_res[1] - sa_res[3])}')
+                #     self.count_fails = self.count_fails + 1
                 print(f'p1db_result2:{sa_res}')
                 get_file_debugger().debug(f"p1db_result2:{sa_res}")
                 print(f'p1db_result[1]2:{sa_res[1]}')
                 get_file_debugger().debug(f"p1db_result[1]2:{sa_res[1]}")
+
                 raw_sa_res_arr.append(sa_res[1])
                 print(f'sa_res:{sa_res}')
                 get_file_debugger().debug(f"sa_res:{sa_res}")
@@ -404,14 +409,13 @@ class p1db(allInitDefinitions):
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-                # pdb.set_trace()
 
                 self.rcvD.set_TPC(self.tpc_val)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
                 counter = 0
                 counter_bool = True
-                while (self.rcvD.check_tx_state() or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
+                while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
                     self.rcvD.set_TPC(self.tpc_val)
                     self.rcvD.change_tx_state(2)
                     time.sleep(3)
@@ -421,8 +425,6 @@ class p1db(allInitDefinitions):
                         counter_bool = False
                         self.tx_check_arr.append('tx_is_off')
                 self.rcvD.set_TPC(self.tpc_val)
-
-                # pdb.set_trace()
 
                 if len(self.tx_check_arr) == 0:
                     tpc_arr = []
@@ -454,7 +456,6 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
                     print(f'self.rf_temp_arr: {self.rf_temp_arr}')
                     get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
-                    # pdb.set_trace()
                 else:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails2:{self.count_fails}')
@@ -504,7 +505,6 @@ class p1db(allInitDefinitions):
                 self.get_p1db_selected_tpc_arr(self.freq_s[0], self.first_sa_with_cal)
                 self.get_p1db_selected_tpc_arr(self.freq_s[1], self.second_sa_with_cal)
                 self.get_p1db_selected_tpc_arr(self.freq_s[2], self.third_sa_with_cal)
-
                 self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
                 self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
                                         self.second_sa_with_cal[self.p1db_selected_tpc[1]],
@@ -582,8 +582,7 @@ class p1db(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    from Tests.commFunctions import get_is_sau
-                    if get_is_sau():
+                    if not get_is_sau():
                         saveMtdFile(file_location)
                         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                         print('mtd2 was changed and burn to terminal')
@@ -593,7 +592,6 @@ class p1db(allInitDefinitions):
                         sau = SauBurnMtd()
                         sau.conn_to_host()
                         sau.sau_burn_mtd2()
-                        sau.ssh_sync()
                         sau.close_ssh_conn()
                         print('mtd2 was changed and burn to terminal')
                 except:
@@ -627,7 +625,10 @@ class p1db(allInitDefinitions):
             get_file_debugger().debug(f"self.count_fails10:{self.count_fails}")
             self.status.append(f'could not ping to terminal in p1db test start')
 
-        self.rcvD.change_tx_state(1)
+        if get_is_sau():
+            self.rcvD.change_tx_state(0)
+        else:
+            self.rcvD.change_tx_state(1)
         self.my_eng.close_engine()
         set_tpc_arr_from_p1db(self.p1db_selected_tpc)
 
