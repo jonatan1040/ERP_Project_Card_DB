@@ -298,4 +298,3 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
-        pdb.set_trace()

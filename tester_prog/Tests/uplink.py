@@ -1,3 +1,4 @@
+from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.commFunctions import *
 from Tests.all_init import *
 import datetime
@@ -308,6 +309,21 @@ class up_link(allInitDefinitions):
 
         self.up_linkStatus.set("Execution")
         self.upLinkLabl.config(bg="gold2")
+
+        sw = SwViaSsh()
+        sw.create_ssh_conn()
+        sw.conn_to_host()
+        sw.create_ftp_conn()
+        sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+        sw.ftp_download_file()
+        sw.modify_json("rcp","uplink")
+        sw.ftp_upload_file()
+        sw.delete_dir_files_from_device("/media/configs/")
+        sw.close_ftp_conn()
+        sw.ssh_sync()
+        sw.ssh_reboot_device()
+        sw.close_ssh_conn()
+        check_ping_exist(get_params_file()['ips']['unit_ip'])
 
         try:
             print(f"rebooting terminal before uplink")

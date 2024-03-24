@@ -541,7 +541,7 @@ class SwViaSsh:
         with open(file_path, "w") as f:
             json.dump(self.downloaded_content, f)
 
-    def modify_json(self, sw_or_mtd="rcp"):
+    def modify_json(self, sw_or_mtd="rcp",test=""):
         if sw_or_mtd == "rcp":
             self.downloaded_content['CH1 Parameters']['RX_RF_FREQ'] = \
             self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["rx_rf_freq"]
@@ -571,8 +571,12 @@ class SwViaSsh:
             self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["subnet_mask"]
             self.downloaded_content['rcp_default']['sat_param'] = \
             self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["sat_param"]
-            self.downloaded_content['rcp_default']['radio_name'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name"]
+            if test == "uplink":
+                self.downloaded_content['rcp_default']['radio_name'] = \
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name_for_uplink_only"]
+            else:
+                self.downloaded_content['rcp_default']['radio_name'] = \
+                    self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name"]
         elif sw_or_mtd == "ssid":
             self.downloaded_content['hostapd.conf']['ssid'] = get_serial_number()
         print("modify json successfully")

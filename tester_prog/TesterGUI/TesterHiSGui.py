@@ -765,53 +765,53 @@ class HiSkyTGui():
         mytestercard = TestCard()
         set_testercard(mytestercard)
 
-        # change params in mtd2 file
-        mtd_to_burn = "2"
-        extention_type = get_params_file()["paths"]["mtd2_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.upload_mtd_file_to_mongo()
-        db3.download_mtd_file_to_mongo()
-        self.tpc_slope = get_params_file()["tests"][4]["p1db"]["tpc_slope"]
-        kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
-                  'rf_rx_serial_number': '0',
-                  'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-                  'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'ambient': 25.0, 'slope': self.tpc_slope, 'RFtemp': 0,
-                  'digital': 0
-            , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
-        db3.change_mtd2_file(**kwargs)
-
-        # burn mtd2 file to terminal for mvp
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            from Tests.commFunctions import get_is_sau
-            if not get_is_sau(): # burn mtd2 file to terminal for mvp
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-                file_logger.debug(f'mtd2 was changed and burn to terminal')
-            else:  # burn mtd2 file to terminal for sau
-                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
-                sau = SauBurnMtd()
-                sau.conn_to_host()
-                sau.sau_burn_mtd2()
-                sau.close_ssh_conn()
-                print('mtd2 was changed and burn to terminal')
-        except:
-            print("burn mtd2 failed")
-            file_logger.debug(f'burn mtd2 failed')
-        print(f"rebooting terminal after mtd2 burn")
-        file_logger.debug(f'rebooting terminal after mtd2 burn')
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        reset_check_ping_ext_count()
-        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
+        # # change params in mtd2 file
+        # mtd_to_burn = "2"
+        # extention_type = get_params_file()["paths"]["mtd2_extention"]
+        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        # db3.upload_mtd_file_to_mongo()
+        # db3.download_mtd_file_to_mongo()
+        # self.tpc_slope = get_params_file()["tests"][4]["p1db"]["tpc_slope"]
+        # kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+        #           'rf_rx_serial_number': '0',
+        #           'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+        #           'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'ambient': 25.0, 'slope': self.tpc_slope, 'RFtemp': 0,
+        #           'digital': 0
+        #     , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
+        # db3.change_mtd2_file(**kwargs)
+        #
+        # # burn mtd2 file to terminal for mvp
+        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        # file_name = str(file_name).replace('{num}', mtd_to_burn)
+        # download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        # try:
+        #     from Tests.commFunctions import get_is_sau
+        #     if not get_is_sau(): # burn mtd2 file to terminal for mvp
+        #         saveMtdFile(file_location)
+        #         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+        #         print('mtd2 was changed and burn to terminal')
+        #         file_logger.debug(f'mtd2 was changed and burn to terminal')
+        #     else:  # burn mtd2 file to terminal for sau
+        #         from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+        #         sau = SauBurnMtd()
+        #         sau.conn_to_host()
+        #         sau.sau_burn_mtd2()
+        #         sau.close_ssh_conn()
+        #         print('mtd2 was changed and burn to terminal')
+        # except:
+        #     print("burn mtd2 failed")
+        #     file_logger.debug(f'burn mtd2 failed')
+        # print(f"rebooting terminal after mtd2 burn")
+        # file_logger.debug(f'rebooting terminal after mtd2 burn')
+        # turn_ps_on(0)
+        # time.sleep(2)
+        # turn_ps_on()
+        # from Drivers.test import CheckSwHwPicRegs
+        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        # reset_check_ping_ext_count()
+        # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
@@ -825,7 +825,7 @@ class HiSkyTGui():
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
                      self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
                      self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
-                     self.issau.get(), self.catalina, self.catalinaStatus, self.catalinaLbl  # 51-54
+                     self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl  # 51-54
                      ]
 
         # add test results to general_tester_data

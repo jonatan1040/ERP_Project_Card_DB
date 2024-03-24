@@ -1283,7 +1283,7 @@ class TerminalDevice:
         # turn Tx on
         elif stat == 2:
             print("turning sautx on...")
-            get_file_debugger().debug(f"turning sau tx on...")
+            # get_file_debugger().debug(f"turning sau tx on...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
         time.sleep(1)
 
@@ -1386,7 +1386,7 @@ class TerminalDevice:
 
     def dynamic_antenna(self, rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
         import pdb
-        get_file_debugger().debug(f"dynamic_antenna")
+        # get_file_debugger().debug(f"dynamic_antenna")
         self.all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
         self.all_strcks.phaseSetDynamicMsg["freqRf"] = freq
         self.all_strcks.phaseSetDynamicMsg["verShift"] = verShift
@@ -1397,12 +1397,12 @@ class TerminalDevice:
         print(f'self.all_strcks.phaseSetDynamicMsg["verShift"]:{self.all_strcks.phaseSetDynamicMsg["verShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["horShift"]:{self.all_strcks.phaseSetDynamicMsg["horShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["leftRight"]:{self.all_strcks.phaseSetDynamicMsg["leftRight"]}')
-        get_file_debugger().debug(
-            f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
-            f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
-            f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
-            f"self.all_strcks.phaseSetDynamicMsg['horShift']:{self.all_strcks.phaseSetDynamicMsg['horShift']},"
-            f"self.all_strcks.phaseSetDynamicMsg['leftRight']:{self.all_strcks.phaseSetDynamicMsg['leftRight']},")
+        # get_file_debugger().debug(
+        #     f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
+        #     f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
+        #     f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
+        #     f"self.all_strcks.phaseSetDynamicMsg['horShift']:{self.all_strcks.phaseSetDynamicMsg['horShift']},"
+        #     f"self.all_strcks.phaseSetDynamicMsg['leftRight']:{self.all_strcks.phaseSetDynamicMsg['leftRight']},")
         message = (self.all_strcks.phaseSetDynamicMsg["rtx"], self.all_strcks.phaseSetDynamicMsg["freqRf"],
                    self.all_strcks.phaseSetDynamicMsg["verShift"], self.all_strcks.phaseSetDynamicMsg["horShift"],
                    self.all_strcks.phaseSetDynamicMsg["leftRight"])
@@ -1609,6 +1609,7 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # ter.get_cpld()  # answer 128
     # ter.sauSelectRadioDeviceMsg(0,1)
+    ter.dynamic_antenna(rxtx=4, leftright=0, freq=29000)
     all_strck.Lmx2592FreqMsg["val"] = 29000
     ter.send_lmx2592()
     ter.sau_change_tx_state(2)
