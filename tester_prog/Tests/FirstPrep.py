@@ -285,6 +285,18 @@ class firstPrep(allInitDefinitions):
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd1 was changed and burn to terminal')
                 get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
+                sw = SwViaSsh()
+                sw.conn_to_host()
+                sw.create_ftp_conn()
+                sw.change_remote_path("/media/SDcard/json_files/config_db.json")
+                sw.ftp_download_file()
+                sw.modify_json("ssid")
+                sw.ftp_upload_file()
+                sw.delete_dir_files_from_device("/media/configs/")
+                sw.close_ftp_conn()
+                sw.ssh_sync()
+                # sw.ssh_reboot_device()
+                sw.close_ssh_conn()
             else:
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
@@ -300,18 +312,6 @@ class firstPrep(allInitDefinitions):
 
         print(f"rebooting terminal after mtd1 burn")
         get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
-        sw = SwViaSsh()
-        sw.conn_to_host()
-        sw.create_ftp_conn()
-        sw.change_remote_path("/media/SDcard/json_files/config_db.json")
-        sw.ftp_download_file()
-        sw.modify_json("ssid")
-        sw.ftp_upload_file()
-        sw.delete_dir_files_from_device("/media/configs/")
-        sw.close_ftp_conn()
-        sw.ssh_sync()
-        # sw.ssh_reboot_device()
-        sw.close_ssh_conn()
 
         # pdb.set_trace()
         # reboot after mtd file burn
