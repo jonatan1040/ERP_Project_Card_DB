@@ -143,9 +143,9 @@ def transmit_fsk(sdr, signal, attenuation):
     sdr.tx(signal)
     print("transmitting")
     # set_transmit_fsk(True)
-    time.sleep(3)  # ///// enter olegs tests here
+    time.sleep(100)  # ///// enter olegs tests here
     print("done")
-    # sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
+    sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
     return attenuation
 
 
@@ -157,12 +157,12 @@ def stop_transmit_fsk(sdr):
 # self.rcvD.sauSelectRadioDeviceMsg(1,1)
 # self.rcvD.change_tx_state(1)
 
-# attenuation = 50
+attenuation = 0
 # sdr = ''
 # while attenuation != 0:
-#     print(f'attenuation:{attenuation}')
-#     [sdr, signal] = configure_sdr(40960, 21.332e3, 1e6, 20e3, 10e3,400.849e6, "ip:192.168.2.1", attenuation)
-#     transmit_fsk(sdr, signal, attenuation)
-#     # stop_transmit_fsk(sdr)
-#     attenuation = attenuation - 5
+print(f'attenuation:{attenuation}')
+[sdr, signal] = configure_sdr(40960, 21.332e3, 1e6, 20e3, 10e3,400.849e6, "ip:192.168.2.1", attenuation)
+transmit_fsk(sdr, signal, attenuation)
+    # stop_transmit_fsk(sdr)
+    # attenuation = attenuation - 5
 # stop_transmit_fsk(sdr)

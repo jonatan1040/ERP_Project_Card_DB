@@ -126,7 +126,6 @@ class tcxo_cal(allInitDefinitions):
             self.mytestercard.recover_connection()
 
 
-
             # pdb.set_trace()
             # from Tests.commFunctions import get_product_type,get_static_or_dynamic
             # self.rcvD.set_TPC(20,'tcxo')
@@ -176,7 +175,6 @@ class tcxo_cal(allInitDefinitions):
                 get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
                 self.bb60c.close_device()
-                pdb.set_trace()
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                     # tkinter.messagebox.showwarning(title="Automation Warning",
                     #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")

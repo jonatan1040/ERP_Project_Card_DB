@@ -246,7 +246,8 @@ class firstPrep(allInitDefinitions):
                 burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd0 was changed and burn to terminal')
                 get_file_debugger().debug(f'mtd0 was changed and burn to terminal')
-            # elif get_is_16_16
+            # elif get_is_16_16():
+
             else:
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
@@ -260,7 +261,7 @@ class firstPrep(allInitDefinitions):
             get_file_debugger().debug(f"burn mtd0 failed")
         print(f"rebooting terminal after mtd0 burn")
         get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
-
+        # pdb.set_trace()
         # changing mtd1 file
         mtd_to_burn = "1"
         extention_type = get_params_file()["paths"]["mtd1_extention"]
@@ -286,32 +287,35 @@ class firstPrep(allInitDefinitions):
                 get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
             else:
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
-                # sau = SauBurnMtd()
-                # sau.conn_to_host()
-                # sau.sau_burn_mtd1_ssid()
-                # sau.sau_burn_mtd1_wifi_pass()
-                # sau.close_ssh_conn()
-                sw = SwViaSsh()
-                sw.conn_to_host()
-                sw.create_ftp_conn()
-                sw.change_remote_path("/media/SDcard/json_files/config_db.json")
-                sw.ftp_download_file()
-                sw.modify_json("ssid")
-                sw.ftp_upload_file()
-                sw.delete_dir_files_from_device("/media/configs/")
-                sw.close_ftp_conn()
-                sw.ssh_sync()
-                # sw.ssh_reboot_device()
-                sw.close_ssh_conn()
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd1_ssid()
+                sau.sau_burn_mtd1_wifi_pass()
+                sau.close_ssh_conn()
                 print('mtd1 was changed and burn to terminal')
         except:
             self.status.append("burn mtd1 failed")
             print("burn mtd1 failed")
             get_file_debugger().debug(f"burn mtd1 failed")
 
-        # reboot after mtd file burn
         print(f"rebooting terminal after mtd1 burn")
         get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
+        sw = SwViaSsh()
+        sw.conn_to_host()
+        sw.create_ftp_conn()
+        sw.change_remote_path("/media/SDcard/json_files/config_db.json")
+        sw.ftp_download_file()
+        sw.modify_json("ssid")
+        sw.ftp_upload_file()
+        sw.delete_dir_files_from_device("/media/configs/")
+        sw.close_ftp_conn()
+        sw.ssh_sync()
+        # sw.ssh_reboot_device()
+        sw.close_ssh_conn()
+
+        # pdb.set_trace()
+        # reboot after mtd file burn
+
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
@@ -475,7 +479,6 @@ class firstPrep(allInitDefinitions):
                     reset_check_ping_ext_count()
                     CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                     # pdb.set_trace()
-
                 try:
                     # pdb.set_trace() # change the rcp_db file and check after burnning that the file is correct data
                     b = BurnSwVersion(self.rcvD)
@@ -485,20 +488,21 @@ class firstPrep(allInitDefinitions):
                     get_file_debugger().debug(f"sw version burnning process pass")
                     print(f"self.burn_status:{self.burn_status}")
                     get_file_debugger().debug(f"self.burn_status:{self.burn_status}")
-                    if not self.burn_status and get_is_sau():
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        sw.create_ftp_conn()
-                        sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        sw.ftp_download_file()
-                        sw.modify_json("rcp")
-                        sw.ftp_upload_file()
-                        sw.delete_dir_files_from_device("/media/configs/")
-                        sw.close_ftp_conn()
-                        sw.ssh_sync()
-                        sw.ssh_reboot_device()
-                        sw.close_ssh_conn()
-                        check_ping_exist(get_params_file()['ips']['unit_ip'])
+                    # pdb.set_trace()
+                    # if not self.burn_status and get_is_sau():
+                    #     sw.create_ssh_conn()
+                    #     sw.conn_to_host()
+                    #     sw.create_ftp_conn()
+                    #     sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+                    #     sw.ftp_download_file()
+                    #     sw.modify_json("rcp")
+                    #     sw.ftp_upload_file()
+                    #     sw.delete_dir_files_from_device("/media/configs/")
+                    #     sw.close_ftp_conn()
+                    #     sw.ssh_sync()
+                    #     sw.ssh_reboot_device()
+                    #     sw.close_ssh_conn()
+                    #     check_ping_exist(get_params_file()['ips']['unit_ip'])
                 except:
                     self.status.append("sw version burnning process failed!")
                     print("sw version burnning process failed")
@@ -536,7 +540,6 @@ class firstPrep(allInitDefinitions):
                         sw.ssh_umount()
                         sw.close_ssh_conn()
                     elif get_is_sau():
-
                         # if not sw.check_if_file_exist():
                         #     sw.download_terminal_version_file_from_mongo()
                         sw.create_ssh_conn()
@@ -552,13 +555,13 @@ class firstPrep(allInitDefinitions):
                         # pdb.set_trace()
                         # sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
 
-                        sw.create_ftp_conn()
-                        sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        sw.ftp_download_file()
-                        sw.modify_json("rcp")
-                        sw.ftp_upload_file()
-                        sw.delete_dir_files_from_device("/media/configs/")
-                        sw.close_ftp_conn()
+                        # sw.create_ftp_conn()
+                        # sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+                        # sw.ftp_download_file()
+                        # sw.modify_json("rcp")
+                        # sw.ftp_upload_file()
+                        # sw.delete_dir_files_from_device("/media/configs/")
+                        # sw.close_ftp_conn()
                         sw.ssh_umount()
                         sw.ssh_sync()
                         sw.close_ssh_conn()
@@ -569,6 +572,45 @@ class firstPrep(allInitDefinitions):
                 reset_check_ping_ext_count()
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 self.rcvD.disconnect_reconnect()
+
+
+
+
+
+
+                # pdb.set_trace()
+                if get_is_sau():
+                    sw.create_ssh_conn()
+                    sw.conn_to_host()
+                    sw.create_ftp_conn()
+                    sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+                    sw.ftp_download_file()
+                    sw.modify_json("rcp")
+                    sw.ftp_upload_file()
+                    sw.delete_dir_files_from_device("/media/configs/")
+                    sw.close_ftp_conn()
+                    sw.ssh_sync()
+                    # sw.ssh_reboot_device()
+                    sw.close_ssh_conn()
+                    check_ping_exist(get_params_file()['ips']['unit_ip'])
+
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+
+                reset_check_ping_ext_count()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                self.rcvD.disconnect_reconnect()
+                # pdb.set_trace()
+
+
+
+
+
+
+
+
+
                 self.sw_version = self.rcvD.get_ver("0")  # sw
                 print(f'current version is2: {self.sw_version}')
                 im.logger.log(logging.INFO,

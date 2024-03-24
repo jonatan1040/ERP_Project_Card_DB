@@ -5,7 +5,7 @@ from paramiko import SSHClient, AutoAddPolicy
 import subprocess
 import time
 
-from Tests.commFunctions import reset_gps_amulator
+from Tests.commFunctions import reset_gps_amulator, debug_to_file
 
 
 def connect_to_raspberry_and_transmit(hostname, port, username, password, attenuation):
@@ -91,23 +91,45 @@ def ping_with_elevated_privileges():
 
 
 def wait_for_reachable():
-    hostname = 'raspberrypi.local'
-    start_time = datetime.now()
+    hostname = '192.168.1.251'
+    start_time = time.time()
     while True:
-        try:
-            subprocess.check_output(['ping', '-n', '1', hostname])
+        # try:
+        # subprocess.check_output(['ping', '-n', '10', hostname])
+        from multiping import MultiPing
+        addr = ''
+        rtt = ''
+        mp = MultiPing([hostname])
+
+        # Send the pings to those addresses
+        mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        responses, no_responses = mp.receive(1)
+
+        print(f"Raspberry Pi ({hostname}) is not yet reachable. Waiting...")
+        time.sleep(1)
+        end_time = time.time()
+        time_diff = end_time - start_time
+        print(f'time_diff:{time_diff}')
+
+        if not no_responses:  # got ping
+            for addr, rtt in responses.items():
+                print(f'responses{addr} got replay in {rtt}')
+                # debug_to_file.debug(f'responses{addr} got replay in {rtt}')
             print(f"Raspberry Pi ({hostname}) is reachable.")
             break
-        except subprocess.CalledProcessError:
-            print(f"Raspberry Pi ({hostname}) is not yet reachable. Waiting...")
-            time.sleep(1)
-            end_time = datetime.now()
-            time_diff = end_time - start_time
-            seconds_in_day = 24 * 60 * 60
-            time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[1]  # (minutes, seconds)
-            print(f'time_diff_arr:{time_diff_arr}')
-            if time_diff_arr > 120:
-                break
+        elif time_diff > 240:
+            break
+        # except subprocess.CalledProcessError:
+        #     print(f"Raspberry Pi ({hostname}) is not yet reachable. Waiting...")
+        #     time.sleep(1)
+        #     end_time = time.time()
+        #     time_diff = end_time - start_time
+        #     print(f'time_diff:{time_diff}')
+        #     if time_diff > 240:
+        #         break
 
 
 if __name__ == '__main__':
@@ -118,17 +140,16 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # reboot_raspberry_pi()
     # turn_gps_amulator_off()
-    # pdb.set_trace()
     # turn_gps_amulator_on()
+    # pdb.set_trace()
     reset_gps_amulator()
     wait_for_reachable()
-    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-        hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=5)
     print(f'res:{res}')
     counter = 1
     while res == 'done':
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="raspberrypi.local", port=22, username="pi", password="raspberrypi4", attenuation=0)
+            hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
         counter += 1
         if counter == 200:
