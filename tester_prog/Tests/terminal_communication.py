@@ -1278,7 +1278,7 @@ class TerminalDevice:
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
             print("turning sau tx off...")
-            get_file_debugger().debug(f"turning sau tx off...")
+            # get_file_debugger().debug(f"turning sau tx off...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
         # turn Tx on
         elif stat == 2:
@@ -1549,13 +1549,13 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # ter.update_link_params_T()
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    # all_strck.modemConfigMsg_v2["symRate"] = 22
-    # all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    # all_strck.modemConfigMsg_v2["symRate"] = 40
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 16
     # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
     # ter.config_modem_tx()
     # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    # all_strck.modemConfigMsg_v2["symRate"] = 22
-    # all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    # all_strck.modemConfigMsg_v2["symRate"] = 40
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 16
     # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
     # ter.config_modem_rx()
     # ter.send_Admv4420FreqMsg()
@@ -1575,7 +1575,7 @@ if __name__ == '__main__':
     # ter.set_modem_power(0x1000)
     # time.sleep(1)
     # ter.TX_on()
-    # time.sleep(0.5)
+    time.sleep(0.5)
     # ter.get_terminal_ebno()
     # ter.get_digital_temp()
     # ter.connect2device()
@@ -1609,9 +1609,10 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # ter.get_cpld()  # answer 128
     # ter.sauSelectRadioDeviceMsg(0,1)
-    ter.dynamic_antenna(rxtx=4, leftright=0, freq=29000)
-    all_strck.Lmx2592FreqMsg["val"] = 29000
-    ter.send_lmx2592()
+    # ter.dynamic_antenna(rxtx=4, leftright=0, freq=29000)
+    # all_strck.Lmx2592FreqMsg["val"] = 29000
+    # ter.send_lmx2592()
+    ter.sau_change_tx_state(0)
     ter.sau_change_tx_state(2)
 
     # set_is_sau(1)
