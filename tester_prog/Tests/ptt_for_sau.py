@@ -143,7 +143,7 @@ def transmit_fsk(sdr, signal, attenuation):
     sdr.tx(signal)
     print("transmitting")
     # set_transmit_fsk(True)
-    time.sleep(100)  # ///// enter olegs tests here
+    time.sleep(10)  # ///// enter olegs tests here
     print("done")
     sdr.tx_destroy_buffer()  # //// make sure this doesnt mess shit up
     return attenuation

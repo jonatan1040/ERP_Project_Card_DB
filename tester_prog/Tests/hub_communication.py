@@ -206,11 +206,19 @@ if __name__ == "__main__":
     #         "txFreq": 3000000000
     #     })
     all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    all_strck.modemConfigMsg_v2["symRate"] = 22
-    all_strck.modemConfigMsg_v2["spreadFact"] = 32
+    all_strck.modemConfigMsg_v2["symRate"] = 40
+    all_strck.modemConfigMsg_v2["spreadFact"] = 16
     all_strck.modemConfigMsg_v2["preIntrvl"] = 50
     all_strck.modemConfigMsg_v2["codeRate"] = 0
     all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
+
+    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    all_strck.modemConfigMsg_v2["symRate"] = 40
+    all_strck.modemConfigMsg_v2["spreadFact"] = 16
+    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    all_strck.modemConfigMsg_v2["codeRate"] = 0
+    all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
     rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
     # print('stop')
     # rcvDH.get_hub_ebno()

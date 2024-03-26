@@ -5,7 +5,7 @@ from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
-    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type
+    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -168,7 +168,10 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
-        kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
+        if get_is_sau():
+            kwargs = {'rx_freq_offset': get_rx_freq_offset(), "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
+        else:
+            kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal

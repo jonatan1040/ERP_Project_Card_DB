@@ -185,12 +185,16 @@ class up_link(allInitDefinitions):
         self.myAtt.set_attenuation(60.0)
         self.hub_config()
         self.rcvD.set_TPC(20)
+        if get_is_sau():
+            self.rcvD.change_tx_state(0) # in sau there is a bug that amit needs to handel after setting tx modulation i need to send tx turn oof and only then tx turn on in order for packets to continue sending
         self.rcvD.change_tx_state(2)
         time.sleep(3)
         counter = 0
         counter_bool = True
         while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.p1db_tpc_val_arr[1]))[0]) and counter_bool:
             self.rcvD.set_TPC(20)
+            if get_is_sau():
+                self.rcvD.change_tx_state(0)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
             self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])
