@@ -175,15 +175,19 @@ class MyStepEngine():
             print("No Engine !")
             # get_file_debugger().debug(f"No Engine ! rotate_absolute:{degrees}")
         try:
-            self.finish_flag = False
-            print(f'degrees:{degrees}')
-            print(f'type(degrees):{type(degrees)}')
-            # get_file_debugger().debug(f"degrees rotate_absolute:{degrees}")
-            # get_file_debugger().debug(f"cmd.encode() rotate_absolute:{cmd.encode()}")
-            self.ser.write(cmd.encode())
-            self.ser.write((degrees + '\n').encode())
-            while not self.finish_flag:
-                time.sleep(0.0001)
+            from Tests.commFunctions import get_is_16x16
+            if get_is_16x16() and self.engineType == "elevation":
+                return
+            else:
+                self.finish_flag = False
+                print(f'degrees:{degrees}')
+                print(f'type(degrees):{type(degrees)}')
+                # get_file_debugger().debug(f"degrees rotate_absolute:{degrees}")
+                # get_file_debugger().debug(f"cmd.encode() rotate_absolute:{cmd.encode()}")
+                self.ser.write(cmd.encode())
+                self.ser.write((degrees + '\n').encode())
+                while not self.finish_flag:
+                    time.sleep(0.0001)
         except ValueError:
             print("some error", ValueError)
             # get_file_debugger().debug(f"some error rotate_absolute")
@@ -233,12 +237,16 @@ class MyStepEngine():
             print("No Engine !")
             # get_file_debugger().debug(f"No Engine ! get_to_home:{self.engineType}")
         try:
-            self.home_flag = False
-            # get_file_debugger().debug(f"self.home_flag get_to_home:{self.home_flag}")
-            # get_file_debugger().debug(f"cmd.encode() get_to_home:{cmd.encode()}")
-            self.ser.write(cmd.encode())
-            while not self.home_flag:
-                time.sleep(0.0001)
+            from Tests.commFunctions import get_is_16x16
+            if get_is_16x16() and self.engineType == "elevation":
+                return
+            else:
+                self.home_flag = False
+                # get_file_debugger().debug(f"self.home_flag get_to_home:{self.home_flag}")
+                # get_file_debugger().debug(f"cmd.encode() get_to_home:{cmd.encode()}")
+                self.ser.write(cmd.encode())
+                while not self.home_flag:
+                    time.sleep(0.0001)
         except ValueError:
             print("some error", ValueError)
             # get_file_debugger().debug(f"self.engineType set_speed:{self.engineType}")
@@ -343,7 +351,6 @@ class MyStepEngine():
                 print(f'self.freqs:{self.freqs}')
                 res = bb60c.peak_search()
                 bb60c.plot(f'ang is {str(ang)}')
-                pdb.set_trace()
             result.append(res[1])
         bb60c.close_device()
         print('done')

@@ -94,6 +94,8 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.send_lmx2592()
         self.rcvD.signal_select()
         self.rcvD.set_TPC(20, 'tcxo')
+        if get_is_sau():
+            self.rcvD.change_tx_state(0)
         self.rcvD.change_tx_state(2)
         time.sleep(3)
         counter = 0
@@ -190,7 +192,10 @@ class tcxo_cal(allInitDefinitions):
                 print(f"tcxo_res: {tcxo_res}")
                 get_file_debugger().debug(f"tcxo_res: {tcxo_res}")
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
-                set_rx_freq_offset(self.rx_freq_offset)
+                if get_is_sau():
+                    set_rx_freq_offset(20000)
+                else:
+                    set_rx_freq_offset(self.rx_freq_offset)
                 if abs(self.rx_freq_offset) > self.rx_freq_max_limit:
                     self.status.append(
                         f'self.rx_freq_offset is {self.rx_freq_offset},should be less then {self.rx_freq_max_limit}')
@@ -203,8 +208,10 @@ class tcxo_cal(allInitDefinitions):
                 mtd_to_burn = "2"
                 extention_type = get_params_file()["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-                kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset,
-                          "tx_offset_invert": self.tx_offset_invert}
+                if get_is_sau():
+                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": 20000,"tx_offset_invert": self.tx_offset_invert}
+                else:
+                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset,"tx_offset_invert": self.tx_offset_invert}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
@@ -213,18 +220,18 @@ class tcxo_cal(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    if not get_is_sau():
-                        saveMtdFile(file_location)
-                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                        print('mtd2 was changed and burn to terminal')
-                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
-                    else:
+                    saveMtdFile(file_location)
+                    if get_is_sau():
                         from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                         sau = SauBurnMtd()
                         sau.conn_to_host()
                         sau.sau_burn_mtd2()
                         sau.close_ssh_conn()
                         print('mtd2 was changed and burn to terminal')
+                    else:
+                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                        print('mtd2 was changed and burn to terminal')
+                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
                 except:
                     self.status.append("burn mtd2 failed")
                     print("burn mtd2 failed")

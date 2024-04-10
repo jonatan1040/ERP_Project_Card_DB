@@ -5,7 +5,7 @@ from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
-    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset
+    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset, get_is_16x16
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -46,7 +46,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         mtd_to_burn = "0"
         extention_type = get_params_file()["paths"]["mtd0_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        kwargs = {"hiskyid": "hiSkyId","macaddr": mac_address}
+        kwargs = {"macaddr": mac_address}
         db3.change_mtd0_file(**kwargs)
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
@@ -55,16 +55,16 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd0 was changed and burn to terminal')
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd0_macaddr(mac_address)
                 sau.close_ssh_conn()
+                print('mtd0 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd0 was changed and burn to terminal')
         except:
             print("burn mtd0 failed")
@@ -86,16 +86,16 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
                 sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
@@ -121,11 +121,8 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd1 was changed and burn to terminal')
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
@@ -143,6 +140,9 @@ class logs_macs_and_burnning(allInitDefinitions):
                 sw.close_ftp_conn()
                 sw.ssh_sync()
                 sw.close_ssh_conn()
+                print('mtd1 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd1 was changed and burn to terminal')
         except:
             print("burn mtd1 failed")
@@ -181,16 +181,16 @@ class logs_macs_and_burnning(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
                 sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
                 print('mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
@@ -251,6 +251,7 @@ class logs_macs_and_burnning(allInitDefinitions):
             self.mac_address = mac_obj.add_mac(get_serial_number())
             if self.mac_address is not None:
                 self.burn_mac_address_to_mtds(self.mac_address)
+
             else:
                 self.mac_address = 0
                 self.status.append(f'It seems there is no mac address availibale in DB please check')
@@ -275,6 +276,14 @@ class logs_macs_and_burnning(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+        # remove hwVer from mtd0 in 16x16
+        if get_is_16x16():
+            kwargs = {"remove_hwver":True}
+            mtd_to_burn = "0"
+            extention_type = get_params_file()["paths"]["mtd0_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            db3.change_mtd0_file(**kwargs)
         if addr and rtt == '':
             self.status.append(f'could not ping to terminal in log_macs_and_burnning after mtd2 burn')
 
