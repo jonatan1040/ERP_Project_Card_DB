@@ -12,7 +12,7 @@ from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name,
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
     set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
-    set_is_sau
+    set_is_sau, set_is_16x16
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -40,8 +40,9 @@ class HiSkyTGui():
         self.var_holder = {}
         self.win = tk.Tk()
         self.win.title("Tester hiSky GUI")
-        self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta", # 0-5
-                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey","#add8e6"] # 6-14
+        self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta",  # 0-5
+                       "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey",
+                       "#add8e6"]  # 6-14
         self.win.configure(background=self.colors[14])
         self.entryLen = 20
         self.myPrintText = tk.StringVar()
@@ -86,6 +87,15 @@ class HiSkyTGui():
         self.upper_frame = ttk.Frame(self.main_frame)
         self.upper_frame.pack(fill="both", expand=True)
 
+        # self.checkbox_frame2 = ttk.Frame(self.checkbox_frame)
+        # self.checkbox_frame2.pack(fside="right", ill="both", expand=True)
+
+        # self.checkbox_frame3 = ttk.Frame(self.checkbox_frame)
+        # self.checkbox_frame3.pack(side="left", fill="both", expand=True)
+        #
+        # self.checkbox_frame4 = ttk.Frame(self.checkbox_frame)
+        # self.checkbox_frame4.pack(side="left", fill="both", expand=True)
+
         self.lower_frame = ttk.Frame(self.main_frame)
         self.lower_frame.pack(fill="both", expand=True)
 
@@ -100,6 +110,15 @@ class HiSkyTGui():
         # Add widgets to frame1
         self.prodTab = tk.Label(self.frame1, text="")
         self.prodTab.pack()
+
+        # self.prodTab2 = tk.Label(self.checkbox_frame2, text="")
+        # self.prodTab2.pack()
+
+        # self.prodTab3 = tk.Label(self.checkbox_frame3, text="")
+        # self.prodTab3.pack()
+        #
+        # self.prodTab4 = tk.Label(self.checkbox_frame4, text="")
+        # self.prodTab4.pack()
 
         self.test_type()
         self.create_test_chbxs()
@@ -125,7 +144,7 @@ class HiSkyTGui():
         self.frame3.pack(fill="both", expand=True)
 
         self.frame4 = ttk.Frame(self.frame3)
-        self.frame4.pack(side="left",fill="both", expand=True)
+        self.frame4.pack(side="left", fill="both", expand=True)
 
         self.type_lbl = ttk.Label(self.frame4, text="Test Type: ", font=("Helvetica", 12))
         self.type_lbl.grid(column=1, row=0)
@@ -137,7 +156,7 @@ class HiSkyTGui():
 
         # ---------Test show debugger
         self.frame5 = ttk.Frame(self.frame3)
-        self.frame5.pack(side="right",fill="both", expand=True)
+        self.frame5.pack(side="right", fill="both", expand=True)
         self.show_debugger = tk.IntVar()
         self.show_debuggercheck = tk.Checkbutton(self.frame4, text="Show Debug Testers"
                                                  , variable=self.show_debugger, command=self.toggle_show_debugger)
@@ -183,6 +202,7 @@ class HiSkyTGui():
         self.serialNumEntry = ttk.Entry(self.frame7, width=self.entryLen,
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
+
         # # self.unitSnumber.set('29500000000005')
         # self.unitSnumber.set('29200100000086')
         # # self.unitSnumber.set('29500000000890')
@@ -283,35 +303,56 @@ class HiSkyTGui():
             set_id_for_db_doc(col.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
 
     def create_test_chbxs(self):
+
+        self.checkbox_frame = ttk.Frame(self.upper_frame)
+        self.checkbox_frame.pack(fill="both", expand=True)
+
+        self.checkbox_frame1 = ttk.Frame(self.checkbox_frame)
+        self.checkbox_frame1.pack(side="left", fill="both", expand=True)
+
+        # Add widgets to frame1
+        # self.prodTab1 = tk.Label(self.checkbox_frame1, text="")
+        # self.prodTab1.pack()
+
         # -------- checkboxes of all tests to choose from:
         # ------------Choose all ---------
         self.Choose_all = tk.IntVar()
-        Choose_allcheck = tk.Checkbutton(self.prodTab, text="Choose all"
+        Choose_allcheck = tk.Checkbutton(self.checkbox_frame1, text="Choose all"
                                          , variable=self.Choose_all, command=self.select_all_tests)
         Choose_allcheck.deselect()
         Choose_allcheck.configure(state='disabled')
         Choose_allcheck.grid(column=1, row=0, sticky=tk.W)
 
-        self.issau = tk.IntVar()
-        issaucheck = tk.Checkbutton(self.prodTab, text="is SAU"
-                                      , variable=self.issau)
-        issaucheck.deselect()
-        # issaucheck.select()
-        issaucheck.configure(state='disabled')
-        issaucheck.grid(column=2, row=0, sticky=tk.W)
-
+        # ------------is jabil checkbox ---------
         self.isjabil = tk.IntVar()
-        self.isjabilcheck = tk.Checkbutton(self.prodTab, text="Jabil Location"
-                                      , variable=self.isjabil)
+        self.isjabilcheck = tk.Checkbutton(self.checkbox_frame1, text="Jabil Location"
+                                           , variable=self.isjabil)
         self.isjabilcheck.deselect()
         # self.isjabilcheck.select()
         self.isjabilcheck.configure(state='disabled')
-        self.isjabilcheck.grid(column=3, row=0, sticky=tk.W)
+        self.isjabilcheck.grid(column=2, row=0, sticky=tk.W)
+        # ------------is sau checkbox ---------
+        self.issau = tk.IntVar()
+        self.issaucheck = tk.Checkbutton(self.checkbox_frame1, text="is SAU"
+                                         , variable=self.issau)
+        self.issaucheck.deselect()
+        # self.issaucheck.select()
+        self.issaucheck.configure(state='disabled')
+        # self.issaucheck.grid(column=3, row=0, sticky=tk.W)
+
+        # ------------is 16x16 checkbox ---------
+        self.is16x16 = tk.IntVar()
+        self.is16x16check = tk.Checkbutton(self.checkbox_frame1, text="is 16x16"
+                                           , variable=self.is16x16)
+        self.is16x16check.deselect()
+        # self.is16x16check.select()
+        self.is16x16check.configure(state='disabled')
+        # self.is16x16check.grid(column=4, row=0, sticky=tk.W)
 
         ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
-                                                                                     sticky=tk.W)
+                                                                                  sticky=tk.W)
         tk.Label(self.prodTab, text="-------------Test Status: ----------").grid(column=2, row=self.prodtabRowI,
-                                                                                    sticky=tk.W)
+                                                                                 sticky=tk.W)
         # ------------Test 1 ---------
         self.prodtabRowI += 1
         self.firstprep = tk.IntVar()
@@ -459,7 +500,7 @@ class HiSkyTGui():
         self.prodtabRowI += 1
         self.catalina = tk.IntVar()
         catalina = tk.Checkbutton(self.prodTab, text="Catalina"
-                                   , variable=self.catalina)
+                                  , variable=self.catalina)
         catalina.deselect()
         catalina.configure(state='disabled')
         catalina.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
@@ -501,8 +542,8 @@ class HiSkyTGui():
         self.prodtabRowI += 1
         self.passFailGen = tk.StringVar()
         tk.Label(self.prodTab, text="General result : ", bg=self.colors[4]).grid(column=1,
-                                                                                    row=self.prodtabRowI,
-                                                                                    sticky=tk.W)
+                                                                                 row=self.prodtabRowI,
+                                                                                 sticky=tk.W)
         self.generalResLbl = tk.Label(self.prodTab, textvariable=self.passFailGen)
         self.generalResLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.passFailGen.set('N/A')
@@ -522,8 +563,6 @@ class HiSkyTGui():
 
     def toggle_show_debugger(self):
         show_debugger = self.show_debugger.get()
-        print(f'here:{show_debugger}')
-        print(f'here:{type(show_debugger)}')
         print(f'self.tester_names:{self.tester_names}')
         print(f'self.check_vars:{self.check_vars}')
         if show_debugger == 1:
@@ -543,8 +582,8 @@ class HiSkyTGui():
                 print(f'self.check_vars2:{self.check_vars}')
                 print(f'ihhhhh:{i}')
                 print(f'len(self.check_vars):{len(self.check_vars)}')
-                print(f'len(self.check_vars)-i:{len(self.check_vars)-1}')
-                self.check_vars[len(self.check_vars)-1].deselect()
+                print(f'len(self.check_vars)-i:{len(self.check_vars) - 1}')
+                self.check_vars[len(self.check_vars) - 1].deselect()
                 self.check_vars.pop(-1).destroy()
             self.Choose_all.set(0)
             self.select_all_tests()
@@ -570,17 +609,19 @@ class HiSkyTGui():
             self.hw_version_cmbx.set(params['hardware_version'])
             self.hw_version_cmbx.configure(state='disabled')
 
-
     def set_tester_config(self):
         self.Choose_all.set(0)
         self.isjabil.set(0)
+        self.is16x16.set(0)
         self.issau.set(0)
         self.select_all_tests()
         self.tester_selected = []
-        real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil, 'firstprep': self.firstprep,
+        real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil,
+                          'is16x16': self.is16x16, 'firstprep': self.firstprep,
                           'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
-                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina, 'down_link': self.down_link,
+                          'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
+                          'down_link': self.down_link,
                           'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
         print(f"self.var_holder4444:{self.var_holder}")
         for k, v in self.var_holder.items():
@@ -606,6 +647,10 @@ class HiSkyTGui():
                 if tests_config['name'] == self.tester_selected_name:
                     print(f"tests_config['tester_config']:{tests_config['tester_config']}")
                     print(f"tests_config['tester_config']222:{tests_config}")
+                    if tests_config['tester_config']['issau'] == 1:
+                        self.issaucheck.grid(column=3, row=0, sticky=tk.W)
+                    if tests_config['tester_config']['is16x16'] == 1:
+                        self.is16x16check.grid(column=4, row=0, sticky=tk.W)
                     set_params_file(tests_config)
                     for k, v in tests_config['tester_config'].items():
                         print(f'k:{k},v:{v}')
@@ -624,6 +669,8 @@ class HiSkyTGui():
                 print(f"jo self.var_holder[f'{k}']: {self.var_holder[f'{k}']}")
             self.Choose_all.set(0)
             self.select_all_tests()
+            self.issaucheck.grid_remove()
+            self.is16x16check.grid_remove()
             self.tester_selected = []
             self.toggle_input_fields_chbxs()
             set_tester_type(False)
@@ -695,7 +742,6 @@ class HiSkyTGui():
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
 
-
     def start_test_click(self):
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
@@ -743,6 +789,7 @@ class HiSkyTGui():
             set_hw_version(self.hw_version.get(), self.isjabil.get())
             set_static_or_dynamic(self.stOrDy.get())
             set_is_sau(self.issau.get())
+            set_is_16x16(self.is16x16.get())
 
         turn_ps_on()
         time.sleep(2)
@@ -758,7 +805,7 @@ class HiSkyTGui():
         set_base_dir(BASE_DIR)
 
         # create communication object with terminal,hub and catalina
-        self.rcvD = TerminalDevice(self.all_strck,get_params_file()["ips"]["unit_ip"], 8889)
+        self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
 
@@ -787,18 +834,18 @@ class HiSkyTGui():
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau(): # burn mtd2 file to terminal for mvp
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd2 was changed and burn to terminal')
-                file_logger.debug(f'mtd2 was changed and burn to terminal')
-            else:  # burn mtd2 file to terminal for sau
+            saveMtdFile(file_location)
+            if get_is_sau():  # burn mtd2 file to terminal for mvp
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd2()
                 sau.close_ssh_conn()
                 print('mtd2 was changed and burn to terminal')
+            else:  # burn mtd2 file to terminal for sau
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                file_logger.debug(f'mtd2 was changed and burn to terminal')
         except:
             print("burn mtd2 failed")
             file_logger.debug(f'burn mtd2 failed')
@@ -811,7 +858,7 @@ class HiSkyTGui():
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        # pdb.set_trace()
+
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
@@ -823,9 +870,12 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
-                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
-                     self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl  # 51-54
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,
+                     # 42-46
+                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
+                     self.logs_and_burnning_lbl,  # 47-50
+                     self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
+                     self.is16x16.get(),  # 55-
                      ]
 
         # add test results to general_tester_data
@@ -857,9 +907,9 @@ class HiSkyTGui():
 
     def stop_test_click(self, tests_failed=[], tests_passed=[], the_title='Warning message',
                         the_message='Stop button was pressed - stop and close test runs'):
-        im.logger.log(logging.INFO, the_message)
+        # im.logger.log(logging.INFO, the_message)
         print(f'stop_test_click message:{the_message}')
-        get_file_debugger().debug(f'stop_test_click message:{the_message}')
+        # get_file_debugger().debug(f'stop_test_click message:{the_message}')
         if len(tests_failed) > 0:
             the_message += '\nfailed tests:\n'
             for test in tests_failed:
@@ -873,8 +923,8 @@ class HiSkyTGui():
             for test in tests_passed:
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
-
         self.win.destroy()
+
 
 # ======================
 # Start GUI
@@ -882,6 +932,7 @@ class HiSkyTGui():
 
 # create gui base dir
 import pathlib
+
 BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
 # create an instance of the class
 if __name__ == '__main__':

@@ -1,5 +1,5 @@
 from pathlib import Path
-
+import re
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Drivers.ledScanner.main import LedScanner
@@ -59,7 +59,7 @@ class firstPrep(allInitDefinitions):
         self.test_duration = 0
         self.burn_status = False
         self.md5_check = True
-        self.test_wifi = True
+        self.test_wifi = False
         super().__init__()
 
         self.led_read_dict = {
@@ -231,7 +231,10 @@ class firstPrep(allInitDefinitions):
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
-        kwargs = {"hiskyid": "hiSkyId"}
+        if get_is_16x16():
+            kwargs = {"hiskyid": "hiSkyId","hwVer":get_params_file()['tests'][0]['firstPrep']['mtd0_hwver']}
+        else:
+            kwargs = {"hiskyid": "hiSkyId"}
         db.change_mtd0_file(**kwargs)
 
         # burn mtd0 file to terminal
@@ -241,27 +244,25 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd0 was changed and burn to terminal')
-                get_file_debugger().debug(f'mtd0 was changed and burn to terminal')
-            # elif get_is_16_16():
-
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
                 sau.sau_burn_mtd0_hiskyid()
                 sau.close_ssh_conn()
                 print('mtd0 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd0 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd0 was changed and burn to terminal')
         except:
             self.status.append("burn mtd0 failed")
             print("burn mtd0 failed")
             get_file_debugger().debug(f"burn mtd0 failed")
         print(f"rebooting terminal after mtd0 burn")
         get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
-        # pdb.set_trace()
+
         # changing mtd1 file
         mtd_to_burn = "1"
         extention_type = get_params_file()["paths"]["mtd1_extention"]
@@ -280,12 +281,8 @@ class firstPrep(allInitDefinitions):
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
-            if not get_is_sau():
-                saveMtdFile(file_location)
-                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                print('mtd1 was changed and burn to terminal')
-                get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
-            else:
+            saveMtdFile(file_location)
+            if get_is_sau():
                 from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                 sau = SauBurnMtd()
                 sau.conn_to_host()
@@ -293,6 +290,10 @@ class firstPrep(allInitDefinitions):
                 sau.sau_burn_mtd1_wifi_pass()
                 sau.close_ssh_conn()
                 print('mtd1 was changed and burn to terminal')
+            else:
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd1 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
         except:
             self.status.append("burn mtd1 failed")
             print("burn mtd1 failed")
@@ -315,9 +316,7 @@ class firstPrep(allInitDefinitions):
             # sw.ssh_reboot_device()
             sw.close_ssh_conn()
 
-        # pdb.set_trace()
         # reboot after mtd file burn
-
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
@@ -332,10 +331,23 @@ class firstPrep(allInitDefinitions):
             if get_is_sau():
                 mycol = self.db_col.change_to_another_db_and_col('assembly', 'general_data')
                 doc = mycol.find_one({'Device_serial_number': str(get_serial_number())})
-                if doc['Catalog_number'] == 'HSK_ELTD_D1':
-                    self.test_wifi = True
-                elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
+                # pdb.set_trace()
+                if re.search(r'\bNW\b', doc['Catalog_number']):
                     self.test_wifi = False
+                else:
+                    self.test_wifi = True
+                # pdb.set_trace()
+                # if 'NW' in doc['Catalog_number']:
+                #     print("The string contains 'NW'")
+                #     self.test_wifi = False
+                # else:
+                #     print("The string does not contain 'NW'")
+                #     self.test_wifi = True
+
+                # if doc['Catalog_number'] == 'HSK_ELTD_D1':
+                #     self.test_wifi = True
+                # elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
+                #     self.test_wifi = False
             if not get_is_sau() or (get_is_sau() and self.test_wifi):
                 # connect wifi and ping to wifi
                 print("Try to connect to terminal wifi")
@@ -371,8 +383,8 @@ class firstPrep(allInitDefinitions):
             self.ping_stat_dict['duration'] = self.test_duration
             self.ping_stat_dict['status'] = status
             self.ping_stat_dict['details'] = self.status
-            self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_eth
-            self.ping_stat_dict['pingEthStatus_msec'] = round_ping_wifi
+            self.ping_stat_dict['pingEthStatus_msec'] = round_ping_eth
+            self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_wifi
 
             col_name = self.collection_names[6]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -523,7 +535,34 @@ class firstPrep(allInitDefinitions):
                 print(f"self.burn_status2:{self.burn_status}")
                 if self.burn_status:
                     check_ping_exist(get_params_file()['ips']['unit_ip'])
-                    if not get_is_sau():
+                    if get_is_sau():
+                        # if not sw.check_if_file_exist():
+                        #     sw.download_terminal_version_file_from_mongo()
+                        sw.create_ssh_conn()
+                        sw.conn_to_host()
+                        # sw.extract_zip()
+                        # sw.extract_tar_with_7zip()
+                        sw.ssh_mount()
+                        local_directory = Path(
+                            get_base_dir().as_posix() + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}")
+                        remote_directory = Path("/mnt")
+                        sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
+                        # local_directory=Path(get_base_dir().as_posix() + fr"\burn_versions\download\{Path(get_params_file()['paths']['swu_download']).name}")
+                        # remote_directory = Path(r'/mnt')
+                        # pdb.set_trace()
+                        # sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
+
+                        # sw.create_ftp_conn()
+                        # sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+                        # sw.ftp_download_file()
+                        # sw.modify_json("rcp")
+                        # sw.ftp_upload_file()
+                        # sw.delete_dir_files_from_device("/media/configs/")
+                        # sw.close_ftp_conn()
+                        sw.ssh_umount()
+                        sw.ssh_sync()
+                        sw.close_ssh_conn()
+                    elif get_is_sau():
                         sw.upload_files_to_mongo()
                         sw.download_files_from_mongo()
                         sw.create_ssh_conn()
@@ -540,32 +579,6 @@ class firstPrep(allInitDefinitions):
                         sw.ssh_mount()
                         self.md5_check = sw.check_md5()
                         sw.ssh_umount()
-                        sw.close_ssh_conn()
-                    elif get_is_sau():
-                        # if not sw.check_if_file_exist():
-                        #     sw.download_terminal_version_file_from_mongo()
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        # sw.extract_zip()
-                        # sw.extract_tar_with_7zip()
-                        sw.ssh_mount()
-                        local_directory = Path(get_base_dir().as_posix() + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}")
-                        remote_directory = Path("/mnt")
-                        sw.ssh_transfer_files_and_subdir(local_directory,remote_directory)
-                        # local_directory=Path(get_base_dir().as_posix() + fr"\burn_versions\download\{Path(get_params_file()['paths']['swu_download']).name}")
-                        # remote_directory = Path(r'/mnt')
-                        # pdb.set_trace()
-                        # sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
-
-                        # sw.create_ftp_conn()
-                        # sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        # sw.ftp_download_file()
-                        # sw.modify_json("rcp")
-                        # sw.ftp_upload_file()
-                        # sw.delete_dir_files_from_device("/media/configs/")
-                        # sw.close_ftp_conn()
-                        sw.ssh_umount()
-                        sw.ssh_sync()
                         sw.close_ssh_conn()
                 turn_ps_on(0)
                 time.sleep(2)
@@ -825,18 +838,18 @@ class firstPrep(allInitDefinitions):
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 from Tests.commFunctions import get_is_sau
-                if not get_is_sau():
-                    saveMtdFile(file_location)
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    print('mtd2 was changed and burn to terminal')
-                    get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
-                else:
+                saveMtdFile(file_location)
+                if get_is_sau():
                     from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                     sau = SauBurnMtd()
                     sau.conn_to_host()
                     sau.sau_burn_mtd2()
                     sau.close_ssh_conn()
                     print('mtd2 was changed and burn to terminal')
+                else:
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                    print('mtd2 was changed and burn to terminal')
+                    get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
             except:
                 self.status.append("burn mtd2 failed")
                 print("burn mtd2 failed")

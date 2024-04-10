@@ -206,6 +206,8 @@ class eirp_tx(allInitDefinitions):
 
 
             self.rcvD.set_TPC(20)
+            if get_is_sau():
+                self.rcvD.change_tx_state(0)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
             counter = 0
@@ -668,8 +670,7 @@ class eirp_tx(allInitDefinitions):
                 col_name = self.collection_names[29]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
-
-                if abs(-10 + self.angle_x_vershift0 - self.angle_x) <= self.vershift_limit_zero_to_minus_ten:
+                if abs(-10 + self.angle_x_vershift0 - self.angle_x) > self.vershift_limit_zero_to_minus_ten:
                     self.status.append(
                         f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
                     get_file_debugger().debug(

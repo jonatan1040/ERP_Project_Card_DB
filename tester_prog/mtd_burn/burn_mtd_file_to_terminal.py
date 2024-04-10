@@ -13,7 +13,6 @@ from ftplib import FTP
 import paramiko
 
 
-
 def burn_mtd_file(download_file_type, download_sw_file, rcvD):
     # ToDo Add to configuration!!
     segment_size: int = 1000

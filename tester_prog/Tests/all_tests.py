@@ -9,10 +9,11 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_db_col, set_has_test_failed, get_has_test_failed, get_serial_number, \
     get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
-    LowpwrCurr, send_mail, get_testercard
+    LowpwrCurr, send_mail, get_testercard, get_16x16_ecos_results
 from ecos.create_and_compare_ecos import CreateJabilEcos
 import copy
 
+from ecos.create_and_compare_ecos_16x16 import CreateManufacturerEcos
 from ecos.sealing_serial_check import checkSealingEcos
 
 
@@ -24,6 +25,7 @@ class all_tests:
         self.all_strck = gui.all_strck
         self.terminal_vs_tester_parmas_check = 'fail'
         self.ecos_check = ''
+        self._16x16ecos_check = ''
         self.sealing_test_status = ''
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
@@ -90,6 +92,49 @@ class all_tests:
         else:
             self.sealing_test_status = 'fail'
             im.logger.log(logging.INFO, f"sealing test result is: {self.sealing_test_status}")
+
+    # check manufacturer eco against hisky eco
+    def check_manufacturer_ecos(self):
+        im.logger.log(logging.INFO, "checking ecos between manufacturer and hisky")
+        manufacturer_ecos = CreateManufacturerEcos()
+        manufacturer_ecos_return = manufacturer_ecos.create_manufacturer_eco_and_compare_with_hisky(self.rma_status)
+        print(f'manufacturer_ecos_return:{manufacturer_ecos_return}')
+        if manufacturer_ecos_return is not None:
+            [manufacturer_pn_no_matches, manufacturer_rev_no_match] = manufacturer_ecos_return
+        _16x16_ecos_results = get_16x16_ecos_results()
+        print(f'_16x16_ecos_results:{_16x16_ecos_results}')
+        get_file_debugger().debug(f'_16x16_ecos_results:{_16x16_ecos_results}')
+        if manufacturer_ecos_return is not None:
+            if manufacturer_pn_no_matches or manufacturer_rev_no_match:
+                set_has_test_failed(True)
+                self._16x16ecos_check = 'fail'
+                im.logger.log(logging.INFO,
+                              "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and manufacturer")
+                send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                          receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com','leiag@hiskysat.com',"shanin@hiskysat.com"
+                                            ],
+                          message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} checking ecos fail",
+                          mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch"
+                                       f"pn_no_matches is: {manufacturer_pn_no_matches} and rev_no_match is: {manufacturer_rev_no_match}\n"
+                                       f"please contact hisky tester support\n"
+                                       f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                       f"unattended, and cannot help with questions or requests.")
+            else:
+                self._16x16ecos_check = 'pass'
+                im.logger.log(logging.INFO, "checking ecos between pass")
+        else:
+            set_has_test_failed(True)
+            self._16x16ecos_check = 'fail'
+            im.logger.log(logging.INFO, "checking ecos fail,hisky eco doc was not found")
+            send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
+                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com','leiag@hiskysat.com',"shanin@hiskysat.com",
+                                        ],
+                      message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
+                      mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
+                                   f"please contact hisky tester support\n"
+                                   f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                   f"unattended, and cannot help with questions or requests.")
+        return manufacturer_ecos
 
     # check jabil eco against hisky eco
     def check_ecos(self):
@@ -407,6 +452,7 @@ class all_tests:
         catalina = guiInputs[52]
         catalinaStatus = guiInputs[53]
         catalinaLbl = guiInputs[54]
+        is16x16 = guiInputs[55]
 
         try:
             self.write_general_data_db()
@@ -455,6 +501,8 @@ class all_tests:
             self.check_system_params()
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
+            if is16x16 and not get_has_test_failed():
+                self.check_manufacturer_ecos()
             # ecos check
             self.jabil_ecos_obj = ''
             if isjabil and not get_has_test_failed():
@@ -509,6 +557,16 @@ class all_tests:
             self.tests_passed.append("sealing_check")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Msealing_check"] = "qP"
+
+        if self._16x16ecos_check.lower() == "fail":
+            self.tests_failed.append("_16x16ecos_check")
+            # if self.jabil_ecos_obj != '':
+            #     newvalues["tests_status"]["Fecos_check"] = "qF"
+        elif self._16x16ecos_check.lower() == "pass":
+            self.tests_passed.append("_16x16ecos_check")
+            # if self.jabil_ecos_obj != '':
+            #     newvalues["tests_status"]["Mecos_check"] = "qP"
+
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
             if self.jabil_ecos_obj != '':

@@ -411,6 +411,8 @@ class p1db(allInitDefinitions):
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
 
                 self.rcvD.set_TPC(self.tpc_val)
+                if get_is_sau():
+                    self.rcvD.change_tx_state(0)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
                 counter = 0
@@ -582,18 +584,18 @@ class p1db(allInitDefinitions):
                 download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    if not get_is_sau():
-                        saveMtdFile(file_location)
-                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                        print('mtd2 was changed and burn to terminal')
-                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
-                    else:
+                    saveMtdFile(file_location)
+                    if get_is_sau():
                         from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
                         sau = SauBurnMtd()
                         sau.conn_to_host()
                         sau.sau_burn_mtd2()
                         sau.close_ssh_conn()
                         print('mtd2 was changed and burn to terminal')
+                    else:
+                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                        print('mtd2 was changed and burn to terminal')
+                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
                 except:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails7:{self.count_fails}')

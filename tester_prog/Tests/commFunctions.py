@@ -45,6 +45,7 @@ params_file_paths = dict()
 base_dir = ''
 working_point = []
 eco_results = []
+eco_16x16_results = []
 has_test_failed = False
 id_for_db_doc = 0
 tester_db_name = ''
@@ -109,6 +110,19 @@ def set_is_sau(issau):
 
 def get_is_sau():
     return is_sau
+
+is_16x16 = 0
+def set_is_16x16(is16x16):
+    # global is_16x16
+    is_16x16 = is16x16
+    if is_16x16 == 1:
+        is_16x16 = True
+    elif is_16x16 == 0:
+        is_16x16 = False
+
+
+def get_is_16x16():
+    return is_16x16
 
 
 def set_transmit_fsk(istransmit):
@@ -277,6 +291,15 @@ def set_ecos_results(ecos_results_obj):
 
 def get_ecos_results():
     return eco_results
+
+
+def set_16x16_ecos_results(ecos_16x16_results_obj):
+    global eco_16x16_results
+    eco_16x16_results = ecos_16x16_results_obj
+
+
+def get_16x16_ecos_results():
+    return eco_16x16_results
 
 
 def set_serial_number(unitSN=""):
@@ -492,6 +515,23 @@ def ipus_all(rcvC, all_strck):
         sw.ssh_reboot_device()
         sw.close_ssh_conn()
         check_ping_exist(get_params_file()['ips']['unit_ip'])
+    # remove hwVer from mtd0 in 16x16
+    if not get_is_16x16():
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        kwargs = {"remove_hwver": True}
+        mtd_to_burn = "0"
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.change_mtd0_file(**kwargs)
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+        except:
+            print("burn mtd0 failed")
+            get_file_debugger().debug(f"burn mtd0 failed")
     # reset_hub_card()
 
 
@@ -597,23 +637,23 @@ def reset_tester_card():
 
 
 def reset_gps_amulator():
-    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn off
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(5)
     print(f"gps amulator turn off")
     # debug_to_file.debug(f"gps amulator turn off")
-    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn on
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn on
     time.sleep(1)
     print(f"gps amulator turn on")
     # debug_to_file.debug(f"gps amulator turn on")
 
 
 def turn_gps_amulator_on():
-    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn on
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn on
     time.sleep(1)
 
 
 def turn_gps_amulator_off():
-    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn off
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(1)
 
 
@@ -651,12 +691,8 @@ def checkWifi(rcvD):
                 download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
-                    if not get_is_sau():
-                        saveMtdFile(file_location)
-                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, rcvD)
-                        print('mtd1 was changed and burn to terminal')
-                        get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
-                    else:
+                    saveMtdFile(file_location)
+                    if get_is_sau():
                         sw = SwViaSsh()
                         sw.conn_to_host()
                         sw.create_ftp_conn()
@@ -670,6 +706,10 @@ def checkWifi(rcvD):
                         # sw.ssh_reboot_device()
                         sw.close_ssh_conn()
                         print('mtd1 was changed and burn to terminal')
+                    else:
+                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, rcvD)
+                        print('mtd1 was changed and burn to terminal')
+                        get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
                 except:
                     print("burn mtd1 failed")
                     get_file_debugger().debug(f"burn mtd1 failed")

@@ -73,7 +73,7 @@ class MongoConn_mtd:
                 f"Download Completed - the mtd file is in dir path {self.download_file_path_object.parent.as_posix()}")
             get_file_debugger().debug(f"Download Completed - the mtd file is in dir path {self.download_file_path_object.parent.as_posix()}")
 
-    def change_mtd0_file(self, hiskyid=None, macaddr=None):
+    def change_mtd0_file(self, hiskyid=None, macaddr=None, hwVer=None, remove_hwver=None):
         print(f"hiskyid:{hiskyid}")
         get_file_debugger().debug(f"hiskyid:{hiskyid}")
         print(f"macaddr:{macaddr}")
@@ -81,7 +81,6 @@ class MongoConn_mtd:
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         print(f"file:{file}")
         get_file_debugger().debug(f"file:{file}")
-
         with open(file) as f:
             soup = BeautifulSoup(f.read(), "html.parser")
         if hiskyid is not None:
@@ -98,6 +97,18 @@ class MongoConn_mtd:
             old_tag.replace_with(new_tag)
             print(f"macaddr in mtd0 file was changed to: {macaddr}")
             get_file_debugger().debug(f"macaddr in mtd0 file was changed to: {macaddr}")
+        if hwVer is not None:
+            new_tag = soup.new_tag('hwVer')
+            new_tag.string = str(hwVer)
+            soup.append(new_tag)
+            print(f"Added new tag <hwVer> with value {new_tag.string}")
+            get_file_debugger().debug(f"Added new tag <hwVer> with value {new_tag.string}")
+        if remove_hwver is not None:
+            # Find and remove the <hwVer> tag
+            hwver_tag = soup.find('hwVer')
+            if hwver_tag:
+                hwver_tag.extract()
+                print("Removed <hwVer> tag from the HTML file")
         with open(file, 'w') as f:
             f.write(str(soup))
 
@@ -338,7 +349,8 @@ class MongoConn_mtd:
 
 
 if __name__ == "__main__":
-    db = MongoConn_mtd("1", ".txt")
-    db.upload_mtd_file_to_mongo()
-    db.download_mtd_file_to_mongo()
-    db.change_mtd1_file('p')
+    db = MongoConn_mtd("0", ".txt")
+    # db.upload_mtd_file_to_mongo()
+    # db.download_mtd_file_to_mongo()
+    kwargs = {'hiskyid': 'hiSkyId', 'hwVer': 138.4}
+    db.change_mtd0_file(**kwargs)

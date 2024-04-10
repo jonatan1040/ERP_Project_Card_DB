@@ -28,6 +28,7 @@ class gpsfix(allInitDefinitions):
         im.logger.log(logging.INFO, f"gps test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.hostname = get_params_file()["tests"][11]['gps']['arduino_ip']
         self.gps_status_dict = {
             "_id": get_id_for_db_doc(),
             "start_date": self.init_time,
@@ -56,13 +57,13 @@ class gpsfix(allInitDefinitions):
         wait_for_reachable()
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
+            hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(f'res:{res}')
         counter = 1
         print(f'get_gps_state()2:{get_gps_state()}')
         while res == 'done' and not get_gps_state():
             connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-                hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
+                hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
             print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
             print(f'res2:{res}')
             print(f'get_gps_state()3:{get_gps_state()}')

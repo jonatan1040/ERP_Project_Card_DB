@@ -42,12 +42,12 @@ class up_link(allInitDefinitions):
         self.modemEnN0Rem = 0
         self.numOfTry = 0
         self.my_eng = MyStepEngine("azimuth")
-        self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
+        self.p1db_tpc_val_arr = [35,35,35] # get_arr_tpc_from_p1db()
         print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         print(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
-        self.working_point = get_working_point()  # [0,1]
+        self.working_point = [-2,5] #get_working_point()  # [0,1]
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
         self.id_general = id_general
@@ -113,7 +113,7 @@ class up_link(allInitDefinitions):
                                                                  #      self.parameters["downconverter_config"][
                                                                  #          "constant"] * 1000)
                                                           )
-            self.rcvD.signal_select('00506666662607')
+                self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
@@ -305,6 +305,7 @@ class up_link(allInitDefinitions):
         else:
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
+        # pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
@@ -353,6 +354,7 @@ class up_link(allInitDefinitions):
                 self.my_eng.change_engine_type()
 
                 self.create_uplink_ku()
+                # pdb.set_trace()
                 if not self.uplink_pass:
                     print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                           f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
