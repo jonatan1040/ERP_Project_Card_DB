@@ -3,7 +3,8 @@ from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
-    turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count,get_is_sau
+    turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count, get_is_sau, get_base_dir, \
+    get_is_16x16
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -135,18 +136,20 @@ class tcxo_cal(allInitDefinitions):
             # time.sleep(3)
             # a = []
             # r=0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic':
+            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic':
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
             #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic':
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
             #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_16x16() == True:
+            #     r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x, 'tcxo')
             #     time.sleep(3)
@@ -217,7 +220,7 @@ class tcxo_cal(allInitDefinitions):
                 # burn mtd2 file to terminal
                 file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     saveMtdFile(file_location)

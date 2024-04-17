@@ -275,8 +275,8 @@ class SauBurnMtd():
             self.password = 'root'
         elif not get_is_sau:
             self.password = 'qwerty'
-        self.source_directory = Path(base_dir, Path(get_params_file()["paths"]["mtd_download"]).parent,'mtd2')
-        self.source_directory = r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\mtd_burn\download\mtd2.json'
+        self.source_directory = Path(get_base_dir(), Path(get_params_file()["paths"]["mtd_download"]).parent,'mtd2')
+        # self.source_directory = r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\mtd_burn\download\mtd2.json'
         self.destination_directory = Path(r'/opt/sau/bin/')
 
     def create_ssh_conn(self):
@@ -319,7 +319,7 @@ class SauBurnMtd():
 
     def ssh_transfer_files(self):
         # Transfer file to the remote destination
-        local_file_path = self.source_directory
+        local_file_path = self.source_directory.with_suffix('.json')
         remote_file_path = (self.destination_directory / "tpc.json").as_posix()
         return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
         if return_code == 0:
@@ -343,9 +343,7 @@ class SauBurnMtd():
                     with open(local_path, "rb") as local_file:
                         scp_out.write(f"C0644 {os.path.getsize(local_path)} {os.path.basename(local_path)}\n".encode())
                         scp_out.write(local_file.read())
-
             return 0, f"File {Path(local_path).name} transferred successfully", ""
-
         except Exception as e:
             return 1, "", str(e)
 
@@ -446,6 +444,7 @@ class SauBurnMtd():
         get_file_debugger().debug(f"sau_burn_mtd1_fmsgspeed done")
 
     def sau_burn_mtd2(self):
+        import pdb
         self.ssh_transfer_files()
         time.sleep(5)
         self.run_ssh_command('cd /opt/sau/bin/ && ./hsconf.elf set rfsettings=tpc.json')

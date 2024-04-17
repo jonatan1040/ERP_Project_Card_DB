@@ -525,7 +525,7 @@ def ipus_all(rcvC, all_strck):
         db3.change_mtd0_file(**kwargs)
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             saveMtdFile(file_location)
@@ -587,10 +587,13 @@ def turn_ps_on(onoff=1, test=''):
             my_ps.send_cmd(f"VSET4:0")
             my_ps.send_cmd(f"VSET3:0")
             my_ps.send_cmd(f"VSET2:0")
-            if test == 'voltage_sweep':
-                my_ps.send_cmd(f"VSET1:12")
+            if get_is_16x16():
+                my_ps.send_cmd(f"VSET1:28")
             else:
-                my_ps.send_cmd(f"VSET1:15")
+                if test == 'voltage_sweep':
+                    my_ps.send_cmd(f"VSET1:12")
+                else:
+                    my_ps.send_cmd(f"VSET1:15")
         except:
             my_ps.close()
             turn_ps_on(onoff, test)
@@ -688,7 +691,7 @@ def checkWifi(rcvD):
                 # burn mtd1 file to terminal
                 file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     saveMtdFile(file_location)

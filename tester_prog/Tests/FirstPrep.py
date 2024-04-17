@@ -240,7 +240,7 @@ class firstPrep(allInitDefinitions):
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
@@ -277,7 +277,7 @@ class firstPrep(allInitDefinitions):
         # burn mtd1 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau
@@ -834,7 +834,7 @@ class firstPrep(allInitDefinitions):
             # burn mtd2 file to terminal
             file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
             file_name = str(file_name).replace('{num}', mtd_to_burn)
-            download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
             file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
             try:
                 from Tests.commFunctions import get_is_sau

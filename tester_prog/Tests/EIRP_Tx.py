@@ -550,6 +550,7 @@ class eirp_tx(allInitDefinitions):
         self.rcvD.turn_lo_calib(0)
 
         self.bb60c.open_device()
+        # while True:
         self.eirp_tx('x', 'y')
 
         if len(self.tx_check_arr) == 0:
