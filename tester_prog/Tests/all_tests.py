@@ -501,7 +501,7 @@ class all_tests:
             self.check_system_params()
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
-            if is16x16 and not get_has_test_failed():
+            if is16x16 and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_manufacturer_ecos()
             # ecos check
             self.jabil_ecos_obj = ''

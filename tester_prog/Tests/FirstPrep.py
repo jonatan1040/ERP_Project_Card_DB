@@ -324,6 +324,7 @@ class firstPrep(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        pdb.set_trace()
         if addr and rtt != '':
             from Tests.commFunctions import get_is_sau
             status = None

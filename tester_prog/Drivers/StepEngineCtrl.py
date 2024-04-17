@@ -10,7 +10,7 @@ class MyStepEngine():
         try:
             from Tests.commFunctions import get_params_file,get_file_debugger
             # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
-            self.ser = serial.Serial('COM7', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM5', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=9600, timeout=None) # get_params_file()['com_ports']['step_engine']
             # get_file_debugger().debug(f"self.ser:{self.ser}")
         except:
@@ -450,9 +450,9 @@ def main():
     # time.sleep(1)
     # my_eng.engineType = "azimuth"
     from Tests.commFunctions import set_is_16x16,get_is_16x16
-    # set_is_16x16(1)
+    set_is_16x16(1)
     print(f'get_is_16x16():{get_is_16x16()}')
-    # pdb.set_trace()
+    pdb.set_trace()
     my_eng.get_to_home()
     my_eng.engineType = "elevation"
     my_eng.get_to_home()
