@@ -36,6 +36,8 @@ class p1db(allInitDefinitions):
             self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
         elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == True:
             self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_16x16() == True:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
         self.tpc_values = list(range(self.tpc_table_size))
         self.unitSnum = unitSnum.get()
         self.stOrDy = stOrDy
