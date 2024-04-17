@@ -77,9 +77,10 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', # 31-34
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
+                        # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
-                        'sealing_check','catalina_result'  # 39-40
+                        'sealing_check', 'catalina_result'  # 39-40
                         ]
     return collection_names
 
@@ -111,13 +112,16 @@ def set_is_sau(issau):
 def get_is_sau():
     return is_sau
 
+
 is_16x16 = 0
+
+
 def set_is_16x16(is16x16):
-    # global is_16x16
+    global is_16x16
     is_16x16 = is16x16
-    if is_16x16 == 1:
+    if is16x16 == 1:
         is_16x16 = True
-    elif is_16x16 == 0:
+    elif is16x16 == 0:
         is_16x16 = False
 
 
@@ -662,7 +666,7 @@ def turn_gps_amulator_off():
 
 def checkWifi(rcvD):
     global unitSerialnum
-    wifi_times_trying=0
+    wifi_times_trying = 0
     uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
     try:
         a = CheckPingAllAngles(uut_ip, 3)
@@ -672,7 +676,7 @@ def checkWifi(rcvD):
             # im.logger.log(logging.INFO, "Could not ping to terminal wifi")
             myWifi = Wifi_Connection()
             net = myWifi.wifi_connect_to_terminal(unitSerialnum)
-            while net is None or a == -1 and wifi_times_trying<5:
+            while net is None or a == -1 and wifi_times_trying < 5:
                 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 from SW.sw_burn_via_ssh import SwViaSsh

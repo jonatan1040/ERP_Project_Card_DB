@@ -204,7 +204,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # # self.unitSnumber.set('29500000000005')
-        # self.unitSnumber.set('29200100000086')
+        # self.unitSnumber.set('29200100000233')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
         # # self.unitSnumber.set('29500000001127')
@@ -790,7 +790,6 @@ class HiSkyTGui():
             set_static_or_dynamic(self.stOrDy.get())
             set_is_sau(self.issau.get())
             set_is_16x16(self.is16x16.get())
-
         turn_ps_on()
         time.sleep(2)
         check_ping_exist(get_params_file()['ips']['unit_ip'])
@@ -811,6 +810,15 @@ class HiSkyTGui():
 
         mytestercard = TestCard()
         set_testercard(mytestercard)
+
+        # remove hwVer from mtd0 in 16x16
+        from Tests.commFunctions import get_is_16x16
+        if get_is_16x16():
+            kwargs = {"remove_hwver":True}
+            mtd_to_burn = "0"
+            extention_type = get_params_file()["paths"]["mtd0_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            db3.change_mtd0_file(**kwargs)
 
         # change params in mtd2 file
         mtd_to_burn = "2"

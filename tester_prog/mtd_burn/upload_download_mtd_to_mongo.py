@@ -105,9 +105,10 @@ class MongoConn_mtd:
             get_file_debugger().debug(f"Added new tag <hwVer> with value {new_tag.string}")
         if remove_hwver is not None:
             # Find and remove the <hwVer> tag
-            hwver_tag = soup.find('hwVer')
-            if hwver_tag:
-                hwver_tag.extract()
+            hwver_tags = soup.find_all('hwVer')
+            if hwver_tags:
+                for tag in hwver_tags:
+                    hwver_tags.extract()
                 print("Removed <hwVer> tag from the HTML file")
         with open(file, 'w') as f:
             f.write(str(soup))
