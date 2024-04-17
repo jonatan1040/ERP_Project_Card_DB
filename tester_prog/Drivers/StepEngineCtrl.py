@@ -395,7 +395,7 @@ def main():
     # bb60c.plot(f'first ')
     # bb60c.close_device()
     # eirp_test(my_eng)
-    my_eng.set_speed("10")
+    # my_eng.set_speed("10")
     # my_eng.rotate_absolute("0")
     my_eng.rotate_absolute("10")
     # pdb.set_trace()
@@ -448,14 +448,20 @@ def main():
     # my_eng.get_to_home()
     # my_eng.set_zero()
     # time.sleep(1)
-    # my_eng.engineType = "elevation"
-    # my_eng.get_to_home()
+    # my_eng.engineType = "azimuth"
+    from Tests.commFunctions import set_is_16x16,get_is_16x16
+    # set_is_16x16(1)
+    print(f'get_is_16x16():{get_is_16x16()}')
+    # pdb.set_trace()
+    my_eng.get_to_home()
+    my_eng.engineType = "elevation"
+    my_eng.get_to_home()
     # my_eng.set_zero()
     # print("before Engine_GoToHome")
     # pdb.set_trace()
     my_eng.close_engine()
-    from Tests.commFunctions import Engine_GoToHome
-    Engine_GoToHome()
+    # from Tests.commFunctions import Engine_GoToHome
+    # Engine_GoToHome()
     print("Done")
 
 
