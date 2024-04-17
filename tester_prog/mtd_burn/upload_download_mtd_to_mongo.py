@@ -208,10 +208,11 @@ class MongoConn_mtd:
 
     def change_mtd2_file(self, system_sn=None, mac_address=None, digital_serial_number=None, rf_rx_serial_number=None,
                          rf_tx_serial_number=None, rf_rx_hw_rev=None, rf_tx_hw_rev=None, dac_val=None,
-                         rx_freq_offset=None, tx_offset_invert=None, ambient=None, slope=None, RFtemp=None, digital=None
+                         rx_freq_offset=None, tx_offset_invert=None,v=None , ambient=None, slope=None, RFtemp=None, digital=None
                          , total_tpc=None, total_temps=None, total_freqs=None, tpc_num_p1db=None, temp_p1db=None
                          , freqs_pw_sa=None, freqs_pw_ad=None):
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
+        from Tests.commFunctions import get_is_sau,get_product_type
         with open(file) as f:
             mtd2 = json.load(f)
         if system_sn is not None:
@@ -274,6 +275,22 @@ class MongoConn_mtd:
             get_file_debugger().debug(f"mtd2:{mtd2['cells'][0]['system info']['tx_offset_invert']}")
             print(f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
             get_file_debugger().debug(f"tx_offset_invert in mtd2 file was changed to: {tx_offset_invert}")
+        if v is not None:
+            # Remove "v" key and its value from each "system info" object if it exit
+            for cell in mtd2['cells']:
+                if 'system info' in cell:
+                    system_info = cell['system info']
+                    if 'v' in system_info:
+                        del system_info['v']
+            if get_is_sau() and get_product_type() == 'Ku':
+                # Modify data
+                for cell in mtd2['cells']:
+                    if 'system info' in cell:
+                        system_info = cell['system info']
+                        if 'v' not in system_info:
+                            system_info['v'] = 0
+                        else:
+                            system_info['v'] = 0
         if ambient is not None:
             mtd2['cells'][1]['temperature']['ambient'] = float(ambient)
             print(f"mtd2:{mtd2['cells'][1]['temperature']['ambient']}")

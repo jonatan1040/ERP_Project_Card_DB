@@ -16,6 +16,8 @@ class p1db(allInitDefinitions):
         self.rcvD = rcvD
         self.pout_anoki = {}
         self.pout_sa = {}
+        self.pout_sa_for_sau_ka = {}
+        self.pout_anoki_for_sau_ka = {}
         self.p1db_selected_tpc = []
         self.all_p1db_pwr_results_dict = {}
         self.rf_temp_arr = []
@@ -383,10 +385,12 @@ class p1db(allInitDefinitions):
             #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
             # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
             #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
             #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
             #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
+            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_16x16() == True:
+            #     r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
             # for x in range(r):
             #     self.rcvD.set_TPC(x)
             #     time.sleep(3)
@@ -571,17 +575,35 @@ class p1db(allInitDefinitions):
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
                 db3.upload_mtd_file_to_mongo()
                 db3.download_mtd_file_to_mongo()
-                kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
-                    , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
-                    , "freqs_pw_sa": self.pout_sa,
-                          "freqs_pw_ad": self.pout_anoki}
+                if get_is_sau() and get_product_type() == 'Ka':
+                    output_dict = {}
+                    self.pout_sa_for_sau_ka = self.pout_sa
+                    for key, value in self.pout_sa.items():
+                        new_key = "{:.1f}".format(float(key) / 1000)
+                        output_dict[new_key] = value
+                    self.pout_sa_for_sau_ka = output_dict
+                    output_dict2 = {}
+                    self.pout_anoki_for_sau_ka = self.pout_anoki
+                    for key, value in self.pout_anoki.items():
+                        new_key = "{:.1f}".format(float(key) / 1000)
+                        output_dict2[new_key] = value
+                    self.pout_anoki_for_sau_ka = output_dict2
+                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
+                        , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
+                        , "freqs_pw_sa": self.pout_sa_for_sau_ka,
+                              "freqs_pw_ad": self.pout_anoki_for_sau_ka}
+                else:
+                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
+                        , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
+                        , "freqs_pw_sa": self.pout_sa,
+                              "freqs_pw_ad": self.pout_anoki}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
                 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
                 file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(base_dir, self.parameters["paths"]["mtd_download"])
+                download_file_path_object = pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
                 try:
                     saveMtdFile(file_location)

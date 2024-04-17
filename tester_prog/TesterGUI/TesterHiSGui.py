@@ -7,7 +7,7 @@ from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
 import TesterGUI.ConsoleUi as cu
 import TesterGUI.init_gui as im
-from Tests.commFunctions import base_dir, set_id_for_db_doc, get_tester_db_name, mongo_db, set_db_col, set_params_file, \
+from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name, mongo_db, set_db_col, set_params_file, \
     set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
@@ -822,15 +822,15 @@ class HiSkyTGui():
         kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
                   'rf_rx_serial_number': '0',
                   'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-                  'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'ambient': 25.0, 'slope': self.tpc_slope, 'RFtemp': 0,
+                  'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
+                  'RFtemp': 0,
                   'digital': 0
             , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
         db3.change_mtd2_file(**kwargs)
-
         # burn mtd2 file to terminal for mvp
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         try:
             from Tests.commFunctions import get_is_sau

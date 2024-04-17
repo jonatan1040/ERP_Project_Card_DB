@@ -7,7 +7,7 @@ import math
 
 
 from Tests.commFunctions import get_hw_version, get_file_debugger, get_gps_state, change_gps_state, get_params_file, \
-    get_sw_version, get_is_sau, set_is_sau
+    get_sw_version, get_is_sau, set_is_sau, get_is_16x16
 import TesterGUI.init_gui as im
 from Drivers.Terminal.iCDs import *
 import pdb
@@ -1343,6 +1343,9 @@ class TerminalDevice:
             elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_16x16() == True:
+                tpc71val = 0x00
+                tpcPIC4val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][1]
         elif test_name != 'tcxo':
             if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False:
                 tpc71val = TPC_VEC_KU_DYNAMIC[tpc_indx][0]
@@ -1362,6 +1365,9 @@ class TerminalDevice:
             elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
                 tpc71val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_16x16() == True:
+                tpc71val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][0]
+                tpcPIC4val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][1]
         from Tests.commFunctions import get_file_debugger
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
         get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
