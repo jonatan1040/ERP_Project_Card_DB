@@ -367,8 +367,14 @@ class MongoConn_mtd:
 
 
 if __name__ == "__main__":
-    db = MongoConn_mtd("0", ".txt")
-    # db.upload_mtd_file_to_mongo()
-    # db.download_mtd_file_to_mongo()
-    kwargs = {'hiskyid': 'hiSkyId', 'hwVer': 138.4}
+    # db = MongoConn_mtd("0", ".txt")
+    # # db.upload_mtd_file_to_mongo()
+    # # db.download_mtd_file_to_mongo()
+    # kwargs = {'hiskyid': 'hiSkyId', 'hwVer': 138.4}
+    # db.change_mtd0_file(**kwargs)
+
+    kwargs = {"remove_hwver": True}
+    mtd_to_burn = "0"
+    extention_type = ".json"
+    db = MongoConn_mtd(mtd_to_burn, extention_type)
     db.change_mtd0_file(**kwargs)

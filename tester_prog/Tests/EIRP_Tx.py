@@ -77,7 +77,8 @@ class eirp_tx(allInitDefinitions):
             "shift_params": [],
             "x": [],
             "y": [],
-            "pout": [],
+            "pout_x": [],
+            "pout_y": [],
             "boresight_x_y": [],
             "band-width": [],
             "main_to_left_lobe_pout": [],
@@ -286,20 +287,20 @@ class eirp_tx(allInitDefinitions):
                         # if abs(result[1] - result[3]) > 2.5:
                         #     self.status.append(
                         #         f'peak search1 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
-                        print(f'eirp_result2:{result}')
-                        get_file_debugger().debug(f"eirp_result2:{result}")
-                        print(f'eirp_result[1]2:{result[1]}')
-                        get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
+                        print(f'eirp_result2 x:{result}')
+                        get_file_debugger().debug(f"eirp_result2 x:{result}")
+                        print(f'eirp_result[1]2 x:{result[1]}')
+                        get_file_debugger().debug(f"eirp_result[1]2 x:{result[1]}")
                         self.bb60c.plot(
                             f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                         pwrList.append(result[1])
                         self.angle_x_arr.append(result[1])
-                        print(f"result1: {result}")
-                        get_file_debugger().debug(f"result1: {result}")
+                        print(f"result1 x: {result}")
+                        get_file_debugger().debug(f"result1 x: {result}")
 
                         self.eirp_dict_dynamic_shift["x"].append(int(ang))
                         self.eirp_dict_dynamic_shift["y"].append(int(self.angle_y))
-                        self.eirp_dict_dynamic_shift["pout"].append(float(result[1]))
+                        self.eirp_dict_dynamic_shift["pout_x"].append(float(result[1]))
                 logging.debug(f"this is pwrList xAxis for freq {freq_i}MHz: {pwrList}")
                 print(f"xyAxis: {xyAxis}")
                 get_file_debugger().debug(f"xyAxis: {xyAxis}")
@@ -359,16 +360,18 @@ class eirp_tx(allInitDefinitions):
                         # if abs(result[1] - result[3]) > 2.5:
                         #     self.status.append(
                         #         f'peak search2 min to max values > 2.5, result[1] is:{result[1]}, result[3] is:{result[3]} and their abs(result[1] - result[3]) > {abs(result[1] - result[3])}')
-                        print(f'eirp_result2:{result}')
-                        get_file_debugger().debug(f"eirp_result2:{result}")
-                        print(f'eirp_result[1]2:{result[1]}')
-                        get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
+                        print(f'eirp_result2 y:{result}')
+                        get_file_debugger().debug(f"eirp_result2 y:{result}")
+                        print(f'eirp_result[1]2 y:{result[1]}')
+                        get_file_debugger().debug(f"eirp_result[1]2 y:{result[1]}")
                         self.bb60c.plot(
                             f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
                         pwrList.append(result[1])
                         self.angle_y_arr.append(result[1])
-                        print(f"result3: {result}")
-                        get_file_debugger().debug(f"result3: {result}")
+                        print(f"result3 y: {result}")
+                        get_file_debugger().debug(f"result3 y: {result}")
+                        self.eirp_dict_dynamic_shift["pout_x"].append(float(result[1]))
+
 
                     borst_y = xyAxis[pwrList.index(max(pwrList))]
                     print(f"xyAxis: {xyAxis}")
@@ -589,15 +592,15 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.pw_x:{self.pw_x}")
                 print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
                 get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
-                if abs(abs(result[1]) - abs(self.angle_x_arr[self.pw_x])) > self.peak_delta:
+                if abs(abs(result[1]) - abs(self.angle_y_arr[self.pw_y])) > self.peak_delta:
                     self.status.append(
                         f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
-                        f'is {self.angle_x_arr[self.pw_x]},the delta between them is bigger then {self.peak_delta}')
+                        f'is {self.angle_y_arr[self.pw_y]},the delta between them is bigger then {self.peak_delta}')
                     get_file_debugger().debug(f"the 1st sweep pout peak result is {result[1]} and the pout peak at "
-                                              f"working point is {self.angle_x_arr[self.pw_x]},the delta be"
+                                              f"working point is {self.angle_y_arr[self.pw_y]},the delta be"
                                               f"tween them is bigger then {self.peak_delta}")
-                print(f"self.angle_x_arr: {self.angle_x_arr}")
-                get_file_debugger().debug(f"self.angle_x_arr: {self.angle_x_arr}")
+                print(f"self.angle_y_arr: {self.angle_y_arr}")
+                get_file_debugger().debug(f"self.angle_y_arr: {self.angle_y_arr}")
         else:
             self.status.append(f'1tx check did not pass at test eirp, tx is off')
             get_file_debugger().debug(f"1tx check did not pass at test eirp, tx is off")
@@ -653,7 +656,8 @@ class eirp_tx(allInitDefinitions):
                 self.angle_x_arr = []
                 self.eirp_dict_dynamic_shift["x"] = []
                 self.eirp_dict_dynamic_shift["y"] = []
-                self.eirp_dict_dynamic_shift["pout"] = []
+                self.eirp_dict_dynamic_shift["pout_x"] = []
+                self.eirp_dict_dynamic_shift["pout_y"] = []
 
                 self.set_bb_config()
                 self.eirp_tx('x', '')
