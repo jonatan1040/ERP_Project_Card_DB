@@ -5,7 +5,8 @@ from Drivers.mac_add_assign import mac_management
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
-    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset, get_is_16x16, get_base_dir
+    reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset, get_is_16x16, get_base_dir, \
+    check_ping_exist, get_is_sau
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -268,6 +269,22 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol.update_one(myquery, newvalues)
 
         self.burn_defults_to_mtd()
+        pdb.set_trace()
+        if get_is_sau():
+            sw = SwViaSsh()
+            sw.create_ssh_conn()
+            sw.conn_to_host()
+            sw.create_ftp_conn()
+            sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+            sw.ftp_download_file()
+            sw.modify_json("rcp","","defult")
+            sw.ftp_upload_file()
+            sw.delete_dir_files_from_device("/media/configs/")
+            sw.close_ftp_conn()
+            sw.ssh_sync()
+            sw.ssh_reboot_device()
+            sw.close_ssh_conn()
+            check_ping_exist(get_params_file()['ips']['unit_ip'])
 
         turn_ps_on(0)
         time.sleep(2)
@@ -276,6 +293,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        pdb.set_trace()
 
         # # remove hwVer from mtd0 in 16x16
         # if get_is_16x16():

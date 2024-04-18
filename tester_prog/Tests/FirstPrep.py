@@ -236,7 +236,7 @@ class firstPrep(allInitDefinitions):
         else:
             kwargs = {"hiskyid": "hiSkyId"}
         db.change_mtd0_file(**kwargs)
-
+        pdb.set_trace()
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)

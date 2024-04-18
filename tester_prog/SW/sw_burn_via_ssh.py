@@ -541,36 +541,39 @@ class SwViaSsh:
         with open(file_path, "w") as f:
             json.dump(self.downloaded_content, f)
 
-    def modify_json(self, sw_or_mtd="rcp",test=""):
+    def modify_json(self, sw_or_mtd="rcp",test="",restore_to_defult=""):
         if sw_or_mtd == "rcp":
             self.downloaded_content['CH1 Parameters']['RX_RF_FREQ'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["rx_rf_freq"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["rx_rf_freq"]
             self.downloaded_content['CH1 Parameters']['TX_RF_FREQ'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["tx_rf_freq"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["tx_rf_freq"]
             self.downloaded_content['CH1 Parameters']['SPR_FACTOR_RX'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_rx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_rx"]
             self.downloaded_content['CH1 Parameters']['SYM_RATE_RX'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_rx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_rx"]
             self.downloaded_content['CH1 Parameters']['SPR_FACTOR_TX'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_tx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["spr_factor_tx"]
             self.downloaded_content['CH1 Parameters']['SYM_RATE_TX'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_tx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["sym_rate_tx"]
             self.downloaded_content['CH1 Parameters']['pol_tx'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_tx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_tx"]
             self.downloaded_content['CH1 Parameters']['pol_rx'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_rx"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["ch1_parameters"]["pol_rx"]
             self.downloaded_content['catalina_parameters']['pmr_tx_frequency'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_tx_frequency"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_tx_frequency"]
             self.downloaded_content['catalina_parameters']['pmr_rx_frequency'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_rx_frequency"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["catalina_parameters"]["pmr_rx_frequency"]
             self.downloaded_content['wired_ip_address']['interface_name'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["interface_name"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["interface_name"]
             self.downloaded_content['wired_ip_address']['ip_address'] = \
-            self.param["ips"]['unit_ip']
+                self.param["ips"]['unit_ip']
             self.downloaded_content['wired_ip_address']['subnet_mask'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["subnet_mask"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["wired_ip_address"]["subnet_mask"]
             self.downloaded_content['rcp_default']['sat_param'] = \
-            self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["sat_param"]
+                self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["sat_param"]
+            if restore_to_defult != "":
+                self.downloaded_content['catalina_parameters']['pmr_tx_frequency'] = "78.85"
+                self.downloaded_content['catalina_parameters']['pmr_rx_frequency'] = "78.85"
             if test == "uplink":
                 self.downloaded_content['rcp_default']['radio_name'] = \
                 self.param["tests"][12]["catalina"]["rcp_parameters"]["rcp_default"]["radio_name_for_uplink_only"]

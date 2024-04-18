@@ -49,6 +49,10 @@ class p1db(allInitDefinitions):
         self.file_name = str(self.file_name).replace('{num}', '2')
         self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
                                  self.file_name + self.parameters['paths']['mtd2_extention'])
+        if get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau():
+            self.delta = 0.1
+        else:
+            self.delta = 0.4
         self.p1db_freqs = []
         self.p1db_Rftemp = []
         self.prodType = get_product_type()
@@ -236,7 +240,7 @@ class p1db(allInitDefinitions):
                         print(f'self.count_fails:{self.count_fails}')
                         get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
                         self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
-                    if abs(delta) >= 0.4:
+                    if abs(delta) >= self.delta:
                         stop = stop + 1
                         if p1db_selected_tpc is None:
                             p1db_selected_tpc = val
