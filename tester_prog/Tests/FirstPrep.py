@@ -231,12 +231,13 @@ class firstPrep(allInitDefinitions):
         db = MongoConn_mtd(mtd_to_burn, extention_type)
         db.upload_mtd_file_to_mongo()
         db.download_mtd_file_to_mongo()
+
         if get_is_16x16():
             kwargs = {"hiskyid": "hiSkyId","hwVer":get_params_file()['tests'][0]['firstPrep']['mtd0_hwver']}
         else:
             kwargs = {"hiskyid": "hiSkyId"}
         db.change_mtd0_file(**kwargs)
-        pdb.set_trace()
+
         # burn mtd0 file to terminal
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)
@@ -324,7 +325,7 @@ class firstPrep(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        pdb.set_trace()
+
         if addr and rtt != '':
             from Tests.commFunctions import get_is_sau
             status = None

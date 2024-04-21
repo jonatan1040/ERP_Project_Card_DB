@@ -812,13 +812,11 @@ class HiSkyTGui():
         set_testercard(mytestercard)
 
         # remove hwVer from mtd0 in 16x16
-        from Tests.commFunctions import get_is_16x16
-        if get_is_16x16():
-            kwargs = {"remove_hwver":True}
-            mtd_to_burn = "0"
-            extention_type = get_params_file()["paths"]["mtd0_extention"]
-            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-            db3.change_mtd0_file(**kwargs)
+        kwargs = {"remove_hwver":True}
+        mtd_to_burn = "0"
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.change_mtd0_file(**kwargs)
 
         # change params in mtd2 file
         mtd_to_burn = "2"
