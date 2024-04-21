@@ -269,7 +269,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol.update_one(myquery, newvalues)
 
         self.burn_defults_to_mtd()
-        pdb.set_trace()
+
         if get_is_sau():
             sw = SwViaSsh()
             sw.create_ssh_conn()
@@ -293,15 +293,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        pdb.set_trace()
 
-        # # remove hwVer from mtd0 in 16x16
-        # if get_is_16x16():
-        #     kwargs = {"remove_hwver":True}
-        #     mtd_to_burn = "0"
-        #     extention_type = get_params_file()["paths"]["mtd0_extention"]
-        #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        #     db3.change_mtd0_file(**kwargs)
         if addr and rtt == '':
             self.status.append(f'could not ping to terminal in log_macs_and_burnning after mtd2 burn')
 

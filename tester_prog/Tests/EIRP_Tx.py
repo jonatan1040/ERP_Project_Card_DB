@@ -370,8 +370,7 @@ class eirp_tx(allInitDefinitions):
                         self.angle_y_arr.append(result[1])
                         print(f"result3 y: {result}")
                         get_file_debugger().debug(f"result3 y: {result}")
-                        self.eirp_dict_dynamic_shift["pout_x"].append(float(result[1]))
-
+                        self.eirp_dict_dynamic_shift["pout_y"].append(float(result[1]))
 
                     borst_y = xyAxis[pwrList.index(max(pwrList))]
                     print(f"xyAxis: {xyAxis}")
