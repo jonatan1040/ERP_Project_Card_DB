@@ -11,7 +11,7 @@ class PcSensor:
         # print(f"get_params_file()['paths']['pcsensor_result_file']: {get_params_file()['paths']['pcsensor_result_file']}")
         self.temp = 0
         self.myfile = get_params_file()['paths']['pcsensor_result_file']
-        # self.myfile = r"C:\ERP_Project_Card_DB\TEMPerX\1.csv"
+        # self.myfile = r"C:\ERP_Project_Card_DB\TEMPerX\TEMPerX\1.csv"
 
     def check_pc_sensor(self):
         from Tests.commFunctions import get_params_file

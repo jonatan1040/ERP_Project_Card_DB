@@ -13,7 +13,7 @@ bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\\bb_series\\lib\\win\\x64
 # D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll
 # bblib = CDLL(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
 # bblib = CDLL(r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
-# bblib = CDLL(r'C:\Users\3265883\Desktop\jonatan\latest project\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
+# bblib = CDLL(r'C:\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
 
 # ---------------------------------- Constants -----------------------------------
 BB_TRUE = 1

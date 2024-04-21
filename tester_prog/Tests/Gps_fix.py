@@ -54,7 +54,7 @@ class gpsfix(allInitDefinitions):
     def generate_gps_amulator(self):
         from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
         # reset_gps_amulator()
-        wait_for_reachable()
+        wait_for_reachable(self.hostname)
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
             hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)

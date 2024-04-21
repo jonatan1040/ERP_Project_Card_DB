@@ -5,7 +5,7 @@ from paramiko import SSHClient, AutoAddPolicy
 import subprocess
 import time
 
-from Tests.commFunctions import reset_gps_amulator, debug_to_file
+from Tests.commFunctions import reset_gps_amulator, debug_to_file, get_params_file
 
 
 def connect_to_raspberry_and_transmit(hostname, port, username, password, attenuation):
@@ -68,7 +68,7 @@ def reboot_raspberry_pi():
         else:
             print("No output received from the command.")
             time.sleep(1)
-            wait_for_reachable()
+            wait_for_reachable(get_params_file()["tests"][11]['gps']['arduino_ip'])
         ssh_client.close()
     except paramiko.AuthenticationException as auth_error:
         print(f"Authentication failed: {str(auth_error)}")
@@ -90,8 +90,8 @@ def ping_with_elevated_privileges():
         print(f"Error occurred while pinging {hostname}: {str(e)}")
 
 
-def wait_for_reachable():
-    hostname = '192.168.1.251'
+def wait_for_reachable(hostname="192.168.1.200"):
+    # hostname = '192.168.1.142'
     start_time = time.time()
     while True:
         # try:
@@ -144,15 +144,15 @@ if __name__ == '__main__':
     # pdb.set_trace()
     reset_gps_amulator()
     # pdb.set_trace()
-    # turn_gps_amulator_on()
     # turn_gps_amulator_off()
-    wait_for_reachable()
-    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    # turn_gps_amulator_on()
+    wait_for_reachable("192.168.1.142")
+    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(hostname="192.168.1.142", port=22, username="pi", password="raspberrypi4", attenuation=5)
     print(f'res:{res}')
     counter = 1
     while res == 'done':
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="192.168.1.251", port=22, username="pi", password="raspberrypi4", attenuation=0)
+            hostname="192.168.1.142", port=22, username="pi", password="raspberrypi4", attenuation=0)
         print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
         counter += 1
         if counter == 200:

@@ -242,6 +242,7 @@ class p1db(allInitDefinitions):
                         self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
                     if abs(delta) >= self.delta:
                         print(f'self.delta:{self.delta}')
+                        get_file_debugger().debug(f"self.delta:{self.delta}")
                         stop = stop + 1
                         if p1db_selected_tpc is None:
                             p1db_selected_tpc = val
@@ -331,7 +332,9 @@ class p1db(allInitDefinitions):
                 print(f'delta is:{delta}')
                 get_file_debugger().debug(f"delta is:{delta}")
                 get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
-                if delta >= 0.4:
+                if delta >= self.delta:
+                    print(f'self.delta2:{self.delta}')
+                    get_file_debugger().debug(f"self.delta2:{self.delta}")
                     if p1db_selected_tpc_inside is None:
                         p1db_selected_tpc_inside = id - 1
                         self.p1db_selected_tpc.append(id - 1)
