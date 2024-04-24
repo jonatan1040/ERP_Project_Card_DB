@@ -142,11 +142,11 @@ if __name__ == '__main__':
     # turn_gps_amulator_off()
     # turn_gps_amulator_on()
     # pdb.set_trace()
-    reset_gps_amulator()
+    # reset_gps_amulator()
     # pdb.set_trace()
     # turn_gps_amulator_off()
     # turn_gps_amulator_on()
-    wait_for_reachable("192.168.1.142")
+    # wait_for_reachable("192.168.1.142")
     connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(hostname="192.168.1.142", port=22, username="pi", password="raspberrypi4", attenuation=5)
     print(f'res:{res}')
     counter = 1

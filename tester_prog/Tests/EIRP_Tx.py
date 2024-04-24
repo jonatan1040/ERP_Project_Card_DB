@@ -49,6 +49,7 @@ class eirp_tx(allInitDefinitions):
         self.count = 0
         self.tx_check_arr = []
         self.tpc_val = self.parameters["tests"][3]["eirp_tx"]["tpc_for_eirp"]
+        print(f'self.tpc_val:{self.tpc_val}')
         self.isEirp = True
         self.eirptxStatus = eirpTxStatus
         self.eirptxLbl = eirpTxLbl
@@ -587,10 +588,10 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.angle_x_arr:{self.angle_x_arr}")
                 print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
                 get_file_debugger().debug(f"len(self.angle_x_arr):{len(self.angle_x_arr)}")
-                print(f'self.pw_x:{self.pw_x}')
-                get_file_debugger().debug(f"self.pw_x:{self.pw_x}")
-                print(f'self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}')
-                get_file_debugger().debug(f"self.angle_x_arr[self.pw_x]:{self.angle_x_arr[self.pw_x]}")
+                print(f'self.pw_y:{self.pw_y}')
+                get_file_debugger().debug(f"self.pw_y:{self.pw_y}")
+                print(f'self.angle_y_arr[self.pw_y]:{self.angle_y_arr[self.pw_y]}')
+                get_file_debugger().debug(f"self.angle_y_arr[self.pw_y]:{self.angle_y_arr[self.pw_y]}")
                 if abs(abs(result[1]) - abs(self.angle_y_arr[self.pw_y])) > self.peak_delta:
                     self.status.append(
                         f'the 1st sweep pout peak result is {result[1]} and the pout peak at working point '
