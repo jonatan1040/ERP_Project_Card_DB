@@ -1325,47 +1325,47 @@ class TerminalDevice:
         tpc71val = 0
         tpcPIC4val = 0
         if test_name == 'tcxo':
-            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False:
+            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False:
+            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False:
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False:
+            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True:
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_16x16() == True:
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
                 tpc71val = 0x00
                 tpcPIC4val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][1]
         elif test_name != 'tcxo':
-            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False:
+            if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = TPC_VEC_KU_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False:
+            elif productType == "Ku" and stOrDy == 'static' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = TPC_VEC_KU_STATIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KU_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False:
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = TPC_VEC_KA_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False:
+            elif productType == "Ka" and stOrDy == 'static' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = TPC_VEC_KA_STATIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_KA_STATIC[tpc_indx][1]
-            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True:
+            elif productType == "Ka" and stOrDy == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
                 tpc71val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_SAU_KA_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True:
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
                 tpc71val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_SAU_KU_DYNAMIC[tpc_indx][1]
-            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_16x16() == True:
+            elif productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
                 tpc71val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][0]
                 tpcPIC4val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][1]
         from Tests.commFunctions import get_file_debugger

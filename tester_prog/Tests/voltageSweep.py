@@ -170,20 +170,20 @@ class VoltageSweepTest(allInitDefinitions):
         # time.sleep(3)
         # a = []
         # r=0
-        # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+        # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False:
+        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False:
+        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-        # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True:
+        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
         #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-        # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_16x16() == True:
-        #     r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
+        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
+        # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
         # for x in range(r):
         #     self.rcvD.set_TPC(x)
         #     time.sleep(3)
