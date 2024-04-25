@@ -283,7 +283,7 @@ class MongoConn_mtd:
                     system_info = cell['system info']
                     if 'v' in system_info:
                         del system_info['v']
-            if get_is_sau() and get_product_type() == 'Ku':
+            if get_is_sau() and get_product_type() == 'Ka':
                 # Modify data
                 for cell in mtd2['cells']:
                     if 'system info' in cell:
