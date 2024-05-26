@@ -302,7 +302,7 @@ def turn_ps_output_on():
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("TRACK2")
     my_ps.send_cmd("OUT1")
-    my_ps.send_cmd(f"VSET1:15")
+    my_ps.send_cmd(f"VSET1:28")
     time.sleep(3)
     my_ps.send_cmd('STATUS?')
     ans3 = my_ps.read_data()

@@ -1523,7 +1523,7 @@ if __name__ == '__main__':
 
     # check_ping_exist('192.168.1.35')
     all_strck = icd_strucks()
-    ter = TerminalDevice(all_strck, '192.168.10.33', 8889)
+    ter = TerminalDevice(all_strck, '192.168.1.5', 8889)
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()

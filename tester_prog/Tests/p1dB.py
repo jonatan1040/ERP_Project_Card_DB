@@ -472,6 +472,7 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
                     print(f'self.rf_temp_arr: {self.rf_temp_arr}')
                     get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
+                    pdb.set_trace()
                 else:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails2:{self.count_fails}')
@@ -510,6 +511,7 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
                 print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
                 get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
+                pdb.set_trace()
             else:
                 self.count_fails = self.count_fails + 1
                 print(f'self.count_fails3:{self.count_fails}')
@@ -528,7 +530,7 @@ class p1db(allInitDefinitions):
                 self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
                                     self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
                                     self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
-
+                pdb.set_trace()
                 all_sa_with_cal = [self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal]
                 for id, freq_i in enumerate(self.freq_s):
                     self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
@@ -538,6 +540,7 @@ class p1db(allInitDefinitions):
                 pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
                                    [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
                                    [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
+                pdb.set_trace()
                 for item in pout_sat_and_wp:
                     print(
                         f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
@@ -642,6 +645,7 @@ class p1db(allInitDefinitions):
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                pdb.set_trace()
                 if addr and rtt == '':
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails8:{self.count_fails}')

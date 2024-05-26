@@ -557,8 +557,9 @@ class eirp_tx(allInitDefinitions):
 
         self.bb60c.open_device()
         # while True:
+        pdb.set_trace()
         self.eirp_tx('x', 'y')
-
+        pdb.set_trace()
         if len(self.tx_check_arr) == 0:
             if get_static_or_dynamic().lower() == 'dynamic':
                 # check the delta between the power i get in the working point (in this point its max power) less the max power i found before getting the working point
@@ -604,6 +605,7 @@ class eirp_tx(allInitDefinitions):
                                               f"tween them is bigger then {self.peak_delta}")
                 print(f"self.angle_y_arr: {self.angle_y_arr}")
                 get_file_debugger().debug(f"self.angle_y_arr: {self.angle_y_arr}")
+                pdb.set_trace()
         else:
             self.status.append(f'1tx check did not pass at test eirp, tx is off')
             get_file_debugger().debug(f"1tx check did not pass at test eirp, tx is off")
@@ -663,8 +665,9 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["pout_y"] = []
 
                 self.set_bb_config()
+                pdb.set_trace()
                 self.eirp_tx('x', '')
-
+                pdb.set_trace()
                 self.create_test_duration()
 
                 self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
@@ -691,7 +694,6 @@ class eirp_tx(allInitDefinitions):
         print(f"self.status:{self.status}")
         get_file_debugger().debug(f"self.status:{self.status}")
 
-        # pdb.set_trace()
         if len(self.status) > 0:
             self.eirptxStatus.set("Fail")
             # play_text('e i r p Test Fail')

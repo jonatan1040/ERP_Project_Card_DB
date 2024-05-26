@@ -43,7 +43,7 @@ def thread_status_function(name):
 
 if __name__ == '__main__':
     try:
-        conf = Configuration(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\tester_prog\SWU\sw_download.ini')
+        conf = Configuration(r'C:\ERP_Project_Card_DB\tester_prog\SWU\sw_download.ini')
     except Exception as e:
         print(e)
         exit(-1)
@@ -158,7 +158,7 @@ if __name__ == '__main__':
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
-                                                                            "SAU104.ZIP")  # downloadFile.filename)
+                                                                            "KU16x16_1001004.ZIP")  # downloadFile.filename)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)

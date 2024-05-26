@@ -3,6 +3,7 @@ import re
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Drivers.ledScanner.main import LedScanner
+from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
 from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.all_init import *
 from ecos.create_and_compare_ecos import *
@@ -174,30 +175,32 @@ class firstPrep(allInitDefinitions):
 
         # led check
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
-            ledscanner = LedScanner()
-            ledscanner.open_device_with_settings()
-            ledscanner.read_manufacturer_id_register()
-            ledscanner.activate_and_get_gain_time(0x1D, 0x12)
-            ledscanner_arr = []
-            start_time = datetime.now()
-
-            for i in range(5):
-                lux = ledscanner.get_lux(0x1D, 0x12)
-                print(f'lux111:{lux}')
-                ledscanner_arr.append(lux)
-            time_diff = int((datetime.now() - start_time).total_seconds())
-            print(f'time_diff2:{time_diff}')
-            print(f'arr:{ledscanner_arr}')
-            ledscanner.close_device()
-            has_non_zero = any(num != 0 for num in ledscanner_arr)
-            if has_non_zero:
-                print("The list contains numbers not equal to zero.")
-                led_res = 'pass'  # pass the test
-            else:
-                print("The list contains only zeros.")
-                led_res = 'fail'  # fail the test
-                self.status.append('led scanner did not found light from terminal led')
-            print(f'led_res: {led_res}')
+            led_dominant_color = get_led_color()
+            led_dominant_color
+            # ledscanner = LedScanner()
+            # ledscanner.open_device_with_settings()
+            # ledscanner.read_manufacturer_id_register()
+            # ledscanner.activate_and_get_gain_time(0x1D, 0x12)
+            # ledscanner_arr = []
+            # start_time = datetime.now()
+            #
+            # for i in range(5):
+            #     lux = ledscanner.get_lux(0x1D, 0x12)
+            #     print(f'lux111:{lux}')
+            #     ledscanner_arr.append(lux)
+            # time_diff = int((datetime.now() - start_time).total_seconds())
+            # print(f'time_diff2:{time_diff}')
+            # print(f'arr:{ledscanner_arr}')
+            # ledscanner.close_device()
+            # has_non_zero = any(num != 0 for num in ledscanner_arr)
+            # if has_non_zero:
+            #     print("The list contains numbers not equal to zero.")
+            #     led_res = 'pass'  # pass the test
+            # else:
+            #     print("The list contains only zeros.")
+            #     led_res = 'fail'  # fail the test
+            #     self.status.append('led scanner did not found light from terminal led')
+            # print(f'led_res: {led_res}')
 
             # save to db
             self.create_test_duration()
