@@ -1324,6 +1324,7 @@ class TerminalDevice:
         stOrDy = get_params_file()['stORdy']
         tpc71val = 0
         tpcPIC4val = 0
+        # pdb.set_trace()
         if test_name == 'tcxo':
             if productType == "Ku" and stOrDy == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
                 tpc71val = 0x00
@@ -1371,6 +1372,7 @@ class TerminalDevice:
         from Tests.commFunctions import get_file_debugger
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
         get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
+        # pdb.set_trace()
         self.all_strcks.PICReadWriteMsg["cmd"] = self.all_strcks.iCD.TX_SPI_WRITE
         self.all_strcks.PICReadWriteMsg["addr"] = 4
         self.all_strcks.PICReadWriteMsg["data"] = tpcPIC4val

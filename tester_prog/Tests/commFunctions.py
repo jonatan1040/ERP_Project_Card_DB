@@ -484,6 +484,9 @@ def send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftw
 
 def ipus_all(rcvC, all_strck):
     # global hwVersion
+    if get_is_16x16():
+        reset_engine_motor()
+        reset_engine_arduino()
     # im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
     debug_to_file.debug("Doing initial tester reset...")
@@ -641,6 +644,16 @@ def reset_tester_card():
     time.sleep(2)
     print(f'reset_tester_card')
     debug_to_file.debug(f'reset_tester_card')
+
+
+def reset_engine_motor():
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150') #turn engine off
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150') #turn engine on
+
+
+def reset_engine_arduino():
+    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.150') #turn arduino off
+    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.150') #turn arduino on
 
 
 def reset_gps_amulator():
@@ -1039,7 +1052,7 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
 
 if __name__ == '__main__':
     # play_text('hi this is a test')
-    reset_gps_amulator()
+    # reset_gps_amulator()
     # turn_gps_amulator_on()
     # turn_gps_amulator_off()
     # reset_gps_amulator()
@@ -1053,7 +1066,11 @@ if __name__ == '__main__':
     # rcvD = ReceiveData()
     # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
-    # ctrl_relay(chNum=1, openOclose=2)
+    pdb.set_trace()
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150') #turn engine off
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150') #turn engine on
+    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.150') #turn arduino off
+    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.150') #turn arduino on
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)

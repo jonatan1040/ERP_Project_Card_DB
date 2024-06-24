@@ -39,7 +39,7 @@ class SwViaSsh:
         self.db_col = get_db_col()
         self.collection_names = get_db_collection_names()
         self.col_name = self.collection_names[15]
-        self.col_name = 'ku151'
+        # self.col_name = 'ku151'
         self.mycol = self.db_col.change_to_another_db_and_col(f"{self.db_name + 'files'}", f"{self.db_name.lower()}")
         import paramiko
         self.client = paramiko.SSHClient()
@@ -606,7 +606,26 @@ class SwViaSsh:
         print("FTP connection established.")
         get_file_debugger().debug(f"FTP connection established.")
 
+    def rename_file_via_ssh(self,old_filename,new_filename):
+        rename_file_command = f"mv {old_filename} {new_filename}"
+        return_code, output, error = self.run_ssh_command(rename_file_command)
 
+        if return_code == 0:
+            print("Mount successful!")
+            get_file_debugger().debug(f"Mount successful!")
+            print(output)
+        else:
+            print("Error during mount:")
+            get_file_debugger().debug(f"Error during mount:")
+            print(error)
+
+    def st_check(self):
+        # 3. Run 'sync' command
+        sync_command = "/opt/zedboard/bin/stm_soft_control.elf -t /dev/ttyUL1 -v"
+        return_code, output, error = self.run_ssh_command(sync_command)
+        if return_code == 0:
+            print("sync successful!")
+            get_file_debugger().debug("sync successful!")
 
 
 
@@ -646,6 +665,11 @@ client = MongoClient(con_str, tlsAllowInvalidCertificates=True)
 db_name = "SAU104"
 db = client[f"{db_name + 'files'}"]
 collection = db[f"{db_name.lower()}"]
+sw = SwViaSsh()
+sw.rename_file_via_ssh()
+old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+sw.st_check()
 # db_col = get_db_col()
 # collection_names = get_db_collection_names()
 # col_name = collection_names[15]

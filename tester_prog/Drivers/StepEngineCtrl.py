@@ -452,7 +452,7 @@ def main():
     from Tests.commFunctions import set_is_16x16,get_is_16x16
     set_is_16x16(1)
     print(f'get_is_16x16():{get_is_16x16()}')
-    pdb.set_trace()
+    # pdb.set_trace()
     my_eng.get_to_home()
     my_eng.engineType = "elevation"
     my_eng.get_to_home()

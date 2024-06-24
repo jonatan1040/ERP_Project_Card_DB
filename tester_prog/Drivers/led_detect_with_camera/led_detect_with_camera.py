@@ -1,5 +1,6 @@
 import cv2
 import numpy as np
+import pdb
 
 
 def get_led_color():
@@ -27,8 +28,8 @@ def get_led_color():
             frames.append(frame)  # Store the frame
 
             # Optionally display each captured frame (commented out)
-            # cv2.imshow(f"Frame {i + 1}", frame)
-            # cv2.waitKey(500)  # Display each frame for 500 ms (adjust as needed)
+            cv2.imshow(f"Frame {i + 1}", frame)
+            cv2.waitKey(500)  # Display each frame for 500 ms (adjust as needed)
 
         # Release the camera
         cap.release()
@@ -64,19 +65,32 @@ def get_led_color():
         # Close all OpenCV windows
         cv2.destroyAllWindows()
 
-        r, g, b, n = 0
+        # Initialize counters for each color
+        red_count = 0
+        green_count = 0
+        blue_count = 0
+        undetermined_count = 0
+
         for color in colors_found:
             if color == "red":
-                r = r+1
+                red_count += 1
             elif color == "green":
-                g = g+1
+                green_count += 1
             elif color == "blue":
-                b = b+1
+                blue_count += 1
             else:
-                n = n+1
+                undetermined_count += 1
 
-        dominant_color = max(r, g, b, n)
-        return dominant_color
+        # Find the most common color
+        max_count = max(red_count, green_count, blue_count, undetermined_count)
+        if max_count == red_count:
+            return "red"
+        elif max_count == green_count:
+            return "green"
+        elif max_count == blue_count:
+            return "blue"
+        else:
+            return "undetermined"
 
     except Exception as e:
         print("An error occurred:", str(e))
@@ -84,5 +98,6 @@ def get_led_color():
             cap.release()
 
 
-if __name__ == "__main__":
-    led_dominant_color = get_led_color()
+# # Example call to the function
+# dominant_color = get_led_color()
+# print(f"The dominant color is: {dominant_color}")

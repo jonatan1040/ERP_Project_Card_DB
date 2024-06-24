@@ -60,7 +60,7 @@ class camera:
         # Then rectangular part is cropped and passed on
         # to pytesseract for extracting text from it
         # Extracted text is then written into the text file
-        pdb.set_trace()
+        # pdb.set_trace()
 
         for cnt in contours:
             x, y, w, h = cv2.boundingRect(cnt)

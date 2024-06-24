@@ -91,19 +91,26 @@ class CreateManufacturerEcos():
         for x in doc:
             doc1 = x
         doc = doc1
+        # pdb.set_trace()
         col_type = doc["Catalog_number"]
 
         mycol = self.db.g.change_to_another_db_and_col('assembly', col_type)
-        pdb.set_trace()
-        manufacturer_data = mycol.find({"$or": [{"Device_serial_num": str(get_serial_number())},{"Device_serial_number": str(get_serial_number())}]}).sort("date", pymongo.DESCENDING).limit(1)
+        # manufacturer_data = mycol.find({"$or": [{"Device_serial_num": str(get_serial_number())},{"Device_serial_number": str(get_serial_number())}]}).sort("date", pymongo.DESCENDING).limit(1)
+        manufacturer_data = mycol.find({"Device_serial_number": str(get_serial_number())}).sort("date", pymongo.DESCENDING).limit(1)
+        manufacturer_data2 = {}
+        for doc in manufacturer_data:
+            manufacturer_data2 = doc
+        # pdb.set_trace()
+        if manufacturer_data2 is not None:
+            manufacturer_data = dict(manufacturer_data2)
         # need to check this part for 16x16 so i will get the latest doc
-        manufacturer_data = dict(manufacturer_data)
-        pdb.set_trace()
+        # manufacturer_data = dict(manufacturer_data2)
 
         print(f"manufacturer data:{manufacturer_data}")
         get_file_debugger().debug(f"manufacturer data:{manufacturer_data}")
 
-        self.hisky_eco = self.db.get_hisky_eco_from_db(manufacturer_data["Device_catalog_num"],manufacturer_data["Device_rev"])
+        self.hisky_eco = self.db.get_hisky_eco_from_db(manufacturer_data["Device_catalog_number"],manufacturer_data["Device_revision"])
+        # pdb.set_trace()
         if self.hisky_eco is not None:
             self.manufacturer_ecos_from_hisky_copy = self.hisky_eco.copy()
             print(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
@@ -114,37 +121,43 @@ class CreateManufacturerEcos():
             self.manufacturer_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.manufacturer_ecos_from_hisky_copy['Date'] = datetime.now()
             self.manufacturer_ecos_from_hisky_copy['rma_status'] = rma_status
+            # pdb.set_trace()
 
-            # Define a mapping of suffixes to desired keys
-            suffix_mapping = {'_rev': 'REV', '_catalog_num': 'PN', '_serial_num': 'SN'}
+            def transform_document(doc):
+                # Initialize the result dictionary
+                result = {}
+                import re
+                # Regular expression to match key patterns
+                pattern = re.compile(r'^(?P<type>\w+)_(?P<attribute>catalog_number|serial_number|revision)$')
 
-            # Group the fields by their names
-            grouped_data = {}
-            for key, value in manufacturer_data.items():
-                # Extract the field name by removing common suffixes
-                field_name = key
-                for suffix, replacement in suffix_mapping.items():
-                    if key.endswith(suffix):
-                        field_name = field_name.replace(suffix, '')
-                        break
-                if field_name not in grouped_data:
-                    grouped_data[field_name] = {}
-                grouped_data[field_name][replacement] = value
+                for key, value in doc.items():
+                    if key == "_id" or key == "Date":
+                        continue
 
-            # Filter out groups that don't contain all three keys
-            grouped_data = {group_name: group_data for group_name, group_data in grouped_data.items() if
-                            all(key in group_data for key in ['PN', 'SN', 'REV'])}
-            print(f"grouped_data: {grouped_data}")
+                    match = pattern.match(key)
+                    if match:
+                        device_type = match.group('type').capitalize()
+                        attribute = match.group('attribute')
+
+                        if device_type not in result:
+                            result[device_type] = {}
+
+                        result[device_type][attribute] = value
+
+                return result
+
+            manufacturer_data = transform_document(manufacturer_data)
+            # print(f"grouped_data: {grouped_data}")
+            # pdb.set_trace()
+
             # manufacturer eco xml to 3 lists SN/PN/REV
             sns = []
             pns = []
             revs = []
-            for item_name, item_data in grouped_data.items():
-                print(f"item_name: {item_name}")
-                print(f"item_data: {item_data}")
-                sns.append(item_data['SN'])
-                pns.append(item_data['PN'])
-                revs.append(item_data['REV'])
+            for device, attributes in manufacturer_data.items():
+                pns.append(attributes.get('catalog_number'))
+                sns.append(attributes.get('serial_number'))
+                revs.append(attributes.get('revision'))
             pn_matches = []
             pn_no_matches = []
             rev_no_match = []
@@ -153,7 +166,7 @@ class CreateManufacturerEcos():
             print(f'sns:{sns}')
             print(f'pns:{pns}')
             print(f'revs:{revs}')
-
+            # pdb.set_trace()
             # d is hisky eco copy
             # check hisky part number is exist in manufacturer xml if not exist it will added to pn_no_matches list (but will not be changed in manufacturer eco doc!!)
             # if hisky rev is not equal to manufacturer xml rev it will be saved to manufacturer eco doc and added to rev_no_match list (as long the PN was the same)

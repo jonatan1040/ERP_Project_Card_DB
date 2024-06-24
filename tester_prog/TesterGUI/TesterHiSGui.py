@@ -203,7 +203,8 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # # self.unitSnumber.set('29500000000005')
+        # self.unitSnumber.set('29600000000005')
+        # self.unitSnumber.set('29200100000258')
         # self.unitSnumber.set('29200100000233')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
@@ -812,7 +813,7 @@ class HiSkyTGui():
         set_testercard(mytestercard)
 
         # remove hwVer from mtd0 in 16x16
-        kwargs = {"remove_hwver":True}
+        kwargs = {"remove_hwver": True}
         mtd_to_burn = "0"
         extention_type = get_params_file()["paths"]["mtd0_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -825,13 +826,27 @@ class HiSkyTGui():
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
         self.tpc_slope = get_params_file()["tests"][4]["p1db"]["tpc_slope"]
-        kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
-                  'rf_rx_serial_number': '0',
-                  'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-                  'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
-                  'RFtemp': 0,
-                  'digital': 0
-            , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3}
+        from Tests.commFunctions import get_is_16x16
+        if get_is_16x16():
+            kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+                      'rf_rx_serial_number': '0',
+                      'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+                      'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
+                      'RFtemp': 0,
+                      'digital': 0
+                , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3,
+                      # "add_16_structure": True,
+                      # "change_16_structure": {"rx_freq": [10500, 11000, 11500], "tpc_rx_temp": [48, 48, 48],
+                      #                         "tpc_rx_val": [1.3, 1.3, 1.3]}
+                      }
+        else:
+            kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+                      'rf_rx_serial_number': '0',
+                      'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+                      'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
+                      'RFtemp': 0,
+                      'digital': 0
+                , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3, "remove_16_structure": True}
         db3.change_mtd2_file(**kwargs)
         # burn mtd2 file to terminal for mvp
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
