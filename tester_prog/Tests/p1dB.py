@@ -39,6 +39,7 @@ class p1db(allInitDefinitions):
         elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
             self.tpc_table_size = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
         self.tpc_values = list(range(self.tpc_table_size))
+        # pdb.set_trace()
         self.unitSnum = unitSnum.get()
         self.stOrDy = stOrDy
         self.p1dbStat = p1dbStat
@@ -49,10 +50,7 @@ class p1db(allInitDefinitions):
         self.file_name = str(self.file_name).replace('{num}', '2')
         self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
                                  self.file_name + self.parameters['paths']['mtd2_extention'])
-        if get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau():
-            self.delta = 0.1
-        else:
-            self.delta = 0.4
+        self.delta = self.parameters["tests"][4]["p1db"]["p1db_selected_slope"]
         self.p1db_freqs = []
         self.p1db_Rftemp = []
         self.prodType = get_product_type()
@@ -64,6 +62,7 @@ class p1db(allInitDefinitions):
         self.center = self.bb_device_configs['center']
         self.span = self.bb_device_configs['span']
         self.ref_level = self.bb_device_configs['ref_level']
+        self.ref_level_delta = self.bb_device_configs['ref_level_delta']
         self.rbw = self.bb_device_configs['rbw']
         self.vbw = self.bb_device_configs['vbw']
         self.sweep_time = self.bb_device_configs['sweep_time']
@@ -168,7 +167,7 @@ class p1db(allInitDefinitions):
 
         self.bb60c.open_device()
         self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-
+        # pdb.set_trace()
         # sa_results = {}
         delta = 0
         for id, val in enumerate(tpc_arr):
@@ -187,13 +186,13 @@ class p1db(allInitDefinitions):
             # sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
-            if stop < 10:
+            if stop < 15:
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
                 time.sleep(1)
                 self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
-                ### BENNY 18.12.23 ###
+
                 counter = 0
                 while self.get_rf_temp >= 100 and counter < 10:
                     get_file_debugger().debug(f"problematic measure:{self.get_rf_temp}")
@@ -207,8 +206,12 @@ class p1db(allInitDefinitions):
                     self.status.append(
                         f'for tpc {val} temp from reg 8 was above the limit, temp measure is:{self.get_rf_temp} with counter times: {counter}')
                     self.count_fails = self.count_fails + 1
-                ### BENNY 18.12.23 ###
+
                 rf_temp_arr.append(self.get_rf_temp)
+                sa_res = self.bb60c.peak_search()
+                # if get_is_16x16() and freq == 14000:
+                self.bb60c.device_configure(self.center, self.span, sa_res[1] + abs(self.ref_level_delta), self.rbw, self.vbw, self.sweep_time)
+                time.sleep(0.1)
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
                 get_file_debugger().debug(f"sa_res max:{sa_res[1]}")
@@ -230,7 +233,7 @@ class p1db(allInitDefinitions):
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
                 get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
 
-                self.bb60c.plot(f'tpc is {val},freq is {freq}')
+                self.bb60c.plot(f'tpc is {val},freq is {freq},ref level is {sa_res[1] + abs(self.ref_level_delta)}')
                 if id > 0:
                     delta = (raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
@@ -239,8 +242,8 @@ class p1db(allInitDefinitions):
                         # self.count_fails = self.count_fails + 1
                         print(f'self.count_fails:{self.count_fails}')
                         get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
-                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
-                    if abs(delta) >= self.delta:
+                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id-1} is: {raw_sa_res_arr[id - 1]}')
+                    if 0 > delta <= self.delta:
                         print(f'self.delta:{self.delta}')
                         get_file_debugger().debug(f"self.delta:{self.delta}")
                         stop = stop + 1
@@ -250,6 +253,7 @@ class p1db(allInitDefinitions):
                             get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
                             print(f'val:{val}')
                             get_file_debugger().debug(f"val:{val}")
+
             else:
                 rf_temp_arr.append(self.get_rf_temp)
                 print(f"self.get_rf_temp is {self.get_rf_temp}")
@@ -326,13 +330,13 @@ class p1db(allInitDefinitions):
         p1db_selected_tpc_inside = None
         for id, val in enumerate(sa_freq_arr):
             if id > 0:
-                delta = abs(sa_freq_arr[id] - sa_freq_arr[id - 1])
+                delta = (sa_freq_arr[id] - sa_freq_arr[id - 1])
                 pout_sa_inside.append(round(delta, 2))
                 pout_anoki_inside.append(0)
                 print(f'delta is:{delta}')
                 get_file_debugger().debug(f"delta is:{delta}")
                 get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
-                if delta >= self.delta:
+                if 0 > delta <= self.delta:
                     print(f'self.delta2:{self.delta}')
                     get_file_debugger().debug(f"self.delta2:{self.delta}")
                     if p1db_selected_tpc_inside is None:
@@ -450,6 +454,7 @@ class p1db(allInitDefinitions):
                         tpc_arr = list(range(self.tpc_table_size))
                     elif freq_i == self.freq_s[2]:
                         tpc_arr = [0]
+                    # pdb.set_trace()
 
                     print(f'freq_i in loop is1: {freq_i}')
                     get_file_debugger().debug(f"freq_i in loop is1: {freq_i}")
@@ -472,7 +477,7 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
                     print(f'self.rf_temp_arr: {self.rf_temp_arr}')
                     get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
-                    pdb.set_trace()
+                    # pdb.set_trace()
                 else:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails2:{self.count_fails}')
@@ -511,7 +516,7 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
                 print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
                 get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
-                pdb.set_trace()
+                # pdb.set_trace()
             else:
                 self.count_fails = self.count_fails + 1
                 print(f'self.count_fails3:{self.count_fails}')
@@ -519,28 +524,32 @@ class p1db(allInitDefinitions):
                 self.status.append(f'1tx check did not pass at test p1db, tx is off')
                 get_file_debugger().debug(f"1tx check did not pass at test p1db, tx is off")
 
+            pout_sat_and_wp = []
             if len(self.tx_check_arr) == 0:
+                # pdb.set_trace()
                 self.get_p1db_selected_tpc_arr(self.freq_s[0], self.first_sa_with_cal)
                 self.get_p1db_selected_tpc_arr(self.freq_s[1], self.second_sa_with_cal)
                 self.get_p1db_selected_tpc_arr(self.freq_s[2], self.third_sa_with_cal)
-                self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
-                self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
-                                        self.second_sa_with_cal[self.p1db_selected_tpc[1]],
-                                        self.third_sa_with_cal[self.p1db_selected_tpc[2]]]
-                self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
-                                    self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
-                                    self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
-                pdb.set_trace()
-                all_sa_with_cal = [self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal]
-                for id, freq_i in enumerate(self.freq_s):
-                    self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
-                    self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
-                    self.pltC.refreshPlot()
+                # pdb.set_trace()
+                if len(self.p1db_selected_tpc) > 0:
+                    self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
+                    self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
+                                            self.second_sa_with_cal[self.p1db_selected_tpc[1]],
+                                            self.third_sa_with_cal[self.p1db_selected_tpc[2]]]
+                    self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                                        self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                                        self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
+                    # pdb.set_trace()
+                    all_sa_with_cal = [self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal]
+                    for id, freq_i in enumerate(self.freq_s):
+                        self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
+                        self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
+                        self.pltC.refreshPlot()
 
-                pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
-                                   [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
-                                   [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
-                pdb.set_trace()
+                    pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
+                                       [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
+                                       [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
+                # pdb.set_trace()
                 for item in pout_sat_and_wp:
                     print(
                         f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
@@ -562,27 +571,46 @@ class p1db(allInitDefinitions):
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                         get_file_debugger().debug(
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
-                for i, val in enumerate(self.p1db_selected_tpc):
-                    if self.min_tpc <= val <= self.max_tpc:
-                        get_file_debugger().debug(f"self.p1db_selected_tpc val:{self.p1db_selected_tpc}")
-                    else:
-                        self.count_fails = self.count_fails + 1
-                        print(f'self.count_fails5:{self.count_fails}')
-                        get_file_debugger().debug(f"self.count_fails5:{self.count_fails}")
-                        self.status.append(
-                            f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
-                        get_file_debugger().debug(
-                            f"selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
-                if self.rftemp_min <= self.p1db_Rftemp[1] <= self.rftemp_max:
-                    get_file_debugger().debug(f"self.p1db_Rftemp[1]:{self.p1db_Rftemp[1]}")
+                if len(self.p1db_selected_tpc) > 0:
+                    for i, val in enumerate(self.p1db_selected_tpc):
+                        if self.min_tpc <= val <= self.max_tpc:
+                            get_file_debugger().debug(f"self.p1db_selected_tpc val:{self.p1db_selected_tpc}")
+                        else:
+                            self.count_fails = self.count_fails + 1
+                            print(f'self.count_fails5:{self.count_fails}')
+                            get_file_debugger().debug(f"self.count_fails5:{self.count_fails}")
+                            self.status.append(
+                                f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
+                            get_file_debugger().debug(
+                                f"selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
                 else:
                     self.count_fails = self.count_fails + 1
-                    print(f'self.count_fails6:{self.count_fails}')
-                    get_file_debugger().debug(f"self.count_fails6:{self.count_fails}")
+                    print(f'self.p1db_selected_tpc:{self.p1db_selected_tpc}')
+                    get_file_debugger().debug(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
                     self.status.append(
-                        f'rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB')
+                        f'self.p1db_selected_tpc is empty arr: {self.p1db_selected_tpc} because it did not found a tpc with {self.p1db_selected_tpc} delta')
                     get_file_debugger().debug(
-                        f"rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB")
+                        f"self.p1db_selected_tpc is empty arr: {self.p1db_selected_tpc} because it did not found a tpc with {self.p1db_selected_tpc} delta")
+
+                if len(self.p1db_Rftemp) > 0 and self.rftemp_min <= self.p1db_Rftemp[1] <= self.rftemp_max:
+                    get_file_debugger().debug(f"self.p1db_Rftemp[1]:{self.p1db_Rftemp[1]}")
+                else:
+                    if len(self.p1db_Rftemp) < 0:
+                        self.count_fails = self.count_fails + 1
+                        print(f'self.p1db_Rftemp6:{self.p1db_Rftemp}')
+                        get_file_debugger().debug(f"self.p1db_Rftemp6:{self.p1db_Rftemp}")
+                        self.status.append(
+                            f'rftemp is is empty arr: {self.p1db_Rftemp}, propebaly because did not found selected tpc with the correct slope')
+                        get_file_debugger().debug(
+                            f"rftemp is is empty arr: {self.p1db_Rftemp}, propebaly because did not found selected tpc with the correct slope")
+                    else:
+                        self.count_fails = self.count_fails + 1
+                        print(f'self.count_fails6:{self.count_fails}')
+                        get_file_debugger().debug(f"self.count_fails6:{self.count_fails}")
+                        self.status.append(
+                            f'rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB')
+                        get_file_debugger().debug(
+                            f"rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB")
                 mtd_to_burn = "2"
                 extention_type = self.parameters["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -645,7 +673,7 @@ class p1db(allInitDefinitions):
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                pdb.set_trace()
+                # pdb.set_trace()
                 if addr and rtt == '':
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails8:{self.count_fails}')

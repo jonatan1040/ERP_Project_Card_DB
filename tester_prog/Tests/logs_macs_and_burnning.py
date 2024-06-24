@@ -270,6 +270,12 @@ class logs_macs_and_burnning(allInitDefinitions):
 
         self.burn_defults_to_mtd()
 
+        if get_is_16x16():
+            sw = SwViaSsh()
+            old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+            new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+            sw.rename_file_via_ssh(old_filename,new_filename)
+
         if get_is_sau():
             sw = SwViaSsh()
             sw.create_ssh_conn()

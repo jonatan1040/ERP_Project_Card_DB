@@ -5,7 +5,7 @@ import os
 
 MONGO_DB_PASSWORD = "MG841752!"
 client = MongoClient(f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net')
-tester = 3   # int of tester number
+tester = 8   # int of tester number
 db_name = f"tester{tester}-IT-jabil"
 db = client[db_name]
 collection = db["general_tester_data"]

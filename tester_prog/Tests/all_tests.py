@@ -557,16 +557,6 @@ class all_tests:
             self.tests_passed.append("sealing_check")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Msealing_check"] = "qP"
-
-        if self._16x16ecos_check.lower() == "fail":
-            self.tests_failed.append("_16x16ecos_check")
-            # if self.jabil_ecos_obj != '':
-            #     newvalues["tests_status"]["Fecos_check"] = "qF"
-        elif self._16x16ecos_check.lower() == "pass":
-            self.tests_passed.append("_16x16ecos_check")
-            # if self.jabil_ecos_obj != '':
-            #     newvalues["tests_status"]["Mecos_check"] = "qP"
-
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
             if self.jabil_ecos_obj != '':
@@ -599,6 +589,14 @@ class all_tests:
             self.tests_passed.append("imu")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mimu"] = "qP"
+        if voltageSweepStatus.get().lower() == "fail":
+            self.tests_failed.append("voltage_sweep")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fvoltage_sweep"] = "qF"
+        elif voltageSweepStatus.get().lower() == "pass":
+            self.tests_passed.append("voltage_sweep")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mvoltage_sweep"] = "qP"
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
             if self.jabil_ecos_obj != '':
@@ -647,22 +645,14 @@ class all_tests:
             self.tests_passed.append("RxGainNF")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
-        if voltageSweepStatus.get().lower() == "fail":
-            self.tests_failed.append("voltage_sweep")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fgps"] = "qF"
-        elif voltageSweepStatus.get().lower() == "pass":
-            self.tests_passed.append("voltage_sweep")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mgps"] = "qP"
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fvoltage_swep"] = "qF"
+                newvalues["tests_status"]["Fgps"] = "qF"
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mvoltage_swep"] = "qP"
+                newvalues["tests_status"]["Mgps"] = "qP"
         if down_linkStatus.get().lower() == "fail":
             self.tests_failed.append("down_link")
             if self.jabil_ecos_obj != '':
@@ -671,14 +661,6 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
-        if catalinaStatus.get().lower() == "fail":
-            self.tests_failed.append("catalina")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fcatalina"] = "qF"
-        elif catalinaStatus.get().lower() == "pass":
-            self.tests_passed.append("catalina")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mcatalina"] = "qP"
         if up_linkStatus.get().lower() == "fail":
             self.tests_failed.append("up_link")
             if self.jabil_ecos_obj != '':

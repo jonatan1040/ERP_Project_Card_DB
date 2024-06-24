@@ -211,7 +211,7 @@ class MongoConn_mtd:
                          rf_tx_serial_number=None, rf_rx_hw_rev=None, rf_tx_hw_rev=None, dac_val=None,
                          rx_freq_offset=None, tx_offset_invert=None,v=None , ambient=None, slope=None, RFtemp=None, digital=None
                          , total_tpc=None, total_temps=None, total_freqs=None, tpc_num_p1db=None, temp_p1db=None
-                         , freqs_pw_sa=None, freqs_pw_ad=None):
+                         , freqs_pw_sa=None, freqs_pw_ad=None, remove_16_structure=None, add_16_structure=None, change_16_structure=None):
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         from Tests.commFunctions import get_is_sau,get_product_type
         with open(file) as f:
@@ -362,6 +362,87 @@ class MongoConn_mtd:
             get_file_debugger().debug(f"mtd2:{mtd2['cells'][2]['pwr tx']['static']['temps'][0]['freqs pw ad']}")
             print(f"freqs pw ad in mtd2 file was changed to: {freqs_pw_ad}")
             get_file_debugger().debug(f"freqs pw ad in mtd2 file was changed to: {freqs_pw_ad}")
+
+
+        # Define the specific structure to check for and add
+        specific_structure = {"index": 3,"pwr_rx": {"rx_freq": [0, 0, 0],"tpc_rx_temp": [0, 0, 0],"tpc_rx_val": [0, 0, 0]}}
+
+        def keys_match(item, target):
+            """Check if the keys in the item match the keys in the target structure."""
+            if isinstance(item, dict) and isinstance(target, dict):
+                if item.keys() != target.keys():
+                    return False
+                for key in target.keys():
+                    if not keys_match(item[key], target[key]):
+                        return False
+                return True
+            return True
+
+        def structure_exists(data, target):
+            """Check if the specific structure with identical keys exists in the list of cells."""
+            for item in data:
+                if keys_match(item, target):
+                    return True
+            return False
+
+        def remove_structure2(data, target):
+            """Remove the specific structure from the list of cells."""
+
+            def match_structure(item, target):
+                return keys_match(item, target)
+
+            return [item for item in data if not match_structure(item, target)]
+
+        def add_structure(data, target):
+            """Add the specific structure to the list of cells."""
+            data.append(target)
+            return data
+
+        # Check if the specific structure exists in the "cells" list
+        if remove_16_structure is not None:
+            if structure_exists(mtd2.get("cells", []), specific_structure):
+                # Remove the specific structure from the "cells" list
+                mtd2["cells"] = remove_structure2(mtd2["cells"], specific_structure)
+                mtd2['cells count'] = 3
+                print("Structure removed.")
+            get_file_debugger().debug(f"mtd2:{mtd2['cells']}")
+            print(f"remove_16_structure: {remove_16_structure}")
+            get_file_debugger().debug(f"remove_16_structure: {remove_16_structure}")
+
+        if add_16_structure is not None and not structure_exists(mtd2.get("cells", []), specific_structure):
+            # Add the specific structure to the "cells" list
+            mtd2["cells"] = add_structure(mtd2["cells"], specific_structure)
+            mtd2['cells count'] = 4
+            print("Structure added.")
+            print(f"mtd2:{mtd2['cells'][3]}")
+            get_file_debugger().debug(f"mtd2:{mtd2['cells'][3]}")
+            print(f"add_16_structure: {add_16_structure}")
+            get_file_debugger().debug(f"add_16_structure: {add_16_structure}")
+
+        if change_16_structure is not None:
+            if structure_exists(mtd2.get("cells", []), specific_structure):
+                mtd2['cells count'] = 4
+
+                mtd2['cells'][3]['pwr_rx']['rx_freq'] = []
+                mtd2['cells'][3]['pwr_rx']['rx_freq'] = change_16_structure['rx_freq']
+                print(f"mtd2:{mtd2['cells'][3]['pwr_rx']['rx_freq']}")
+                get_file_debugger().debug(f"mtd2:{mtd2['cells'][3]['pwr_rx']['rx_freq']}")
+
+                mtd2['cells'][3]['pwr_rx']['tpc_rx_temp'] = []
+                mtd2['cells'][3]['pwr_rx']['tpc_rx_temp'] = change_16_structure['tpc_rx_temp']
+                print(f"mtd2:{mtd2['cells'][3]['pwr_rx']['tpc_rx_temp']}")
+                get_file_debugger().debug(f"mtd2:{mtd2['cells'][3]['pwr_rx']['tpc_rx_temp']}")
+
+                mtd2['cells'][3]['pwr_rx']['tpc_rx_val'] = []
+                mtd2['cells'][3]['pwr_rx']['tpc_rx_val'] = change_16_structure['tpc_rx_val']
+                print(f"mtd2:{mtd2['cells'][3]['pwr_rx']['tpc_rx_val']}")
+                get_file_debugger().debug(f"mtd2:{mtd2['cells'][3]['pwr_rx']['tpc_rx_val']}")
+                print(f"freqs pw ad in mtd2 file was changed to: {freqs_pw_ad}")
+                get_file_debugger().debug(f"freqs pw ad in mtd2 file was changed to: {freqs_pw_ad}")
+            else:
+                print(f"specific_structure is not exit in the file so can not be change ")
+                get_file_debugger().debug(f"specific_structure is not exit in the file so can not be change")
+
         with open(file, 'w') as json_file:
             json.dump(mtd2, json_file, separators=(',', ':'))
 
@@ -373,8 +454,14 @@ if __name__ == "__main__":
     # kwargs = {'hiskyid': 'hiSkyId', 'hwVer': 138.4}
     # db.change_mtd0_file(**kwargs)
 
-    kwargs = {"remove_hwver": True}
-    mtd_to_burn = "0"
+    # kwargs = {"remove_hwver": True}
+    # mtd_to_burn = "0"
+    # extention_type = ".json"
+    # db = MongoConn_mtd(mtd_to_burn, extention_type)
+    # db.change_mtd0_file(**kwargs)
+
+    kwargs = {"add_16_structure": True} # "remove_16_structure": True, "add_16_structure": True, "change_16_structure": True
+    mtd_to_burn = "2"
     extention_type = ".json"
     db = MongoConn_mtd(mtd_to_burn, extention_type)
-    db.change_mtd0_file(**kwargs)
+    db.change_mtd2_file(**kwargs)

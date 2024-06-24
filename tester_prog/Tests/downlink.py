@@ -245,7 +245,7 @@ class down_link(allInitDefinitions):
                 break
         print(f"hub att5: {self.hub_att}")
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
-        pdb.set_trace()
+        # pdb.set_trace()
 
     def activate_down_link(self):
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
@@ -270,7 +270,7 @@ class down_link(allInitDefinitions):
             self.mytestercard.recover_connection()
 
             self.create_downlink_ku()
-            pdb.set_trace()
+            # pdb.set_trace()
             if not self.downlink_pass:
                 print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
                       f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")

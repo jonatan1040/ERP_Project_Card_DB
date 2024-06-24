@@ -3,7 +3,6 @@ import re
 from Drivers.PcSensor import PcSensor
 from Drivers.conSSH import *
 from Drivers.ledScanner.main import LedScanner
-from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
 from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.all_init import *
 from ecos.create_and_compare_ecos import *
@@ -175,8 +174,13 @@ class firstPrep(allInitDefinitions):
 
         # led check
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
+            from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
             led_dominant_color = get_led_color()
-            led_dominant_color
+            if led_dominant_color == "green":
+                led_res = 'pass'
+            else:
+                led_res = 'fail'
+                self.status.append(f'led scanner recognize dominant color is: {led_dominant_color}')
             # ledscanner = LedScanner()
             # ledscanner.open_device_with_settings()
             # ledscanner.read_manufacturer_id_register()
@@ -200,7 +204,10 @@ class firstPrep(allInitDefinitions):
             #     print("The list contains only zeros.")
             #     led_res = 'fail'  # fail the test
             #     self.status.append('led scanner did not found light from terminal led')
-            # print(f'led_res: {led_res}')
+            print(f'led_res: {led_res}')
+            get_file_debugger().debug(f'led_res: {led_res}')
+            print(f'led scanner recognize dominant color is: {led_dominant_color}')
+            get_file_debugger().debug(f'led scanner recognize dominant color is: {led_dominant_color}')
 
             # save to db
             self.create_test_duration()
