@@ -24,7 +24,7 @@ class bb60c_scpi2():
 
         # if main unit directory doesn't exist
         self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
-        self.filename = pathlib.Path(get_base_dir(), r'result\SN_{sn}_date_{dt}')
+        self.filename = pathlib.Path(get_base_dir(), get_params_file()["paths"]["plotAchart"])
         self.filename = str(self.filename).replace('{sn}', get_serial_number())
         self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
         self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
