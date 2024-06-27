@@ -253,7 +253,6 @@ class p1db(allInitDefinitions):
                             get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
                             print(f'val:{val}')
                             get_file_debugger().debug(f"val:{val}")
-
             else:
                 rf_temp_arr.append(self.get_rf_temp)
                 print(f"self.get_rf_temp is {self.get_rf_temp}")
