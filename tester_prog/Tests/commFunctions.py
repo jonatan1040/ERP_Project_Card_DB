@@ -80,7 +80,7 @@ def get_db_collection_names():
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
                         # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
-                        'sealing_check', 'catalina_result'  # 39-40
+                        'sealing_check', 'catalina_result', 'st_version_burned', 'awake'  # 39-42
                         ]
     return collection_names
 
@@ -616,7 +616,7 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
@@ -647,13 +647,13 @@ def reset_tester_card():
 
 
 def reset_engine_motor():
-    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150') #turn engine off
-    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150') #turn engine on
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150')  # turn engine off
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150')  # turn engine on
 
 
 def reset_engine_arduino():
-    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.150') #turn arduino off
-    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.150') #turn arduino on
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.150')  # turn arduino off
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.150')  # turn arduino on
 
 
 def reset_gps_amulator():
@@ -675,6 +675,31 @@ def turn_gps_amulator_on():
 def turn_gps_amulator_off():
     ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(1)
+
+
+def reset_awake():
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    print(f"awake turn off")
+    # debug_to_file.debug(f"awake turn off")
+    time.sleep(7)
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    time.sleep(1)
+    print(f"awake turn on")
+    # debug_to_file.debug(f"awake turn on")
+
+
+def turn_awake_on():
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    time.sleep(10)
+    print(f"awake turn on")
+    # debug_to_file.debug(f"awake turn on")
+
+
+def turn_awake_off():
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    print(f"awake turn off")
+    # debug_to_file.debug(f"awake turn off")
+    time.sleep(10)
 
 
 def checkWifi(rcvD):
@@ -913,6 +938,105 @@ def check_ping_exist(host, type='terminal'):
     return [addr, rtt]
 
 
+def check_ping_exist2(host):
+    from multiping import MultiPing
+    print(f'check_ping_exist')
+    print(f'list(check_status())[5]:{list(check_status())[5]}')
+    print(f'list(check_status()):{list(check_status())}')
+    if host == '192.168.1.5':
+        delete_arp_entry2('192.168.1.5')
+    else:
+        delete_arp_entry2('192.168.1.35')
+    no_ping = True
+    mp = MultiPing([host])
+
+    # Send the pings to those addresses
+    mp.send()
+
+    # With a 1 second timout, wait for responses (may return sooner if all
+    # results are received).
+    responses, no_responses = mp.receive(1)
+    addr = ''
+    rtt = ''
+    count = 0
+    start_time = datetime.datetime.now()
+    while len(no_responses) != 0 and count < 3:
+        print(f'len(no_responses):{len(no_responses)}')
+        print(f'list(check_status()):{list(check_status())}')
+        end_time = datetime.datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
+        print(f'time_diff_arr:{time_diff_arr}')
+        if host == '192.168.1.5':
+            print(f'pinging terminal to check if live')
+            print(f'list(check_status())[51]:{list(check_status())[5]}')
+            status = int(list(check_status())[5])
+            print(f'status:{status}')
+            if status == 0 or time_diff_arr > 2:
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                print(f'inside list(check_status()):{list(check_status())}')
+                count += 1
+                print(f'count:{count}')
+                start_time = datetime.datetime.now()
+        else:
+            print(f'pinging hub to check if live')
+            if time_diff_arr > 3:
+                reset_hub_card()
+                count += 1
+                start_time = datetime.datetime.now()
+
+        # Create a MultiPing object to test hosts / addresses
+        mp = MultiPing([host])
+
+        # Send the pings to those addresses
+        mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        responses, no_responses = mp.receive(1)
+
+    my_ps = PowerSuplyGPD()
+    if host == '192.168.1.5':
+        my_ps.send_cmd("IOUT1?")
+        ans1 = my_ps.read_data()
+        my_ps.send_cmd("IOUT2?")
+        ans2 = my_ps.read_data()
+        if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
+            my_ps.send_cmd("OUT0")
+            time.sleep(3)
+            my_ps.send_cmd("OUT1")
+            my_ps.close()
+            if get_check_ping_ext_count() < 3:
+                increment_check_ping_ext_count()
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
+    my_ps.close()
+
+    if not no_responses:  # got ping
+        for addr, rtt in responses.items():
+            print(f'responses{addr} got replay in {rtt}')
+    print(f'after list(check_status())[5]:{list(check_status())[5]}')
+    print(f'after list(check_status()):{list(check_status())}')
+    print(f'addr is:{addr}')
+    print(f'rtt is:{rtt}')
+    return [addr, rtt]
+
+
+def delete_arp_entry2(ip_address):
+    try:
+        administrator_name = get_administrator_name()
+        print(f"Administrator Account Name: {administrator_name}")
+        command = f'arp -d {ip_address}'
+        elevated_command = f"runas /user:{administrator_name} \"{command}\""
+        process = subprocess.Popen(elevated_command, shell=True)
+        process.wait()
+        print(f"ARP entry for {ip_address} deleted successfully.")
+    except subprocess.CalledProcessError as e:
+        print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
+
+
 def ConfigHubRxFreq(rcvC, all_strck, rxfreq=3098.5):
     all_strck.setRxFreqMsg["rxFreq"] = int(rxfreq * 1000000)
     get_file_debugger().debug(f"all_strck.setRxFreqMsg['rxFreq']:{all_strck.setRxFreqMsg['rxFreq']}")
@@ -1052,8 +1176,16 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
 
 if __name__ == '__main__':
     # play_text('hi this is a test')
+    # turn_ps_on(0)
+    # turn_ps_on()
+    # check_ping_exist2('192.168.1.5')
+    # reset_awake()
+    turn_awake_off()
+    check_ps_currents()
+    turn_awake_on()
+    # ctrl_relay()
     # reset_gps_amulator()
-    # turn_gps_amulator_on()
+    # turn_gps_amulat or_on()
     # turn_gps_amulator_off()
     # reset_gps_amulator()
     # import pdb
@@ -1066,11 +1198,17 @@ if __name__ == '__main__':
     # rcvD = ReceiveData()
     # self.rcvD.poly_and_enable_status()
     # change_tx_state(2)
-    pdb.set_trace()
-    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150') #turn engine off
-    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150') #turn engine on
-    ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.150') #turn arduino off
-    ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.150') #turn arduino on
+    # pdb.set_trace()
+    # ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.150') #turn engine off
+    # ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.150') #turn engine on
+    # ctrl_relay(chNum=1, openOclose=2,ip='192.168.1.150') #turn arduino off
+    # ctrl_relay(chNum=1, openOclose=1,ip='192.168.1.150') #turn arduino on
+
+    #  ////////// LEIA - "GPS RELAY" CHANNEL 2- FOR TURNING OFF AND ON TERMINAL
+    # ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    # ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    # ////////// LEIA END - ADD TO FUNCTIONS + NEW TEST
+
     # ctrl_relay(chNum=2, openOclose=2)
     # ctrl_relay(chNum=1, openOclose=1)
     # ctrl_relay(chNum=2, openOclose=1)

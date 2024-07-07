@@ -195,7 +195,6 @@ class SwViaSsh:
             error = stderr.read().decode('utf-8')
             print(f"error:{error}")
             get_file_debugger().debug(f"error:{error}")
-
             # Return code is not directly available in paramiko, assuming success if no exception is raised
             return 0, output, error
 
@@ -301,7 +300,6 @@ class SwViaSsh:
             return True
         else:
             return False
-
 
     def ssh_transfer_files_and_subdir(self, local_directory, remote_directory):
         def transfer_file(local_file_path, remote_file_path):
@@ -498,11 +496,18 @@ class SwViaSsh:
 
     def check_if_file_exist(self,file_path):
         # Check if the file exists
+        command = f"test -f {file_path} && echo 'File exists' || echo 'File does not exist'"
         pdb.set_trace()
-        if file_path.exists():
-            return True
-        else:
+        res = self.run_ssh_command(command)
+        pdb.set_trace()
+        if res[1] == 'File does not exist':
+            print(f'File does not exist')
+            get_file_debugger().debug(f"File does not exist")
             return False
+        else:
+            print(f'File exist')
+            get_file_debugger().debug(f"File exist'")
+            return True
 
     def download_terminal_version_file_from_mongo(self):
         if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
@@ -705,11 +710,11 @@ class SwViaSsh:
             version_info = self.parse_versions(output)
             print(f"version_info is:{version_info}")
             get_file_debugger().debug(f"version_info is:{version_info}")
-            return version_info
+            return [True, version_info]
         else:
             print(f"st version is unknown")
             get_file_debugger().debug(f"st version is unknown")
-            return False
+            return [False, 'no_st_version']
 
     def burn_st(self):
         # 3. Run 'st_check' command
@@ -903,3 +908,4 @@ class SwViaSsh:
 # sw.close_ssh_conn()
 # sw.create_ssh_conn()
 # sw.conn_to_host()
+# sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')

@@ -1,4 +1,4 @@
-import cv2
+# import cv2
 import numpy as np
 import pdb
 
@@ -7,7 +7,7 @@ def get_led_color():
     # Number of frames to capture
     num_frames = 10
     colors_found = []
-
+    import cv2
     try:
         # Open the default camera
         cap = cv2.VideoCapture(0)
