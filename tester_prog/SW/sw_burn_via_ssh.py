@@ -523,6 +523,7 @@ class SwViaSsh:
     def ftp_download_file(self):
         try:
             print(f'remote_path:{self.remote_path}')
+            get_file_debugger().debug(f"remote_path:{self.remote_path}")
             # Create an in-memory file-like object to store the downloaded content
             file_content = io.BytesIO()
 
