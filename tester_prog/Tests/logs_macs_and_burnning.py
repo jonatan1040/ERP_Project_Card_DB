@@ -6,7 +6,7 @@ from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
     reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset, get_is_16x16, get_base_dir, \
-    check_ping_exist, get_is_sau
+    check_ping_exist, get_is_sau, get_file_debugger
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -272,9 +272,65 @@ class logs_macs_and_burnning(allInitDefinitions):
 
         if get_is_16x16():
             sw = SwViaSsh()
-            old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
-            new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
-            sw.rename_file_via_ssh(old_filename,new_filename)
+            sw.create_ssh_conn()
+            sw.conn_to_host()
+            im.logger.log(logging.INFO,f"check zzzhiSkyIDzzz_Terminal_Configuration file exist")
+            sw.ssh_mount()
+            # check if the file terminal configuration exist on terminal
+            is_file_exist = sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')
+            if not is_file_exist:
+                print(f"Terminal_Configuration.json file does not exist")
+                get_file_debugger().debug(f"Terminal_Configuration.json file does not exist")
+                im.logger.log(logging.INFO, f"Terminal_Configuration.json file does not exist")
+                self.status.append(f'Terminal_Configuration.json file does not exist')
+            else:
+                print(f"Terminal_Configuration.json file exist")
+                get_file_debugger().debug(f"Terminal_Configuration.json file exist")
+                im.logger.log(logging.INFO, f"Terminal_Configuration.json file exist")
+                # change the name of a terminal configuration file
+                old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+                new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+                directory = '/mnt'
+                is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
+                if is_file_renamed == 0:
+                    print(f"File Terminal_Configuration.json file renamed")
+                    get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
+                    im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
+                else:
+                    self.status.append(f'Terminal_Configuration.json file does not exist')
+                    print(f"File Terminal_Configuration.json file did not renamed")
+                    get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
+                    im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
+            sw.ssh_umount()
+
+            # transfer polygons files and check there md5
+            print(f"transferring polygon files")
+            get_file_debugger().debug(f"transferring polygon files")
+            im.logger.log(logging.INFO,f"transferring polygon files")
+            from Drivers.polygons_files.polygons import Polygons
+            polygons = Polygons()
+            polygons.upload_files_to_mongo()
+            polygons.download_files_from_mongo()
+            sw.change_source_directory_path(pathlib.Path(get_base_dir(),get_params_file()['paths']['polygons_download']))
+            transfer_files_res=sw.ssh_transfer_files()
+            md5_res = sw.check_md5()
+            if transfer_files_res and md5_res:
+                print(f"all polygon files were transferred")
+                get_file_debugger().debug(f"all polygon files were transferred")
+                im.logger.log(logging.INFO, f"all polygon files were transferred")
+            else:
+                if not transfer_files_res:
+                    print(f"all polygon files were not transferred")
+                    get_file_debugger().debug(f"all polygon files were not transferred")
+                    im.logger.log(logging.INFO, f"all polygon files were not transferred")
+                    self.status.append(f'all polygon files were not transferred')
+                if not md5_res:
+                    print(f"polygon files md5 is not matched")
+                    get_file_debugger().debug(f"polygon files md5 is not matched")
+                    im.logger.log(logging.INFO, f"polygon files md5 is not matched")
+                    self.status.append(f'polygon files md5 is not matched')
+            sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\burn_versions\downloaded_files\{pathlib.Path(get_params_file()["paths"]["swu_download"]).name}'))
+            sw.close_ssh_conn()
 
         if get_is_sau():
             sw = SwViaSsh()

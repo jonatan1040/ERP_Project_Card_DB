@@ -1,5 +1,6 @@
 from tkinter import ttk
 import tkinter.messagebox
+
 from Drivers.testerCardDriver import TestCard
 from TesterGUI.init_gui import *
 import TesterGUI.tooltipModule as tt
@@ -811,66 +812,6 @@ class HiSkyTGui():
 
         mytestercard = TestCard()
         set_testercard(mytestercard)
-
-        from SW.sw_burn_via_ssh import SwViaSsh
-        sw = SwViaSsh()
-        sw.create_ssh_conn()
-        sw.conn_to_host()
-        sw.conn_via_scp_to_host()
-
-        # check if the file exist on terminal
-        filepath = '/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json'
-        command = f"test -f {filepath} && echo 'File exists' || echo 'File does not exist'"
-        res = sw.run_ssh_command(command)
-        print(f'res is:{res[1]}')
-        # sw.check_if_file_exist(Path('/mnt/zzzhiSkyIDzzz_Terminal_Configuration'))
-        if res[1] == 'File does not exist':
-            print(f'File does not exist555')
-        else:
-            print(f'File does exist555')
-
-
-        # change the name of a file
-        old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
-        new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
-        directory = '/mnt'
-        res2=sw.rename_file_on_device(old_filename, new_filename, directory)
-        print(f'res2 is:{res2}')
-        if res2 == 0:
-            print(f'File renamed')
-        else:
-            print(f'File did not renamed')
-
-
-        # check st version
-        res3=sw.st_check()
-        if not res3:
-            print(f'st version is unknown')
-        else:
-            print(f'st version is5555:{res3}')
-            ##צריך להוסיף מנגנון שמעלה מתיקיית UPLOAD את הקובץ ST ומנגנון שמוריד אותו לתיקיית DOWNLOADS
-            ##צריך להוסיף מנגנון שמעלה את הקובץ הנכון לטרמינל
-            #2 השורות למעלה תקפות גם לגבי מנגנון עבור הפוליגונים
-            #גם את הST וגם את הפוליגונים צריך לייצר להם תיקיות ראשיות ותיקיות הורדה והעלאה
-            ##צריך להחליף שהנתונים ישאבו מהDB
-            expected_outputs = ["0301000b", "0301000c"]
-            if res3['bootloader_version'] in expected_outputs:
-                print(f'st was burned')
-
-
-        # transfer polygons files and check there md5
-        self.source_directory_path = pathlib.Path(get_params_file()['paths']['swu_download']).name
-        # # sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\polygons\{self.source_directory_path}'))
-        sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\polygons'))
-        transfer_files_res=sw.ssh_transfer_files()
-        sw.check_md5()
-        sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\burn_versions\downloaded_files\{self.source_directory_path}'))
-
-
-        sw.close_scp_conn()
-        sw.close_ssh_conn()
-        pdb.set_trace()
-
 
         # remove hwVer from mtd0 in 16x16
         kwargs = {"remove_hwver": True}

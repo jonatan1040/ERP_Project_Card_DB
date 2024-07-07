@@ -18,7 +18,7 @@ class camera:
         # print((text[:-1]))
 
         # Import required packages
-        import cv2
+        # import cv2
         import pytesseract
 
         # Mention the installed location of Tesseract-OCR in your system

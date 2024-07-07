@@ -26,9 +26,9 @@ class PowerSuplyGPD:
     def __init__(self):
         try:
             from Tests.commFunctions import get_params_file
-            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -248,6 +248,22 @@ def sum_ch_i_original():
     return sum
 
 
+def check_ps_currents():
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("IOUT1?")
+    ans1 = float(my_ps.read_data()[:-1])
+    my_ps.send_cmd("IOUT2?")
+    ans2 = float(my_ps.read_data()[:-1])
+    my_ps.close()
+    # sum = float(ans1[:-1]) + float(ans2[:-1])
+    print(f"I1 - {ans1} , I2 - {ans2}")
+    print(f"type(ans1): {type(ans1)},type(ans2): {type(ans2)} ")
+    # terminal_current = False
+    # if sum >= check_current:
+    #     terminal_current = True
+    return [ans1,ans2]
+
+
 def test_voltage():
     voltages = []
     currents = []
@@ -312,6 +328,7 @@ def turn_ps_output_on():
 
 
 if __name__ == "__main__":
+    # check_ps_currents()
     # import pdb
     # gpd=PowerSuplyGPD()
     # pdb.set_trace()

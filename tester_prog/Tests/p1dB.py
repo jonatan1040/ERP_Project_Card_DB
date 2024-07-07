@@ -269,18 +269,22 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"val is {val}")
                 print(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
                 get_file_debugger().debug(f"type(raw_sa_res_arr[0]) is {type(raw_sa_res_arr[0])}")
-                print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
-                get_file_debugger().debug(f"(raw_sa_res_arr[id-1][1]) is {(raw_sa_res_arr[id - 1])}")
+                # print(f"type(raw_sa_res_arr[id-1][1]) is {type(raw_sa_res_arr[id - 1])}")
+                # get_file_debugger().debug(f"(raw_sa_res_arr[id-1][1]) is {(raw_sa_res_arr[id - 1])}")
                 print(f'delta2:{delta}')
                 get_file_debugger().debug(f"delta2:{delta}")
-                raw_sa_res_arr.append(raw_sa_res_arr[id - 1] + delta)
+                # raw_sa_res_arr.append(raw_sa_res_arr[id - 1] + delta)
         # get_file_debugger().debug(f"sa_results:{sa_results}")
         self.bb60c.close_device()
 
         print(f'p1db_selected_tpc:{p1db_selected_tpc}')
         get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
-        print(f'raw_sa_res_arr:{raw_sa_res_arr}')
-        get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
+        print(f'raw_sa_res_arr before change:{raw_sa_res_arr}')
+        get_file_debugger().debug(f"raw_sa_res_arr before change:{raw_sa_res_arr}")
+        if freq == self.freq_s[1]:
+            raw_sa_res_arr = self.linear_regression_and_extrapolation_arr(raw_sa_res_arr)
+        print(f'raw_sa_res_arr after change:{raw_sa_res_arr}')
+        get_file_debugger().debug(f"raw_sa_res_arr after change:{raw_sa_res_arr}")
         print(f'tpc_arr:{tpc_arr}')
         get_file_debugger().debug(f"tpc_arr:{tpc_arr}")
         print(f'freq:{freq}')
@@ -288,6 +292,32 @@ class p1db(allInitDefinitions):
         print(f'rf_temp_arr:{rf_temp_arr}')
         get_file_debugger().debug(f"rf_temp_arr:{rf_temp_arr}")
         return p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
+
+    def linear_regression_and_extrapolation_arr(self,arr):
+        import numpy as np
+        import matplotlib.pyplot as plt
+        from scipy import stats
+
+        # Select the last 5 points to fit the linear model
+        x_last = np.arange(len(arr) - 5, len(arr))
+        y_last = arr[-5:]
+
+        # Perform linear regression on the last 5 points
+        slope, intercept, r_value, p_value, std_err = stats.linregress(x_last, y_last)
+
+        # Generate the next 15 x values
+        x_extended = np.arange(len(arr), self.tpc_table_size)
+        # Extrapolate the y values using the linear regression model
+        y_extended = slope * x_extended + intercept
+
+        # Combine the original and extrapolated data for plotting
+        x_combined = np.concatenate((np.arange(self.tpc_table_size), x_extended))
+        y_combined = np.concatenate((arr, y_extended))
+
+        # Print the extended array
+        extended_array = np.concatenate((arr, y_extended))
+        print("Extended array:", extended_array)
+        return extended_array
 
     def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
         first_freq_delta_at_tpc_zero = None

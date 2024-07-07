@@ -44,6 +44,7 @@ class firstPrep(allInitDefinitions):
         self.bat_temp = []
         self.digital_temp = []
         self.rf_temp = []
+        self.st_ver = ""
         self.cur_negative_test = "fail"
         self.temp_rais_test = "fail"
         self.collection_names = get_db_collection_names()
@@ -140,6 +141,31 @@ class firstPrep(allInitDefinitions):
             "sw_version_burned": '',
         }
 
+        self.st_version_burned_dict = {
+            "_id": get_id_for_db_doc(),
+            "location": get_tester_db_name(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "SN": get_serial_number(),
+            "status": '',
+            "details": '',
+            "st_version_burned": '',
+        }
+
+        self.awake = {
+            "_id": get_id_for_db_doc(),
+            "location": get_tester_db_name(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "SN": get_serial_number(),
+            "status": '',
+            "details": '',
+            'awake_off_current': [],
+            'awake_on_current': [],
+        }
+
     def get_temp_sens_temp(self):
         pcs = PcSensor()
         pcs.delete_file()
@@ -174,13 +200,16 @@ class firstPrep(allInitDefinitions):
 
         # led check
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
+            im.logger.log(logging.INFO, f"check led color")
             from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
             led_dominant_color = get_led_color()
             if led_dominant_color == "green":
                 led_res = 'pass'
+                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test pass")
             else:
                 led_res = 'fail'
                 self.status.append(f'led scanner recognize dominant color is: {led_dominant_color}')
+                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test fail")
             # ledscanner = LedScanner()
             # ledscanner.open_device_with_settings()
             # ledscanner.read_manufacturer_id_register()
@@ -600,11 +629,6 @@ class firstPrep(allInitDefinitions):
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 self.rcvD.disconnect_reconnect()
 
-
-
-
-
-
                 # pdb.set_trace()
                 if get_is_sau():
                     sw.create_ssh_conn()
@@ -629,14 +653,6 @@ class firstPrep(allInitDefinitions):
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 self.rcvD.disconnect_reconnect()
                 # pdb.set_trace()
-
-
-
-
-
-
-
-
 
                 self.sw_version = self.rcvD.get_ver("0")  # sw
                 print(f'current version is2: {self.sw_version}')
@@ -676,6 +692,94 @@ class firstPrep(allInitDefinitions):
             col_name = self.collection_names[32]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.sw_version_burned_dict)
+
+            # check st version
+            if not get_is_sau():
+                sw = SwViaSsh()
+                sw.create_ssh_conn()
+                sw.conn_to_host()
+                self.st_ver = sw.st_check()
+                st_status = False
+                if not self.st_ver[0]:
+                    print(f"st version is unknown")
+                    get_file_debugger().debug(f"st version is unknown")
+                    im.logger.log(logging.INFO, f"st version is unknown")
+                else:
+                    print(f"st version is: {self.st_ver}")
+                    get_file_debugger().debug(f"st version is: {self.st_ver}")
+                    im.logger.log(logging.INFO, f"st version is: {self.st_ver}")
+                    expected_outputs = get_params_file()["tests"][0]["firstPrep"]["st_versions"]
+                    if self.st_ver[1]['bootloader_version'] in expected_outputs:
+                        print(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        get_file_debugger().debug(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        im.logger.log(logging.INFO, f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        st_status = True
+                sw.close_ssh_conn()
+
+                # save to db
+                self.create_test_duration()
+                self.st_version_burned_dict['end_date'] = self.end_time
+                self.st_version_burned_dict['duration'] = self.test_duration
+                self.st_version_burned_dict['st_version_burned'] = self.st_ver
+                self.st_version_burned_dict['status'] = st_status
+                self.st_version_burned_dict['details'] = self.status
+
+                col_name = self.collection_names[41]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                mycol.insert_one(self.st_version_burned_dict)
+
+            # check awake mode only for 16x16
+            if get_is_16x16():
+                from Tests.commFunctions import turn_awake_off,turn_awake_on
+                from Drivers.PowerSuplyGPD import check_ps_currents
+                # pdb.set_trace()
+                print(f"checking awake mode")
+                im.logger.log(logging.INFO,f"checking awake mode")
+                get_file_debugger().debug(f"checking awake mode")
+                turn_awake_off()
+                [channel1_off_currents,channel2_off_currents] = check_ps_currents()
+                print(f"channel1_off_currents is: {channel1_off_currents}")
+                get_file_debugger().debug(f"channel1_off_currents is: {channel1_off_currents}")
+                print(f"channel2_off_currents is: {channel2_off_currents}")
+                get_file_debugger().debug(f"channel2_off_currents is: {channel2_off_currents}")
+                awake_off_pass = True
+                # pdb.set_trace()
+                if channel1_off_currents > self.parameters["tests"][0]["firstPrep"]["awake_off_max_current"] or channel2_off_currents > self.parameters["tests"][0]["firstPrep"]["awake_off_max_current"]:
+                    awake_off_pass = False
+                    self.status.append(f"awake off channel1_off_currents is: {channel1_off_currents},channel2_off_currents: {channel2_off_currents},max awake off current should be lower then {self.parameters['tests'][0]['firstPrep']['awake_off_max_current']} value from db")
+                turn_awake_on()
+                [channel1_on_currents,channel2_on_currents] = check_ps_currents()
+                print(f"channel1_on_currents is: {channel1_on_currents}")
+                get_file_debugger().debug(f"channel1_on_currents is: {channel1_on_currents}")
+                print(f"channel2_on_currents is: {channel2_on_currents}")
+                get_file_debugger().debug(f"channel2_on_currents is: {channel2_on_currents}")
+                awake_on_pass = True
+                if channel1_on_currents < self.parameters["tests"][0]["firstPrep"]["awake_on_min_current"] or channel2_on_currents < self.parameters["tests"][0]["firstPrep"]["awake_on_min_current"]:
+                    awake_on_pass = False
+                    self.status.append(f"awake on channel1_on_currents is: {channel1_on_currents},channel2_on_currents: {channel2_on_currents},max awake on current should be bigger then {self.parameters['tests'][0]['firstPrep']['awake_on_min_current']} value from db")
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
+
+                status = 'Fail'
+                if awake_off_pass and awake_on_pass:
+                    status = 'Pass'
+
+                print(f"awake mode test result is: {status}")
+                im.logger.log(logging.INFO, f"awake mode test result is: {status}")
+                get_file_debugger().debug(f"awake mode test result is: {status}")
+                # save to db
+                self.create_test_duration()
+
+                self.awake['end_date'] = self.end_time
+                self.awake['duration'] = self.test_duration
+                self.awake['status'] = status
+                self.awake['details'] = self.status
+                self.awake['awake_off_current'] = [channel1_off_currents,channel2_off_currents]
+                self.awake['awake_on_current'] = [channel1_on_currents,channel2_on_currents]
+
+                col_name = self.collection_names[42]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                mycol.insert_one(self.awake)
+                self.rcvD.disconnect_reconnect()
 
             # getting tx pic regs 0
             self.all_strck.PICReadWriteMsg["cmd"] = 1
@@ -913,6 +1017,7 @@ class firstPrep(allInitDefinitions):
             newvalues = {"$set": {
                 'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
                                           'sw_version_result': self.sw_version_burned_dict,
+                                          'st_version_result': self.st_version_burned_dict,
                                           'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
                                           'status_result': self.status_dict, 'led_scanner': self.led_read_dict}}}
             mycol.update_one(myquery, newvalues)
@@ -924,6 +1029,7 @@ class firstPrep(allInitDefinitions):
             newvalues = {"$set": {
                 'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
                                           'sw_version_result': self.sw_version_burned_dict,
+                                          'st_version_result': self.st_version_burned_dict,
                                           'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
                                           'status_result': self.status_dict}}}
             mycol.update_one(myquery, newvalues)
