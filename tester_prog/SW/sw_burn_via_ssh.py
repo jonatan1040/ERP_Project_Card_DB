@@ -46,12 +46,13 @@ class SwViaSsh:
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         self.host = self.param["ips"]["unit_ip"]  # '192.168.10.33'
-        self.port = 22
         self.username = 'root'
         if get_is_sau():
             self.password = 'root'
+            self.port = 21
         elif not get_is_sau():
             self.password = 'qwerty'
+            self.port = 22
         self.source_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
         self.destination_directory = Path(r'/mnt')
         self.tar_file = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
@@ -162,7 +163,6 @@ class SwViaSsh:
                     # binary_data = Binary(content)
                     # document = {'filename': filename, 'content': binary_data}
                     # self.mycol.insert_one(document)
-        pdb.set_trace()
 
     # Function to download files from MongoDB to a directory
     def download_from_mongo(self):
@@ -249,7 +249,7 @@ class SwViaSsh:
 
     def conn_to_host(self):
         # Connect to the remote host
-        self.client.connect(self.host, username=self.username, password=self.password, banner_timeout=60)
+        self.client.connect(self.host, port=self.port,username=self.username, password=self.password, banner_timeout=60)
         print(f"conn_to_host")
         # get_file_debugger().debug(f"conn_to_host")
 
@@ -494,20 +494,32 @@ class SwViaSsh:
         except Exception as e:
             print(f"Error: {e}")
 
+    def run_ssh_command2(self, command):
+        print(f"run_ssh_command: {command}")
+        get_file_debugger().debug(f"run_ssh_command: {command}")
+        try:
+            stdin, stdout, stderr = self.client.exec_command(command)
+            output = stdout.read().decode('utf-8').strip()
+            error = stderr.read().decode('utf-8').strip()
+            exit_status = stdout.channel.recv_exit_status()
+            return exit_status, output, error
+        except Exception as e:
+            return 1, "", str(e)
+
     def check_if_file_exist(self,file_path):
         # Check if the file exists
-        command = f"test -f {file_path} && echo 'File exists' || echo 'File does not exist'"
-        pdb.set_trace()
-        res = self.run_ssh_command(command)
-        pdb.set_trace()
-        if res[1] == 'File does not exist':
-            print(f'File does not exist')
-            get_file_debugger().debug(f"File does not exist")
-            return False
-        else:
-            print(f'File exist')
-            get_file_debugger().debug(f"File exist'")
+        command = f"test -f {file_path}"
+        res = self.run_ssh_command2(command)
+        print(f'res is:{res}')
+        get_file_debugger().debug(f"res is:{res}")
+        if res[0] == 0:
+            print(f'File exist in {file_path}')
+            get_file_debugger().debug(f"File exist in {file_path}")
             return True
+        else:
+            print(f'File does not exist in {file_path}')
+            get_file_debugger().debug(f"File does not exist in {file_path}")
+            return False
 
     def download_terminal_version_file_from_mongo(self):
         if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
@@ -543,7 +555,7 @@ class SwViaSsh:
     def create_ftp_conn(self):
         # Establish FTP connection
         self.ftp_client = FTP()
-        self.ftp_client.connect(self.host, 21)
+        self.ftp_client.connect(self.host, self.port)
         self.ftp_client.login(self.username)
         # self.ftp_client = FTP(self.host, self.username, self.password)
         get_file_debugger().debug(f"Create Ftp connection.")
@@ -659,8 +671,15 @@ class SwViaSsh:
             # Rename the file
             rename_command = f"mv {old_path} {new_path}"
             stdin, stdout, stderr = self.client.exec_command(rename_command)
+            print(f"stdin is: {stdin}")
+            get_file_debugger().debug(f"stdin is: {stdin}")
+            print(f"stdout is: {stdout}")
+            get_file_debugger().debug(f"stdout is: {stdout}")
+            print(f"stderr is: {stderr}")
+            get_file_debugger().debug(f"stderr is: {stderr}")
             exit_status = stdout.channel.recv_exit_status()  # Blocking call
-
+            print(f"exit_status is: {exit_status}")
+            get_file_debugger().debug(f"exit_status is: {exit_status}")
             if exit_status == 0:
                 print(f"File renamed from {old_name} to {new_name}")
                 get_file_debugger().debug(f"File renamed from {old_name} to {new_name}")

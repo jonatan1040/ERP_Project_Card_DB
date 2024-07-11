@@ -41,7 +41,7 @@ class eirp_tx(allInitDefinitions):
         self.angle_y_arr = []
         self.angle_x = 0
         self.angle_y = 0
-        self.pw_y = []
+        self.pw_y = ''
         self.my_eng = MyStepEngine("azimuth")
         self.set_bb_config()
         self.got_first_working_point = True
@@ -607,7 +607,7 @@ class eirp_tx(allInitDefinitions):
                 get_file_debugger().debug(f"self.angle_x_arr:{self.angle_x_arr}")
                 print(f'len(self.angle_x_arr):{len(self.angle_x_arr)}')
                 get_file_debugger().debug(f"len(self.angle_x_arr):{len(self.angle_x_arr)}")
-                if len(self.pw_y) > 0:
+                if self.pw_y != '':
                     print(f'self.pw_y:{self.pw_y}')
                     get_file_debugger().debug(f"self.pw_y:{self.pw_y}")
                     print(f'self.angle_y_arr[self.pw_y]:{self.angle_y_arr[self.pw_y]}')
