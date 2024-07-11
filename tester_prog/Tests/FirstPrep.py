@@ -1010,29 +1010,23 @@ class firstPrep(allInitDefinitions):
         mycol.insert_one(self.status_dict)
 
         # add test results to general_tester_data
-        if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
-            myquery = {"_id": get_id_for_db_doc()}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {
-                'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
-                                          'sw_version_result': self.sw_version_burned_dict,
-                                          'st_version_result': self.st_version_burned_dict,
-                                          'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
-                                          'status_result': self.status_dict, 'led_scanner': self.led_read_dict}}}
-            mycol.update_one(myquery, newvalues)
+        myquery = {"_id": get_id_for_db_doc()}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {
+            'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
+                                      'sw_version_result': self.sw_version_burned_dict,
+                                      'st_version_result': self.st_version_burned_dict,
+                                      'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
+                                      'status_result': self.status_dict}}}
 
-        else:
-            myquery = {"_id": get_id_for_db_doc()}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {
-                'firstprep_test_result': {'ping_result': self.ping_stat_dict, 'ambient_result': self.ambient_temp_dict,
-                                          'sw_version_result': self.sw_version_burned_dict,
-                                          'st_version_result': self.st_version_burned_dict,
-                                          'rx_communication': self.cpld_dict, 'pic_result': self.pic_read_dict,
-                                          'status_result': self.status_dict}}}
-            mycol.update_one(myquery, newvalues)
+        if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
+            newvalues["$set"]['firstprep_test_result']['led_scanner'] = self.led_read_dict
+
+        if get_is_16x16():
+            newvalues["$set"]['firstprep_test_result']['awake'] = self.awake
+        mycol.update_one(myquery, newvalues)
+
 
         self.create_test_duration()
         get_file_debugger().debug(f"first prep ended at {self.end_time}")
