@@ -279,14 +279,15 @@ class logs_macs_and_burnning(allInitDefinitions):
             # check if the file terminal configuration exist on terminal
             is_file_exist = sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')
             if not is_file_exist:
-                print(f"Terminal_Configuration.json file does not exist")
-                get_file_debugger().debug(f"Terminal_Configuration.json file does not exist")
-                im.logger.log(logging.INFO, f"Terminal_Configuration.json file does not exist")
-                self.status.append(f'Terminal_Configuration.json file does not exist')
+                print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+                get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+                im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+                if not sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json'):
+                    self.status.append(f'{get_serial_number()}_Terminal_Configuration.json file does not exist')
             else:
-                print(f"Terminal_Configuration.json file exist")
-                get_file_debugger().debug(f"Terminal_Configuration.json file exist")
-                im.logger.log(logging.INFO, f"Terminal_Configuration.json file exist")
+                print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
+                get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
+                im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
                 # change the name of a terminal configuration file
                 old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
                 new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
@@ -297,7 +298,7 @@ class logs_macs_and_burnning(allInitDefinitions):
                     get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
                     im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
                 else:
-                    self.status.append(f'Terminal_Configuration.json file does not exist')
+                    self.status.append(f'File Terminal_Configuration.json file did not renamed')
                     print(f"File Terminal_Configuration.json file did not renamed")
                     get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
                     im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")

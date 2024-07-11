@@ -837,6 +837,96 @@ def CheckPingAllAngles(host, n=0):
     return RTT
 
 
+import subprocess
+import time
+
+
+def ping_once(source_ip, target_ip):
+    """
+    Sends a single ping from source_ip to target_ip and returns True if the ping is successful, otherwise False.
+    Also returns the response time and the IP from the ping output.
+    """
+    import re
+    try:
+        # Run a single ping command with the specified parameters
+        start_time = time.time()
+        ping_process = subprocess.Popen(['ping', '-S', source_ip, target_ip, '-n', '1'], stdout=subprocess.PIPE,
+                                        stderr=subprocess.PIPE, text=True)
+
+        # Wait for the ping to complete and get the return code
+        stdout, stderr = ping_process.communicate()
+        end_time = time.time()
+        return_code = ping_process.returncode
+
+        # Calculate response time
+        response_time = end_time - start_time
+        print(f"stdout333: {stdout}")
+        print(f"stderr333: {stderr}")
+        print(f"return_code333: {return_code}")
+
+        # Check return code to determine success
+        if return_code == 0:
+            # Extract the target IP from the ping output
+            match = re.search(r'Reply from (\d+\.\d+\.\d+\.\d+):', stdout)
+            print(f"match333: {match}")
+            if match:
+                ip = match.group(1)
+            else:
+                ip = "Unknown"
+            return True, stdout, response_time, ip
+        else:
+            return False, stdout + stderr, response_time, "Unknown"
+
+    except subprocess.CalledProcessError as e:
+        return False, str(e), None, "Unknown"
+
+
+def send_pings(source_ip, target_ip, count, interval):
+    """
+    Sends 'count' pings every 'interval' seconds from source_ip to target_ip and prints their results.
+    Returns True if more than 80% of pings are successful, otherwise False, and also returns average response time.
+    """
+    total_pings = 0
+    successful_pings = 0
+    total_response_time = 0
+
+    while True:
+        for _ in range(count):
+            success, output, response_time, ip = ping_once(source_ip, target_ip)
+            print(f"success: {success}")
+            print(f"output: {output}")
+            print(f"response_time: {response_time}")
+            print(f"ip: {ip}")
+
+            total_pings += 1
+            if success:
+                successful_pings += 1
+                total_response_time += response_time
+            print(
+                f"Ping successful: {success}\nOutput:\n{output}\nResponse time: {response_time:.4f} seconds\nTarget IP: {ip}")
+
+        # Calculate the success rate
+        print(f"successful_pings: {successful_pings}")
+        print(f"total_pings: {total_pings}")
+
+        success_rate = (successful_pings / total_pings) * 100
+        print(f"Current success rate: {success_rate:.2f}%")
+
+        # Calculate average response time
+        if successful_pings > 0:
+            average_response_time = total_response_time / successful_pings
+        else:
+            average_response_time = None
+
+        # Check if success rate is above 80%
+        if success_rate == 100:
+            return True, average_response_time,ip
+        else:
+            return False, average_response_time,ip
+
+        time.sleep(interval)
+
+
 def check_ping_exist(host, type='terminal'):
     from multiping import MultiPing
     print(f'check_ping_exist')
@@ -850,14 +940,14 @@ def check_ping_exist(host, type='terminal'):
     else:
         delete_arp_entry(get_params_file()['ips']['hub_ip'])
     no_ping = True
-    mp = MultiPing([host])
 
-    # Send the pings to those addresses
-    mp.send()
+    source_ip = get_params_file()['ips']['unit_ip']  # The source IP address
+    target_ip = get_params_file()['ips']['computer_ip']  # The target IP address
+    count = 10  # Number of pings to send each interval
+    interval = 1  # Interval in seconds
 
-    # With a 1 second timout, wait for responses (may return sooner if all
-    # results are received).
-    responses, no_responses = mp.receive(1)
+    result = send_pings(source_ip, target_ip, count, interval)
+
     addr = ''
     rtt = ''
     count = 0
@@ -901,15 +991,7 @@ def check_ping_exist(host, type='terminal'):
                 count += 1
                 start_time = datetime.datetime.now()
 
-        # Create a MultiPing object to test hosts / addresses
-        mp = MultiPing([host])
-
-        # Send the pings to those addresses
-        mp.send()
-
-        # With a 1 second timout, wait for responses (may return sooner if all
-        # results are received).
-        responses, no_responses = mp.receive(1)
+        result = send_pings(source_ip, target_ip, count, interval)
 
     my_ps = PowerSuplyGPD()
     if type == 'terminal':
@@ -948,6 +1030,105 @@ def check_ping_exist2(host):
     else:
         delete_arp_entry2('192.168.1.35')
     no_ping = True
+    # mp = MultiPing([host])
+
+    # Send the pings to those addresses
+    # mp.send()
+
+    # With a 1 second timout, wait for responses (may return sooner if all
+    # results are received).
+    # responses, no_responses = mp.receive(1)
+    source_ip = '192.168.1.15'  # The source IP address
+    target_ip = '192.168.1.5'  # The target IP address
+    count2 = 10  # Number of pings to send each interval
+    interval = 1  # Interval in seconds
+
+    addr = ''
+    rtt = ''
+    count = 0
+
+    ping_result = send_pings(source_ip, target_ip, count2, interval)
+    print(f'ping_result:{ping_result}')
+
+    start_time = datetime.datetime.now()
+    while not ping_result[0] and count < 3:
+        # print(f'len(no_responses):{len(no_responses)}')
+        print(f'list(check_status()):{list(check_status())}')
+        end_time = datetime.datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
+        print(f'time_diff_arr:{time_diff_arr}')
+        if host == '192.168.1.5':
+            print(f'pinging terminal to check if live')
+            print(f'list(check_status())[51]:{list(check_status())[5]}')
+            status = int(list(check_status())[5])
+            print(f'status:{status}')
+            if status == 0 or time_diff_arr > 2:
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                print(f'inside list(check_status()):{list(check_status())}')
+                count += 1
+                print(f'count:{count}')
+                start_time = datetime.datetime.now()
+        else:
+            print(f'pinging hub to check if live')
+            if time_diff_arr > 3:
+                reset_hub_card()
+                count += 1
+                start_time = datetime.datetime.now()
+
+        # Create a MultiPing object to test hosts / addresses
+        # mp = MultiPing([host])
+
+        # Send the pings to those addresses
+        # mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        # responses, no_responses = mp.receive(1)
+        ping_result = send_pings(source_ip, target_ip, count2, interval)
+
+
+    my_ps = PowerSuplyGPD()
+    if host == '192.168.1.5':
+        my_ps.send_cmd("IOUT1?")
+        ans1 = my_ps.read_data()
+        my_ps.send_cmd("IOUT2?")
+        ans2 = my_ps.read_data()
+        if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
+            my_ps.send_cmd("OUT0")
+            time.sleep(3)
+            my_ps.send_cmd("OUT1")
+            my_ps.close()
+            if get_check_ping_ext_count() < 3:
+                increment_check_ping_ext_count()
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
+    my_ps.close()
+
+    if ping_result[0]:  # got ping
+        rtt = ping_result[1]
+        print(f'responses{addr} got replay in {rtt}')
+        addr = ping_result[2]
+        print(f'responses from {addr}')
+    print(f'after list(check_status())[5]:{list(check_status())[5]}')
+    print(f'after list(check_status()):{list(check_status())}')
+    print(f'addr is:{ping_result[2]}')
+    print(f'rtt is:{ping_result[1]}')
+    return [addr, rtt]
+
+
+def check_ping_exist3(host):
+    from multiping import MultiPing
+    print(f'check_ping_exist')
+    print(f'list(check_status())[5]:{list(check_status())[5]}')
+    print(f'list(check_status()):{list(check_status())}')
+    if host == '192.168.1.5':
+        delete_arp_entry2('192.168.1.5')
+    else:
+        delete_arp_entry2('192.168.1.35')
+    no_ping = True
     mp = MultiPing([host])
 
     # Send the pings to those addresses
@@ -956,6 +1137,9 @@ def check_ping_exist2(host):
     # With a 1 second timout, wait for responses (may return sooner if all
     # results are received).
     responses, no_responses = mp.receive(1)
+    print(f'responses55555555555555555555555:{responses}')
+    print(f'no_responses555555555555555555555555:{no_responses}')
+
     addr = ''
     rtt = ''
     count = 0
@@ -1178,11 +1362,12 @@ if __name__ == '__main__':
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()
-    # check_ping_exist2('192.168.1.5')
+    check_ping_exist2('192.168.1.5')
+    # check_ping_exist3('192.168.1.5')
     # reset_awake()
-    turn_awake_off()
-    check_ps_currents()
-    turn_awake_on()
+    # turn_awake_off()
+    # check_ps_currents()
+    # turn_awake_on()
     # ctrl_relay()
     # reset_gps_amulator()
     # turn_gps_amulat or_on()
