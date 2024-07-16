@@ -1025,10 +1025,13 @@ def check_ping_exist(host, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
-    if host == get_params_file()['ips']['unit_ip']:
+    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    if type == 'terminal':
         delete_arp_entry2(get_params_file()['ips']['unit_ip'])
+        target_ip = get_params_file()['ips']['unit_ip']  # The target IP address
     else:
         delete_arp_entry2(get_params_file()['ips']['hub_ip'])
+        target_ip = get_params_file()['ips']['hub_ip']  # The target IP address
     no_ping = True
     # mp = MultiPing([host])
 
@@ -1038,8 +1041,6 @@ def check_ping_exist(host, type='terminal'):
     # With a 1 second timout, wait for responses (may return sooner if all
     # results are received).
     # responses, no_responses = mp.receive(1)
-    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
-    target_ip = get_params_file()['ips']['unit_ip']  # The target IP address
     count2 = 10  # Number of pings to send each interval
     interval = 1  # Interval in seconds
 
@@ -1059,7 +1060,7 @@ def check_ping_exist(host, type='terminal'):
         seconds_in_day = 24 * 60 * 60
         time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
         print(f'time_diff_arr:{time_diff_arr}')
-        if host == get_params_file()['ips']['unit_ip']:
+        if type == 'terminal':
             print(f'pinging terminal to check if live')
             print(f'list(check_status())[51]:{list(check_status())[5]}')
             status = int(list(check_status())[5])
@@ -1092,7 +1093,7 @@ def check_ping_exist(host, type='terminal'):
 
 
     my_ps = PowerSuplyGPD()
-    if host == get_params_file()['ips']['unit_ip']:
+    if type == 'terminal':
         my_ps.send_cmd("IOUT1?")
         ans1 = my_ps.read_data()
         my_ps.send_cmd("IOUT2?")
