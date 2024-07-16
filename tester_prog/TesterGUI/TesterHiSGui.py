@@ -205,7 +205,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('29600000000005')
-        self.unitSnumber.set('29200100000258')
+        self.unitSnumber.set('2920010000026')
         # self.unitSnumber.set('29200100000233')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
