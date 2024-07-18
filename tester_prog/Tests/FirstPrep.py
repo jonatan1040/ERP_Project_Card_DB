@@ -366,6 +366,37 @@ class firstPrep(allInitDefinitions):
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if addr and rtt != '':
+            if get_is_16x16():
+                sw = SwViaSsh()
+                sw.create_ssh_conn()
+                sw.conn_to_host()
+                sw.ssh_mount()
+                # check if the file terminal configuration exist on terminal
+                is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+                if not is_file_exist:
+                    print(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
+                    get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
+                else:
+                    print(f"{get_serial_number()}_Terminal_Configuration.json file exist")
+                    get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file exist")
+                    im.logger.log(logging.INFO, f"{get_serial_number()}_Terminal_Configuration.json file exist")
+                    # change the name of a terminal configuration file
+                    new_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+                    old_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+                    directory = '/mnt'
+                    is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
+                    if is_file_renamed == 0:
+                        print(f"File Terminal_Configuration.json file renamed")
+                        get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
+                        im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
+                    else:
+                        self.status.append(f'File Terminal_Configuration.json file did not renamed')
+                        print(f"File Terminal_Configuration.json file did not renamed")
+                        get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
+                        im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
+                sw.ssh_umount()
+                sw.close_ssh_conn()
+
             from Tests.commFunctions import get_is_sau
             status = None
             round_ping_wifi = -1
@@ -743,7 +774,6 @@ class firstPrep(allInitDefinitions):
                 print(f"channel2_off_currents is: {channel2_off_currents}")
                 get_file_debugger().debug(f"channel2_off_currents is: {channel2_off_currents}")
                 awake_off_pass = True
-                # pdb.set_trace()
                 if channel1_off_currents > self.parameters["tests"][0]["firstPrep"]["awake_off_max_current"] or channel2_off_currents > self.parameters["tests"][0]["firstPrep"]["awake_off_max_current"]:
                     awake_off_pass = False
                     self.status.append(f"awake off channel1_off_currents is: {channel1_off_currents},channel2_off_currents: {channel2_off_currents},max awake off current should be lower then {self.parameters['tests'][0]['firstPrep']['awake_off_max_current']} value from db")
@@ -831,7 +861,7 @@ class firstPrep(allInitDefinitions):
             print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
             print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
 
-            if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka' and not get_is_sau():
+            if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka' and not get_is_sau() or get_is_16x16():
                 # getting rx pic regs 0
                 self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 0

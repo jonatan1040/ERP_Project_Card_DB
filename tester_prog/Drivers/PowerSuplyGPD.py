@@ -22,13 +22,14 @@ import pdb
 # LOCAL                     Returns the instrument to local mode.
 
 
+
 class PowerSuplyGPD:
     def __init__(self):
         try:
             from Tests.commFunctions import get_params_file
-            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            # self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -251,8 +252,10 @@ def sum_ch_i_original():
 def check_ps_currents():
     my_ps = PowerSuplyGPD()
     my_ps.send_cmd("IOUT1?")
+    time.sleep(1)
     ans1 = float(my_ps.read_data()[:-1])
     my_ps.send_cmd("IOUT2?")
+    time.sleep(1)
     ans2 = float(my_ps.read_data()[:-1])
     my_ps.close()
     # sum = float(ans1[:-1]) + float(ans2[:-1])
