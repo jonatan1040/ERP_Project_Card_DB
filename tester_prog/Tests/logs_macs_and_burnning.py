@@ -304,34 +304,34 @@ class logs_macs_and_burnning(allInitDefinitions):
                     im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
             sw.ssh_umount()
 
-            # transfer polygons files and check there md5
-            print(f"transferring polygon files")
-            get_file_debugger().debug(f"transferring polygon files")
-            im.logger.log(logging.INFO,f"transferring polygon files")
-            from Drivers.polygons_files.polygons import Polygons
-            polygons = Polygons()
-            polygons.upload_files_to_mongo()
-            polygons.download_files_from_mongo()
-            sw.change_source_directory_path(pathlib.Path(get_base_dir(),get_params_file()['paths']['polygons_download']))
-            transfer_files_res=sw.ssh_transfer_files()
-            md5_res = sw.check_md5()
-            if transfer_files_res and md5_res:
-                print(f"all polygon files were transferred")
-                get_file_debugger().debug(f"all polygon files were transferred")
-                im.logger.log(logging.INFO, f"all polygon files were transferred")
-            else:
-                if not transfer_files_res:
-                    print(f"all polygon files were not transferred")
-                    get_file_debugger().debug(f"all polygon files were not transferred")
-                    im.logger.log(logging.INFO, f"all polygon files were not transferred")
-                    self.status.append(f'all polygon files were not transferred')
-                if not md5_res:
-                    print(f"polygon files md5 is not matched")
-                    get_file_debugger().debug(f"polygon files md5 is not matched")
-                    im.logger.log(logging.INFO, f"polygon files md5 is not matched")
-                    self.status.append(f'polygon files md5 is not matched')
-            sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\burn_versions\downloaded_files\{pathlib.Path(get_params_file()["paths"]["swu_download"]).name}'))
-            sw.close_ssh_conn()
+            # # transfer polygons files and check there md5
+            # print(f"transferring polygon files")
+            # get_file_debugger().debug(f"transferring polygon files")
+            # im.logger.log(logging.INFO,f"transferring polygon files")
+            # from Drivers.polygons_files.polygons import Polygons
+            # polygons = Polygons()
+            # polygons.upload_files_to_mongo()
+            # polygons.download_files_from_mongo()
+            # sw.change_source_directory_path(pathlib.Path(get_base_dir(),get_params_file()['paths']['polygons_download']))
+            # transfer_files_res=sw.ssh_transfer_files()
+            # md5_res = sw.check_md5()
+            # if transfer_files_res and md5_res:
+            #     print(f"all polygon files were transferred")
+            #     get_file_debugger().debug(f"all polygon files were transferred")
+            #     im.logger.log(logging.INFO, f"all polygon files were transferred")
+            # else:
+            #     if not transfer_files_res:
+            #         print(f"all polygon files were not transferred")
+            #         get_file_debugger().debug(f"all polygon files were not transferred")
+            #         im.logger.log(logging.INFO, f"all polygon files were not transferred")
+            #         self.status.append(f'all polygon files were not transferred')
+            #     if not md5_res:
+            #         print(f"polygon files md5 is not matched")
+            #         get_file_debugger().debug(f"polygon files md5 is not matched")
+            #         im.logger.log(logging.INFO, f"polygon files md5 is not matched")
+            #         self.status.append(f'polygon files md5 is not matched')
+            # sw.change_source_directory_path(pathlib.Path(get_base_dir().as_posix() + fr'\burn_versions\downloaded_files\{pathlib.Path(get_params_file()["paths"]["swu_download"]).name}'))
+            # sw.close_ssh_conn()
 
         if get_is_sau():
             sw = SwViaSsh()

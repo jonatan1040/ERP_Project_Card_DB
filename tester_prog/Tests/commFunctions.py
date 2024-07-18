@@ -690,16 +690,16 @@ def reset_awake():
 
 def turn_awake_on():
     ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
-    time.sleep(10)
     print(f"awake turn on")
     # debug_to_file.debug(f"awake turn on")
+    time.sleep(30)
 
 
 def turn_awake_off():
     ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
-    time.sleep(10)
+    time.sleep(30)
 
 
 def checkWifi(rcvD):
@@ -860,9 +860,9 @@ def ping_once(source_ip, target_ip):
 
         # Calculate response time
         response_time = end_time - start_time
-        print(f"stdout333: {stdout}")
         print(f"stderr333: {stderr}")
         print(f"return_code333: {return_code}")
+        print(f"stdout333: {stdout}")
 
         # Check return code to determine success
         if return_code == 0:
@@ -889,7 +889,7 @@ def send_pings(source_ip, target_ip, count, interval):
     total_pings = 0
     successful_pings = 0
     total_response_time = 0
-
+    ip = ''
     while True:
         for _ in range(count):
             success, output, response_time, ip = ping_once(source_ip, target_ip)
@@ -899,11 +899,50 @@ def send_pings(source_ip, target_ip, count, interval):
             print(f"ip: {ip}")
 
             total_pings += 1
+            total_response_time = total_response_time + response_time
             if success:
                 successful_pings += 1
-                total_response_time += response_time
-            print(
-                f"Ping successful: {success}\nOutput:\n{output}\nResponse time: {response_time:.4f} seconds\nTarget IP: {ip}")
+                print(
+                    f"Ping successful: {success}\nOutput:\n{output}\nResponse time: {response_time:.4f} seconds\nTarget IP: {ip}")
+            # and output has
+            # Pinging 192.168.1.35 from 192.168.1.66 with 32 bytes of data:
+            # Reply from 192.168.1.66: Destination host unreachable.
+            #
+            # Ping statistics for 192.168.1.35:
+            # Packets: Sent = 1, Received = 1, Lost = 0 (0% loss),:
+            # successful_pings += 1
+            # total_response_time += response_time
+            #
+            # or:
+            # Pinging
+            # 192.168
+            # .1
+            # .35
+            # from
+            # 192.168
+            # .1
+            # .66
+            # with 32 bytes of data:
+            #     Reply
+            #     from
+            #     192.168
+            #     .1
+            #     .35: bytes = 32
+            #     time < 1
+            #     ms
+            #     TTL = 64
+            #
+            # Ping
+            # statistics
+            # for 192.168.1.35:
+            #     Packets: Sent = 1, Received = 1, Lost = 0(0 % loss),
+            # Approximate
+            # round
+            # trip
+            # times in milli - seconds:
+            # Minimum = 0
+            # ms, Maximum = 0
+            # ms, Average = 0 ms
 
         # Calculate the success rate
         print(f"successful_pings: {successful_pings}")
@@ -911,23 +950,22 @@ def send_pings(source_ip, target_ip, count, interval):
 
         success_rate = (successful_pings / total_pings) * 100
         print(f"Current success rate: {success_rate:.2f}%")
-
+        pdb.set_trace()
         # Calculate average response time
         if successful_pings > 0:
             average_response_time = total_response_time / successful_pings
         else:
             average_response_time = None
 
+        # time.sleep(interval)
         # Check if success rate is above 80%
         if success_rate == 100:
             return True, average_response_time,ip
         else:
             return False, average_response_time,ip
 
-        time.sleep(interval)
 
-
-def check_ping_exist2(host, type='terminal'):
+def check_ping_exist(host, type='terminal'):
     from multiping import MultiPing
     print(f'check_ping_exist')
     debug_to_file.debug(f'check_ping_exist')
@@ -940,14 +978,14 @@ def check_ping_exist2(host, type='terminal'):
     else:
         delete_arp_entry(get_params_file()['ips']['hub_ip'])
     no_ping = True
+    mp = MultiPing([host])
 
-    source_ip = get_params_file()['ips']['unit_ip']  # The source IP address
-    target_ip = get_params_file()['ips']['computer_ip']  # The target IP address
-    count = 10  # Number of pings to send each interval
-    interval = 1  # Interval in seconds
+    # Send the pings to those addresses
+    mp.send()
 
-    result = send_pings(source_ip, target_ip, count, interval)
-
+    # With a 1 second timout, wait for responses (may return sooner if all
+    # results are received).
+    responses, no_responses = mp.receive(1)
     addr = ''
     rtt = ''
     count = 0
@@ -991,7 +1029,16 @@ def check_ping_exist2(host, type='terminal'):
                 count += 1
                 start_time = datetime.datetime.now()
 
-        result = send_pings(source_ip, target_ip, count, interval)
+        # Create a MultiPing object to test hosts / addresses
+        mp = MultiPing([host])
+
+        # Send the pings to those addresses
+        mp.send()
+
+        # With a 1 second timout, wait for responses (may return sooner if all
+        # results are received).
+        responses, no_responses = mp.receive(1)
+        time.sleep(1)
 
     my_ps = PowerSuplyGPD()
     if type == 'terminal':
@@ -1020,36 +1067,28 @@ def check_ping_exist2(host, type='terminal'):
     return [addr, rtt]
 
 
-def check_ping_exist(host, type='terminal'):
+def check_ping_exist_to_be_continue(host, type='terminal'):
     from multiping import MultiPing
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
-    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
-    if type == 'terminal':
-        delete_arp_entry2(get_params_file()['ips']['unit_ip'])
-        target_ip = get_params_file()['ips']['unit_ip']  # The target IP address
-    else:
-        delete_arp_entry2(get_params_file()['ips']['hub_ip'])
-        target_ip = get_params_file()['ips']['hub_ip']  # The target IP address
-    no_ping = True
-    # mp = MultiPing([host])
 
-    # Send the pings to those addresses
-    # mp.send()
+    # source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    source_ip = '192.168.1.66'  # The source IP address
 
-    # With a 1 second timout, wait for responses (may return sooner if all
-    # results are received).
-    # responses, no_responses = mp.receive(1)
+    target_ip = host  # The target IP address
+
+    delete_arp_entry2(host)
+
     count2 = 10  # Number of pings to send each interval
     interval = 1  # Interval in seconds
+
+    ping_result = send_pings(source_ip, target_ip, count2, interval)
+    print(f'ping_result:{ping_result}')
 
     addr = ''
     rtt = ''
     count = 0
-
-    ping_result = send_pings(source_ip, target_ip, count2, interval)
-    print(f'ping_result:{ping_result}')
 
     start_time = datetime.datetime.now()
     while not ping_result[0] and count < 3:
@@ -1363,12 +1402,21 @@ if __name__ == '__main__':
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()
-    check_ping_exist2('192.168.1.5')
+    # check_ping_exist2('192.168.1.5')
+    # check_ping_exist_to_be_continue('192.168.1.5')
     # check_ping_exist3('192.168.1.5')
     # reset_awake()
-    # turn_awake_off()
-    # check_ps_currents()
-    # turn_awake_on()
+    # pdb.set_trace()
+    while True:
+        turn_awake_off()
+        [channel1_off_currents,channel2_off_currents] = check_ps_currents()
+        print(f"channel1_off_currents is: {channel1_off_currents}")
+        print(f"channel2_off_currents is: {channel2_off_currents}")
+        turn_awake_on()
+        # pdb.set_trace()
+        [channel1_on_currents,channel2_on_currents] = check_ps_currents()
+        print(f"channel1_on_currents is: {channel1_on_currents}")
+        print(f"channel2_on_currents is: {channel2_on_currents}")
     # ctrl_relay()
     # reset_gps_amulator()
     # turn_gps_amulat or_on()

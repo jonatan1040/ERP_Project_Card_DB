@@ -75,9 +75,7 @@ class eirp_tx(allInitDefinitions):
             "end_date": '',
             "duration": '',
             "versift_tested": "0",
-            "result_zero": [],
             "freq": 1,
-            "shift_params": [],
             "x": [],
             "y": [],
             "pout_x": [],
@@ -85,7 +83,9 @@ class eirp_tx(allInitDefinitions):
             "boresight_x_y": [],
             "band-width": [],
             "main_to_left_lobe_pout": [],
-            "main_to_right_lobe_pout": []
+            "main_to_right_lobe_pout": [],
+            "delta_between_boresight_vershift_0": '',
+            "delta_between_boresight_vershift_-10": '',
         }
 
         self.eirp_tx_general_dict = {
@@ -655,6 +655,7 @@ class eirp_tx(allInitDefinitions):
         self.create_test_duration()
         self.eirp_dict_dynamic_shift["end_date"] = self.end_time
         self.eirp_dict_dynamic_shift["duration"] = self.test_duration
+        self.eirp_dict_dynamic_shift["delta_between_boresight_vershift_0"] = self.angle_x
 
         col_name = self.collection_names[29]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -693,10 +694,15 @@ class eirp_tx(allInitDefinitions):
                 self.eirp_dict_dynamic_shift["_id"] = float(self.id_general + 0.1)
                 self.eirp_dict_dynamic_shift["end_date"] = self.end_time
                 self.eirp_dict_dynamic_shift["duration"] = self.test_duration
+                self.eirp_dict_dynamic_shift["delta_between_boresight_vershift_-10"] = -10 + self.angle_x_vershift0 - self.angle_x
 
                 col_name = self.collection_names[29]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+                print(f'-10 + self.angle_x_vershift0 - self.angle_x:{-10 + self.angle_x_vershift0 - self.angle_x}')
+                get_file_debugger().debug(f"-10 + self.angle_x_vershift0 - self.angle_x:{-10 + self.angle_x_vershift0 - self.angle_x}")
+                print(f'self.vershift_limit_zero_to_minus_ten:{self.vershift_limit_zero_to_minus_ten}')
+                get_file_debugger().debug(f"self.vershift_limit_zero_to_minus_ten:{self.vershift_limit_zero_to_minus_ten}")
                 if abs(-10 + self.angle_x_vershift0 - self.angle_x) > self.vershift_limit_zero_to_minus_ten:
                     self.status.append(
                         f'for vershift = -10,engine azimute max power point is in {abs(-10 + self.angle_x_vershift0 - self.angle_x)}, but its bigger then {self.vershift_limit_zero_to_minus_ten} which means the engine ang x for max pout is too far and not centered with tester antena')
