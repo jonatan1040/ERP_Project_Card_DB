@@ -205,7 +205,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('29600000000005')
-        self.unitSnumber.set('2920010000026')
+        # self.unitSnumber.set('29600000000029')
         # self.unitSnumber.set('29200100000233')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
@@ -813,66 +813,71 @@ class HiSkyTGui():
         mytestercard = TestCard()
         set_testercard(mytestercard)
 
-        # # remove hwVer from mtd0 in 16x16
-        # kwargs = {"remove_hwver": True}
-        # mtd_to_burn = "0"
-        # extention_type = get_params_file()["paths"]["mtd0_extention"]
-        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        # db3.change_mtd0_file(**kwargs)
-        #
-        # # change params in mtd2 file
-        # mtd_to_burn = "2"
-        # extention_type = get_params_file()["paths"]["mtd2_extention"]
-        # db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        # db3.upload_mtd_file_to_mongo()
-        # db3.download_mtd_file_to_mongo()
-        # self.tpc_slope = get_params_file()["tests"][4]["p1db"]["tpc_slope"]
-        # from Tests.commFunctions import get_is_16x16
-        # if get_is_16x16():
-        #     kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
-        #               'rf_rx_serial_number': '0',
-        #               'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-        #               'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
-        #               'RFtemp': 0,
-        #               'digital': 0
-        #         , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3,
-        #               # "add_16_structure": True,
-        #               # "change_16_structure": {"rx_freq": [10500, 11000, 11500], "tpc_rx_temp": [48, 48, 48],
-        #               #                         "tpc_rx_val": [1.3, 1.3, 1.3]}
-        #               }
-        # else:
-        #     kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
-        #               'rf_rx_serial_number': '0',
-        #               'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
-        #               'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
-        #               'RFtemp': 0,
-        #               'digital': 0
-        #         , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3, "remove_16_structure": True}
-        # db3.change_mtd2_file(**kwargs)
-        # # burn mtd2 file to terminal for mvp
-        # file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        # file_name = str(file_name).replace('{num}', mtd_to_burn)
-        # download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-        # file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        # try:
-        #     from Tests.commFunctions import get_is_sau
-        #     saveMtdFile(file_location)
-        #     if get_is_sau():  # burn mtd2 file to terminal for mvp
-        #         from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
-        #         sau = SauBurnMtd()
-        #         sau.conn_to_host()
-        #         sau.sau_burn_mtd2()
-        #         sau.close_ssh_conn()
-        #         print('mtd2 was changed and burn to terminal')
-        #     else:  # burn mtd2 file to terminal for sau
-        #         burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-        #         print('mtd2 was changed and burn to terminal')
-        #         file_logger.debug(f'mtd2 was changed and burn to terminal')
-        # except:
-        #     print("burn mtd2 failed")
-        #     file_logger.debug(f'burn mtd2 failed')
-        # print(f"rebooting terminal after mtd2 burn")
-        # file_logger.debug(f'rebooting terminal after mtd2 burn')
+        # remove hwVer from mtd0
+        kwargs = {"remove_hwver": True}
+        mtd_to_burn = "0"
+        extention_type = get_params_file()["paths"]["mtd0_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.change_mtd0_file(**kwargs)
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        saveMtdFile(file_location)
+
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
+        self.tpc_slope = get_params_file()["tests"][4]["p1db"]["tpc_slope"]
+        from Tests.commFunctions import get_is_16x16
+        if get_is_16x16():
+            kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+                      'rf_rx_serial_number': '0',
+                      'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+                      'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
+                      'RFtemp': 0,
+                      'digital': 0
+                , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3,
+                      # "add_16_structure": True,
+                      # "change_16_structure": {"rx_freq": [10500, 11000, 11500], "tpc_rx_temp": [48, 48, 48],
+                      #                         "tpc_rx_val": [1.3, 1.3, 1.3]}
+                      }
+        else:
+            kwargs = {'system_sn': get_serial_number(), 'mac_address': '0', 'digital_serial_number': '0',
+                      'rf_rx_serial_number': '0',
+                      'rf_tx_serial_number': '0', 'rf_rx_hw_rev': '0', 'rf_tx_hw_rev': '0', 'dac_val': 0,
+                      'rx_freq_offset': 0.0, 'tx_offset_invert': 0, 'v': 0, 'ambient': 25.0, 'slope': self.tpc_slope,
+                      'RFtemp': 0,
+                      'digital': 0
+                , 'total_tpc': 57, 'total_temps': 1, 'total_freqs': 3, "remove_16_structure": True}
+        db3.change_mtd2_file(**kwargs)
+        # burn mtd2 file to terminal for mvp
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            from Tests.commFunctions import get_is_sau
+            saveMtdFile(file_location)
+            if get_is_sau():  # burn mtd2 file to terminal for mvp
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:  # burn mtd2 file to terminal for sau
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                file_logger.debug(f'mtd2 was changed and burn to terminal')
+        except:
+            print("burn mtd2 failed")
+            file_logger.debug(f'burn mtd2 failed')
+        print(f"rebooting terminal after mtd2 burn")
+        file_logger.debug(f'rebooting terminal after mtd2 burn')
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
@@ -945,6 +950,9 @@ class HiSkyTGui():
             for test in tests_passed:
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
         self.win.destroy()
 
 

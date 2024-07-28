@@ -435,6 +435,8 @@ class eirp_tx(allInitDefinitions):
         xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
         print(f"lobe xyAxis: {xyAxis}")
         get_file_debugger().debug(f"lobe xyAxis: {xyAxis}")
+        print(f"self.angle_x_arr797: {self.angle_x_arr}")
+        get_file_debugger().debug(f"self.angle_x_arr797: {self.angle_x_arr}")
         pwrList1 = self.angle_x_arr[:peak_index]
         print(f"pwrList1:{pwrList1}")
         get_file_debugger().debug(f"pwrList1:{pwrList1}")

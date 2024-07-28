@@ -447,7 +447,7 @@ class MongoConn_mtd:
             json.dump(mtd2, json_file, separators=(',', ':'))
 
 
-if __name__ == "__main__":
+# if __name__ == "__main__":
     # db = MongoConn_mtd("0", ".txt")
     # # db.upload_mtd_file_to_mongo()
     # # db.download_mtd_file_to_mongo()
@@ -460,8 +460,8 @@ if __name__ == "__main__":
     # db = MongoConn_mtd(mtd_to_burn, extention_type)
     # db.change_mtd0_file(**kwargs)
 
-    kwargs = {"add_16_structure": True} # "remove_16_structure": True, "add_16_structure": True, "change_16_structure": True
-    mtd_to_burn = "2"
-    extention_type = ".json"
-    db = MongoConn_mtd(mtd_to_burn, extention_type)
-    db.change_mtd2_file(**kwargs)
+    # kwargs = {"add_16_structure": True} # "remove_16_structure": True, "add_16_structure": True, "change_16_structure": True
+    # mtd_to_burn = "2"
+    # extention_type = ".json"
+    # db = MongoConn_mtd(mtd_to_burn, extention_type)
+    # db.change_mtd2_file(**kwargs)

@@ -227,9 +227,13 @@ class up_link(allInitDefinitions):
                 get_file_debugger().debug(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
                 if self.modemSync == 1:
                     outer_count = 0
-                    while -0.25 > self.modemSnr or self.modemSnr > 0.25 and outer_count <= 50:
+                    while -0.25 > self.modemSnr or self.modemSnr > 0.25 and outer_count <= 100:
                         print(f"self.digital_att: {self.digital_att}")
                         get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
+                        print(f"outer_count: {outer_count}")
+                        get_file_debugger().debug(f"outer_count: {outer_count}")
+                        print(f"self.modemSnr777: {self.modemSnr}")
+                        get_file_debugger().debug(f"self.modemSnr777: {self.modemSnr}")
                         if 0 <= self.digital_att <= 40:  # and times < 6:
                             self.digital_att += self.modemSnr
                             self.myAtt.set_attenuation(float(self.digital_att))
@@ -246,6 +250,8 @@ class up_link(allInitDefinitions):
                         else:
                             break
                         outer_count = + 1
+                    print(f"self.modemSnr888: {self.modemSnr}")
+                    get_file_debugger().debug(f"self.modemSnr888: {self.modemSnr}")
                 else:
                     self.rcvDH.disconnect_reconnect()
                     self.myAtt.reconnect()
@@ -294,7 +300,7 @@ class up_link(allInitDefinitions):
                         self.uplink_pass = True
                     break
                 print(f"self.modemEstFreq:{self.modemEstFreq}")
-                print(f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                print(f"self.totPacksH2: {self.totPacksH}, self.crcH2: {self.crcH}, self.dropedH2: {self.dropedH}")
                 print(f"digital_att1: {self.digital_att}")
                 print(f"self.digit_att2: {self.digital_att_calculated}")
                 get_file_debugger().debug(f"self.modemEstFreq:{self.modemEstFreq}")
@@ -305,7 +311,8 @@ class up_link(allInitDefinitions):
         else:
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
-        # pdb.set_trace()
+        if not self.uplink_pass:
+            pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
@@ -354,7 +361,6 @@ class up_link(allInitDefinitions):
                 self.my_eng.change_engine_type()
 
                 self.create_uplink_ku()
-                # pdb.set_trace()
                 if not self.uplink_pass:
                     print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
                           f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")

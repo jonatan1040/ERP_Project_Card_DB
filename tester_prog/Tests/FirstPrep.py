@@ -430,16 +430,17 @@ class firstPrep(allInitDefinitions):
                 print("Terminal wifi network connected")
                 get_file_debugger().debug(f"Terminal wifi network connected")
                 ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
-                if ping_wifi != -1:
-                    round_ping_wifi = round(ping_wifi * 1000, 5)
-                    get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
-                    im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
-                else:
+                print(f'ping_wifi is:{ping_wifi}')
+                if ping_wifi == -1:
                     round_ping_wifi = ping_wifi
                     self.status.append("ping to wifi failed")
                     print("ping to wifi failed")
                     im.logger.log(logging.INFO, "ping to wifi failed")
                     get_file_debugger().debug(f"ping to wifi failed")
+                else:
+                    round_ping_wifi = round(ping_wifi * 1000, 5)
+                    get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
+                    im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
 
                 # disconnect from wifi
                 myWifi.wifi_disconnect_from_terminal()
@@ -767,6 +768,7 @@ class firstPrep(allInitDefinitions):
                 print(f"checking awake mode")
                 im.logger.log(logging.INFO,f"checking awake mode")
                 get_file_debugger().debug(f"checking awake mode")
+                turn_awake_on()
                 turn_awake_off()
                 [channel1_off_currents,channel2_off_currents] = check_ps_currents()
                 print(f"channel1_off_currents is: {channel1_off_currents}")
@@ -1002,6 +1004,8 @@ class firstPrep(allInitDefinitions):
                 get_file_debugger().debug(f"burn mtd2 failed")
             print(f"rebooting terminal after mtd2 burn")
             get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+            from Tests.commFunctions import turn_awake_off, turn_awake_on
+            turn_awake_off()
             turn_ps_on(0)
             time.sleep(2)
             turn_ps_on()
