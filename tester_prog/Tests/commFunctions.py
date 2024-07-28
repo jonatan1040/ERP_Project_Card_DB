@@ -18,6 +18,7 @@ from ecos.GetAllLinkDataAndPropertyFromSerialNumber import GetJabilXML
 from email.mime.text import MIMEText
 import smtplib
 import shutil
+from multiping import MultiPing
 
 
 class PicVresionError(Exception):
@@ -689,17 +690,17 @@ def reset_awake():
 
 
 def turn_awake_on():
-    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     print(f"awake turn on")
     # debug_to_file.debug(f"awake turn on")
-    time.sleep(30)
+    time.sleep(15)
 
 
 def turn_awake_off():
-    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
-    time.sleep(30)
+    time.sleep(5)
 
 
 def checkWifi(rcvD):
@@ -807,7 +808,6 @@ def Hub_Gold_Unit_off(rcvC, all_strck):
 
 
 def CheckPingAllAngles(host, n=0):
-    from multiping import MultiPing
 
     if n > 0:
         avg = 0
@@ -823,7 +823,8 @@ def CheckPingAllAngles(host, n=0):
     # With a 1 second timout, wait for responses (may return sooner if all
     # results are received).
     responses, no_responses = mp.receive(1)
-
+    print(f'responses:{responses}')
+    print(f'no_responses:{no_responses}')
     for addr, rtt in responses.items():
         RTT = rtt
 
@@ -835,10 +836,6 @@ def CheckPingAllAngles(host, n=0):
         RTT = -1
 
     return RTT
-
-
-import subprocess
-import time
 
 
 def ping_once(source_ip, target_ip):
@@ -904,45 +901,6 @@ def send_pings(source_ip, target_ip, count, interval):
                 successful_pings += 1
                 print(
                     f"Ping successful: {success}\nOutput:\n{output}\nResponse time: {response_time:.4f} seconds\nTarget IP: {ip}")
-            # and output has
-            # Pinging 192.168.1.35 from 192.168.1.66 with 32 bytes of data:
-            # Reply from 192.168.1.66: Destination host unreachable.
-            #
-            # Ping statistics for 192.168.1.35:
-            # Packets: Sent = 1, Received = 1, Lost = 0 (0% loss),:
-            # successful_pings += 1
-            # total_response_time += response_time
-            #
-            # or:
-            # Pinging
-            # 192.168
-            # .1
-            # .35
-            # from
-            # 192.168
-            # .1
-            # .66
-            # with 32 bytes of data:
-            #     Reply
-            #     from
-            #     192.168
-            #     .1
-            #     .35: bytes = 32
-            #     time < 1
-            #     ms
-            #     TTL = 64
-            #
-            # Ping
-            # statistics
-            # for 192.168.1.35:
-            #     Packets: Sent = 1, Received = 1, Lost = 0(0 % loss),
-            # Approximate
-            # round
-            # trip
-            # times in milli - seconds:
-            # Minimum = 0
-            # ms, Maximum = 0
-            # ms, Average = 0 ms
 
         # Calculate the success rate
         print(f"successful_pings: {successful_pings}")
@@ -966,7 +924,6 @@ def send_pings(source_ip, target_ip, count, interval):
 
 
 def check_ping_exist(host, type='terminal'):
-    from multiping import MultiPing
     print(f'check_ping_exist')
     debug_to_file.debug(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
@@ -1068,7 +1025,6 @@ def check_ping_exist(host, type='terminal'):
 
 
 def check_ping_exist_to_be_continue(host, type='terminal'):
-    from multiping import MultiPing
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
@@ -1160,7 +1116,6 @@ def check_ping_exist_to_be_continue(host, type='terminal'):
 
 
 def check_ping_exist3(host):
-    from multiping import MultiPing
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
@@ -1407,11 +1362,20 @@ if __name__ == '__main__':
     # check_ping_exist3('192.168.1.5')
     # reset_awake()
     # pdb.set_trace()
+    # ping_wifi = CheckPingAllAngles('192.168.0.1', 5)  # returns -1 if no ping
+    # print(f'ping_wifi:{ping_wifi}')
+    turn_awake_on()
+    [channel1_off_currents, channel2_off_currents] = check_ps_currents()
+    print(f"channel1_off_currents is11: {channel1_off_currents}")
+    print(f"channel2_off_currents is11: {channel2_off_currents}")
+    # pdb.set_trace()
     while True:
+        # pdb.set_trace()
         turn_awake_off()
         [channel1_off_currents,channel2_off_currents] = check_ps_currents()
         print(f"channel1_off_currents is: {channel1_off_currents}")
         print(f"channel2_off_currents is: {channel2_off_currents}")
+        # pdb.set_trace()
         turn_awake_on()
         # pdb.set_trace()
         [channel1_on_currents,channel2_on_currents] = check_ps_currents()
