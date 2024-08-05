@@ -511,10 +511,20 @@ class firstPrep(allInitDefinitions):
             print(f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
             get_file_debugger().debug(
                 f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
-            # pdb.set_trace()
+
+            # qspi burnning process
+            # from Drivers.qspi.qspi_burnning import qspi_burnning
+            # qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
+            # qspi_burnning_status = qspi_burnning.burn_qspi()
+            from SW.main import BurnSwVersion
+            b = BurnSwVersion(self.rcvD)
+            # if not get_is_16x16() or get_is_16x16() and qspi_burnning_status[0]:
+            #     flag_out_qspi=True  # partial sw burn
+            # else:
+            #     flag_out_qspi=False  # regular sw burn
+
             if get_params_file()['paths']['sw_version'] != self.sw_version: # self.sw_version='1.0.6'
                 from SW.burn_version_to_terminal import MongoConn
-                from SW.main import BurnSwVersion
                 print('start burnning version')
                 get_file_debugger().debug(f"start burnning version")
                 im.logger.log(logging.INFO, "start burnning version")
@@ -568,7 +578,7 @@ class firstPrep(allInitDefinitions):
                     # pdb.set_trace()
                 try:
                     # pdb.set_trace() # change the rcp_db file and check after burnning that the file is correct data
-                    b = BurnSwVersion(self.rcvD)
+                    # self.burn_status = b.burn_sw_version(flag_out_qspi)
                     self.burn_status = b.burn_sw_version()
                     print("sw version burnning process pass")
                     im.logger.log(logging.INFO, "sw version burnning process pass")

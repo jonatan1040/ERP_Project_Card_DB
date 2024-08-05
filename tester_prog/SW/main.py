@@ -48,7 +48,7 @@ class BurnSwVersion:
                 self.ka_lock.release()
                 time.sleep(2)
 
-    def burn_sw_version(self):
+    def burn_sw_version(self, flag_out_qspi = False):
         from Drivers.test import CheckSwHwPicRegs
         conf = Configuration()
         print(f"conf.target_ip_addr: {conf.target_ip_addr}")  # '192.168.1.5'
@@ -68,7 +68,7 @@ class BurnSwVersion:
         get_file_debugger().debug(f'after_reboot')
         flag_out = False
 
-        while Target_state.NORMAL_CONNECT != target.target_state and not flag_out and not get_is_sau():
+        while Target_state.NORMAL_CONNECT != target.target_state and not flag_out and not get_is_sau() and not flag_out_qspi:
             try:
                 print('1.')
                 get_file_debugger().debug(f'1')
@@ -108,7 +108,7 @@ class BurnSwVersion:
             finally:
                 time.sleep(1)
 
-        while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out and not get_is_sau():
+        while Target_state.REBOOT_TO_SWU != target.target_state and not flag_out and not get_is_sau() and not flag_out_qspi:
             try:
                 print('2.')
                 get_file_debugger().debug(f'decoded data: {decoded_data}')
