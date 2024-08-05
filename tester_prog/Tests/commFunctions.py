@@ -467,7 +467,7 @@ def saveMtdFile(path_to_copy):
 
 def send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
               receiver_address=['Jonatanm@hiskysat.com'],
-              # ,'bennyv@hiskysat.com','yoria@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
+              # ,'bennyv@hiskysat.com','volovikv@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
               message_subject=None,
               mail_content=None):
     message = MIMEText(mail_content)
@@ -524,22 +524,22 @@ def ipus_all(rcvC, all_strck):
         sw.close_ssh_conn()
         check_ping_exist(get_params_file()['ips']['unit_ip'])
     # remove hwVer from mtd0 in 16x16
-    if not get_is_16x16():
-        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
-        kwargs = {"remove_hwver": True}
-        mtd_to_burn = "0"
-        extention_type = get_params_file()["paths"]["mtd0_extention"]
-        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-        db3.change_mtd0_file(**kwargs)
-        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-        file_name = str(file_name).replace('{num}', mtd_to_burn)
-        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-        try:
-            saveMtdFile(file_location)
-        except:
-            print("burn mtd0 failed")
-            get_file_debugger().debug(f"burn mtd0 failed")
+    # if not get_is_16x16():
+    #     from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+    #     kwargs = {"remove_hwver": True}
+    #     mtd_to_burn = "0"
+    #     extention_type = get_params_file()["paths"]["mtd0_extention"]
+    #     db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+    #     db3.change_mtd0_file(**kwargs)
+    #     file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+    #     file_name = str(file_name).replace('{num}', mtd_to_burn)
+    #     download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+    #     file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+    #     try:
+    #         saveMtdFile(file_location)
+    #     except:
+    #         print("burn mtd0 failed")
+    #         get_file_debugger().debug(f"burn mtd0 failed")
     # reset_hub_card()
 
 
@@ -679,25 +679,25 @@ def turn_gps_amulator_off():
 
 
 def reset_awake():
-    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
     time.sleep(7)
-    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     time.sleep(1)
     print(f"awake turn on")
     # debug_to_file.debug(f"awake turn on")
 
 
 def turn_awake_on():
-    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
+    awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     print(f"awake turn on")
     # debug_to_file.debug(f"awake turn on")
     time.sleep(15)
 
 
 def turn_awake_off():
-    ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
+    awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
     time.sleep(5)
@@ -853,16 +853,14 @@ def ping_once(source_ip, target_ip):
         # Wait for the ping to complete and get the return code
         stdout, stderr = ping_process.communicate()
         end_time = time.time()
-        return_code = ping_process.returncode
 
         # Calculate response time
         response_time = end_time - start_time
         print(f"stderr333: {stderr}")
-        print(f"return_code333: {return_code}")
         print(f"stdout333: {stdout}")
 
         # Check return code to determine success
-        if return_code == 0:
+        if "Reply from" in stdout and "bytes" in stdout and "time" in stdout and "TTL" in stdout:
             # Extract the target IP from the ping output
             match = re.search(r'Reply from (\d+\.\d+\.\d+\.\d+):', stdout)
             print(f"match333: {match}")
@@ -875,6 +873,7 @@ def ping_once(source_ip, target_ip):
             return False, stdout + stderr, response_time, "Unknown"
 
     except subprocess.CalledProcessError as e:
+        print(f'error')
         return False, str(e), None, "Unknown"
 
 
@@ -883,47 +882,40 @@ def send_pings(source_ip, target_ip, count, interval):
     Sends 'count' pings every 'interval' seconds from source_ip to target_ip and prints their results.
     Returns True if more than 80% of pings are successful, otherwise False, and also returns average response time.
     """
-    total_pings = 0
     successful_pings = 0
     total_response_time = 0
     ip = ''
-    while True:
-        for _ in range(count):
-            success, output, response_time, ip = ping_once(source_ip, target_ip)
-            print(f"success: {success}")
-            print(f"output: {output}")
-            print(f"response_time: {response_time}")
-            print(f"ip: {ip}")
+    output = ''
+    count2 = 0
 
-            total_pings += 1
-            total_response_time = total_response_time + response_time
-            if success:
-                successful_pings += 1
-                print(
-                    f"Ping successful: {success}\nOutput:\n{output}\nResponse time: {response_time:.4f} seconds\nTarget IP: {ip}")
+    while count>count2:
+        success, output, response_time, ip = ping_once(source_ip, target_ip)
+        print(f"success: {success}")
+        # debug_to_file.debug(f'success:{success}')
+        print(f"output: {output}")
+        # debug_to_file.debug(f'output:{output}')
+        print(f"response_time: {response_time}")
+        # debug_to_file.debug(f'response_time:{response_time}')
+        print(f"ip: {ip}")
+        # debug_to_file.debug(f'ip:{ip}')
+        total_response_time = total_response_time + response_time
+        print(f"total_response_time: {total_response_time}")
+        # debug_to_file.debug(f'total_response_time:{total_response_time}')
+        if success:
+            successful_pings = successful_pings+1
+        time.sleep(0.05)
+        count2 = count2 +1
 
-        # Calculate the success rate
-        print(f"successful_pings: {successful_pings}")
-        print(f"total_pings: {total_pings}")
-
-        success_rate = (successful_pings / total_pings) * 100
-        print(f"Current success rate: {success_rate:.2f}%")
-        pdb.set_trace()
-        # Calculate average response time
-        if successful_pings > 0:
-            average_response_time = total_response_time / successful_pings
-        else:
-            average_response_time = None
-
-        # time.sleep(interval)
-        # Check if success rate is above 80%
-        if success_rate == 100:
-            return True, average_response_time,ip
-        else:
-            return False, average_response_time,ip
+    if successful_pings == count:
+        success = True
+        ip = ip
+    else:
+        success = False
+        ip = "Unknown"
+    return [success, output, total_response_time, ip]
 
 
-def check_ping_exist(host, type='terminal'):
+def check_ping_exist_old(host, type='terminal'):
     print(f'check_ping_exist')
     debug_to_file.debug(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
@@ -975,7 +967,7 @@ def check_ping_exist(host, type='terminal'):
                 print(f'inside list(check_status()):{list(check_status())}')
                 debug_to_file.debug(f'inside list(check_status()):{list(check_status())}')
                 count += 1
-                print(f'count:{count}')
+                print(f'count9999:{count}')
                 debug_to_file.debug(f'count:{count}')
                 start_time = datetime.datetime.now()
         else:
@@ -1024,19 +1016,19 @@ def check_ping_exist(host, type='terminal'):
     return [addr, rtt]
 
 
-def check_ping_exist_to_be_continue(host, type='terminal'):
+def check_ping_exist(host, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
 
-    # source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
-    source_ip = '192.168.1.66'  # The source IP address
+    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    # source_ip = '192.168.1.66'  # The source IP address
 
     target_ip = host  # The target IP address
 
     delete_arp_entry2(host)
 
-    count2 = 10  # Number of pings to send each interval
+    count2 = 5  # Number of pings to send each interval
     interval = 1  # Interval in seconds
 
     ping_result = send_pings(source_ip, target_ip, count2, interval)
@@ -1074,16 +1066,6 @@ def check_ping_exist_to_be_continue(host, type='terminal'):
                 reset_hub_card()
                 count += 1
                 start_time = datetime.datetime.now()
-
-        # Create a MultiPing object to test hosts / addresses
-        # mp = MultiPing([host])
-
-        # Send the pings to those addresses
-        # mp.send()
-
-        # With a 1 second timout, wait for responses (may return sooner if all
-        # results are received).
-        # responses, no_responses = mp.receive(1)
         ping_result = send_pings(source_ip, target_ip, count2, interval)
 
 
@@ -1093,6 +1075,8 @@ def check_ping_exist_to_be_continue(host, type='terminal'):
         ans1 = my_ps.read_data()
         my_ps.send_cmd("IOUT2?")
         ans2 = my_ps.read_data()
+        print(f'ans1 is:{ans1}')
+        print(f'ans2 is:{ans2}')
         if float(ans1[:-1]) < 0.1 or float(ans2[:-1]) < 0.1:
             my_ps.send_cmd("OUT0")
             time.sleep(3)
@@ -1104,14 +1088,13 @@ def check_ping_exist_to_be_continue(host, type='terminal'):
     my_ps.close()
 
     if ping_result[0]:  # got ping
-        rtt = ping_result[1]
+        rtt = ping_result[2]
+        addr = ping_result[3]
         print(f'responses{addr} got replay in {rtt}')
-        addr = ping_result[2]
-        print(f'responses from {addr}')
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
-    print(f'addr is:{ping_result[2]}')
-    print(f'rtt is:{ping_result[1]}')
+    print(f'addr is:{ping_result[3]}')
+    print(f'rtt is:{ping_result[2]}')
     return [addr, rtt]
 
 
@@ -1312,6 +1295,34 @@ def find_calib(freq):
         # im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
 
 
+def awake_ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
+    '''
+    controls the AC relay.
+    :param chNum:
+    :param openOclose: if openOclose == 1 - means open, openOclose == 2 - means close
+    :return:
+    '''
+    host_ip = ip
+    trace = False
+    my_timeout = 0.1
+
+    relaySock = relD.Sr201(host_ip)
+    relaySock.trace = trace
+    if chNum == 1:
+        if openOclose == 1:
+            relaySock.do_open("open:1")
+        elif openOclose == 2:
+            relaySock.do_close("close:1")
+    if chNum == 2:
+        if openOclose == 1:
+            relaySock.do_open("open:2")
+        if openOclose == 2:
+            relaySock.do_close("close:2")
+    relaySock.do_status("status")
+    time.sleep(my_timeout)
+    relaySock.close()
+
+
 def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     '''
     controls the AC relay.
@@ -1353,34 +1364,34 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     relaySock.close()
 
 
-if __name__ == '__main__':
+# if __name__ == '__main__':
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()
-    # check_ping_exist2('192.168.1.5')
+    check_ping_exist('192.168.1.5')
     # check_ping_exist_to_be_continue('192.168.1.5')
     # check_ping_exist3('192.168.1.5')
     # reset_awake()
     # pdb.set_trace()
     # ping_wifi = CheckPingAllAngles('192.168.0.1', 5)  # returns -1 if no ping
     # print(f'ping_wifi:{ping_wifi}')
-    turn_awake_on()
-    [channel1_off_currents, channel2_off_currents] = check_ps_currents()
-    print(f"channel1_off_currents is11: {channel1_off_currents}")
-    print(f"channel2_off_currents is11: {channel2_off_currents}")
-    # pdb.set_trace()
-    while True:
-        # pdb.set_trace()
-        turn_awake_off()
-        [channel1_off_currents,channel2_off_currents] = check_ps_currents()
-        print(f"channel1_off_currents is: {channel1_off_currents}")
-        print(f"channel2_off_currents is: {channel2_off_currents}")
-        # pdb.set_trace()
-        turn_awake_on()
-        # pdb.set_trace()
-        [channel1_on_currents,channel2_on_currents] = check_ps_currents()
-        print(f"channel1_on_currents is: {channel1_on_currents}")
-        print(f"channel2_on_currents is: {channel2_on_currents}")
+    # turn_awake_on()
+    # [channel1_off_currents, channel2_off_currents] = check_ps_currents()
+    # print(f"channel1_off_currents is11: {channel1_off_currents}")
+    # print(f"channel2_off_currents is11: {channel2_off_currents}")
+    # # pdb.set_trace()
+    # while True:
+    #     # pdb.set_trace()
+    #     turn_awake_off()
+    #     [channel1_off_currents,channel2_off_currents] = check_ps_currents()
+    #     print(f"channel1_off_currents is: {channel1_off_currents}")
+    #     print(f"channel2_off_currents is: {channel2_off_currents}")
+    #     # pdb.set_trace()
+    #     turn_awake_on()
+    #     # pdb.set_trace()
+    #     [channel1_on_currents,channel2_on_currents] = check_ps_currents()
+    #     print(f"channel1_on_currents is: {channel1_on_currents}")
+    #     print(f"channel2_on_currents is: {channel2_on_currents}")
     # ctrl_relay()
     # reset_gps_amulator()
     # turn_gps_amulat or_on()

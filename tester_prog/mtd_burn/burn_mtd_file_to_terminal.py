@@ -371,7 +371,7 @@ class SauBurnMtd():
         get_file_debugger().debug(f"close_ssh_conn")
 
     def sau_burn_mtd0_hiskyid(self):
-        self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiskyid=' + get_serial_number())
+        self.run_ssh_command('/media/SDcard/app/hsconf.elf set hiSkyId=' + get_serial_number())
         print(f"sau_burn_mtd0_hiskyid done")
         get_file_debugger().debug(f"sau_burn_mtd0_hiskyid done")
 

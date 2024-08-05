@@ -240,7 +240,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         count_mac_left = self.count_mac_left()
         if count_mac_left < 500:
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
                                         'leiag@hiskysat.com',
                                         ],
                       message_subject=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB",

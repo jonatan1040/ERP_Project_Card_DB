@@ -27,7 +27,7 @@ class mac_management(all_init.allInitDefinitions):
             messagebox.showwarning(title="hiSky Automation",
                                    message="It seems there is no mac address availibale in DB please check")
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'yoria@hiskysat.com',
+                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
                                              'leiag@hiskysat.com',
                                              'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
                                              'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',

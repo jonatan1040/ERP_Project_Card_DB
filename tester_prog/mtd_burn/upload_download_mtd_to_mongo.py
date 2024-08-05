@@ -5,6 +5,7 @@ import pdb
 import gridfs
 from Drivers.mac_add_assign import mac_management
 import TesterGUI.init_gui as im
+import re
 from bs4 import BeautifulSoup
 from Tests.commFunctions import get_serial_number,get_file_debugger,get_params_file, get_base_dir,get_db_col
 
@@ -81,37 +82,43 @@ class MongoConn_mtd:
         file = pathlib.Path(self.download_file_path_object.parent, self.file_name + self.extention_type)
         print(f"file:{file}")
         get_file_debugger().debug(f"file:{file}")
-        with open(file) as f:
-            soup = BeautifulSoup(f.read(), "html.parser")
+        # Read the file content
+        with open(file, 'r') as f:
+            content = f.read()
         if hiskyid is not None:
-            old_tag = getattr(soup, hiskyid.lower())
-            new_tag = soup.new_tag(hiskyid)
-            new_tag.string = get_serial_number()
-            old_tag.replace_with(new_tag)
+            # Define the new content and new tag name
+            new_content = get_serial_number()
+            new_tag = hiskyid  # This is the new tag name
+            # Use regex to replace the <hiSkyId> tag and its content with the new tag and content
+            pattern = re.compile(rf'<{new_tag}>.*?</{new_tag}>', re.DOTALL)
+            replacement = f'<{new_tag}>{new_content}</{new_tag}>'
+            content = pattern.sub(replacement, content)
             print(f"hiskyid in mtd0 file was changed to: {hiskyid}")
             get_file_debugger().debug(f"hiskyid in mtd0 file was changed to: {hiskyid}")
         if macaddr is not None:
-            old_tag = getattr(soup, 'macaddr')
-            new_tag = soup.new_tag('macaddr')
-            new_tag.string = macaddr
-            old_tag.replace_with(new_tag)
+            # Define the new content and new tag name
+            new_content = macaddr
+            new_tag = 'macaddr'  # This is the new tag name
+            # Use regex to replace the <hiSkyId> tag and its content with the new tag and content
+            pattern = re.compile(rf'<{new_tag}>.*?</{new_tag}>', re.DOTALL)
+            replacement = f'<{new_tag}>{new_content}</{new_tag}>'
+            content = pattern.sub(replacement, content)
             print(f"macaddr in mtd0 file was changed to: {macaddr}")
             get_file_debugger().debug(f"macaddr in mtd0 file was changed to: {macaddr}")
         if hwVer is not None:
-            new_tag = soup.new_tag('hwVer')
-            new_tag.string = str(hwVer)
-            soup.append(new_tag)
-            print(f"Added new tag <hwVer> with value {new_tag.string}")
-            get_file_debugger().debug(f"Added new tag <hwVer> with value {new_tag.string}")
+            # Append <hwVer>138.4</hwVer> to the content
+            content = content + f'<hwVer>{str(hwVer)}</hwVer>'
+            print(f"Added new tag <hwVer> with value {hwVer}")
+            get_file_debugger().debug(f"Added new tag <hwVer> with value {hwVer}")
         if remove_hwver is not None:
-            # Find and remove all occurrences of <hwver> or <hwVer> tags with the text "138.4"
-            hwver_tags = soup.find_all(lambda tag: tag.name == 'hwver' or tag.name == 'hwVer')
-            if hwver_tags:
-                for tag in hwver_tags:
-                    tag.extract()
-                print("Removed <hwVer> tag from the HTML file")
+            # Use regex to remove all occurrences of the <hwVer> tag and its value
+            pattern = re.compile(r'<hwVer>[^<]*</hwVer>', re.IGNORECASE)
+            content = pattern.sub('', content)
+            print("Removed <hwVer> tag from file")
+            get_file_debugger().debug(f"Removed <hwVer> tag from file")
+        # Write the modified content back to the file
         with open(file, 'w') as f:
-            f.write(str(soup))
+            f.write(content)
 
     def change_mtd1_file(self, password=None, ssid=None, b=None, version=None, udp_rx=None, udp_tx=None
                          , i=None, i_val='0', gps_lat=None, gps_long=None, gps_alt=None, fms=None, fms_gpspeed=None):

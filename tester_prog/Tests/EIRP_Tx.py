@@ -5,6 +5,7 @@ import pdb
 from datetime import datetime
 from bb_series.examples.python.bb60c import bb60c_scpi2
 import numpy as np
+from scipy.signal import find_peaks
 
 
 class eirp_tx(allInitDefinitions):
@@ -410,8 +411,8 @@ class eirp_tx(allInitDefinitions):
                 if self.got_first_working_point:
                     self.save_working_point(self.angle_x, self.angle_y)
 
-                self.eirp_dict_dynamic_shift["boresight_x_y"] = [get_working_point()[0], get_working_point()[1]]
-                # self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, self.angle_y]
+                # self.eirp_dict_dynamic_shift["boresight_x_y"] = [get_working_point()[0], get_working_point()[1]]
+                self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, borst_y]
                 # if do_y == '':
                 #     self.eirp_dict_dynamic_shift["boresight_x_y"] = [borst_x, get_working_point()[1]]
             else:
@@ -421,6 +422,83 @@ class eirp_tx(allInitDefinitions):
     def save_working_point(self, working_angle_x, working_angle_y):
         working_point = [working_angle_x, working_angle_y]
         set_working_point(working_point)
+
+    def calculate_bandwidth(self):
+        # Provided array
+        data_array = np.array(self.angle_x_arr)
+
+        # Find local maxima (peaks)
+        maxima_indices, _ = find_peaks(data_array)
+        # Find local minima (inverted peaks)
+        minima_indices, _ = find_peaks(-data_array)
+
+        # Find the maximum value and its index
+        max_value = np.max(data_array)
+        max_index = np.argmax(data_array)
+
+        # Find the first local minimum before the max point
+        minima_before = minima_indices[minima_indices < max_index]
+        if minima_before.size > 0:
+            first_min_before = minima_before[-1]  # Get the last minimum before max point
+        else:
+            first_min_before = None
+
+        # Find the first local minimum after the max point
+        minima_after = minima_indices[minima_indices > max_index]
+        if minima_after.size > 0:
+            first_min_after = minima_after[0]  # Get the first minimum after max point
+        else:
+            first_min_after = None
+
+        # Define the target value (max point - 3)
+        target_value = max_value - 3
+
+        # Find the closest value to (max point - 3) in the range between first_min_before and max_index
+        if first_min_before is not None:
+            search_range_before = data_array[first_min_before:max_index + 1]
+            closest_before_index = np.abs(search_range_before - target_value).argmin() + first_min_before
+            closest_before_value = data_array[closest_before_index]
+        else:
+            closest_before_index = None
+            closest_before_value = None
+
+        # Find the closest value to (max point - 3) in the range between max_index and first_min_after
+        if first_min_after is not None:
+            search_range_after = data_array[max_index:first_min_after + 1]
+            closest_after_index = np.abs(search_range_after - target_value).argmin() + max_index
+            closest_after_value = data_array[closest_after_index]
+        else:
+            closest_after_index = None
+            closest_after_value = None
+
+        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        print(f"lobe xyAxis: {xyAxis}")
+        get_file_debugger().debug(f"lobe xyAxis: {xyAxis}")
+
+        self.pltC.refreshPlot()
+        self.pltC.saveTheChart_for_eirp_bandwidth_only(f"Eirp_Tx_Xaxis_freq_{self.freq_s[0]}MHz_versift_0_bandwidth",data_array,xyAxis,maxima_indices,first_min_before,first_min_after,closest_before_index,closest_before_value,closest_after_index,closest_after_value)
+        self.pltC.refreshPlot()
+
+        # Return the required list
+        result = [first_min_before, data_array[first_min_before] if first_min_before is not None else None,
+                  first_min_after, data_array[first_min_after] if first_min_after is not None else None,
+                  closest_before_index, closest_before_value,
+                  closest_after_index, closest_after_value,max_index,max_value]
+
+        get_file_debugger().debug(f"bandwidth result:{result}")
+        print(f'bandwidth result:{result}')
+
+        self.bw_angle = abs(abs(xyAxis[closest_before_index])-abs(xyAxis[max_index]))+abs(abs(xyAxis[max_index])+abs(xyAxis[closest_after_index])) # this is pout
+        # self.bw_angle = xyAxis[closest_after_index] - xyAxis[max_index] + xyAxis[max_index] - xyAxis[closest_before_index]
+
+        print(f"self.bw_angle:{self.bw_angle}")
+        get_file_debugger().debug(f"self.bw_angle:{self.bw_angle}")
+
+        if not self.bw_angle_max >= self.bw_angle >= self.bw_angle_min:
+            self.status.append(
+                f'bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}')
+            get_file_debugger().debug(
+                f"bw angle is {self.bw_angle} but DB range is {self.bw_angle_min}-{self.bw_angle_max}")
 
     def closest(self, nearest, k):
         return nearest[min(range(len(nearest)), key=lambda i: abs(nearest[i] - k))]
@@ -476,6 +554,104 @@ class eirp_tx(allInitDefinitions):
             pass
 
     def side_lobes(self):
+        # Provided array
+        data_array = np.array(self.angle_x_arr)
+
+        # Find local maxima (peaks)
+        maxima_indices, _ = find_peaks(data_array)
+        # Find local minima (inverted peaks)
+        minima_indices, _ = find_peaks(-data_array)
+
+        # Find the maximum value and its index
+        max_value = np.max(data_array)
+        max_index = np.argmax(data_array)
+
+        # Find the first local minimum before the max point
+        minima_before = minima_indices[minima_indices < max_index]
+        if minima_before.size > 0:
+            first_min_before = minima_before[-1]  # Get the last minimum before max point
+        else:
+            first_min_before = None
+
+        # Find the first local minimum after the max point
+        minima_after = minima_indices[minima_indices > max_index]
+        if minima_after.size > 0:
+            first_min_after = minima_after[0]  # Get the first minimum after max point
+        else:
+            first_min_after = None
+
+        # Find the first local maximum before the max point
+        maxima_before = maxima_indices[maxima_indices < max_index]
+        if maxima_before.size > 0:
+            first_max_before = maxima_before[-1]  # Get the last maximum before max point
+        else:
+            first_max_before = None
+
+        # Find the first local maximum after the max point
+        maxima_after = maxima_indices[maxima_indices > max_index]
+        if maxima_after.size > 0:
+            first_max_after = maxima_after[0]  # Get the first maximum after max point
+        else:
+            first_max_after = None
+
+        # Define the target value (max point - 3)
+        target_value = max_value - 3
+
+        # Find the closest value to (max point - 3) in the range between first_min_before and max_index
+        if first_min_before is not None:
+            search_range_before = data_array[first_min_before:max_index + 1]
+            closest_before_index = np.abs(search_range_before - target_value).argmin() + first_min_before
+            closest_before_value = data_array[closest_before_index]
+        else:
+            closest_before_index = None
+            closest_before_value = None
+
+        # Find the closest value to (max point - 3) in the range between max_index and first_min_after
+        if first_min_after is not None:
+            search_range_after = data_array[max_index:first_min_after + 1]
+            closest_after_index = np.abs(search_range_after - target_value).argmin() + max_index
+            closest_after_value = data_array[closest_after_index]
+        else:
+            closest_after_index = None
+            closest_after_value = None
+
+        xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
+        print(f"lobe xyAxis: {xyAxis}")
+        get_file_debugger().debug(f"lobe xyAxis: {xyAxis}")
+
+        self.pltC.refreshPlot()
+        self.pltC.saveTheChart_for_eirp_sidelobes_only(f"Eirp_Tx_Xaxis_freq_{self.freq_s[0]}MHz_versift_0_sidelobes", data_array,xyAxis,maxima_indices,first_min_before,first_min_after,first_max_before,first_max_after,
+                                             closest_before_index,closest_before_value,closest_after_index,closest_after_value)
+        self.pltC.refreshPlot()
+
+        # Return the required list
+        result = [first_min_before, data_array[first_min_before] if first_min_before is not None else None,
+                  first_min_after, data_array[first_min_after] if first_min_after is not None else None,
+                  closest_before_index, closest_before_value,
+                  closest_after_index, closest_after_value,
+                  first_max_before, data_array[first_max_before] if first_max_before is not None else None,
+                  first_max_after, data_array[first_max_after] if first_max_after is not None else None,
+                  max_index, max_value]
+
+        print(f'side lobes result: {result}')
+        get_file_debugger().debug(f"side lobes result: {result}")
+
+        self.main_to_left_lobe = float(abs(abs(max_value) - abs(data_array[first_max_before]))) #this is the pout
+        self.main_to_right_lobe = float(abs(abs(max_value) - abs(data_array[first_max_after])))
+
+        print(f"self.main_to_left_lobe: {self.main_to_left_lobe}")
+        get_file_debugger().debug(f"self.main_to_left_lobe: {self.main_to_left_lobe}")
+        print(f"self.main_to_right_lobe: {self.main_to_right_lobe}")
+        get_file_debugger().debug(f"self.main_to_right_lobe: {self.main_to_right_lobe}")
+
+        if self.main_to_left_lobe < self.side_lobes_delta or self.main_to_right_lobe < self.side_lobes_delta:
+            self.status.append(f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
+                               f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+            get_file_debugger().debug(
+                f'side lobes distance to main lobe is less then {self.side_lobes_delta},'
+                f'main_to_right_lobe is:{self.main_to_right_lobe},main_to_left_lobe is:{self.main_to_left_lobe}')
+
+    def side_lobes_old(self):
         pwrList = self.angle_x_arr
         xyAxis = [*range(self.ang_range_x[0], self.ang_range_x[1], self.ang_range_x[2])]
         print(f"lobe2 xyAxis: {xyAxis}")
@@ -644,7 +820,8 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"2tx check did not pass at test eirp, tx is off")
 
         if len(self.tx_check_arr) == 0:
-            self.lobe_width()
+            # self.lobe_width()
+            self.calculate_bandwidth()
             self.side_lobes()
 
             self.eirp_dict_dynamic_shift["band-width"] = self.bw_angle
