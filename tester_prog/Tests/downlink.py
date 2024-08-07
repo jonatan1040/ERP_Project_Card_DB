@@ -31,7 +31,7 @@ class down_link(allInitDefinitions):
         self.down_linkStatus = down_linkStatus
         self.downLinkLabl = downLinkLbl
         self.start_ebno_avg = False
-        self.modemSnr_avg = 0
+        self.modemSnr_avg = -1
         self.terminal_ebno__flag = True
         self.stOrDy = stOrDy
         self.downlink_status = []
@@ -204,20 +204,20 @@ class down_link(allInitDefinitions):
                             f"modemSync2 is: {self.modemSync},att2 is:{self.hub_att} and EBNO2 is: {self.modemSnr}")
                         ConfigHubTxAtt(self.rcvC,self.all_strck,float(self.hub_att))
                         time.sleep(5)
+                        count = 0
+                        self.modemSnr_avg = -1
+                        im.logger.log(logging.INFO, f"checking SNR...SNR is:{self.modemSnr}")
+                        while count < 8:
+                            get_file_debugger().debug(f"count:{count}")
+                            self.rcvD.disconnect_reconnect()
+                            self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
+                            self.destract_terminal_ebno_res()
+                            self.modemSnr_avg = self.modemSnr_avg + self.modemSnr
+                            count += 1
+                        self.modemSnr_avg = self.modemSnr_avg / (count + 1)
+                        get_file_debugger().debug(f"self.modemSnr_avg:{self.modemSnr_avg}")
                     else:
                         break
-                count = 0
-                self.modemSnr_avg = 0
-                im.logger.log(logging.INFO, f"checking SNR...SNR is:{self.modemSnr}")
-                while count < 8:
-                    get_file_debugger().debug(f"count:{count}")
-                    self.rcvD.disconnect_reconnect()
-                    self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
-                    self.destract_terminal_ebno_res()
-                    self.modemSnr_avg = self.modemSnr_avg + self.modemSnr
-                    count += 1
-                self.modemSnr_avg = self.modemSnr_avg / (count + 1)
-                get_file_debugger().debug(f"self.modemSnr_avg:{self.modemSnr_avg}")
             if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                 im.logger.log(logging.INFO, f"terminal is synced: {self.modemSync}. SNR in range,SNR is:  {self.modemSnr}")
                 self.hub_att_calculated = self.hub_att + self.hub_att_calib - self.modemSnr_avg

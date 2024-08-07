@@ -238,15 +238,9 @@ class up_link(allInitDefinitions):
                             self.digital_att += self.modemSnr
                             self.myAtt.set_attenuation(float(self.digital_att))
                             time.sleep(5)
-                            count = 0
-                            self.modemSnr_avg = 0
-                            while count < 8:
-                                self.rcvDH.disconnect_reconnect()
-                                self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                                self.modemSnr = self.get_hub_ebno_res[1]
-                                self.modemSnr_avg += self.get_hub_ebno_res[1]
-                                count += 1
-                            self.modemSnr_avg = self.modemSnr_avg / (count + 1)
+                            self.rcvDH.disconnect_reconnect()
+                            self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                            self.modemSnr = self.get_hub_ebno_res[1]
                         else:
                             break
                         outer_count = + 1
@@ -262,6 +256,15 @@ class up_link(allInitDefinitions):
                     get_file_debugger().debug(f"digital_att222:{self.digital_att}")
                     get_file_debugger().debug(f"digital_att222:{type(self.digital_att)}")
                     get_file_debugger().debug(f"self.digit_att2: {self.digital_att}")
+                count = 0
+                self.modemSnr_avg = 0
+                while count < 8:
+                    self.rcvDH.disconnect_reconnect()
+                    self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                    self.modemSnr = self.get_hub_ebno_res[1]
+                    self.modemSnr_avg += self.get_hub_ebno_res[1]
+                    count += 1
+                self.modemSnr_avg = self.modemSnr_avg / (count + 1)
                 if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                     self.digital_att = float(self.myAtt.get_att())
                     self.digital_att_calculated = float(self.digital_att) + self.digital_att_calib - self.modemSnr_avg
@@ -311,8 +314,8 @@ class up_link(allInitDefinitions):
         else:
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
-        if self.modemSync == 0:
-            pdb.set_trace()
+        # if self.modemSync == 0:
+        #     pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
