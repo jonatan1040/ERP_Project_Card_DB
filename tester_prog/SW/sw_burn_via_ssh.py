@@ -1,9 +1,7 @@
 import ftplib
 import json
 import pathlib
-import time
 from pathlib import Path
-import subprocess
 import re
 from scp import SCPClient
 import gridfs
