@@ -42,12 +42,12 @@ class up_link(allInitDefinitions):
         self.modemEnN0Rem = 0
         self.numOfTry = 0
         self.my_eng = MyStepEngine("azimuth")
-        self.p1db_tpc_val_arr = [35,35,35] # get_arr_tpc_from_p1db()
+        self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
         print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         print(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
-        self.working_point = [-2,5] #get_working_point()  # [0,1]
+        self.working_point = get_working_point()  # [0,1]
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
         self.id_general = id_general
@@ -84,6 +84,7 @@ class up_link(allInitDefinitions):
             "droped": [],
             "dig_Att": [],
             "dig_att_calculated": [],
+            "selected_tpc": None,
             'details': []
         }
 
@@ -314,8 +315,8 @@ class up_link(allInitDefinitions):
         else:
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
-        # if self.modemSync == 0:
-        #     pdb.set_trace()
+        if self.modemSync == 0:
+            pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
@@ -410,6 +411,7 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
             self.up_link_UL_toHub_dynamic["dig_Att"].append(self.digital_att)
             self.up_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
+            self.up_link_UL_toHub_dynamic["selected_tpc"] = (self.p1db_tpc_val_arr[1])
             self.up_link_UL_toHub_dynamic["details"].append(self.uplink_status)
 
             col_name = self.collection_names[12]

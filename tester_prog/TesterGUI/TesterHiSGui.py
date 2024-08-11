@@ -813,6 +813,13 @@ class HiSkyTGui():
         mytestercard = TestCard()
         set_testercard(mytestercard)
 
+        # from Drivers.qspi.qspi_burnning import qspi_burnning
+        # qspi_burnning = qspi_burnning(self.rcvD, '1.7.7')
+        # qspi_burnning.upload_qspi_zip_version_to_mongo()
+        # qspi_burnning.download_qspi_zip_version_to_mongo()
+        # qspi_burnning.extract_zip()
+        # qspi_burnning.burn_qspi()
+
         # remove hwVer from mtd0
         kwargs = {"remove_hwver": True}
         mtd_to_burn = "0"

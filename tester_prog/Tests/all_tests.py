@@ -787,8 +787,8 @@ class all_tests:
         get_file_debugger().debug("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
 
-        if self.general_result != '':
-            turn_ps_on(0)
+        # if self.general_result != '':
+        #     turn_ps_on(0)
 
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')

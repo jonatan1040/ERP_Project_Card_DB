@@ -1,12 +1,121 @@
+import pathlib
+import pdb
 import time
+import gridfs
 from SW.sw_burn_via_ssh import SwViaSsh
-from Tests.commFunctions import turn_ps_on, reset_check_ping_ext_count
+from Tests.commFunctions import turn_ps_on, reset_check_ping_ext_count, get_file_debugger, get_params_file, get_db_col, \
+    get_base_dir
+import subprocess
+import os
 
 
 class qspi_burnning():
     def __init__(self, rcvD,sw_version):
         self.rcvD = rcvD
         self.sw_version = sw_version
+
+        self.base_dir = get_base_dir()
+        self.tester_params = get_params_file()
+        self.file_name = self.tester_params["paths"]["qspi_pkg_name"]
+        self.upload_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["qspi_upload"], self.file_name)
+        self.download_file_path_object = pathlib.Path(self.base_dir, self.tester_params["paths"]["qspi_download"].replace('{qspi_pkg_name}', self.file_name))
+        self.zip_file_path = pathlib.Path(self.download_file_path_object.parent,fr'{self.file_name}.zip')
+        self.zip_output_directory = self.download_file_path_object
+        self.db_col = get_db_col()
+        self.db_names = self.db_col.get_db_list()
+        try:
+            self.mydb = self.db_col.change_to_another_db(self.file_name)
+        except Exception as e:
+            print("Error in mongo connection:", e)
+            get_file_debugger().debug("Error in mongo connection:", e)
+
+    def upload_qspi_zip_version_to_mongo(self):
+        match_found = False
+        for name in self.db_names:
+            if name == self.file_name:
+                match_found = True
+                break
+        if match_found:
+            print("qspi File already exist")
+            get_file_debugger().debug("qspi File already exist")
+        else:
+            self.upload_file_path_object.parent.mkdir(parents=True, exist_ok=True)
+            if pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip').is_file():
+                print(f"qspi file to upload exist in folder {self.upload_file_path_object.parent.as_posix()}")
+                get_file_debugger().debug(f"qspi file to upload exist in folder {self.upload_file_path_object.parent.as_posix()}")
+                file_location = pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip')
+                file_data = open(file_location, "rb")
+                data = file_data.read()
+                fs = gridfs.GridFS(self.mydb)
+                fs.put(data, filename=self.file_name)
+                print("qspi Upload Completed")
+                get_file_debugger().debug("qspi Upload Completed")
+            else:
+                print(f"make sure you put the qspi uploaded file in dir path {self.upload_file_path_object.parent.as_posix()}")
+                get_file_debugger().debug(f"make sure you put the qspi uploaded file in dir path {self.upload_file_path_object.parent.as_posix()}")
+
+    def download_qspi_zip_version_to_mongo(self):
+        if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
+            print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+            get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+        else:
+            self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
+            fs = gridfs.GridFS(self.mydb)
+            data = self.mydb.fs.files.find_one({'filename': self.file_name})
+            my_id = data['_id']
+            outputdata = fs.get(my_id).read()
+            download_location = pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip')
+            output = open(download_location, "wb")
+            output.write(outputdata)
+            output.close()
+            print(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+            get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+
+    def check_files_in_folder(self):
+        folder_name = self.download_file_path_object
+        file_names = ['hsmtd.elf', 'qspi.bin', 'zynq-zed.dtb', 'zynq-zed.md5']  # Example file names
+
+        # Check if the folder exists
+        if not os.path.exists(folder_name):
+            print(f"The folder '{folder_name}' does not exist.")
+            get_file_debugger().debug(f"The folder '{folder_name}' does not exist.")
+            return False
+
+        # Get a list of all files in the folder
+        files_in_folder = os.listdir(folder_name)
+        print(f"files_in_folder: {files_in_folder}")
+        get_file_debugger().debug(f"files_in_folder: {files_in_folder}")
+
+        # Check if exactly 4 files from file_names are present in the folder
+        matching_files = [f for f in file_names if f in files_in_folder]
+        print(f"matching_files: {matching_files}")
+        get_file_debugger().debug(f"matching_files: {matching_files}")
+
+        if len(matching_files) == 4:
+            print(f"The folder '{folder_name}' contains exactly 4 matching files: {matching_files}")
+            get_file_debugger().debug(f"The folder '{folder_name}' contains exactly 4 matching files: {matching_files}")
+            return True
+        else:
+            print(f"The folder '{folder_name}' contains {len(matching_files)} matching files, which is not exactly 4.")
+            get_file_debugger().debug(f"The folder '{folder_name}' contains {len(matching_files)} matching files, which is not exactly 4.")
+            return False
+
+    def extract_zip(self):
+        # check if folder name zip files exist and if there are files in that folder
+        zip_extracted = self.check_files_in_folder()
+        if not zip_extracted:
+            try:
+                # Use the 7-Zip command to extract the .zip file
+                command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.zip_file_path, f'-o{self.zip_output_directory}']
+                # Add input to automatically answer "Yes" to the overwrite prompt
+                input_data = 'Y\n'
+
+                subprocess.run(command, input=input_data, check=True, text=True)
+
+                print(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+                get_file_debugger().debug(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+            except subprocess.CalledProcessError as e:
+                print(f"Error during extraction: {e}")
 
     def check_sw_version(self):
         if self.sw_version < '2.0.0':
@@ -18,11 +127,18 @@ class qspi_burnning():
         if self.check_sw_version():
             sw = SwViaSsh()
             sw.create_ssh_conn()
+            time.sleep(0.5)
             sw.conn_to_host()
+            time.sleep(0.5)
+            sw.conn_via_scp_to_host()
+            time.sleep(0.5)
             sw.ssh_mount()
-            Copy “zynq-zed.dtb” and “zynq-zed.md5” to /mnt
+            sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'zynq-zed.dtb','/mnt') #Copy “zynq-zed.dtb” /mnt
+            sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'zynq-zed.md5','/mnt') #Copy “zynq-zed.md5” to /mnt
             sw.ssh_sync()
             sw.ssh_umount()
+            sw.close_scp_conn()
+            sw.close_ssh_conn()
             turn_ps_on(0)
             time.sleep(2)
             turn_ps_on()
@@ -30,13 +146,21 @@ class qspi_burnning():
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            pdb.set_trace()
             if addr and rtt != '':
                 sw.create_ssh_conn()
+                time.sleep(0.5)
                 sw.conn_to_host()
-                Copy hsmtd.elf(attached to this mail) to terminal root directory
-                Copy the appropriate qspi.bin file to root directory
+                time.sleep(0.5)
+                sw.conn_via_scp_to_host()
+                time.sleep(0.5)
+                sw.ssh_mount()
+                sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'hsmtd.elf', '/root') #Copy hsmtd.elf to terminal root directory
+                sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'qspi.bin', '/root') #Copy the appropriate qspi.bin file to root directory
                 sw.run_ssh_command('chmod a+x hsmtd.elf')
                 time.sleep(1)
+                sw.ssh_sync()
+                sw.ssh_umount()
                 sw.run_ssh_command('./hsmtd.elf -m 7 -r oldmtd0.bin')
                 sw.run_ssh_command('./hsmtd.elf -m 8 -r oldmtd1.bin')
                 sw.run_ssh_command('./hsmtd.elf -m 9 -r oldmtd2.bin')
@@ -44,6 +168,8 @@ class qspi_burnning():
                 sw.run_ssh_command('./hsmtd.elf -m 0 -f oldmtd0.bin')
                 sw.run_ssh_command('./hsmtd.elf -m 1 -f oldmtd1.bin')
                 sw.run_ssh_command('./hsmtd.elf -m 2 -f oldmtd2.bin')
+                sw.close_scp_conn()
+                sw.close_ssh_conn()
                 turn_ps_on(0)
                 time.sleep(2)
                 turn_ps_on()
@@ -51,6 +177,7 @@ class qspi_burnning():
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                pdb.set_trace()
                 if addr and rtt != '':
                     return [True,True,"qspi burnning process finished successfully"] # [qspi burn_status,ping,message]
                 else:
