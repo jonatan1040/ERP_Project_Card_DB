@@ -514,11 +514,14 @@ class firstPrep(allInitDefinitions):
 
             # qspi burnning process
             # from Drivers.qspi.qspi_burnning import qspi_burnning
-            # qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
+            # qspi_burnning = qspi_burnning(self.rcvD, '1.7.7')
+            # qspi_burnning.upload_qspi_zip_version_to_mongo()
+            # qspi_burnning.download_qspi_zip_version_to_mongo()
+            # qspi_burnning.extract_zip()
             # qspi_burnning_status = qspi_burnning.burn_qspi()
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
-            # if not get_is_16x16() or get_is_16x16() and qspi_burnning_status[0]:
+            # if get_is_16x16() and qspi_burnning_status[0]:
             #     flag_out_qspi=True  # partial sw burn
             # else:
             #     flag_out_qspi=False  # regular sw burn

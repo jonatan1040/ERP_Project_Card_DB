@@ -60,9 +60,9 @@ def burn_mtd_file(download_file_type, download_sw_file, rcvD):
             if recive_ok:
                 rx_packet = IcdGui_Resp(recieved_data)
                 opcode = rx_packet.get_opcode()
-                if (opcode == IcdGui_Resp_opcode.MODEM_PARAM.value or \
-                        opcode == IcdGui_Resp_opcode.GPS_MSG_TO_ARM.value or \
-                        opcode == IcdGui_Resp_opcode.MEMS_REP.value or \
+                if (opcode == IcdGui_Resp_opcode.MODEM_PARAM.value or
+                        opcode == IcdGui_Resp_opcode.GPS_MSG_TO_ARM.value or
+                        opcode == IcdGui_Resp_opcode.MEMS_REP.value or
                         opcode == IcdGui_Resp_opcode.POINT_PARAM_REP.value):
                     target.target_state = Target_state.CONNECT
                     logging.info(f'GUI MSG (opcode {opcode}) received from {target.ip_addr}')

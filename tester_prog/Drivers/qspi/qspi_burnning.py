@@ -146,7 +146,6 @@ class qspi_burnning():
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-            pdb.set_trace()
             if addr and rtt != '':
                 sw.create_ssh_conn()
                 time.sleep(0.5)
@@ -177,7 +176,6 @@ class qspi_burnning():
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
                 [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                pdb.set_trace()
                 if addr and rtt != '':
                     return [True,True,"qspi burnning process finished successfully"] # [qspi burn_status,ping,message]
                 else:

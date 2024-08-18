@@ -31,6 +31,7 @@ class tcxo_cal(allInitDefinitions):
         self.prodType = product_type
         self.rx_freq_offset = 0
         self.tx_offset_invert = 0
+        self.pout = -1
         self.parameters = get_params_file()
         self.val2Dac = 0
         self.init_time = datetime.now()
@@ -75,7 +76,7 @@ class tcxo_cal(allInitDefinitions):
 
     def config_uut(self):
         print('enter config uut')
-        get_file_debugger().debug(f"enter config uut'")
+        get_file_debugger().debug(f"enter config uut")
         self.rcvD.disconnect_reconnect()
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
         self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
