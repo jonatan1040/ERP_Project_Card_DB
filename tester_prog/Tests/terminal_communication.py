@@ -1529,6 +1529,8 @@ if __name__ == '__main__':
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
+    ver = ter.get_ver("0")
+    print(ver)
     # all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.TX_SPI_WRITE
     # all_strck.PICReadWriteMsg["addr"] = 4
     # all_strck.PICReadWriteMsg["data"] = 0x300
@@ -1583,7 +1585,7 @@ if __name__ == '__main__':
     # ter.set_modem_power(0x1000)
     # time.sleep(1)
     # ter.TX_on()
-    time.sleep(0.5)
+    # time.sleep(0.5)
     # ter.get_terminal_ebno()
     # ter.get_digital_temp()
     # ter.connect2device()
@@ -1620,8 +1622,8 @@ if __name__ == '__main__':
     # ter.dynamic_antenna(rxtx=4, leftright=0, freq=29000)
     # all_strck.Lmx2592FreqMsg["val"] = 29000
     # ter.send_lmx2592()
-    ter.sau_change_tx_state(0)
-    ter.sau_change_tx_state(2)
+    # ter.sau_change_tx_state(0)
+    # ter.sau_change_tx_state(2)
 
     # set_is_sau(1)
     # ter.change_tx_state(1)

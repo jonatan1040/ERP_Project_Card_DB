@@ -1021,8 +1021,8 @@ def check_ping_exist(host, type='terminal'):
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
 
-    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
-    # source_ip = '192.168.1.66'  # The source IP address
+    # source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    source_ip = '192.168.1.66'  # The source IP address
 
     target_ip = host  # The target IP address
 
@@ -1364,7 +1364,7 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     relaySock.close()
 
 
-# if __name__ == '__main__':
+if __name__ == '__main__':
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()

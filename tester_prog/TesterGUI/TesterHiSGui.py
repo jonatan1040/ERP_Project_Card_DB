@@ -204,7 +204,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # self.unitSnumber.set('29600000000005')
+        # self.unitSnumber.set('29600000000038')
         # self.unitSnumber.set('29600000000024')
         # self.unitSnumber.set('29200100000261')
         # # self.unitSnumber.set('29500000000890')
@@ -819,6 +819,7 @@ class HiSkyTGui():
         # qspi_burnning.download_qspi_zip_version_to_mongo()
         # qspi_burnning.extract_zip()
         # qspi_burnning.burn_qspi()
+        # pdb.set_trace()
 
         # remove hwVer from mtd0
         kwargs = {"remove_hwver": True}

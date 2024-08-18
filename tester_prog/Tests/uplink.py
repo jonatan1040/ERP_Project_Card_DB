@@ -152,8 +152,8 @@ class up_link(allInitDefinitions):
 
     def terminal_config(self):
         self.rcvD.disconnect_reconnect()
-        self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
-        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0)
+        self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0) # for rx
+        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0) # for tx
         self.modem_config_mesage()
         self.rcvD.config_modem_rx()
         self.rcvD.config_modem_tx()
@@ -205,7 +205,7 @@ class up_link(allInitDefinitions):
                 self.tx_check_arr.append('tx_is_off')
         self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])
         if len(self.tx_check_arr) == 0:
-            for self.digital_att in range(40, -10, -10):
+            for self.digital_att in range(60, -10, -10):
                 print(f"self.digital_att: {self.digital_att}")
                 get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
                 print(f"self.modemSync11:{self.modemSync}")
@@ -235,7 +235,7 @@ class up_link(allInitDefinitions):
                         get_file_debugger().debug(f"outer_count: {outer_count}")
                         print(f"self.modemSnr777: {self.modemSnr}")
                         get_file_debugger().debug(f"self.modemSnr777: {self.modemSnr}")
-                        if 0 <= self.digital_att <= 40:  # and times < 6:
+                        if 0 <= self.digital_att <= 60:  # and times < 6:
                             self.digital_att += self.modemSnr
                             self.myAtt.set_attenuation(float(self.digital_att))
                             time.sleep(5)
@@ -315,8 +315,8 @@ class up_link(allInitDefinitions):
         else:
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
-        if self.modemSync == 0:
-            pdb.set_trace()
+        # if self.modemSync == 0:
+        #     pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
