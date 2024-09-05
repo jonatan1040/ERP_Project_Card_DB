@@ -62,6 +62,8 @@ class ReceiveHubData:
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def get_opcode(self, opcode):
+        start_time = datetime.datetime.now()
+        time_diff = 0
         try:
             res = self.sock.recv(1000)
             res_str = str(res.hex())
@@ -70,7 +72,7 @@ class ReceiveHubData:
             get_file_debugger().debug(f"get_opcode2:{res}")
             print(f'res_str2:{res_str}')
             get_file_debugger().debug(f"res_str2:{res_str}")
-            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+            while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 40:
                 res = self.sock.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
@@ -78,6 +80,13 @@ class ReceiveHubData:
                 get_file_debugger().debug(f"get_opcode3:{res}")
                 print(f'res_str3:{res_str}')
                 get_file_debugger().debug(f"res_str3:{res_str}")
+                time_diff = int((datetime.datetime.now() - start_time).total_seconds())
+                get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
+                print(f'time_diff in get_opcode:{time_diff}')
+            if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
+                res = -1
+                get_file_debugger().debug(f"res6 in get_opcode:{res}")
+                print(f'res6 in get_opcode:{res}')
             print(f'res_str5:{res_str}')
             get_file_debugger().debug(f"res_str5:{res_str}")
             print(f'res:{res}')
@@ -90,19 +99,20 @@ class ReceiveHubData:
 
     def get_hub_ebno(self):
         res = self.get_opcode("26")
-        res = unpack(self.all_strck.strFormats_for_read['modemParamMsg'], res)
-        opcode = res[0]
-        modemSnr = res[1]
-        modemEstFreq = res[2]
-        modemSync = res[3]
-        modemEnN0Rem = res[4]
-        res = [
-            opcode,
-            modemSnr / 16,
-            modemEstFreq,
-            modemSync,
-            modemEnN0Rem,
-        ]
+        if res != -1:
+            res = unpack(self.all_strck.strFormats_for_read['modemParamMsg'], res)
+            opcode = res[0]
+            modemSnr = res[1]
+            modemEstFreq = res[2]
+            modemSync = res[3]
+            modemEnN0Rem = res[4]
+            res = [
+                opcode,
+                modemSnr / 16,
+                modemEstFreq,
+                modemSync,
+                modemEnN0Rem,
+            ]
         print(f'get_hub_ebno:{res}')
         get_file_debugger().debug(f"get_hub_ebno:{res}")
         return res

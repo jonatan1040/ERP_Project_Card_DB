@@ -174,6 +174,7 @@ class down_link(allInitDefinitions):
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
         get_file_debugger().debug(f"create_downlink_ku")
+        self.rcvDH.disconnect_reconnect()
         self.config_hub()
         self.config_terminal()
         time.sleep(1)

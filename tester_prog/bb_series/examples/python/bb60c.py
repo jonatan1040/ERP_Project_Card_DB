@@ -105,7 +105,7 @@ class bb60c_scpi2():
         # get_file_debugger().debug(f'query:{self.query}')
         print(f'res3:{self.trace_max[center_freq_index]}')
         # get_file_debugger().debug(f'res3:{self.trace_max[center_freq_index]}')
-        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index]]
+        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index],self.trace_max]
 
     def plot(self, name):
         # Plot
