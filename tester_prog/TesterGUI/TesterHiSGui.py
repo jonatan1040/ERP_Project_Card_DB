@@ -419,6 +419,18 @@ class HiSkyTGui():
         self.eirpTxLbl = tk.Label(self.prodTab, textvariable=self.EirpTxtatus)
         self.eirpTxLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.EirpTxtatus.set('N/A')
+        # ------------Test 4.5 ---------
+        self.prodtabRowI += 1
+        self.oscillation = tk.IntVar()
+        oscillation = tk.Checkbutton(self.prodTab, text="Oscillation test"
+                                    , variable=self.oscillation)
+        oscillation.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+        oscillation.deselect()
+        oscillation.configure(state='disabled')
+        self.oscillationStatus = tk.StringVar()
+        self.oscillationLbl = tk.Label(self.prodTab, textvariable=self.oscillationStatus)
+        self.oscillationLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.oscillationStatus.set('N/A')
         # ------------Test 5 ---------
         self.prodtabRowI += 1
         self.p1dB = tk.IntVar()
@@ -620,7 +632,7 @@ class HiSkyTGui():
         self.tester_selected = []
         real_tests_var = {'choose_all': self.Choose_all, 'issau': self.issau, 'isjabil': self.isjabil,
                           'is16x16': self.is16x16, 'firstprep': self.firstprep,
-                          'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx, 'p1dB': self.p1dB,
+                          'imugps': self.imuGps, 'tcxocal': self.TcxoCal, 'eirptx': self.EirpTx,'oscillation': self.oscillation, 'p1dB': self.p1dB,
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
                           'down_link': self.down_link,
@@ -689,6 +701,7 @@ class HiSkyTGui():
             self.imuGps.set(1)
             self.TcxoCal.set(1)
             self.EirpTx.set(1)
+            self.oscillation.set(1)
             self.p1dB.set(1)
             self.TxCal.set(1)
             self.EirpRx.set(1)
@@ -704,6 +717,7 @@ class HiSkyTGui():
             self.imuGps.set(0)
             self.TcxoCal.set(0)
             self.EirpTx.set(0)
+            self.oscillation.set(0)
             self.p1dB.set(0)
             self.TxCal.set(0)
             self.EirpRx.set(0)
@@ -813,14 +827,6 @@ class HiSkyTGui():
         mytestercard = TestCard()
         set_testercard(mytestercard)
 
-        # from Drivers.qspi.qspi_burnning import qspi_burnning
-        # qspi_burnning = qspi_burnning(self.rcvD, '1.7.7')
-        # qspi_burnning.upload_qspi_zip_version_to_mongo()
-        # qspi_burnning.download_qspi_zip_version_to_mongo()
-        # qspi_burnning.extract_zip()
-        # qspi_burnning.burn_qspi()
-        # pdb.set_trace()
-
         # remove hwVer from mtd0
         kwargs = {"remove_hwver": True}
         mtd_to_burn = "0"
@@ -832,6 +838,21 @@ class HiSkyTGui():
         download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         saveMtdFile(file_location)
+
+        from Tests.commFunctions import get_is_16x16
+        if get_is_16x16():
+            from SW.sw_burn_via_ssh import SwViaSsh
+            sw = SwViaSsh()
+            sw.create_ssh_conn()
+            sw.conn_to_host()
+            sw.ssh_mount()
+            # check if the file terminal configuration exist on terminal
+            is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+            if is_file_exist:
+                sw.delete_file_from_device(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+                sw.ssh_sync()
+            sw.ssh_umount()
+            sw.close_ssh_conn()
 
         # change params in mtd2 file
         mtd_to_burn = "2"
@@ -910,7 +931,7 @@ class HiSkyTGui():
                      self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
                      self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
-                     self.is16x16.get(),  # 55-
+                     self.is16x16.get(),self.oscillation.get(),self.oscillationStatus, self.oscillationLbl  # 55-58
                      ]
 
         # add test results to general_tester_data
@@ -919,6 +940,7 @@ class HiSkyTGui():
         self.col_db = self.db_col.change_to_another_db_and_col(self.tester_db_name, col_name)
         newvalues = {"$set": {'test_choosen': {'firstprep': self.firstprep.get(), 'imu': self.imuGps.get(),
                                                'tcxo': self.TcxoCal.get(), 'eirp_tx': self.EirpTx.get(),
+                                               'oscillation': self.oscillation.get(),
                                                'p1db': self.p1dB.get(), 'tx_calibration': self.TxCal.get(),
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
@@ -959,8 +981,8 @@ class HiSkyTGui():
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
         turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
+        # time.sleep(2)
+        # turn_ps_on()
         self.win.destroy()
 
 

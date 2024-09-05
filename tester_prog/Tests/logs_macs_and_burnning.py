@@ -270,39 +270,39 @@ class logs_macs_and_burnning(allInitDefinitions):
 
         self.burn_defults_to_mtd()
 
-        if get_is_16x16():
-            sw = SwViaSsh()
-            sw.create_ssh_conn()
-            sw.conn_to_host()
-            im.logger.log(logging.INFO,f"check zzzhiSkyIDzzz_Terminal_Configuration file exist")
-            sw.ssh_mount()
-            # check if the file terminal configuration exist on terminal
-            is_file_exist = sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')
-            if not is_file_exist:
-                print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
-                get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
-                im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
-                if not sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json'):
-                    self.status.append(f'{get_serial_number()}_Terminal_Configuration.json file does not exist')
-            else:
-                print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
-                get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
-                im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
-                # change the name of a terminal configuration file
-                old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
-                new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
-                directory = '/mnt'
-                is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
-                if is_file_renamed == 0:
-                    print(f"File Terminal_Configuration.json file renamed")
-                    get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
-                    im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
-                else:
-                    self.status.append(f'File Terminal_Configuration.json file did not renamed')
-                    print(f"File Terminal_Configuration.json file did not renamed")
-                    get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
-                    im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
-            sw.ssh_umount()
+        # if get_is_16x16():
+        #     sw = SwViaSsh()
+        #     sw.create_ssh_conn()
+        #     sw.conn_to_host()
+        #     im.logger.log(logging.INFO,f"check zzzhiSkyIDzzz_Terminal_Configuration file exist")
+        #     sw.ssh_mount()
+        #     # check if the file terminal configuration exist on terminal
+        #     is_file_exist = sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')
+        #     if not is_file_exist:
+        #         print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+        #         get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+        #         im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file does not exist")
+        #         if not sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json'):
+        #             self.status.append(f'{get_serial_number()}_Terminal_Configuration.json file does not exist')
+        #     else:
+        #         print(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
+        #         get_file_debugger().debug(f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
+        #         im.logger.log(logging.INFO, f"zzzhiSkyIDzzz_Terminal_Configuration.json file exist")
+        #         # change the name of a terminal configuration file
+        #         old_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+        #         new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+        #         directory = '/mnt'
+        #         is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
+        #         if is_file_renamed == 0:
+        #             print(f"File Terminal_Configuration.json file renamed")
+        #             get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
+        #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
+        #         else:
+        #             self.status.append(f'File Terminal_Configuration.json file did not renamed')
+        #             print(f"File Terminal_Configuration.json file did not renamed")
+        #             get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
+        #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
+        #     sw.ssh_umount()
 
             # # transfer polygons files and check there md5
             # print(f"transferring polygon files")

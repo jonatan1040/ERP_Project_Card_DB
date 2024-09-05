@@ -241,6 +241,12 @@ class all_tests:
                               self.rcvD)
         self.et.activate(self.stOrDy)
 
+    def oscillation(self, oscillationStatus, oscillationLbl, product_type, hw_version):
+        import Tests.oscillation_test as os
+        self.os = os.Oscillation(self.unitSnum, self.stOrDy, oscillationStatus, oscillationLbl, product_type, hw_version, self.all_strck,
+                              self.rcvD)
+        self.os.activate(self.last_id_in_col)
+
     def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
         import Tests.p1dB as p1d
         self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version, self.all_strck,
@@ -252,11 +258,13 @@ class all_tests:
         self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type, self.all_strck, self.rcvD)
         self.tcv.activate(self.last_id_in_col)
 
-    def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
+    def TxActivate(self, EirpTx, oscillation, p1dB, TxCal, EirpTxtatus, eirpTxLbl, oscillationStatus, oscillationLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        if EirpTx: # and not get_has_test_failed():
+        if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
-        if p1dB: # and not get_has_test_failed():
+        if oscillation and not get_has_test_failed():
+            self.oscillation(oscillationStatus, oscillationLbl, product_type, hw_version)
+        if p1dB and not get_has_test_failed():
             self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
         if TxCal and not get_has_test_failed():
             self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
@@ -402,6 +410,7 @@ class all_tests:
         imuGps = guiInputs[1]
         TcxoCal = guiInputs[2]
         EirpTx = guiInputs[3]
+        oscillation = guiInputs[56]
         p1dB = guiInputs[4]
         TxCal = guiInputs[5]
         EirpRx = guiInputs[6]
@@ -418,6 +427,7 @@ class all_tests:
         p1dBStatus = guiInputs[18]
         TxCalStatus = guiInputs[19]
         EirpRxStatus = guiInputs[20]
+        oscillationStatus = guiInputs[57]
         RxGainNFStatus = guiInputs[21]
         down_linkStatus = guiInputs[22]
         gpsfixStatus = guiInputs[23]
@@ -430,6 +440,7 @@ class all_tests:
         imuGpsLbl = guiInputs[30]
         tcxoCalLbl = guiInputs[31]
         eirpTxLbl = guiInputs[32]
+        oscillationLbl = guiInputs[58]
         p1dbLbl = guiInputs[33]
         txCalLbl = guiInputs[34]
         eirpRxLbl = guiInputs[35]
@@ -505,34 +516,34 @@ class all_tests:
                 self.check_manufacturer_ecos()
             # ecos check
             self.jabil_ecos_obj = ''
-            if isjabil: # and not get_has_test_failed():
+            if isjabil and not get_has_test_failed():
                 self.jabil_ecos_obj = self.check_ecos()
                 print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
                 get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
-            if firstprep: # and not get_has_test_failed():
+            if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
-            if imuGps: # and not get_has_test_failed():
+            if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
-            if voltage_sweep: # and not get_has_test_failed():
+            if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
-            if TcxoCal: # and not get_has_test_failed():
+            if TcxoCal and not get_has_test_failed():
                 self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
-            self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
+            self.TxActivate(EirpTx, oscillation, p1dB, TxCal, EirpTxtatus, eirpTxLbl, oscillationStatus, oscillationLbl, p1dBStatus,
                             p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
             self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
-            if gps_fix_test: # and not get_has_test_failed():
+            if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
-            if down_link: # and not get_has_test_failed():
+            if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
-            if catalina: # and not get_has_test_failed():
+            if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
-            if up_link: # and not get_has_test_failed():
+            if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
-            if logs_macs_and_burnning: # and not get_has_test_failed():
+            if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
-            if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
+            if not firstprep and not imuGps and not TcxoCal and not EirpTx and not oscillation and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not catalina and not up_link and not logs_macs_and_burnning:
                 print("No test was chosen. Choose a test and try again.")
                 get_file_debugger().debug("No test was chosen. Choose a test and try again.")
@@ -611,6 +622,14 @@ class all_tests:
                 newvalues["tests_status"]["Feirp_tx"] = "qF"
         elif EirpTxtatus.get().lower() == "pass":
             self.tests_passed.append("EirpTx")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Meirp_tx"] = "qP"
+        if oscillationStatus.get().lower() == "fail":
+            self.tests_failed.append("oscillation")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Feirp_tx"] = "qF"
+        elif oscillationStatus.get().lower() == "pass":
+            self.tests_passed.append("oscillation")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Meirp_tx"] = "qP"
         if p1dBStatus.get().lower() == "fail":
@@ -787,8 +806,8 @@ class all_tests:
         get_file_debugger().debug("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
 
-        # if self.general_result != '':
-        #     turn_ps_on(0)
+        if self.general_result != '':
+            turn_ps_on(0)
 
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')
