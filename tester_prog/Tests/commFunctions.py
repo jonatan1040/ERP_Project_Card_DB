@@ -1,5 +1,7 @@
 import pdb
 import subprocess
+import time
+
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
 from Drivers.ConnectToWifi import *
@@ -487,7 +489,9 @@ def ipus_all(rcvC, all_strck):
     # global hwVersion
     if get_is_16x16():
         reset_engine_motor()
+        time.sleep(5)
         reset_engine_arduino()
+        time.sleep(5)
     # im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
     debug_to_file.debug("Doing initial tester reset...")

@@ -378,22 +378,26 @@ class up_link(allInitDefinitions):
 
                 self.create_uplink_ku()
                 if not self.uplink_pass:
-                    print(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                          f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr}, modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq},digital_att_calculated is :{self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                    im.logger.log(logging.INFO, f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                                f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
-                                                f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
-                                                f"digital_att_calculated is :{self.digital_att_calculated}, "
-                                                f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
-                                                f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                    get_file_debugger().debug(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                              f"modemSync is: {self.modemSync} ,modemSnr_avg is: {self.modemSnr_avg}, "
-                                              f"modemSnr  is: {self.modemSnr}, freq offset is: {self.modemEstFreq},"
-                                              f"digital_att_calculated is :{self.digital_att_calculated}, "
-                                              f"att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, "
-                                              f"self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
-                    self.uplink_status.append(f"------------UPLINK IS NOT ESTABLISHED--------------- "
-                                              f"modemSync is: {self.modemSync},modemSnr  is: {self.modemSnr} ,modemSnr_avg is: {self.modemSnr_avg}, freq offset is: {self.modemEstFreq}, digital_att_calculated is: {self.digital_att_calculated}, att is: {self.digital_att}, self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, self.dropedH: {self.dropedH}")
+                    print(f"---UPLINK IS NOT ESTABLISHED---"
+                    f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
+                    f"terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.uplink_rx_freq_offset_limit}, digital_att_calculated is {self.digital_att_calculated} "
+                    f"should be in the rang of {self.digital_att_lower_limit} to {self.digital_att_upper_limit}, att is: {self.digital_att}, "
+                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
+                    im.logger.log(logging.INFO, f"---UPLINK IS NOT ESTABLISHED---"
+                    f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
+                    f"terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.uplink_rx_freq_offset_limit}, digital_att_calculated is {self.digital_att_calculated} "
+                    f"should be in the rang of {self.digital_att_lower_limit} to {self.digital_att_upper_limit}, att is: {self.digital_att}, "
+                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
+                    get_file_debugger().debug(f"---UPLINK IS NOT ESTABLISHED---"
+                    f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
+                    f"terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.uplink_rx_freq_offset_limit}, digital_att_calculated is {self.digital_att_calculated} "
+                    f"should be in the rang of {self.digital_att_lower_limit} to {self.digital_att_upper_limit}, att is: {self.digital_att}, "
+                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
+                    self.uplink_status.append(f"---UPLINK IS NOT ESTABLISHED---"
+                    f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
+                    f"terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.uplink_rx_freq_offset_limit}, digital_att_calculated is {self.digital_att_calculated} "
+                    f"should be in the rang of {self.digital_att_lower_limit} to {self.digital_att_upper_limit}, att is: {self.digital_att}, "
+                    f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
             else:
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
         finally:

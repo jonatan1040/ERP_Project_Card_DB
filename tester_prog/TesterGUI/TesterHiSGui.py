@@ -220,7 +220,7 @@ class HiSkyTGui():
 
         def validate_input(event):
             input_text = textbox.get()
-            if len(input_text) <= 14:
+            if len(input_text) == 4 or len(input_text) == 14:
                 set_sn_input(True)
                 if change_tester_can_run():
                     self.start_test.configure(state='active')
