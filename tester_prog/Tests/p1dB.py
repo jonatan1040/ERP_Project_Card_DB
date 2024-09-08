@@ -362,7 +362,7 @@ class p1db(allInitDefinitions):
         for id, val in enumerate(sa_freq_arr):
             if id > 0:
                 delta = (sa_freq_arr[id] - sa_freq_arr[id - 1])
-                if delta > 0:
+                if delta > 0 and p1db_selected_tpc_inside is not None:
                     self.p1db_selected_tpc.pop()
                     p1db_selected_tpc_inside = None
                 pout_sa_inside.append(round(delta, 2))
