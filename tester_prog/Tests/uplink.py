@@ -26,21 +26,21 @@ class up_link(allInitDefinitions):
         self.uplink_rx_freq_offset_limit = get_params_file()["tests"][9]["up_link"]["uplink_rx_freq_offset_limit"]
         self.digital_att_upper_limit = get_params_file()["tests"][9]["up_link"]["digital_att_upper_limit"]
         self.digital_att_lower_limit = get_params_file()["tests"][9]["up_link"]["digital_att_lower_limit"]
-        self.digital_att_calculated = 0
+        self.digital_att_calculated = None
         self.uplink_pass = False
         self.up_linkStatus = up_linkStatus
         self.upLinkLabl = upLinkLbl
-        self.modemSnr_avg = 0
+        self.modemSnr_avg = None
         self.stOrDy = stOrDy
         self.uplink_status = []
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
-        self.get_hub_ebno_res = 0
-        self.modemSnr = 100
-        self.modemEstFreq = 0
-        self.modemSync = 0
-        self.modemEnN0Rem = 0
-        self.numOfTry = 0
+        self.get_hub_ebno_res = None
+        self.modemSnr = None
+        self.modemEstFreq = None
+        self.modemSync = None
+        self.modemEnN0Rem = None
+        self.numOfTry = None
         self.my_eng = MyStepEngine("azimuth")
         self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
         print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
@@ -51,7 +51,7 @@ class up_link(allInitDefinitions):
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
         self.id_general = id_general
-        self.digital_att = 0
+        self.digital_att = None
         self.mytestercard = get_testercard()
         self.totPacksH = 0
         self.crcH = 0
@@ -214,6 +214,10 @@ class up_link(allInitDefinitions):
                 time.sleep(5)
                 self.rcvDH.disconnect_reconnect()
                 self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                # Check for -1 and break out if true
+                if self.get_hub_ebno_res == -1:
+                    self.uplink_status.append(f'no communication with hub 1, self.get_hub_ebno_res == -1')
+                    break
                 self.modemSnr = self.get_hub_ebno_res[1]
                 self.modemEstFreq = self.get_hub_ebno_res[2]
                 self.modemSync = self.get_hub_ebno_res[3]
@@ -241,6 +245,10 @@ class up_link(allInitDefinitions):
                             time.sleep(5)
                             self.rcvDH.disconnect_reconnect()
                             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                            # Check for -1 and break out if true
+                            if self.get_hub_ebno_res == -1:
+                                self.uplink_status.append(f'no communication with hub 2, self.get_hub_ebno_res == -1')
+                                break
                             self.modemSnr = self.get_hub_ebno_res[1]
                         else:
                             break
@@ -262,6 +270,10 @@ class up_link(allInitDefinitions):
                 while count < 8:
                     self.rcvDH.disconnect_reconnect()
                     self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                    # Check for -1 and break out if true
+                    if self.get_hub_ebno_res == -1:
+                        self.uplink_status.append(f'no communication with hub 3, self.get_hub_ebno_res == -1')
+                        break
                     self.modemSnr = self.get_hub_ebno_res[1]
                     self.modemSnr_avg += self.get_hub_ebno_res[1]
                     count += 1

@@ -238,6 +238,8 @@ class p1db(allInitDefinitions):
                     delta = (raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
                     get_file_debugger().debug(f"delta:{delta}")
+                    if delta > 0:
+                        p1db_selected_tpc = None
                     if abs(delta) > 1:
                         # self.count_fails = self.count_fails + 1
                         print(f'self.count_fails:{self.count_fails}')
@@ -360,6 +362,9 @@ class p1db(allInitDefinitions):
         for id, val in enumerate(sa_freq_arr):
             if id > 0:
                 delta = (sa_freq_arr[id] - sa_freq_arr[id - 1])
+                if delta > 0:
+                    self.p1db_selected_tpc.pop()
+                    p1db_selected_tpc_inside = None
                 pout_sa_inside.append(round(delta, 2))
                 pout_anoki_inside.append(0)
                 print(f'delta is:{delta}')
