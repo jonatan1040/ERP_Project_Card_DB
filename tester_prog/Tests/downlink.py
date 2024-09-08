@@ -273,14 +273,22 @@ class down_link(allInitDefinitions):
             self.create_downlink_ku()
             # pdb.set_trace()
             if not self.downlink_pass:
-                print(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                      f"modemSync is: {self.modemSync} , EBNO is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-                im.logger.log(logging.INFO, f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated} att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-                self.downlink_status.append(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
-                get_file_debugger().debug(f"------------DOWNLINK IS NOT ESTABLISHED--------------- "
-                                            f"modemSync is: {self.modemSync} , modemSnr is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg},hub_att_calculated is: {self.hub_att_calculated}, att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
+                print(f"---DOWNLINK IS NOT ESTABLISHED---"
+                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                im.logger.log(logging.INFO, f"---DOWNLINK IS NOT ESTABLISHED---"
+                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                self.downlink_status.append(f"---DOWNLINK IS NOT ESTABLISHED---"
+                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                get_file_debugger().debug(f"---DOWNLINK IS NOT ESTABLISHED---"
+                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
         else:
             self.downlink_status.append(f'could not ping to terminal in downlink test start')
 
