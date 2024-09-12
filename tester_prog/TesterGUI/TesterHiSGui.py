@@ -204,9 +204,9 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # self.unitSnumber.set('29600000000038')
+        self.unitSnumber.set('29600000000048')
         # self.unitSnumber.set('29600000000024')
-        # self.unitSnumber.set('29200100000261')
+        # self.unitSnumber.set('29200100000086')
         # # self.unitSnumber.set('29500000000890')
         # # self.unitSnumber.set('29500000001142')
         # # self.unitSnumber.set('29500000001127')
@@ -220,7 +220,7 @@ class HiSkyTGui():
 
         def validate_input(event):
             input_text = textbox.get()
-            if len(input_text) <= 14:
+            if len(input_text) == 4 or len(input_text) == 14:
                 set_sn_input(True)
                 if change_tester_can_run():
                     self.start_test.configure(state='active')
@@ -794,6 +794,9 @@ class HiSkyTGui():
             set_is_16x16(self.is16x16.get())
         turn_ps_on()
         time.sleep(2)
+        print(f'BASE DIR:{BASE_DIR}')
+        file_logger.debug(f'BASE DIR:{BASE_DIR}')
+        set_base_dir(BASE_DIR)
         check_ping_exist(get_params_file()['ips']['unit_ip'])
 
         product_type = get_product_type()
@@ -801,9 +804,7 @@ class HiSkyTGui():
         st_or_dy = get_static_or_dynamic()
         print(f"get_params_file(): {get_params_file()}")
         file_logger.debug(f"get_params_file(): {get_params_file()}")
-        print(f'BASE DIR:{BASE_DIR}')
-        file_logger.debug(f'BASE DIR:{BASE_DIR}')
-        set_base_dir(BASE_DIR)
+
 
         # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
@@ -814,12 +815,29 @@ class HiSkyTGui():
         set_testercard(mytestercard)
 
         # from Drivers.qspi.qspi_burnning import qspi_burnning
-        # qspi_burnning = qspi_burnning(self.rcvD, '1.7.7')
+        # from Drivers.qspi.qspi_burnning import qspi_burnning
+        # qspi_burnning = qspi_burnning(self.rcvD, '2.0.3')
         # qspi_burnning.upload_qspi_zip_version_to_mongo()
         # qspi_burnning.download_qspi_zip_version_to_mongo()
         # qspi_burnning.extract_zip()
-        # qspi_burnning.burn_qspi()
+        # # qspi_burnning_status = qspi_burnning.burn_qspi()
+        # qspi_burnning_status = qspi_burnning.burn_revert_qspi()
         # pdb.set_trace()
+
+        from Tests.commFunctions import get_is_16x16
+        if get_is_16x16():
+            from SW.sw_burn_via_ssh import SwViaSsh
+            sw = SwViaSsh()
+            sw.create_ssh_conn()
+            sw.conn_to_host()
+            sw.ssh_mount()
+            # check if the file terminal configuration exist on terminal
+            is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+            if is_file_exist:
+                sw.delete_file_from_device(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+                sw.ssh_sync()
+            sw.ssh_umount()
+            sw.close_ssh_conn()
 
         # remove hwVer from mtd0
         kwargs = {"remove_hwver": True}
@@ -959,8 +977,8 @@ class HiSkyTGui():
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
         turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
+        # time.sleep(2)
+        # turn_ps_on()
         self.win.destroy()
 
 

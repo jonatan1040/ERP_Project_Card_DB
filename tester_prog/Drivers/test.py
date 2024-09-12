@@ -6,8 +6,8 @@ class CheckSwHwPicRegs(allInitDefinitions):
     def __init__(self,rcvD):
         self.rcvD = rcvD
 
-    def create_check_sw_hw_pic_regs_class(self):
-        [addr, rtt] = check_ping_exist(get_params_file()["ips"]["unit_ip"])
+    def create_check_sw_hw_pic_regs_class(self, check_process_running=True):
+        [addr, rtt] = check_ping_exist(get_params_file()["ips"]["unit_ip"],check_process_running)
         if addr and rtt != '':
             self.rcvD.disconnect_reconnect()
             print(f'connection to terminal established')

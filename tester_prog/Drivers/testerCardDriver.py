@@ -268,16 +268,18 @@ def downconvert():
 
 
 if __name__ == '__main__':
-    testCard = TestCard()
+    # testCard = TestCard()
     # testCard.turn_gps()
     # upconvert()
     # for EIRP p1db
     # for uplink
     #########################
-    # reset_hub_card()
+    from Tests.commFunctions import reset_hub_card
+    reset_hub_card()
     # reset_tester_card()
+    # check_ping_exist('192.168.1.35',)
     # testCard.turn_on_amp_to_sa()
-    testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
+    # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink

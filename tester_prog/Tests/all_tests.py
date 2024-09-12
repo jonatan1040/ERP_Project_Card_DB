@@ -254,9 +254,9 @@ class all_tests:
 
     def TxActivate(self, EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl,
                    p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        if EirpTx: # and not get_has_test_failed():
+        if EirpTx and not get_has_test_failed():
             self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
-        if p1dB: # and not get_has_test_failed():
+        if p1dB and not get_has_test_failed():
             self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
         if TxCal and not get_has_test_failed():
             self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
@@ -347,8 +347,7 @@ class all_tests:
         get_file_debugger().debug(f"get_hw_version:{get_hw_version()}")
         print(f"get_params_file:{get_params_file()}")
         get_file_debugger().debug(f"get_params_file:{get_params_file()}")
-        print(f"get_params_file:{get_params_file()}")
-        get_file_debugger().debug(f"get_params_file:{get_params_file()}")
+
 
         def replace_dots_with_underscores(obj):
             new_obj = copy.deepcopy(obj)
@@ -505,31 +504,31 @@ class all_tests:
                 self.check_manufacturer_ecos()
             # ecos check
             self.jabil_ecos_obj = ''
-            if isjabil: # and not get_has_test_failed():
+            if isjabil and not get_has_test_failed():
                 self.jabil_ecos_obj = self.check_ecos()
                 print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
                 get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
-            if firstprep: # and not get_has_test_failed():
+            if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
-            if imuGps: # and not get_has_test_failed():
+            if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
-            if voltage_sweep: # and not get_has_test_failed():
+            if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
-            if TcxoCal: # and not get_has_test_failed():
+            if TcxoCal and not get_has_test_failed():
                 self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
             self.TxActivate(EirpTx, p1dB, TxCal, EirpTxtatus, eirpTxLbl, p1dBStatus,
                             p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
             self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
-            if gps_fix_test: # and not get_has_test_failed():
+            if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
-            if down_link: # and not get_has_test_failed():
+            if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
-            if catalina: # and not get_has_test_failed():
+            if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
-            if up_link: # and not get_has_test_failed():
+            if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
-            if logs_macs_and_burnning: # and not get_has_test_failed():
+            if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
@@ -787,8 +786,8 @@ class all_tests:
         get_file_debugger().debug("All Tests are Done.")
         im.logger.log(logging.INFO, "All Tests are Done.")
 
-        # if self.general_result != '':
-        #     turn_ps_on(0)
+        if self.general_result != '':
+            turn_ps_on(0)
 
         self.gui.stop_test_click(self.tests_failed, self.tests_passed, the_title='Test runs finished',
                                  the_message='All tests runs finished,thanks')

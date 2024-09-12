@@ -46,11 +46,11 @@ class SwViaSsh:
         self.host = self.param["ips"]["unit_ip"]  # '192.168.10.33'
         self.username = 'root'
         if get_is_sau():
-            self.password = 'root'
             self.port = 21
+            self.password = 'root'
         elif not get_is_sau():
-            self.password = 'qwerty'
             self.port = 22
+            self.password = 'qwerty'
         self.source_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
         self.destination_directory = Path(r'/mnt')
         self.tar_file = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
@@ -520,6 +520,25 @@ class SwViaSsh:
             get_file_debugger().debug(f"File does not exist in {file_path}")
             return False
 
+    def check_if_file_pattern_exist(self, directory, file_name_pattern):
+        # Construct the search pattern for the remote command
+        search_pattern = f"*{file_name_pattern}"
+
+        # Use find to search for matching files on the IoT device
+        command = f"find {directory} -name '{search_pattern}'"
+        res = self.run_ssh_command2(command)
+        path_obj = Path(res[1])
+        split_parts = path_obj.name
+        if res[0] == 0 and split_parts:  # Command succeeded and output is not empty
+            print(f'File matching the pattern {file_name_pattern} exists in {directory}: {split_parts}')
+            get_file_debugger().debug(
+                f"File matching the pattern {file_name_pattern} exists in {directory}: {split_parts}")
+            return True, split_parts
+        else:
+            print(f'No file matching the pattern {file_name_pattern} found in {directory}')
+            get_file_debugger().debug(f"No file matching the pattern {file_name_pattern} found in {directory}")
+            return False, None
+
     def download_terminal_version_file_from_mongo(self):
         if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
             print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
@@ -574,6 +593,24 @@ class SwViaSsh:
         self.destination_directory = destination_directory
         print(f"destination_directory changed to: {self.destination_directory}")
         get_file_debugger().debug(f"destination_directory changed to: {self.destination_directory}")
+
+    def change_host(self,host):
+        self.host = host
+
+    def change_password(self,password):
+        self.password = password
+
+    def change_port(self,port):
+        self.port = port
+
+    def get_host(self):
+        return self.host
+
+    def get_password(self):
+        return self.password
+
+    def get_port(self):
+        return self.port
 
     def ftp_download_file(self):
         try:

@@ -1,5 +1,6 @@
 import pdb
 import subprocess
+import telnetlib
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
 from Drivers.ConnectToWifi import *
@@ -617,7 +618,7 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
@@ -629,7 +630,7 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=1)
     print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
     debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], 'any')
+    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], True,'any')
     print(f'reset to hub...')
     debug_to_file.debug(f'reset to hub...')
     return [addr, rtt]
@@ -661,11 +662,11 @@ def reset_gps_amulator():
     ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(5)
     print(f"gps amulator turn off")
-    # debug_to_file.debug(f"gps amulator turn off")
+    debug_to_file.debug(f"gps amulator turn off")
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn on
     time.sleep(1)
     print(f"gps amulator turn on")
-    # debug_to_file.debug(f"gps amulator turn on")
+    debug_to_file.debug(f"gps amulator turn on")
 
 
 def turn_gps_amulator_on():
@@ -681,25 +682,25 @@ def turn_gps_amulator_off():
 def reset_awake():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    # debug_to_file.debug(f"awake turn off")
+    debug_to_file.debug(f"awake turn off")
     time.sleep(7)
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     time.sleep(1)
     print(f"awake turn on")
-    # debug_to_file.debug(f"awake turn on")
+    debug_to_file.debug(f"awake turn on")
 
 
 def turn_awake_on():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     print(f"awake turn on")
-    # debug_to_file.debug(f"awake turn on")
+    debug_to_file.debug(f"awake turn on")
     time.sleep(15)
 
 
 def turn_awake_off():
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    # debug_to_file.debug(f"awake turn off")
+    debug_to_file.debug(f"awake turn off")
     time.sleep(5)
 
 
@@ -808,7 +809,6 @@ def Hub_Gold_Unit_off(rcvC, all_strck):
 
 
 def CheckPingAllAngles(host, n=0):
-
     if n > 0:
         avg = 0
         for i in range(n):
@@ -836,6 +836,50 @@ def CheckPingAllAngles(host, n=0):
         RTT = -1
 
     return RTT
+
+
+def check_process_exists(host,process_name, type):
+    if type == 'terminal':
+        password = "qwerty"
+    else:
+        password = "root"
+    print(f'type:{type}')
+    print(f'password:{password}')
+    print(f'host:{host}')
+
+    from SW.sw_burn_via_ssh import SwViaSsh
+    sw = SwViaSsh()
+
+    previous_host = sw.get_host()
+    previous_password = sw.get_password()
+    sw.change_host(host)
+    sw.change_password(password)
+
+    sw.create_ssh_conn()
+    time.sleep(0.5)
+    sw.conn_to_host()
+    grep_command = f"ps | grep {process_name} \n"
+    print(f"grep_command: {grep_command}")
+    debug_to_file.debug(f'grep_command: {grep_command}')
+    message=sw.run_ssh_command(grep_command)[1]
+    print(f"message: {message}")
+    debug_to_file.debug(f'message: {message}')
+    sw.ssh_sync()
+    sw.ssh_umount()
+    sw.close_ssh_conn()
+    sw.change_host(previous_host)
+    sw.change_password(previous_password)
+    result= [line for line in message.splitlines() if 'grep' not in line]
+    print(f"result: {result}")
+    debug_to_file.debug(f'result: {result}')
+    if result:
+        print(f"process_name found: {process_name}")
+        debug_to_file.debug(f'process_name found: {process_name}')
+        return True
+    else:
+        print(f"process_name found: {process_name}")
+        debug_to_file.debug(f'process_name not found: {process_name}')
+        return False
 
 
 def ping_once(source_ip, target_ip):
@@ -888,23 +932,23 @@ def send_pings(source_ip, target_ip, count, interval):
     output = ''
     count2 = 0
 
-    while count>count2:
+    while count > count2:
         success, output, response_time, ip = ping_once(source_ip, target_ip)
         print(f"success: {success}")
-        # debug_to_file.debug(f'success:{success}')
+        debug_to_file.debug(f'success:{success}')
         print(f"output: {output}")
-        # debug_to_file.debug(f'output:{output}')
+        debug_to_file.debug(f'output:{output}')
         print(f"response_time: {response_time}")
-        # debug_to_file.debug(f'response_time:{response_time}')
+        debug_to_file.debug(f'response_time:{response_time}')
         print(f"ip: {ip}")
-        # debug_to_file.debug(f'ip:{ip}')
+        debug_to_file.debug(f'ip:{ip}')
         total_response_time = total_response_time + response_time
         print(f"total_response_time: {total_response_time}")
-        # debug_to_file.debug(f'total_response_time:{total_response_time}')
+        debug_to_file.debug(f'total_response_time:{total_response_time}')
         if success:
-            successful_pings = successful_pings+1
+            successful_pings = successful_pings + 1
         time.sleep(0.05)
-        count2 = count2 +1
+        count2 = count2 + 1
 
     if successful_pings == count:
         success = True
@@ -915,17 +959,17 @@ def send_pings(source_ip, target_ip, count, interval):
     return [success, output, total_response_time, ip]
 
 
-def check_ping_exist_old(host, type='terminal'):
+def check_ping_exist(host, local_check_process_running=True, type='terminal'):
     print(f'check_ping_exist')
     debug_to_file.debug(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     debug_to_file.debug(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
     debug_to_file.debug(f'list(check_status()):{list(check_status())}')
-    if type == 'terminal':
-        delete_arp_entry(get_params_file()['ips']['unit_ip'])
-    else:
-        delete_arp_entry(get_params_file()['ips']['hub_ip'])
+    # if type == 'terminal':
+    delete_arp_entry(host)
+    # else:
+    #     delete_arp_entry(get_params_file()['ips']['hub_ip'])
     no_ping = True
     mp = MultiPing([host])
 
@@ -974,7 +1018,7 @@ def check_ping_exist_old(host, type='terminal'):
             print(f'pinging hub to check if live')
             debug_to_file.debug(f'pinging hub to check if live')
             if time_diff_arr > 3:
-                reset_hub_card()
+                # reset_hub_card()
                 count += 1
                 start_time = datetime.datetime.now()
 
@@ -1002,7 +1046,7 @@ def check_ping_exist_old(host, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
+                check_ping_exist(get_params_file()['ips']['unit_ip'],local_check_process_running,type)
     my_ps.close()
 
     if not no_responses:  # got ping
@@ -1013,10 +1057,20 @@ def check_ping_exist_old(host, type='terminal'):
     debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
     debug_to_file.debug(f'after list(check_status()):{list(check_status())}')
+    if local_check_process_running:
+        if type == 'terminal':
+            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+                time.sleep(5)
+                check_ping_exist(host, local_check_process_running,type)
+    # if type != 'terminal':
+    #     while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
+    #             not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+    #         time.sleep(5)
+    #         check_ping_exist(host, local_check_process_running,type)
     return [addr, rtt]
 
 
-def check_ping_exist(host, type='terminal'):
+def check_ping_exist_new(host, check_process_running=True, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
@@ -1068,7 +1122,6 @@ def check_ping_exist(host, type='terminal'):
                 start_time = datetime.datetime.now()
         ping_result = send_pings(source_ip, target_ip, count2, interval)
 
-
     my_ps = PowerSuplyGPD()
     if type == 'terminal':
         my_ps.send_cmd("IOUT1?")
@@ -1084,7 +1137,7 @@ def check_ping_exist(host, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
+                check_ping_exist_new(get_params_file()['ips']['unit_ip'],check_process_running,type)
     my_ps.close()
 
     if ping_result[0]:  # got ping
@@ -1095,6 +1148,16 @@ def check_ping_exist(host, type='terminal'):
     print(f'after list(check_status()):{list(check_status())}')
     print(f'addr is:{ping_result[3]}')
     print(f'rtt is:{ping_result[2]}')
+    if check_process_running:
+        if type == 'terminal':
+            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+                time.sleep(5)
+                check_ping_exist_new(host, check_process_running,type)
+    if type != 'terminal':
+        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
+                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+            time.sleep(5)
+            check_ping_exist_new(host, check_process_running,type)
     return [addr, rtt]
 
 
@@ -1173,7 +1236,7 @@ def check_ping_exist3(host):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
+                check_ping_exist3(get_params_file()['ips']['unit_ip'])
     my_ps.close()
 
     if not no_responses:  # got ping
@@ -1365,10 +1428,20 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
 
 
 if __name__ == '__main__':
+    password = "root"
+    user = "root"
+    prompt = b"buildroot login: "
+    check_process_exists('192.168.1.35', '/media/SDcard/catalina.elf', '/media/SDcard/catalina.elf', 'any')
+
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()
-    check_ping_exist('192.168.1.5')
+    # check_ping_exist('192.168.1.5')
+    # reset_engine_motor()
+    # pdb.set_trace()
+    # reset_engine_motor()
+    # pdb.set_trace()
+    # reset_engine_arduino()
     # check_ping_exist_to_be_continue('192.168.1.5')
     # check_ping_exist3('192.168.1.5')
     # reset_awake()
@@ -1379,17 +1452,17 @@ if __name__ == '__main__':
     # [channel1_off_currents, channel2_off_currents] = check_ps_currents()
     # print(f"channel1_off_currents is11: {channel1_off_currents}")
     # print(f"channel2_off_currents is11: {channel2_off_currents}")
-    # # pdb.set_trace()
+    # # # pdb.set_trace()
     # while True:
-    #     # pdb.set_trace()
+    #     #     # pdb.set_trace()
     #     turn_awake_off()
-    #     [channel1_off_currents,channel2_off_currents] = check_ps_currents()
+    #     [channel1_off_currents, channel2_off_currents] = check_ps_currents()
     #     print(f"channel1_off_currents is: {channel1_off_currents}")
     #     print(f"channel2_off_currents is: {channel2_off_currents}")
     #     # pdb.set_trace()
     #     turn_awake_on()
     #     # pdb.set_trace()
-    #     [channel1_on_currents,channel2_on_currents] = check_ps_currents()
+    #     [channel1_on_currents, channel2_on_currents] = check_ps_currents()
     #     print(f"channel1_on_currents is: {channel1_on_currents}")
     #     print(f"channel2_on_currents is: {channel2_on_currents}")
     # ctrl_relay()
@@ -1455,4 +1528,4 @@ if __name__ == '__main__':
     #     print(f"The IP address {ip_address} is not reachable.")
     #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
     # print('done')
-    # debug_to_file.debug('done')
+    debug_to_file.debug('done')

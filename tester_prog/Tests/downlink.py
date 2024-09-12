@@ -174,6 +174,7 @@ class down_link(allInitDefinitions):
     def create_downlink_ku(self):
         print(f"create_downlink_ku")
         get_file_debugger().debug(f"create_downlink_ku")
+        self.rcvDH.disconnect_reconnect()
         self.config_hub()
         self.config_terminal()
         time.sleep(1)
@@ -265,6 +266,7 @@ class down_link(allInitDefinitions):
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
+
             reset_hub_card()
             reset_tester_card()
             self.mytestercard.recover_connection()

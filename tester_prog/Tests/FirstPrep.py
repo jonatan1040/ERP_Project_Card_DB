@@ -366,36 +366,36 @@ class firstPrep(allInitDefinitions):
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if addr and rtt != '':
-            if get_is_16x16():
-                sw = SwViaSsh()
-                sw.create_ssh_conn()
-                sw.conn_to_host()
-                sw.ssh_mount()
-                # check if the file terminal configuration exist on terminal
-                is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
-                if not is_file_exist:
-                    print(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
-                    get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
-                else:
-                    print(f"{get_serial_number()}_Terminal_Configuration.json file exist")
-                    get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file exist")
-                    im.logger.log(logging.INFO, f"{get_serial_number()}_Terminal_Configuration.json file exist")
-                    # change the name of a terminal configuration file
-                    new_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
-                    old_filename = f'{get_serial_number()}_Terminal_Configuration.json'
-                    directory = '/mnt'
-                    is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
-                    if is_file_renamed == 0:
-                        print(f"File Terminal_Configuration.json file renamed")
-                        get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
-                        im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
-                    else:
-                        self.status.append(f'File Terminal_Configuration.json file did not renamed')
-                        print(f"File Terminal_Configuration.json file did not renamed")
-                        get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
-                        im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
-                sw.ssh_umount()
-                sw.close_ssh_conn()
+            # if get_is_16x16():
+            #     sw = SwViaSsh()
+            #     sw.create_ssh_conn()
+            #     sw.conn_to_host()
+            #     sw.ssh_mount()
+            #     # check if the file terminal configuration exist on terminal
+            #     is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+            #     if not is_file_exist:
+            #         print(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
+            #         get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file does not exist")
+            #     else:
+            #         print(f"{get_serial_number()}_Terminal_Configuration.json file exist")
+            #         get_file_debugger().debug(f"{get_serial_number()}_Terminal_Configuration.json file exist")
+            #         im.logger.log(logging.INFO, f"{get_serial_number()}_Terminal_Configuration.json file exist")
+            #         # change the name of a terminal configuration file
+            #         new_filename = 'zzzhiSkyIDzzz_Terminal_Configuration.json'
+            #         old_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+            #         directory = '/mnt'
+            #         is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
+            #         if is_file_renamed == 0:
+            #             print(f"File Terminal_Configuration.json file renamed")
+            #             get_file_debugger().debug(f"File Terminal_Configuration.json file renamed")
+            #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed")
+            #         else:
+            #             self.status.append(f'File Terminal_Configuration.json file did not renamed')
+            #             print(f"File Terminal_Configuration.json file did not renamed")
+            #             get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
+            #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
+            #     sw.ssh_umount()
+            #     sw.close_ssh_conn()
 
             from Tests.commFunctions import get_is_sau
             status = None
@@ -513,18 +513,22 @@ class firstPrep(allInitDefinitions):
                 f"get_params_file()['paths']['sw_version']10: {get_params_file()['paths']['sw_version']}")
 
             # qspi burnning process
-            # from Drivers.qspi.qspi_burnning import qspi_burnning
-            # qspi_burnning = qspi_burnning(self.rcvD, '1.7.7')
-            # qspi_burnning.upload_qspi_zip_version_to_mongo()
-            # qspi_burnning.download_qspi_zip_version_to_mongo()
-            # qspi_burnning.extract_zip()
-            # qspi_burnning_status = qspi_burnning.burn_qspi()
+            qspi_burnning_status = [False]
+            if get_is_16x16():
+                from Drivers.qspi.qspi_burnning import qspi_burnning
+                qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
+                qspi_burnning.upload_qspi_zip_version_to_mongo()
+                qspi_burnning.download_qspi_zip_version_to_mongo()
+                qspi_burnning.extract_zip()
+                qspi_burnning_status = qspi_burnning.burn_qspi()
+                #qspi_burnning_status = qspi_burnning.burn_revert_qspi()
+
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
-            # if get_is_16x16() and qspi_burnning_status[0]:
-            #     flag_out_qspi=True  # partial sw burn
-            # else:
-            #     flag_out_qspi=False  # regular sw burn
+            if get_is_16x16() and qspi_burnning_status[0]:
+                flag_out_qspi=True  # partial sw burn
+            else:
+                flag_out_qspi=False  # regular sw burn
 
             if get_params_file()['paths']['sw_version'] != self.sw_version: # self.sw_version='1.0.6'
                 from SW.burn_version_to_terminal import MongoConn
@@ -579,35 +583,37 @@ class firstPrep(allInitDefinitions):
                     reset_check_ping_ext_count()
                     CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                     # pdb.set_trace()
-                try:
-                    # pdb.set_trace() # change the rcp_db file and check after burnning that the file is correct data
-                    # self.burn_status = b.burn_sw_version(flag_out_qspi)
-                    self.burn_status = b.burn_sw_version()
+                # change the rcp_db file and check after burnning that the file is correct data
+                self.burn_status = b.burn_sw_version(flag_out_qspi)
+                # pdb.set_trace()
+                # self.burn_status = b.burn_sw_version()
+                if not self.burn_status:
                     print("sw version burnning process pass")
                     im.logger.log(logging.INFO, "sw version burnning process pass")
                     get_file_debugger().debug(f"sw version burnning process pass")
                     print(f"self.burn_status:{self.burn_status}")
                     get_file_debugger().debug(f"self.burn_status:{self.burn_status}")
-                    # pdb.set_trace()
-                    # if not self.burn_status and get_is_sau():
-                    #     sw.create_ssh_conn()
-                    #     sw.conn_to_host()
-                    #     sw.create_ftp_conn()
-                    #     sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                    #     sw.ftp_download_file()
-                    #     sw.modify_json("rcp")
-                    #     sw.ftp_upload_file()
-                    #     sw.delete_dir_files_from_device("/media/configs/")
-                    #     sw.close_ftp_conn()
-                    #     sw.ssh_sync()
-                    #     sw.ssh_reboot_device()
-                    #     sw.close_ssh_conn()
-                    #     check_ping_exist(get_params_file()['ips']['unit_ip'])
-                except:
+                # pdb.set_trace()
+                # if not self.burn_status and get_is_sau():
+                #     sw.create_ssh_conn()
+                #     sw.conn_to_host()
+                #     sw.create_ftp_conn()
+                #     sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
+                #     sw.ftp_download_file()
+                #     sw.modify_json("rcp")
+                #     sw.ftp_upload_file()
+                #     sw.delete_dir_files_from_device("/media/configs/")
+                #     sw.close_ftp_conn()
+                #     sw.ssh_sync()
+                #     sw.ssh_reboot_device()
+                #     sw.close_ssh_conn()
+                #     check_ping_exist(get_params_file()['ips']['unit_ip'])
+                else:
                     self.status.append("sw version burnning process failed!")
                     print("sw version burnning process failed")
                     im.logger.log(logging.INFO, "sw version burnning process failed")
                     get_file_debugger().debug(f"sw version burnning process failed")
+
                 self.rcvD.disconnect_reconnect()
                 # turn_ps_on(0)
                 # time.sleep(2)
@@ -666,13 +672,13 @@ class firstPrep(allInitDefinitions):
                         self.md5_check = sw.check_md5()
                         sw.ssh_umount()
                         sw.close_ssh_conn()
-                turn_ps_on(0)
-                time.sleep(2)
-                turn_ps_on()
-
-                reset_check_ping_ext_count()
-                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                self.rcvD.disconnect_reconnect()
+                # turn_ps_on(0)
+                # time.sleep(2)
+                # turn_ps_on()
+                #
+                # reset_check_ping_ext_count()
+                # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                # self.rcvD.disconnect_reconnect()
 
                 # pdb.set_trace()
                 if get_is_sau():
@@ -700,9 +706,13 @@ class firstPrep(allInitDefinitions):
                 # pdb.set_trace()
 
                 self.sw_version = self.rcvD.get_ver("0")  # sw
+                print(f'SW VERSION IS: {self.sw_version}')
+                if self.sw_version is None:
+                    print(f'call jonatan please')
+                    pdb.set_trace()
                 print(f'current version is2: {self.sw_version}')
                 im.logger.log(logging.INFO,
-                              f'current version is: {self.sw_version}')
+                              f'current version is2: {self.sw_version}')
                 get_file_debugger().debug(f"current version is: {self.sw_version}")
                 print(f"last version install: {self.sw_version}")
                 print('finish burnning version')
@@ -738,6 +748,39 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.sw_version_burned_dict)
 
+            if get_is_16x16() and qspi_burnning_status[0]:
+                # burn mtd0 file to terminal for mvp
+                mtd_to_burn = "0"
+                extention_type = get_params_file()["paths"]["mtd0_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                # burn mtd1 file to terminal for mvp
+                mtd_to_burn = "1"
+                extention_type = get_params_file()["paths"]["mtd1_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                # burn mtd2 file to terminal for mvp
+                mtd_to_burn = "2"
+                extention_type = get_params_file()["paths"]["mtd2_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                reset_check_ping_ext_count()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
             # check st version
             if not get_is_sau():
                 sw = SwViaSsh()
@@ -761,6 +804,7 @@ class firstPrep(allInitDefinitions):
                         st_status = True
                 sw.close_ssh_conn()
 
+
                 # save to db
                 self.create_test_duration()
                 self.st_version_burned_dict['end_date'] = self.end_time
@@ -773,16 +817,52 @@ class firstPrep(allInitDefinitions):
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.st_version_burned_dict)
 
+            # if get_is_16x16():
+            #     sw = SwViaSsh()
+            #     sw.create_ssh_conn()
+            #     sw.conn_to_host()
+            #     sw.ssh_mount()
+            #     # check if the file terminal configuration exist on terminal
+            #     is_file_exist, file_name_found_in_terminal = sw.check_if_file_exist('/mnt', '_Terminal_Configuration.json')
+            #     if not is_file_exist:
+            #         print(f"_Terminal_Configuration.json file does not exist")
+            #         get_file_debugger().debug(f"_Terminal_Configuration.json file does not exist")
+            #         self.status.append(f'File _Terminal_Configuration.json does not exist')
+            #     else:
+            #         print(f"{file_name_found_in_terminal} file exist")
+            #         get_file_debugger().debug(f"{file_name_found_in_terminal} file exist")
+            #         im.logger.log(logging.INFO, f"{file_name_found_in_terminal} file exist")
+            #         # change the name of a terminal configuration file
+            #         new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
+            #         old_filename = file_name_found_in_terminal
+            #         directory = '/mnt'
+            #         is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
+            #         if is_file_renamed == 0:
+            #             print(f"File Terminal_Configuration.json file renamed to {new_filename}")
+            #             get_file_debugger().debug(f"File Terminal_Configuration.json file renamed to {new_filename}")
+            #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed to {new_filename}")
+            #         else:
+            #             self.status.append(f'File Terminal_Configuration.json file did not renamed')
+            #             print(f"File Terminal_Configuration.json file did not renamed")
+            #             get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
+            #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
+            #     sw.ssh_umount()
+            #     sw.close_ssh_conn()
+
             # check awake mode only for 16x16
+
             if get_is_16x16():
                 from Tests.commFunctions import turn_awake_off,turn_awake_on
                 from Drivers.PowerSuplyGPD import check_ps_currents
-                # pdb.set_trace()
+
+
                 print(f"checking awake mode")
                 im.logger.log(logging.INFO,f"checking awake mode")
                 get_file_debugger().debug(f"checking awake mode")
                 turn_awake_on()
+
                 turn_awake_off()
+
                 [channel1_off_currents,channel2_off_currents] = check_ps_currents()
                 print(f"channel1_off_currents is: {channel1_off_currents}")
                 get_file_debugger().debug(f"channel1_off_currents is: {channel1_off_currents}")
