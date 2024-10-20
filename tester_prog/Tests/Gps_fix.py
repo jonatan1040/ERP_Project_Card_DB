@@ -29,6 +29,7 @@ class gpsfix(allInitDefinitions):
         self.end_time = 0
         self.test_duration = 0
         self.hostname = get_params_file()["tests"][11]['gps']['arduino_ip']
+        self.raspberrypi_att = get_params_file()["tests"][11]['gps']['raspberrypi_att']
         self.gps_status_dict = {
             "_id": get_id_for_db_doc(),
             "start_date": self.init_time,
@@ -39,7 +40,10 @@ class gpsfix(allInitDefinitions):
             "gps_status": 0,
             "longitude": 0,
             "latitude": 0,
-            "altitude": 0,
+            # "altitude": 0,
+            "utc": 0,
+            "Satellite_in_use": 0,
+            "hdop": 0,
             "final_result": "pass",
             "details": ''
         }
@@ -57,13 +61,13 @@ class gpsfix(allInitDefinitions):
         wait_for_reachable(self.hostname)
         print(f'get_gps_state():{get_gps_state()}')
         connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
+            hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=self.raspberrypi_att)
         print(f'res:{res}')
         counter = 1
         print(f'get_gps_state()2:{get_gps_state()}')
         while res == 'done' and not get_gps_state():
             connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-                hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
+                hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=self.raspberrypi_att)
             print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
             print(f'res2:{res}')
             print(f'get_gps_state()3:{get_gps_state()}')
@@ -80,7 +84,10 @@ class gpsfix(allInitDefinitions):
             self.gps_status_dict['gps_status'] = gps_res[2]
             self.gps_status_dict['longitude'] = gps_res[5]
             self.gps_status_dict['latitude'] = gps_res[3]
-            self.gps_status_dict['altitude'] = gps_res[7]
+            # self.gps_status_dict['altitude'] = gps_res[7]
+            self.gps_status_dict['utc'] = gps_res[7]
+            self.gps_status_dict['Satellite_in_use'] = gps_res[8]
+            self.gps_status_dict['hdop'] = gps_res[9]
             print(f'gps_res[2]:{gps_res[2]}')
         else:
             self.status.append(f'could not get gps message from terminal')
@@ -108,7 +115,10 @@ class gpsfix(allInitDefinitions):
                     self.gps_status_dict['gps_status'] = gps_res[2]
                     self.gps_status_dict['longitude'] = gps_res[5]
                     self.gps_status_dict['latitude'] = gps_res[3]
-                    self.gps_status_dict['altitude'] = gps_res[7]
+                    # self.gps_status_dict['altitude'] = gps_res[7]
+                    self.gps_status_dict['utc'] = gps_res[7]
+                    self.gps_status_dict['Satellite_in_use'] = gps_res[8]
+                    self.gps_status_dict['hdop'] = gps_res[9]
                 else:
                     self.status.append(f'could not get gps message from terminal')
             else:

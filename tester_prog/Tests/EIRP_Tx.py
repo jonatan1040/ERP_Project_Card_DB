@@ -277,6 +277,8 @@ class eirp_tx(allInitDefinitions):
                         self.bb60c.device_configure(self.center, self.span, result[1] + abs(self.ref_level_delta), self.rbw, self.vbw,self.sweep_time)
                         time.sleep(0.1)
                         result = self.bb60c.peak_search()
+                        # if -10 < ang < 10:
+                        #     pdb.set_trace()
                         print(f'freq tested is: {freq_i}')
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
                         print(f'freq tested is: {freq_i}')
@@ -302,8 +304,7 @@ class eirp_tx(allInitDefinitions):
                         get_file_debugger().debug(f"eirp_result2 x:{result}")
                         print(f'eirp_result[1]2 x:{result[1]}')
                         get_file_debugger().debug(f"eirp_result[1]2 x:{result[1]}")
-                        self.bb60c.plot(
-                            f'freq_i is {str(freq_i)},ref_lvl is {result[1] + abs(self.ref_level_delta)},vershift is {str(self.vershift)} and ang is {str(ang)}')
+                        self.bb60c.plot(f'freq_i is {str(freq_i)},ref_lvl is {result[1] + abs(self.ref_level_delta)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                         pwrList.append(result[1])
                         self.angle_x_arr.append(result[1])
                         print(f"result1 x: {result}")

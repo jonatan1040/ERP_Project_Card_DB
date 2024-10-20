@@ -237,7 +237,7 @@ class firstPrep(allInitDefinitions):
             get_file_debugger().debug(f'led_res: {led_res}')
             print(f'led scanner recognize dominant color is: {led_dominant_color}')
             get_file_debugger().debug(f'led scanner recognize dominant color is: {led_dominant_color}')
-
+            pdb.set_trace()
             # save to db
             self.create_test_duration()
 
@@ -787,7 +787,7 @@ class firstPrep(allInitDefinitions):
                 sw.create_ssh_conn()
                 sw.conn_to_host()
                 self.st_ver = sw.st_check()
-                st_status = False
+                st_status = 'fail'
                 if not self.st_ver[0]:
                     print(f"st version is unknown")
                     get_file_debugger().debug(f"st version is unknown")
@@ -801,7 +801,14 @@ class firstPrep(allInitDefinitions):
                         print(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                         get_file_debugger().debug(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                         im.logger.log(logging.INFO, f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        st_status = True
+                        st_status = 'pass'
+                    else:
+                        print(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        get_file_debugger().debug(
+                            f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        im.logger.log(logging.INFO,
+                                      f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        self.status.append(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                 sw.close_ssh_conn()
 
 

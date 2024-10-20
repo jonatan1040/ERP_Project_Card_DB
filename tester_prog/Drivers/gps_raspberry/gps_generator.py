@@ -45,6 +45,7 @@ def connect_to_raspberry_and_transmit(hostname, port, username, password, attenu
         elif 'Done.' in line:
             res = 'done'
             # break    # break from function or it waits 2.5 minutes (transmit time)
+    raspberry.close()
     return connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res
 
 

@@ -1018,7 +1018,7 @@ def check_ping_exist(host, local_check_process_running=True, type='terminal'):
             print(f'pinging hub to check if live')
             debug_to_file.debug(f'pinging hub to check if live')
             if time_diff_arr > 3:
-                # reset_hub_card()
+                reset_hub_card()
                 count += 1
                 start_time = datetime.datetime.now()
 
@@ -1062,11 +1062,11 @@ def check_ping_exist(host, local_check_process_running=True, type='terminal'):
             while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
                 time.sleep(5)
                 check_ping_exist(host, local_check_process_running,type)
-    # if type != 'terminal':
-    #     while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
-    #             not check_process_exists(host,'/media/SDcard/catalina.elf', type):
-    #         time.sleep(5)
-    #         check_ping_exist(host, local_check_process_running,type)
+    if type != 'terminal':
+        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
+                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+            time.sleep(5)
+            check_ping_exist(host, local_check_process_running,type)
     return [addr, rtt]
 
 

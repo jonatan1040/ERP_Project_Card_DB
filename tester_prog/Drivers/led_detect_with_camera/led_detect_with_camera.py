@@ -1,13 +1,15 @@
 # import cv2
+import cv2
 import numpy as np
 import pdb
+import time
 
 
 def get_led_color():
     # Number of frames to capture
     num_frames = 10
     colors_found = []
-    import cv2
+    # import cv2
     try:
         # Open the default camera
         cap = cv2.VideoCapture(0)
@@ -98,6 +100,6 @@ def get_led_color():
             cap.release()
 
 
-# # Example call to the function
+# Example call to the function
 # dominant_color = get_led_color()
 # print(f"The dominant color is: {dominant_color}")
