@@ -46,11 +46,11 @@ class SwViaSsh:
         self.host = self.param["ips"]["unit_ip"]  # '192.168.10.33'
         self.username = 'root'
         if get_is_sau():
-            self.password = 'root'
             self.port = 21
+            self.password = 'root'
         elif not get_is_sau():
-            self.password = 'qwerty'
             self.port = 22
+            self.password = 'qwerty'
         self.source_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
         self.destination_directory = Path(r'/mnt')
         self.tar_file = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
@@ -593,6 +593,24 @@ class SwViaSsh:
         self.destination_directory = destination_directory
         print(f"destination_directory changed to: {self.destination_directory}")
         get_file_debugger().debug(f"destination_directory changed to: {self.destination_directory}")
+
+    def change_host(self,host):
+        self.host = host
+
+    def change_password(self,password):
+        self.password = password
+
+    def change_port(self,port):
+        self.port = port
+
+    def get_host(self):
+        return self.host
+
+    def get_password(self):
+        return self.password
+
+    def get_port(self):
+        return self.port
 
     def ftp_download_file(self):
         try:

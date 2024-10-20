@@ -1,6 +1,7 @@
 import pdb
 import subprocess
 import time
+import telnetlib
 
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
@@ -83,7 +84,7 @@ def get_db_collection_names():
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
                         # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
-                        'sealing_check', 'catalina_result', 'st_version_burned', 'awake'  # 39-42
+                        'sealing_check', 'catalina_result', 'st_version_burned', 'awake', 'oscillation'  # 39-43
                         ]
     return collection_names
 
@@ -812,7 +813,6 @@ def Hub_Gold_Unit_off(rcvC, all_strck):
 
 
 def CheckPingAllAngles(host, n=0):
-
     if n > 0:
         avg = 0
         for i in range(n):
@@ -840,6 +840,50 @@ def CheckPingAllAngles(host, n=0):
         RTT = -1
 
     return RTT
+
+
+def check_process_exists(host, process_name, type):
+    if type == 'terminal':
+        password = "qwerty"
+    else:
+        password = "root"
+    print(f'type:{type}')
+    print(f'password:{password}')
+    print(f'host:{host}')
+
+    from SW.sw_burn_via_ssh import SwViaSsh
+    sw = SwViaSsh()
+
+    previous_host = sw.get_host()
+    previous_password = sw.get_password()
+    sw.change_host(host)
+    sw.change_password(password)
+
+    sw.create_ssh_conn()
+    time.sleep(0.5)
+    sw.conn_to_host()
+    grep_command = f"ps | grep {process_name} \n"
+    print(f"grep_command: {grep_command}")
+    debug_to_file.debug(f'grep_command: {grep_command}')
+    message = sw.run_ssh_command(grep_command)[1]
+    print(f"message: {message}")
+    debug_to_file.debug(f'message: {message}')
+    sw.ssh_sync()
+    sw.ssh_umount()
+    sw.close_ssh_conn()
+    sw.change_host(previous_host)
+    sw.change_password(previous_password)
+    result = [line for line in message.splitlines() if 'grep' not in line]
+    print(f"result: {result}")
+    debug_to_file.debug(f'result: {result}')
+    if result:
+        print(f"process_name found: {process_name}")
+        debug_to_file.debug(f'process_name found: {process_name}')
+        return True
+    else:
+        print(f"process_name found: {process_name}")
+        debug_to_file.debug(f'process_name not found: {process_name}')
+        return False
 
 
 def ping_once(source_ip, target_ip):
@@ -892,7 +936,7 @@ def send_pings(source_ip, target_ip, count, interval):
     output = ''
     count2 = 0
 
-    while count>count2:
+    while count > count2:
         success, output, response_time, ip = ping_once(source_ip, target_ip)
         print(f"success: {success}")
         # debug_to_file.debug(f'success:{success}')
@@ -906,9 +950,9 @@ def send_pings(source_ip, target_ip, count, interval):
         print(f"total_response_time: {total_response_time}")
         # debug_to_file.debug(f'total_response_time:{total_response_time}')
         if success:
-            successful_pings = successful_pings+1
+            successful_pings = successful_pings + 1
         time.sleep(0.05)
-        count2 = count2 +1
+        count2 = count2 + 1
 
     if successful_pings == count:
         success = True
@@ -919,17 +963,17 @@ def send_pings(source_ip, target_ip, count, interval):
     return [success, output, total_response_time, ip]
 
 
-def check_ping_exist_old(host, type='terminal'):
+def check_ping_exist_old(host, check_process_running=True, type='terminal'):
     print(f'check_ping_exist')
     debug_to_file.debug(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     debug_to_file.debug(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
     debug_to_file.debug(f'list(check_status()):{list(check_status())}')
-    if type == 'terminal':
-        delete_arp_entry(get_params_file()['ips']['unit_ip'])
-    else:
-        delete_arp_entry(get_params_file()['ips']['hub_ip'])
+    # if type == 'terminal':
+    delete_arp_entry(host)
+    # else:
+    #     delete_arp_entry(get_params_file()['ips']['hub_ip'])
     no_ping = True
     mp = MultiPing([host])
 
@@ -1006,7 +1050,7 @@ def check_ping_exist_old(host, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
+                check_ping_exist_old(get_params_file()['ips']['unit_ip'],check_process_running,type)
     my_ps.close()
 
     if not no_responses:  # got ping
@@ -1017,10 +1061,21 @@ def check_ping_exist_old(host, type='terminal'):
     debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
     debug_to_file.debug(f'after list(check_status()):{list(check_status())}')
+    if check_process_running:
+        if type == 'terminal':
+            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+                time.sleep(5)
+                check_ping_exist_old(host, check_process_running,type)
+    if type != 'terminal':
+        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',
+                                       type) and \
+                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+            time.sleep(5)
+            check_ping_exist_old(host, check_process_running,type)
     return [addr, rtt]
 
 
-def check_ping_exist(host, type='terminal'):
+def check_ping_exist(host, check_process_running=True, type='terminal'):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
@@ -1072,7 +1127,6 @@ def check_ping_exist(host, type='terminal'):
                 start_time = datetime.datetime.now()
         ping_result = send_pings(source_ip, target_ip, count2, interval)
 
-
     my_ps = PowerSuplyGPD()
     if type == 'terminal':
         my_ps.send_cmd("IOUT1?")
@@ -1088,7 +1142,7 @@ def check_ping_exist(host, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'])
+                check_ping_exist(get_params_file()['ips']['unit_ip'],check_process_running,type)
     my_ps.close()
 
     if ping_result[0]:  # got ping
@@ -1099,6 +1153,16 @@ def check_ping_exist(host, type='terminal'):
     print(f'after list(check_status()):{list(check_status())}')
     print(f'addr is:{ping_result[3]}')
     print(f'rtt is:{ping_result[2]}')
+    if check_process_running:
+        if type == 'terminal':
+            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+                time.sleep(5)
+                check_ping_exist(host, check_process_running,type)
+    if type != 'terminal':
+        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
+                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+            time.sleep(5)
+            check_ping_exist(host, check_process_running,type)
     return [addr, rtt]
 
 

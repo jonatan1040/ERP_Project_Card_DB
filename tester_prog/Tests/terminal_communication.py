@@ -664,10 +664,10 @@ class TerminalDevice:
             nsIndicator = res[4]  # // North/South Indicator.
             longitude = res[5]
             ewIndicator = res[6]  # // East/West Indicator.
-            altitude = res[7]
-            # utc = res[8]
-            # Satellite_in_use = res[9]
-            # hdop = res[10]
+            # altitude = res[7]
+            utc = res[8]
+            Satellite_in_use = res[9]
+            hdop = res[10]
             res = [
                 opcode[0],
                 gpsTypeMsg,
@@ -676,10 +676,10 @@ class TerminalDevice:
                 nsIndicator,
                 longitude,
                 ewIndicator,
-                altitude,
-                # utc,
-                # Satellite_in_use,
-                # hdop
+                # altitude,
+                utc,
+                Satellite_in_use,
+                hdop
             ]
         else:
             res = -1

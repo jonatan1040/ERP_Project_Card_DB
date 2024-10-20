@@ -47,7 +47,7 @@ class tcxo_cal(allInitDefinitions):
         self.sweep_time = self.parameters["tests"][2]["bb_device_configs"][0]['sweep_time']
         self.tx_check_arr = []
         self.start_time = 0
-        self.bb60c = bb60c_scpi2()
+        self.bb60c = bb60c_scpi2('Tcxo_test_')
         self.mytestercard = get_testercard()
         im.logger.log(logging.INFO, f"TCXO Test Started at {datetime.now()}! ")
         super().__init__()

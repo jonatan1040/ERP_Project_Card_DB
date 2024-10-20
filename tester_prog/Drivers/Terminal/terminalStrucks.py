@@ -81,7 +81,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg": '=BBBdcdcd', # '=BBBdcdcdBf'
+            "gpsGgaMsg": '=BBBdcdcdBf', # '=BBBdcdcdBf'
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',
@@ -478,7 +478,7 @@ class icd_strucks:
             "nsIndicator": 0,  # // North/South Indicator.
             "longitude": 0,
             "ewIndicator": 0,  # // East/West Indicator.
-            "altitude": 0,
+            # "altitude": 0,
             "utc": 0,
              "Satellite_in_use": 0,
              "hdop": 0

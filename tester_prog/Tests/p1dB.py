@@ -69,7 +69,7 @@ class p1db(allInitDefinitions):
         self.stop_thread = False
         self.status = []
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
-        self.bb60c = bb60c_scpi2()
+        self.bb60c = bb60c_scpi2('P1db_test_')
         self.my_eng = MyStepEngine("azimuth")
         self.working_point = get_working_point()  # [0,1] get_working_point()
         print(f"self.working_point p1db: {self.working_point}")

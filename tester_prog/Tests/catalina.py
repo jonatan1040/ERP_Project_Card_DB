@@ -36,7 +36,7 @@ class catalina(allInitDefinitions):
         self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"Catalina Test Started at {self.init_time}! ")
         self.prodType = product_type
-        self.bb60c = bb60c_scpi2()
+        self.bb60c = bb60c_scpi2('Catalina_test_')
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.catalina_status = []

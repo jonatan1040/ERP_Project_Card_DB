@@ -11,7 +11,7 @@ sns.set()  # styling
 
 
 class bb60c_scpi2():
-    def __init__(self):
+    def __init__(self,test_name):
         self.freqs = None
         self.trace_max = None
         self.max_trace_index = None
@@ -21,13 +21,14 @@ class bb60c_scpi2():
         self.query = None
         self.handle = None
         self.err = ''
+        self.test_name = test_name
 
         # if main unit directory doesn't exist
         self.dt = datetime.now().strftime('%d-%m-%Y_%H-%M-%S')
         self.filename = pathlib.Path(get_base_dir(), get_params_file()["paths"]["plotAchart"])
         self.filename = str(self.filename).replace('{sn}', get_serial_number())
         self.filename = str(self.filename).replace('{dt}', datetime.now().strftime('%d-%m-%Y'))
-        self.filename = pathlib.Path(self.filename,'sa_plots',self.dt)
+        self.filename = pathlib.Path(self.filename,'sa_plots',self.test_name+self.dt)
         print(f'path:{self.filename}')
         # get_file_debugger().debug(f'path:{self.filename}')
         self.filename.mkdir(exist_ok=True,parents=True)
@@ -105,7 +106,7 @@ class bb60c_scpi2():
         # get_file_debugger().debug(f'query:{self.query}')
         print(f'res3:{self.trace_max[center_freq_index]}')
         # get_file_debugger().debug(f'res3:{self.trace_max[center_freq_index]}')
-        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index],self.trace_max]
+        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index],self.trace_max,self.freqs]
 
     def plot(self, name):
         # Plot
