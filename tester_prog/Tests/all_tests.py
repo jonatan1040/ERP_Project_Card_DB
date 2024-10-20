@@ -355,8 +355,6 @@ class all_tests:
         get_file_debugger().debug(f"get_hw_version:{get_hw_version()}")
         print(f"get_params_file:{get_params_file()}")
         get_file_debugger().debug(f"get_params_file:{get_params_file()}")
-        print(f"get_params_file:{get_params_file()}")
-        get_file_debugger().debug(f"get_params_file:{get_params_file()}")
 
         def replace_dots_with_underscores(obj):
             new_obj = copy.deepcopy(obj)

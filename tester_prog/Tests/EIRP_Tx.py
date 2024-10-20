@@ -62,7 +62,7 @@ class eirp_tx(allInitDefinitions):
         self.hw_version = hwVer
         self.rcvD.turn_search_mode()
         self.mytestercard = get_testercard()
-        self.bb60c = bb60c_scpi2()
+        self.bb60c = bb60c_scpi2('Eirp_test_')
         self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"eirp Test Started at {self.init_time}! ")
         self.end_time = 0

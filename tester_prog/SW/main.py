@@ -161,7 +161,7 @@ class BurnSwVersion:
             time.sleep(10)
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
-            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
 
             target.close_udp_comm()
             target.rx_port = 20000

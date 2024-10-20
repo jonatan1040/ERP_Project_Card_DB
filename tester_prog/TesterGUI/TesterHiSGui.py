@@ -808,6 +808,9 @@ class HiSkyTGui():
             set_is_16x16(self.is16x16.get())
         turn_ps_on()
         time.sleep(2)
+        print(f'BASE DIR:{BASE_DIR}')
+        file_logger.debug(f'BASE DIR:{BASE_DIR}')
+        set_base_dir(BASE_DIR)
         check_ping_exist(get_params_file()['ips']['unit_ip'])
 
         product_type = get_product_type()
@@ -815,9 +818,6 @@ class HiSkyTGui():
         st_or_dy = get_static_or_dynamic()
         print(f"get_params_file(): {get_params_file()}")
         file_logger.debug(f"get_params_file(): {get_params_file()}")
-        print(f'BASE DIR:{BASE_DIR}')
-        file_logger.debug(f'BASE DIR:{BASE_DIR}')
-        set_base_dir(BASE_DIR)
 
         # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
@@ -832,6 +832,8 @@ class HiSkyTGui():
         mtd_to_burn = "0"
         extention_type = get_params_file()["paths"]["mtd0_extention"]
         db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        db3.upload_mtd_file_to_mongo()
+        db3.download_mtd_file_to_mongo()
         db3.change_mtd0_file(**kwargs)
         file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
         file_name = str(file_name).replace('{num}', mtd_to_burn)

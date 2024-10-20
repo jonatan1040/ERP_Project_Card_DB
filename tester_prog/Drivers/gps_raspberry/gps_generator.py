@@ -8,6 +8,8 @@ import time
 from Tests.commFunctions import reset_gps_amulator, debug_to_file, get_params_file
 
 
+
+
 def connect_to_raspberry_and_transmit(hostname, port, username, password, attenuation):
     """
     :param hostname: type string. "raspberry.local" or ip address of raspberry. local works better
@@ -20,32 +22,29 @@ def connect_to_raspberry_and_transmit(hostname, port, username, password, attenu
      for debug in the future. start_time is the beginning of the transmission (if transmit_success) to be used in the
      future to know when the device has stopped transmitting (after 2.5 minutes).
     """
-    connection_to_raspberry = False
-    connection_to_pluto = False
-    transmit_success = False
-    start_time = 0
     res = ''
     raspberry = SSHClient()
     raspberry.set_missing_host_key_policy(AutoAddPolicy())
     raspberry.connect(hostname, port, username, password)
-    connection_to_raspberry = True
-    command = f"cd Desktop/gps/gps-sdr-sim/player && ./plutoplayer -t gpssim1 -n 192.168.2.1 -a -{attenuation}"
+    time.sleep(1)
+    command = f"cd Desktop/gps/gps-sdr-sim/player && sudo ./plutoplayer -t gpssim1 -n 192.168.2.1 -a -{attenuation}"
     stdin, stdout, stderr = raspberry.exec_command(command, get_pty=True)
-    print(f'stdin:{stdin}')
-    print(f'stdout:{stdout}')
-    print(f'stderr:{stderr}')
-    for line in stdout:
-        print(f'line:{line}')
-        if "* Acquiring TX device" in line:
-            connection_to_pluto = True
-        elif "* Transmit starts..." in line:
-            transmit_success = True
-            start_time = datetime.now()
-            print('transmitting')
-        elif 'Done.' in line:
-            res = 'done'
-            # break    # break from function or it waits 2.5 minutes (transmit time)
-    return connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res
+    timeout = time.time() + 140
+    transmit_on = False
+    while time.time() < timeout:
+        if not transmit_on:
+            for i in range(10):
+                line = stdout.readline()
+                print(line)
+                if "* Transmit starts..." in line:
+                    print("transmit true")
+                    transmit_on = True
+    print("end of transmission")
+    res = 'done'
+    raspberry.close()
+    return res
+
+
 
 
 def reboot_raspberry_pi():
@@ -119,9 +118,9 @@ def wait_for_reachable(hostname="192.168.1.200"):
                 print(f'responses{addr} got replay in {rtt}')
                 # debug_to_file.debug(f'responses{addr} got replay in {rtt}')
             print(f"Raspberry Pi ({hostname}) is reachable.")
-            break
-        elif time_diff > 240:
-            break
+            return True
+        elif time_diff > 60:
+            return False
         # except subprocess.CalledProcessError:
         #     print(f"Raspberry Pi ({hostname}) is not yet reachable. Waiting...")
         #     time.sleep(1)
@@ -134,7 +133,7 @@ def wait_for_reachable(hostname="192.168.1.200"):
 
 if __name__ == '__main__':
     import pdb
-    from Tests.commFunctions import turn_gps_amulator_off,turn_gps_amulator_on
+    from Tests.commFunctions import turn_gps_amulator_off,turn_gps_amulator_on,reset_gps_amulator
     # Call the function to reboot the Raspberry Pi and wait for ping
     # reboot_raspberry_pi()
     # pdb.set_trace()
@@ -144,16 +143,28 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # reset_gps_amulator()
     # pdb.set_trace()
-    # turn_gps_amulator_off()
-    # turn_gps_amulator_on()
-    # wait_for_reachable("192.168.1.142")
-    connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(hostname="192.168.1.142", port=22, username="pi", password="raspberrypi4", attenuation=5)
+    reset_gps_amulator()
+    reachable = wait_for_reachable("192.168.1.142")
+    print(f'reachable:{reachable}')
+    if not reachable:
+        reset_gps_amulator()
+        reachable = wait_for_reachable("192.168.1.142")
+        print(f'reachable1:{reachable}')
+    res = connect_to_raspberry_and_transmit(hostname="192.168.1.142", port=22, username="pi",
+                                            password="raspberrypi4", attenuation=0)
     print(f'res:{res}')
     counter = 1
     while res == 'done':
-        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname="192.168.1.142", port=22, username="pi", password="raspberrypi4", attenuation=0)
-        print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
+        time.sleep(1)
+        reachable = wait_for_reachable("192.168.1.142")
+        print(f'reachable2:{reachable}')
+        if not reachable:
+            reset_gps_amulator()
+            reachable = wait_for_reachable("192.168.1.142")
+            print(f'reachable3:{reachable}')
+        res = connect_to_raspberry_and_transmit(hostname="192.168.1.142", port=22, username="pi",
+                                                password="raspberrypi4", attenuation=0)
+        print(res)
         counter += 1
         if counter == 200:
             res= ''

@@ -123,6 +123,12 @@ class qspi_burnning():
         else:
             return False # no need to burn qspi
 
+    def check_sw_version_for_revert(self):
+        if self.sw_version > '2.0.0':
+            return True # need to burn qspi
+        else:
+            return False # no need to burn qspi
+
     def burn_qspi(self):
         if self.check_sw_version():
             sw = SwViaSsh()
@@ -145,7 +151,7 @@ class qspi_burnning():
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
-            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
             if addr and rtt != '':
                 sw.create_ssh_conn()
                 time.sleep(0.5)
@@ -175,7 +181,7 @@ class qspi_burnning():
                 from Drivers.test import CheckSwHwPicRegs
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
-                [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
                 if addr and rtt != '':
                     return [True,True,"qspi burnning process finished successfully"] # [qspi burn_status,ping,message]
                 else:
@@ -185,3 +191,45 @@ class qspi_burnning():
         else:
             return [False,False,f'did not need to run qspi burnning process because version {self.sw_version} is bigger or equal to 2.0.0']
 
+    def burn_revert_qspi(self):
+        if self.check_sw_version_for_revert():
+            sw = SwViaSsh()
+            sw.create_ssh_conn()
+            time.sleep(0.5)
+            sw.conn_to_host()
+            time.sleep(0.5)
+            sw.conn_via_scp_to_host()
+            time.sleep(0.5)
+            sw.ssh_mount()
+            pdb.set_trace()
+            sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'qspi.bin',
+                               '/root')  # Copy the appropriate qspi.bin file to root directory
+            sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'hsmtd.elf',
+                               '/root')  # Copy hsmtd.elf to terminal root directory
+            sw.run_ssh_command('chmod a+x hsmtd.elf')
+            sw.run_ssh_command('./hsmtd.elf -m 10 -f qspi.bin')
+            sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 1')
+            sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 2')
+            sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 3')
+            sw.run_ssh_command("echo -e 'n\np\n1\n\n\nw' | /sbin/fdisk /dev/mmcblk0")
+            sw.run_ssh_command('/sbin/mkfs.vfat /dev/mmcblk0p1')
+            pdb.set_trace()
+            sw.ssh_sync()
+            sw.ssh_umount()
+            sw.close_scp_conn()
+            sw.close_ssh_conn()
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+            if addr and rtt != '':
+                return [True, True,
+                        "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
+            else:
+                return [True, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
+        else:
+            return [False, False,
+                    f'did not need to run revert qspi burnning process because version {self.sw_version} is lower or equal to 1.7.7']

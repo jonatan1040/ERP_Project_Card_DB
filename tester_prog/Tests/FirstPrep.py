@@ -515,8 +515,9 @@ class firstPrep(allInitDefinitions):
                 qspi_burnning.upload_qspi_zip_version_to_mongo()
                 qspi_burnning.download_qspi_zip_version_to_mongo()
                 qspi_burnning.extract_zip()
-                qspi_burnning_status = qspi_burnning.burn_qspi()
-            pdb.set_trace()
+                # qspi_burnning_status = qspi_burnning.burn_qspi()
+                qspi_burnning_status = qspi_burnning.burn_revert_qspi()
+
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
             if get_is_16x16() and qspi_burnning_status[0]:
@@ -748,13 +749,46 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.sw_version_burned_dict)
 
+            if get_is_16x16() and qspi_burnning_status[0]:
+                # burn mtd0 file to terminal for mvp
+                mtd_to_burn = "0"
+                extention_type = get_params_file()["paths"]["mtd0_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                # burn mtd1 file to terminal for mvp
+                mtd_to_burn = "1"
+                extention_type = get_params_file()["paths"]["mtd1_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                # burn mtd2 file to terminal for mvp
+                mtd_to_burn = "2"
+                extention_type = get_params_file()["paths"]["mtd2_extention"]
+                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                file_name = str(file_name).replace('{num}', mtd_to_burn)
+                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                turn_ps_on(0)
+                time.sleep(2)
+                turn_ps_on()
+                from Drivers.test import CheckSwHwPicRegs
+                CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                reset_check_ping_ext_count()
+                CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
             # check st version
             if not get_is_sau():
                 sw = SwViaSsh()
                 sw.create_ssh_conn()
                 sw.conn_to_host()
                 self.st_ver = sw.st_check()
-                st_status = False
+                st_status = 'fail'
                 if not self.st_ver[0]:
                     print(f"st version is unknown")
                     get_file_debugger().debug(f"st version is unknown")
@@ -768,7 +802,14 @@ class firstPrep(allInitDefinitions):
                         print(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                         get_file_debugger().debug(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                         im.logger.log(logging.INFO, f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        st_status = True
+                        st_status = 'pass'
+                    else:
+                        print(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        get_file_debugger().debug(
+                            f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        im.logger.log(logging.INFO,
+                                      f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
+                        self.status.append(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
                 sw.close_ssh_conn()
 
                 # save to db

@@ -29,6 +29,7 @@ class gpsfix(allInitDefinitions):
         self.end_time = 0
         self.test_duration = 0
         self.hostname = get_params_file()["tests"][11]['gps']['arduino_ip']
+        self.raspberrypi_att = get_params_file()["tests"][11]['gps']['raspberrypi_att']
         self.gps_status_dict = {
             "_id": get_id_for_db_doc(),
             "start_date": self.init_time,
@@ -39,7 +40,10 @@ class gpsfix(allInitDefinitions):
             "gps_status": 0,
             "longitude": 0,
             "latitude": 0,
-            "altitude": 0,
+            # "altitude": 0,
+            "utc": 0,
+            "Satellite_in_use": 0,
+            "hdop": 0,
             "final_result": "pass",
             "details": ''
         }
@@ -54,25 +58,67 @@ class gpsfix(allInitDefinitions):
     def generate_gps_amulator(self):
         from Drivers.gps_raspberry.gps_generator import connect_to_raspberry_and_transmit
         # reset_gps_amulator()
-        wait_for_reachable(self.hostname)
+        count = 0
+        res = ''
+        reachable = wait_for_reachable(self.hostname)
+        print(f'reachable:{reachable}')
+        get_file_debugger().debug(f"reachable:{reachable}")
+        while not reachable and count < 3:
+            reset_gps_amulator()
+            reachable = wait_for_reachable(self.hostname)
+            print(f'reachable2:{reachable}')
+            get_file_debugger().debug(f"reachable2:{reachable}")
+            count += 1
         print(f'get_gps_state():{get_gps_state()}')
-        connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-            hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
-        print(f'res:{res}')
+        get_file_debugger().debug(f"get_gps_state():{get_gps_state()}")
+        print(f'count:{count}')
+        get_file_debugger().debug(f"count:{count}")
+        if count < 3:
+            res = connect_to_raspberry_and_transmit(
+                hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=self.raspberrypi_att)
+            print(f'res:{res}')
+            get_file_debugger().debug(f"res:{res}")
+        else:
+            change_gps_state()
+            print(f'change_gps_state')
+            get_file_debugger().debug(f"change_gps_state")
         counter = 1
         print(f'get_gps_state()2:{get_gps_state()}')
+        get_file_debugger().debug(f"get_gps_state()2:{get_gps_state()}")
         while res == 'done' and not get_gps_state():
-            connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res = connect_to_raspberry_and_transmit(
-                hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=0)
-            print(connection_to_raspberry, connection_to_pluto, transmit_success, start_time, res)
-            print(f'res2:{res}')
+            count2 = 0
+            reachable = wait_for_reachable(self.hostname)
+            print(f'reachable3:{reachable}')
+            get_file_debugger().debug(f"reachable3:{reachable}")
+            while not reachable and count2 < 3 and not get_gps_state():
+                reset_gps_amulator()
+                reachable = wait_for_reachable(self.hostname)
+                print(f'reachable4:{reachable}')
+                get_file_debugger().debug(f"reachable4:{reachable}")
+                count2 += 1
+            print(f'count2:{count2}')
+            get_file_debugger().debug(f"count2:{count2}")
+            if count2 < 3 and not get_gps_state():
+                res = connect_to_raspberry_and_transmit(
+                    hostname=self.hostname, port=22, username="pi", password="raspberrypi4", attenuation=self.raspberrypi_att)
+                print(f'res2:{res}')
+                get_file_debugger().debug(f"res2:{res}")
+            else:
+                res = ''
+                change_gps_state()
+                print(f'change_gps_state2')
+                get_file_debugger().debug(f"change_gps_state2")
             print(f'get_gps_state()3:{get_gps_state()}')
-            counter += 1
-            if counter == 2:
+            get_file_debugger().debug(f"get_gps_state()3:{get_gps_state()}")
+            if counter == 3:
                 res = ''
                 change_gps_state()
                 print(f'get_gps_state()4:{get_gps_state()}')
-        # turn_gps_amulator_off()
+                get_file_debugger().debug(f"get_gps_state()4:{get_gps_state()}")
+            counter += 1
+            print(f'counter:{counter}')
+            get_file_debugger().debug(f"counter:{counter}")
+        turn_gps_amulator_off()
 
     def check_gps_signal(self):
         gps_res = self.rcvD.get_gps_173()
@@ -80,7 +126,10 @@ class gpsfix(allInitDefinitions):
             self.gps_status_dict['gps_status'] = gps_res[2]
             self.gps_status_dict['longitude'] = gps_res[5]
             self.gps_status_dict['latitude'] = gps_res[3]
-            self.gps_status_dict['altitude'] = gps_res[7]
+            # self.gps_status_dict['altitude'] = gps_res[7]
+            self.gps_status_dict['utc'] = gps_res[7]
+            self.gps_status_dict['Satellite_in_use'] = gps_res[8]
+            self.gps_status_dict['hdop'] = gps_res[9]
             print(f'gps_res[2]:{gps_res[2]}')
         else:
             self.status.append(f'could not get gps message from terminal')
@@ -117,7 +166,7 @@ class gpsfix(allInitDefinitions):
                 thread2.start()
                 thread1.start()
                 thread2.join()
-                # thread1.join()
+                thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
         if len(self.status) > 0:
