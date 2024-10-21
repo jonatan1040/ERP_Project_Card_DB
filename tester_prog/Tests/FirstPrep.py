@@ -515,8 +515,8 @@ class firstPrep(allInitDefinitions):
                 qspi_burnning.upload_qspi_zip_version_to_mongo()
                 qspi_burnning.download_qspi_zip_version_to_mongo()
                 qspi_burnning.extract_zip()
-                # qspi_burnning_status = qspi_burnning.burn_qspi()
-                qspi_burnning_status = qspi_burnning.burn_revert_qspi()
+                qspi_burnning_status = qspi_burnning.burn_qspi()
+                # qspi_burnning_status = qspi_burnning.burn_revert_qspi()
 
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
@@ -529,14 +529,15 @@ class firstPrep(allInitDefinitions):
             print(f"before burnning sw_version: {self.sw_version}")
             get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
 
-            from SW.sw_version_picker import SwVersionPicker
-            self.version_to_install = SwVersionPicker(self.sw_version)
+            # from SW.sw_version_picker import SwVersionPicker
+            # self.version_to_install = SwVersionPicker(self.sw_version)
+            #
+            # print(f"self.version_to_install10: {self.version_to_install}")
+            # get_file_debugger().debug(
+            #     f"self.version_to_install10: {self.version_to_install}")
 
-            print(f"self.version_to_install10: {self.version_to_install}")
-            get_file_debugger().debug(
-                f"self.version_to_install10: {self.version_to_install}")
-
-            if self.version_to_install != self.sw_version: # self.sw_version='1.0.6'
+            # if self.version_to_install != self.sw_version:
+            if get_params_file()['paths']['sw_version'] != self.sw_version: # self.sw_version='1.0.6'
                 from SW.burn_version_to_terminal import MongoConn
                 print('start burnning version')
                 get_file_debugger().debug(f"start burnning version")
@@ -721,15 +722,24 @@ class firstPrep(allInitDefinitions):
                 print(f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
                 get_file_debugger().debug(
                     f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                if self.version_to_install != self.sw_version or self.md5_check == False:  # check self.md5_check=false
+                # if self.version_to_install != self.sw_version or self.md5_check == False:  # check self.md5_check=false
+                #     self.status.append(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     print(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     im.logger.log(logging.INFO,
+                #                   f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     get_file_debugger().debug(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                if get_params_file()['paths']['sw_version'] != self.sw_version or self.md5_check == False:  # check self.md5_check=false
                     self.status.append(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     print(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     im.logger.log(logging.INFO,
-                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     get_file_debugger().debug(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                 else:
                     print(
                         f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")

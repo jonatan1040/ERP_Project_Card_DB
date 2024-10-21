@@ -634,7 +634,7 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=1)
     print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
     debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], 'any')
+    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], True, 'any')
     print(f'reset to hub...')
     debug_to_file.debug(f'reset to hub...')
     return [addr, rtt]

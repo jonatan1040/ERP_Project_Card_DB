@@ -1,7 +1,6 @@
-import pdb
-from Drivers.Terminal.buildBuf import BufBuilder
 from Drivers.Terminal.SendDataMsg import *
-from Tests.commFunctions import get_params_file,get_file_debugger
+from Drivers.Terminal.buildBuf import BufBuilder
+import datetime
 
 
 class ReceiveHubData:
@@ -184,7 +183,6 @@ class ReceiveCatlainaData:
 
 
 if __name__ == "__main__":
-    import pdb
     # fm = for_main()
     from Drivers.Terminal.terminalStrucks import icd_strucks
     from Tests.commFunctions import ConfigHubTxAtt
