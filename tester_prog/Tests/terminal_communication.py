@@ -665,9 +665,9 @@ class TerminalDevice:
             longitude = res[5]
             ewIndicator = res[6]  # // East/West Indicator.
             # altitude = res[7]
-            utc = res[8]
-            Satellite_in_use = res[9]
-            hdop = res[10]
+            utc = res[7]
+            Satellite_in_use = res[8]
+            hdop = res[9]
             res = [
                 opcode[0],
                 gpsTypeMsg,
@@ -1529,8 +1529,8 @@ if __name__ == '__main__':
     ter.connect2device()
     ter.send_receive_order()
     ter.poly_searchmode_calib()
-    ver = ter.get_ver("0")
-    print(ver)
+    # ver = ter.get_ver("0")
+    # print(ver)
     # all_strck.PICReadWriteMsg["cmd"] = all_strck.iCD.TX_SPI_WRITE
     # all_strck.PICReadWriteMsg["addr"] = 4
     # all_strck.PICReadWriteMsg["data"] = 0x300
@@ -1602,7 +1602,7 @@ if __name__ == '__main__':
     # pdb.set_trace()
     # ter.turn_search_mode(0)
     # pdb.set_trace()
-    # ter.get_gps_173()
+    ter.get_gps_173()
     # while True:
     # all_strck.PICReadWriteMsg["addr"] = 0
     # all_strck.PICReadWriteMsg["cmd"] = 3

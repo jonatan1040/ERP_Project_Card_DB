@@ -1,7 +1,6 @@
 from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.commFunctions import *
 from Tests.all_init import *
-import datetime
 from Drivers.DigAtt64bit import DigAtt64
 from datetime import datetime
 import TesterGUI.init_gui as im
