@@ -229,7 +229,6 @@ class SwViaSsh:
             self.upload_to_mongo()
             print(f'Upload file to MongoDB finish')
 
-
     def download_files_from_mongo(self):
         print(f"download_files_from_mongo")
         get_file_debugger().debug(f"download_files_from_mongo")

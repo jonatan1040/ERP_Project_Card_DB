@@ -1,3 +1,4 @@
+altgraph==0.17.4
 bcrypt==4.0.1
 beautifulsoup4==4.11.0
 certifi==2021.10.8
@@ -27,11 +28,12 @@ lxml==4.7.1
 matplotlib==3.5.2
 multiping==1.1.2
 numpy==1.21.0
-opencv-python==4.6.0.66
+opencv-python==4.5.3.56
 openpyxl==3.0.6
 packaging==21.3
 pandas==1.4.0
 paramiko==3.2.0
+pefile==2023.2.7
 PIC==0.1.0
 picture==0.0.1
 Pillow==8.2.0
@@ -40,6 +42,8 @@ psutil==5.8.0
 pyadi-iio==0.0.16
 pycparser==2.21
 pygame==2.4.0
+pyinstaller==6.8.0
+pyinstaller-hooks-contrib==2024.7
 pylibiio==0.25
 pymongo==3.11.3
 PyNaCl==1.5.0
@@ -59,13 +63,17 @@ PyVISA==1.11.3
 PyVISA-py==0.5.2
 pywifi==1.1.12
 pywin32==303
+pywin32-ctypes==0.2.2
 pywinusb==0.4.2
 requests==2.27.1
 scipy==1.7.3
+scp==0.15.0
+scpclient==0.7
 seaborn==0.12.0
 six==1.16.0
 soupsieve==2.3.2
 tee==0.0.3
+telnetlib3==2.0.4
 typing-extensions==4.1.1
 urllib3==1.26.8
 usb==0.0.83.dev0

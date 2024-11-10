@@ -203,14 +203,14 @@ class firstPrep(allInitDefinitions):
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
             im.logger.log(logging.INFO, f"check led color")
             from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
-            led_dominant_color = get_led_color()
-            if led_dominant_color == "green":
+            led_state = get_led_color()
+            if led_state != "off":
                 led_res = 'pass'
-                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test pass")
+                im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
             else:
                 led_res = 'fail'
-                self.status.append(f'led scanner recognize dominant color is: {led_dominant_color}')
-                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test fail")
+                self.status.append(f'led is: {led_state}')
+                im.logger.log(logging.INFO, f"led is: {led_state}, test fail")
             # ledscanner = LedScanner()
             # ledscanner.open_device_with_settings()
             # ledscanner.read_manufacturer_id_register()
@@ -236,8 +236,8 @@ class firstPrep(allInitDefinitions):
             #     self.status.append('led scanner did not found light from terminal led')
             print(f'led_res: {led_res}')
             get_file_debugger().debug(f'led_res: {led_res}')
-            print(f'led scanner recognize dominant color is: {led_dominant_color}')
-            get_file_debugger().debug(f'led scanner recognize dominant color is: {led_dominant_color}')
+            print(f'led_state: {led_state}')
+            get_file_debugger().debug(f'led_state: {led_state}')
 
             # save to db
             self.create_test_duration()
@@ -515,8 +515,8 @@ class firstPrep(allInitDefinitions):
                 qspi_burnning.upload_qspi_zip_version_to_mongo()
                 qspi_burnning.download_qspi_zip_version_to_mongo()
                 qspi_burnning.extract_zip()
-                # qspi_burnning_status = qspi_burnning.burn_qspi()
-                qspi_burnning_status = qspi_burnning.burn_revert_qspi()
+                qspi_burnning_status = qspi_burnning.burn_qspi()
+                # qspi_burnning_status = qspi_burnning.burn_revert_qspi()
 
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
@@ -529,14 +529,15 @@ class firstPrep(allInitDefinitions):
             print(f"before burnning sw_version: {self.sw_version}")
             get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
 
-            from SW.sw_version_picker import SwVersionPicker
-            self.version_to_install = SwVersionPicker(self.sw_version)
-
-            print(f"self.version_to_install10: {self.version_to_install}")
-            get_file_debugger().debug(
-                f"self.version_to_install10: {self.version_to_install}")
-
-            if self.version_to_install != self.sw_version: # self.sw_version='1.0.6'
+            # from SW.sw_version_picker import SwVersionPicker
+            # self.version_to_install = SwVersionPicker(self.sw_version)
+            #
+            # print(f"self.version_to_install10: {self.version_to_install}")
+            # get_file_debugger().debug(
+            #     f"self.version_to_install10: {self.version_to_install}")
+            #
+            # if self.version_to_install != self.sw_version: # self.sw_version='1.0.6'
+            if get_params_file()['paths']['sw_version'] != self.sw_version:  # self.sw_version='1.0.6'
                 from SW.burn_version_to_terminal import MongoConn
                 print('start burnning version')
                 get_file_debugger().debug(f"start burnning version")
@@ -721,15 +722,24 @@ class firstPrep(allInitDefinitions):
                 print(f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
                 get_file_debugger().debug(
                     f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                if self.version_to_install != self.sw_version or self.md5_check == False:  # check self.md5_check=false
+                # if self.version_to_install != self.sw_version or self.md5_check == False:  # check self.md5_check=false
+                #     self.status.append(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     print(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     im.logger.log(logging.INFO,
+                #                   f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                #     get_file_debugger().debug(
+                #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                if get_params_file()['paths']['sw_version'] != self.sw_version or self.md5_check == False:  # check self.md5_check=false
                     self.status.append(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     print(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     im.logger.log(logging.INFO,
-                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                                  f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                     get_file_debugger().debug(
-                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
+                        f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
                 else:
                     print(
                         f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")

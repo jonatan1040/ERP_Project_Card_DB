@@ -1,6 +1,5 @@
 from Tests.commFunctions import *
 from Tests.all_init import *
-import datetime
 import TesterGUI.init_gui as im
 import pdb
 from datetime import datetime

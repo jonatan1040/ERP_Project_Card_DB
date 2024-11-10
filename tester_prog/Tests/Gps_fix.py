@@ -123,6 +123,18 @@ class gpsfix(allInitDefinitions):
     def check_gps_signal(self):
         gps_res = self.rcvD.get_gps_173()
         if gps_res != -1:
+            print(f'jonatan gps_res[2]:{gps_res[2]}')
+            print(f'jonatan gps_res[5]:{gps_res[5]}')
+            print(f'jonatan gps_res[3]:{gps_res[3]}')
+            print(f'jonatan gps_res[7]:{gps_res[7]}')
+            print(f'jonatan gps_res[8]:{gps_res[8]}')
+            print(f'jonatan gps_res[9]:{gps_res[9]}')
+            print(f"jonatan self.gps_status_dict['gps_status']:{self.gps_status_dict['gps_status']}")
+            print(f"jonatan self.gps_status_dict['longitude']:{self.gps_status_dict['longitude']}")
+            print(f"jonatan self.gps_status_dict['latitude']:{self.gps_status_dict['latitude']}")
+            print(f"jonatan self.gps_status_dict['utc']:{self.gps_status_dict['utc']}")
+            print(f"jonatan self.gps_status_dict['Satellite_in_use']:{self.gps_status_dict['Satellite_in_use']}")
+            print(f"jonatan self.gps_status_dict['hdop']:{self.gps_status_dict['hdop']}")
             self.gps_status_dict['gps_status'] = gps_res[2]
             self.gps_status_dict['longitude'] = gps_res[5]
             self.gps_status_dict['latitude'] = gps_res[3]
@@ -130,7 +142,6 @@ class gpsfix(allInitDefinitions):
             self.gps_status_dict['utc'] = gps_res[7]
             self.gps_status_dict['Satellite_in_use'] = gps_res[8]
             self.gps_status_dict['hdop'] = gps_res[9]
-            print(f'gps_res[2]:{gps_res[2]}')
         else:
             self.status.append(f'could not get gps message from terminal')
 
@@ -153,6 +164,10 @@ class gpsfix(allInitDefinitions):
                 get_file_debugger().debug(f"gps_res: {gps_res}")
                 print(f"gps_res: {gps_res}")
                 if gps_res != -1:
+                    print(f'jonatan2 gps_res[2]:{gps_res[2]}')
+                    print(f'jonatan2 gps_res[5]:{gps_res[5]}')
+                    print(f'jonatan2 gps_res[3]:{gps_res[3]}')
+                    print(f'jonatan2 gps_res[7]:{gps_res[7]}')
                     im.logger.log(logging.INFO, f"gps status is: {gps_res[2]}")
                     self.gps_status_dict['gps_status'] = gps_res[2]
                     self.gps_status_dict['longitude'] = gps_res[5]
@@ -166,7 +181,7 @@ class gpsfix(allInitDefinitions):
                 thread2.start()
                 thread1.start()
                 thread2.join()
-                thread1.join()
+                # thread1.join()
         else:
             self.status.append(f'could not ping to terminal in gps test start')
         if len(self.status) > 0:

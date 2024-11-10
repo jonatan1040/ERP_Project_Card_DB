@@ -133,17 +133,19 @@ def wait_for_reachable(hostname="192.168.1.200"):
 
 if __name__ == '__main__':
     import pdb
-    from Tests.commFunctions import turn_gps_amulator_off,turn_gps_amulator_on,reset_gps_amulator
+    from Tests.commFunctions import turn_gps_amulator_off,turn_gps_amulator_on, reset_gps_amulator
     # Call the function to reboot the Raspberry Pi and wait for ping
     # reboot_raspberry_pi()
     # pdb.set_trace()
     # reboot_raspberry_pi()
     # turn_gps_amulator_off()
+    # time.sleep(1)
     # turn_gps_amulator_on()
     # pdb.set_trace()
     # reset_gps_amulator()
     # pdb.set_trace()
-    reset_gps_amulator()
+    # reset_gps_amulator()
+    # pdb.set_trace()
     reachable = wait_for_reachable("192.168.1.142")
     print(f'reachable:{reachable}')
     if not reachable:

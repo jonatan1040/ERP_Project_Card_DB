@@ -204,19 +204,8 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # self.unitSnumber.set('29600000000038')
-        # self.unitSnumber.set('29600000000024')
-        # self.unitSnumber.set('29200100000261')
-        # # self.unitSnumber.set('29500000000890')
-        # # self.unitSnumber.set('29500000001142')
-        # # self.unitSnumber.set('29500000001127')
-        # # self.unitSnumber.set('29500000001054')
-        # # self.unitSnumber.set('29500000001127')
-        # # self.unitSnumber.set('29500000000876')
-        # self.unitSnumber.set('29500000003581')
-        # self.unitSnumber.set('29200100000206')
-        # self.unitSnumber.set('29500000004301')
-        # self.unitSnumber.set('29600000001234')
+        # self.unitSnumber.set('29500000005777')
+        # self.unitSnumber.set('29600000000225')
 
         def validate_input(event):
             input_text = textbox.get()

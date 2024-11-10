@@ -319,7 +319,7 @@ if __name__ == '__main__':
             time.sleep(2)
             packed_data = SwuUdmProto.encode_file_streaming_request_message(target.message_counter,
                                                                             downloadFile.file_size,
-                                                                            "KU16x16_177.ZIP")  # downloadFile.filename)
+                                                                            "KU16x16_203.ZIP")  # downloadFile.filename)
             logging.info(f'Uses           :{packed_data.__len__()} bytes')
             logging.info(f'Packed Value   :{binascii.hexlify(packed_data)}')
             target.send_udp(packed_data)

@@ -201,7 +201,6 @@ class qspi_burnning():
             sw.conn_via_scp_to_host()
             time.sleep(0.5)
             sw.ssh_mount()
-            pdb.set_trace()
             sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'qspi.bin',
                                '/root')  # Copy the appropriate qspi.bin file to root directory
             sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'hsmtd.elf',
@@ -213,7 +212,6 @@ class qspi_burnning():
             sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 3')
             sw.run_ssh_command("echo -e 'n\np\n1\n\n\nw' | /sbin/fdisk /dev/mmcblk0")
             sw.run_ssh_command('/sbin/mkfs.vfat /dev/mmcblk0p1')
-            pdb.set_trace()
             sw.ssh_sync()
             sw.ssh_umount()
             sw.close_scp_conn()
