@@ -202,37 +202,37 @@ class Oscillation(allInitDefinitions):
             other_freq_values = data['freq_values']
             other_pout_peak_values = data['pout_peak_values']
             other_pout_peaks_indices = data['pout_peaks_indices']
-            other_calc_median = data['calc_median']
-            other_calc_with_ref_median = data['calc_with_ref_median']
+            # other_calc_median = data['calc_median']
+            # other_calc_with_ref_median = data['calc_with_ref_median']
 
             # Initialize final_res entry for this key
             final_res[key] = {
                 "freq_values": [],
                 "pout_peak_values": [],
                 "pout_peaks_indices": [],
-                "calc_median": None,
-                'calc_with_ref_median': None
+                # "calc_median": None,
+                # 'calc_with_ref_median': None
             }
+            if len(other_freq_values) > 0:
+                # Iterate through the freq_values and compare with the first element
+                for i, other_freq_value in enumerate(other_freq_values):
+                    if other_freq_value not in first_freq_values:
+                        # Save the differing freq_value to final_res
+                        final_res[key]["freq_values"].append(other_freq_value)
+                        final_res[key]["pout_peak_values"].append(other_pout_peak_values[i])
+                        final_res[key]["pout_peaks_indices"].append(other_pout_peaks_indices[i])
 
-            # Iterate through the freq_values and compare with the first element
-            for i, other_freq_value in enumerate(other_freq_values):
-                if other_freq_value not in first_freq_values:
-                    # Save the differing freq_value to final_res
-                    final_res[key]["freq_values"].append(other_freq_value)
-                    final_res[key]["pout_peak_values"].append(other_pout_peak_values[i])
-                    final_res[key]["pout_peaks_indices"].append(other_pout_peaks_indices[i])
+                        # Assign calc_median and calc_with_ref_median when differences are found
+                        # final_res[key]["calc_median"] = other_calc_median
+                        # final_res[key]["calc_with_ref_median"] = other_calc_with_ref_median
 
-                    # Assign calc_median and calc_with_ref_median when differences are found
-                    final_res[key]["calc_median"] = other_calc_median
-                    final_res[key]["calc_with_ref_median"] = other_calc_with_ref_median
+                # If there are any differences, add the whole entry to compare_res
+                if final_res[key]["freq_values"]:
+                    compare_res[key] = data
 
-            # If there are any differences, add the whole entry to compare_res
-            if final_res[key]["freq_values"]:
-                compare_res[key] = data
-
-            # If no differences, remove the key from final_res
-            if not final_res[key]["freq_values"]:
-                del final_res[key]
+                # If no differences, remove the key from final_res
+                if not final_res[key]["freq_values"]:
+                    del final_res[key]
 
         return compare_res, final_res
 
@@ -261,8 +261,8 @@ class Oscillation(allInitDefinitions):
                         'freq_values': data['freq_values'],  # Add freq_values
                         'pout_peak_values': data['pout_peak_values'],  # Add pout_peak_values
                         'pout_peaks_indices': data['pout_peaks_indices'],  # Add pout_peaks_indices
-                        'calc_median': data['calc_median'],  # Add calc_median
-                        'calc_with_ref_median': data['calc_with_ref_median']  # Add calc_with_ref_median
+                        # 'calc_median': data['calc_median'],  # Add calc_median
+                        # 'calc_with_ref_median': data['calc_with_ref_median']  # Add calc_with_ref_median
                     }
 
         return pout_diff_result  # Return the new object containing the differences and other data
@@ -291,10 +291,9 @@ class Oscillation(allInitDefinitions):
                                     min_pout_diffs = pout_diff_from_mongo[freq_key][side_key][shift_key]['min_pout_diffs']
 
                                     for pout_diff in shift_data['pout_diffs']:
-                                        if min_pout_diffs > pout_diff or pout_diff > max_pout_diffs:
-                                            self.details.append(f'for {freq_key}, {side_key}, {shift_key}, pout_diff is {pout_diff.item()} which is not in range {min_pout_diffs}-{max_pout_diffs}')
+                                        if abs(pout_diff) < max_pout_diffs:
+                                            self.details.append(f'for {freq_key}, {side_key}, {shift_key}, pout_diff is {pout_diff} which is not in range {min_pout_diffs}-{max_pout_diffs}')
                                             comparison_result[freq_key][side_key][shift_key]['status'] = 'fail'
-
         return comparison_result
 
     def convert_numpy_to_native(self,obj):
@@ -307,6 +306,29 @@ class Oscillation(allInitDefinitions):
         elif isinstance(obj, np.int32) or isinstance(obj, np.int64):
             return int(obj)
         return obj
+
+    def remove_empty_entries(self, data):
+        # Loop through the primary keys and retain only non-empty entries
+        filtered_data = {}
+
+        for key, value in data.items():
+            if isinstance(value, dict):
+                # Recursively filter nested dictionaries
+                filtered_subdata = self.remove_empty_entries(value)
+                # Only add non-empty filtered data
+                if filtered_subdata:
+                    filtered_data[key] = filtered_subdata
+            else:
+                # Check if this level is the target structure with 'pout_diffs' and related fields
+                if (key == 'pout_diffs' and value == []) or \
+                        (key == 'freq_values' and value == []) or \
+                        (key == 'pout_peak_values' and value == []) or \
+                        (key == 'pout_peaks_indices' and value == []):
+                    # Skip this entry if all are empty lists
+                    return None
+                else:
+                    filtered_data[key] = value
+        return filtered_data
 
     def activate(self, id_general):
         get_file_debugger().debug(f"oscillation Test Started at {datetime.now()}! ")
@@ -378,10 +400,11 @@ class Oscillation(allInitDefinitions):
                         self.rcvD.set_TPC(self.ref_tpc)
                     else:
                         self.rcvD.set_TPC(self.measure_tpc)
+                    self.rcvD.change_tx_state(1)
                     self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=freq_i, verShift=self.ver_shift[i],horShift=self.hor_shift[0])
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    time.sleep(3)
                     # taking ref measure
                     result = self.bb60c.peak_search()
                     ref_level = result[1] + abs(self.ref_level_delta)
@@ -389,38 +412,44 @@ class Oscillation(allInitDefinitions):
                                                 self.vbw, self.sweep_time)
                     time.sleep(0.1)
                     # taking real measure
+                    time.sleep(1)
                     result = self.bb60c.peak_search()
-                    self.bb60c.plot(f'original,tx,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
-                    bb_pout_array = bb_pout_array2 = result[4]
-                    # Apply a Savitzky-Golay filter to smooth the data
-                    smooth_data = savgol_filter(bb_pout_array, 51, 3)
-                    # Calculate the noise floor by excluding values that are significantly higher than the smoothed data
-                    noise_cutoff = np.percentile(smooth_data,90)  # Only take values below the 90th percentile of the smoothed data
-                    noise_floor_data = bb_pout_array[bb_pout_array <= noise_cutoff]
-                    # Calculate the median of the remaining noise floor data
-                    noise_floor_median = np.median(noise_floor_data)
-                    bb_pout_array[bb_pout_array <= noise_floor_median + abs(self.ref_level_delta)] = min(bb_pout_array)
-                    # smooth_data = savgol_filter(bb_pout_array, window_length=51, polyorder=2)
-                    bb_freqs = result[5]
-                    pout_peaks_indices, _ = find_peaks(bb_pout_array, height=(noise_floor_median + abs(self.ref_level_delta)))
-                    pout_peak_values = bb_pout_array[pout_peaks_indices]
-                    print(
-                        f'pout_peaks_indices,tx,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{pout_peaks_indices}')
-                    print(
-                        f'pout_peak_values,tx,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{pout_peak_values}')
+                    self.bb60c.plot(
+                        f'tx off,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
+                    self.rcvD.change_tx_state(2)
+                    time.sleep(1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(0.1)
+                    # taking ref measure
+                    result2 = self.bb60c.peak_search()
+                    ref_level = result2[1] + abs(self.ref_level_delta)
+                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                                                self.vbw, self.sweep_time)
+                    result2 = self.bb60c.peak_search()
+                    self.bb60c.plot(
+                        f'tx on,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
+                    result2[4][result2[4] <= max(result[4])+2] = min(result2[4])
+                    bb_freqs = result2[5]
+                    pout_peaks_indices2, _ = find_peaks(result2[4], height=max(result[4])+2)
+                    pout_peak_values2 = result2[4][pout_peaks_indices2]
                     self.all_original_res[str(freq_i)].setdefault('right', {})[
                         f'original,tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
-                        'bb_pout_array': bb_pout_array2, 'bb_freqs': bb_freqs}
-                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
-                        self.elemenat_closer_lobs_peak(pout_peaks_indices, bb_freqs, pout_peak_values, bb_pout_array)
-                    self.bb60c.plot(f'tx,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]},calc_median={noise_floor_median},calc_with_ref_median={noise_floor_median+abs(self.ref_level_delta)}')
-                    self.all_res[str(freq_i)].setdefault('right', {})[f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
-                        'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
-                        'pout_peaks_indices': result_pout_peaks_indices,'calc_median': noise_floor_median, 'calc_with_ref_median': noise_floor_median+abs(self.ref_level_delta)}
-                    print(
-                        f'result_pout_peaks_indices2,tx,right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{result_pout_peaks_indices}')
-                    print(
-                        f'result_pout_peak_max2,tx,right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{result_pout_peak_max}')
+                        'bb_pout_array': result2[4], 'bb_freqs': bb_freqs}
+                    if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
+                        freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
+                            self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, result2)
+                        self.all_res[str(freq_i)].setdefault('right', {})[
+                            f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
+                            'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
+                            'pout_peaks_indices': result_pout_peaks_indices}
+                    else:
+                        self.all_res[str(freq_i)].setdefault('right', {})[
+                            f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
+                            'pout_peak_values': [], 'freq_values': [],
+                            'pout_peaks_indices': []}
+                    self.bb60c.plot(
+                        f'tx,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
 
 
 
@@ -430,12 +459,13 @@ class Oscillation(allInitDefinitions):
                         self.rcvD.set_TPC(self.ref_tpc)
                     else:
                         self.rcvD.set_TPC(self.measure_tpc)
+                    self.rcvD.change_tx_state(1)
                     self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=freq_i, verShift=self.ver_shift[0],
                                               horShift=self.hor_shift[i])
                     # taking 1st measure to calibrate the ref level
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(3)
                     # taking ref measure
                     result = self.bb60c.peak_search()
                     ref_level = result[1] + abs(self.ref_level_delta)
@@ -443,39 +473,44 @@ class Oscillation(allInitDefinitions):
                                                 self.vbw, self.sweep_time)
                     time.sleep(0.1)
                     # taking real measure
+                    time.sleep(1)
                     result = self.bb60c.peak_search()
-                    self.bb60c.plot(f'original,tx,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
-                    bb_pout_array = bb_pout_array2 = result[4]
-                    bb_pout_array = result[4]
-                    # Apply a Savitzky-Golay filter to smooth the data
-                    smooth_data = savgol_filter(bb_pout_array, 51, 3)
-                    # Calculate the noise floor by excluding values that are significantly higher than the smoothed data
-                    noise_cutoff = np.percentile(smooth_data,90)  # Only take values below the 90th percentile of the smoothed data
-                    noise_floor_data = bb_pout_array[bb_pout_array <= noise_cutoff]
-                    # Calculate the median of the remaining noise floor data
-                    noise_floor_median = np.median(noise_floor_data)
-                    bb_pout_array[bb_pout_array <= noise_floor_median + abs(self.ref_level_delta)] = min(bb_pout_array)
-                    bb_freqs = result[5]
-                    pout_peaks_indices, _ = find_peaks(bb_pout_array, height=(noise_floor_median + abs(self.ref_level_delta)))
-                    pout_peak_values = bb_pout_array[pout_peaks_indices]
-                    print(
-                        f'pout_peaks_indices,tx,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{pout_peaks_indices}')
-                    print(
-                        f'pout_peak_values,tx,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{pout_peak_values}')
+                    self.bb60c.plot(
+                        f'tx off,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
+                    self.rcvD.change_tx_state(2)
+                    time.sleep(1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(0.1)
+                    # taking ref measure
+                    result2 = self.bb60c.peak_search()
+                    ref_level = result2[1] + abs(self.ref_level_delta)
+                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                                                self.vbw, self.sweep_time)
+                    result2 = self.bb60c.peak_search()
+                    self.bb60c.plot(
+                        f'tx on,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
+                    result2[4][result2[4] <= max(result[4]) + 2] = min(result2[4])  # take every result in result2[4] and if its smaller then the max(result[4]) + 2 which result is for tx off
+                    bb_freqs = result2[5]
+                    pout_peaks_indices2, _ = find_peaks(result2[4], height=max(result[4]) + 2)
+                    pout_peak_values2 = result2[4][pout_peaks_indices2]
                     self.all_original_res[str(freq_i)].setdefault('right', {})[
                         f'original,tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
-                        'bb_pout_array': bb_pout_array2, 'bb_freqs': bb_freqs}
-                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
-                        self.elemenat_closer_lobs_peak(pout_peaks_indices, bb_freqs, pout_peak_values, bb_pout_array)
-                    self.bb60c.plot(f'tx,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]},calc_median={noise_floor_median},calc_with_ref_median={noise_floor_median+abs(self.ref_level_delta)}')
-                    self.all_res[str(freq_i)].setdefault('right', {})[f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
-                        'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
-                        'pout_peaks_indices': result_pout_peaks_indices,'calc_median': noise_floor_median, 'calc_with_ref_median': noise_floor_median+abs(self.ref_level_delta)}
-                    print(
-                        f'result_pout_peaks_indices2,tx,right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{result_pout_peaks_indices}')
-                    print(
-                        f'result_pout_peak_max2,tx,right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{result_pout_peak_max}')
-
+                        'bb_pout_array': result2[4], 'bb_freqs': bb_freqs}
+                    if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
+                        freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
+                            self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, result2)
+                        self.all_res[str(freq_i)].setdefault('right', {})[
+                            f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
+                            'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
+                            'pout_peaks_indices': result_pout_peaks_indices}
+                    else:
+                        self.all_res[str(freq_i)].setdefault('right', {})[
+                            f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
+                            'pout_peak_values': [], 'freq_values': [],
+                            'pout_peaks_indices': []}
+                    self.bb60c.plot(
+                        f'tx,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
 
 
                 # tx,left,ver_shift changes, hor_shift[0]
@@ -484,12 +519,12 @@ class Oscillation(allInitDefinitions):
                         self.rcvD.set_TPC(self.ref_tpc)
                     else:
                         self.rcvD.set_TPC(self.measure_tpc)
+                    self.rcvD.change_tx_state(1)
                     self.rcvD.dynamic_antenna(rxtx=4, leftright=1, freq=freq_i, verShift=self.ver_shift[i],
                                               horShift=self.hor_shift[0])
                     # taking 1st measure to calibrate the ref level
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                    time.sleep(3)
                     # taking ref measure
                     result = self.bb60c.peak_search()
                     ref_level = result[1] + abs(self.ref_level_delta)
@@ -497,39 +532,44 @@ class Oscillation(allInitDefinitions):
                                                 self.vbw, self.sweep_time)
                     time.sleep(0.1)
                     # taking real measure
+                    time.sleep(1)
                     result = self.bb60c.peak_search()
-                    bb_pout_array = result[4]
-                    self.bb60c.plot(f'original,{freq_i},tx,left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
-                    bb_pout_array = bb_pout_array2 = result[4]
-                    # Apply a Savitzky-Golay filter to smooth the data
-                    smooth_data = savgol_filter(bb_pout_array, 51, 3)
-                    # Calculate the noise floor by excluding values that are significantly higher than the smoothed data
-                    noise_cutoff = np.percentile(smooth_data,90)  # Only take values below the 90th percentile of the smoothed data
-                    noise_floor_data = bb_pout_array[bb_pout_array <= noise_cutoff]
-                    # Calculate the median of the remaining noise floor data
-                    noise_floor_median = np.median(noise_floor_data)
-                    bb_pout_array[bb_pout_array <= noise_floor_median + abs(self.ref_level_delta)] = min(bb_pout_array)
-                    bb_freqs = result[5]
-                    pout_peaks_indices, _ = find_peaks(bb_pout_array, height=(noise_floor_median + abs(self.ref_level_delta)))
-                    pout_peak_values = bb_pout_array[pout_peaks_indices]
-                    print(
-                        f'pout_peaks_indices,tx,left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{pout_peaks_indices}')
-                    print(
-                        f'pout_peak_values,tx,left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{pout_peak_values}')
+                    self.bb60c.plot(
+                        f'tx off,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
+                    self.rcvD.change_tx_state(2)
+                    time.sleep(1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(0.1)
+                    # taking ref measure
+                    result2 = self.bb60c.peak_search()
+                    ref_level = result2[1] + abs(self.ref_level_delta)
+                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                                                self.vbw, self.sweep_time)
+                    result2 = self.bb60c.peak_search()
+                    self.bb60c.plot(
+                        f'tx on,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
+                    result2[4][result2[4] <= max(result[4]) + 2] = min(result2[4])
+                    bb_freqs = result2[5]
+                    pout_peaks_indices2, _ = find_peaks(result2[4], height=max(result[4]) + 2)
+                    pout_peak_values2 = result2[4][pout_peaks_indices2]
                     self.all_original_res[str(freq_i)].setdefault('left', {})[
                         f'original,tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
-                        'bb_pout_array': bb_pout_array2, 'bb_freqs': bb_freqs}
-                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
-                        self.elemenat_closer_lobs_peak(pout_peaks_indices, bb_freqs, pout_peak_values, bb_pout_array)
-                    self.bb60c.plot(f'tx,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]},calc_median={noise_floor_median},calc_with_ref_median={noise_floor_median+abs(self.ref_level_delta)}')
-                    self.all_res[str(freq_i)].setdefault('left', {})[f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
-                        'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
-                        'pout_peaks_indices': result_pout_peaks_indices,'calc_median': noise_floor_median, 'calc_with_ref_median': noise_floor_median+abs(self.ref_level_delta)}
-                    print(
-                        f'result_pout_peaks_indices2,tx,left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{result_pout_peaks_indices}')
-                    print(
-                        f'result_pout_peak_max2,tx,left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}:{result_pout_peak_max}')
-
+                        'bb_pout_array': result2[4], 'bb_freqs': bb_freqs}
+                    if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
+                        freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
+                            self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, result2)
+                        self.all_res[str(freq_i)].setdefault('left', {})[
+                            f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
+                            'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
+                            'pout_peaks_indices': result_pout_peaks_indices}
+                    else:
+                        self.all_res[str(freq_i)].setdefault('left', {})[
+                            f'tx,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}'] = {
+                            'pout_peak_values': [], 'freq_values': [],
+                            'pout_peaks_indices': []}
+                    self.bb60c.plot(
+                        f'tx,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
 
                 # tx,left,ver_shift[0], hor_shift change
                 for i, val in enumerate(self.ver_shift):
@@ -537,12 +577,13 @@ class Oscillation(allInitDefinitions):
                         self.rcvD.set_TPC(self.ref_tpc)
                     else:
                         self.rcvD.set_TPC(self.measure_tpc)
+                    self.rcvD.change_tx_state(1)
                     self.rcvD.dynamic_antenna(rxtx=4, leftright=1, freq=freq_i, verShift=self.ver_shift[0],
                                               horShift=self.hor_shift[i])
                     # taking 1st measure to calibrate the ref level
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(3)
                     # taking ref measure
                     result = self.bb60c.peak_search()
                     ref_level = result[1] + abs(self.ref_level_delta)
@@ -550,66 +591,104 @@ class Oscillation(allInitDefinitions):
                                                 self.vbw, self.sweep_time)
                     time.sleep(0.1)
                     # taking real measure
+                    time.sleep(1)
                     result = self.bb60c.peak_search()
-                    bb_pout_array = result[4]
-                    self.bb60c.plot(f'original,{freq_i},tx,left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
-                    bb_pout_array = bb_pout_array2 = result[4]
-                    # Apply a Savitzky-Golay filter to smooth the data
-                    smooth_data = savgol_filter(bb_pout_array, 51, 3)
-                    # Calculate the noise floor by excluding values that are significantly higher than the smoothed data
-                    noise_cutoff = np.percentile(smooth_data,90)  # Only take values below the 90th percentile of the smoothed data
-                    noise_floor_data = bb_pout_array[bb_pout_array <= noise_cutoff]
-                    # Calculate the median of the remaining noise floor data
-                    noise_floor_median = np.median(noise_floor_data)
-                    bb_pout_array[bb_pout_array <= noise_floor_median + abs(self.ref_level_delta)] = min(bb_pout_array)
-                    bb_freqs = result[5]
-                    pout_peaks_indices, _ = find_peaks(bb_pout_array, height=(noise_floor_median + abs(self.ref_level_delta)))
-                    pout_peak_values = bb_pout_array[pout_peaks_indices]
-                    print(
-                        f'pout_peaks_indices,tx,left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{pout_peaks_indices}')
-                    print(
-                        f'pout_peak_values,tx,left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{pout_peak_values}')
+                    self.bb60c.plot(
+                        f'tx off,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
+                    self.rcvD.change_tx_state(2)
+                    time.sleep(1)
+                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                                                self.sweep_time)
+                    time.sleep(0.1)
+                    # taking ref measure
+                    result2 = self.bb60c.peak_search()
+                    ref_level = result2[1] + abs(self.ref_level_delta)
+                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                                                self.vbw, self.sweep_time)
+                    result2 = self.bb60c.peak_search()
+                    self.bb60c.plot(
+                        f'tx on,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
+                    result2[4][result2[4] <= max(result[4]) + 2] = min(result2[4])
+                    bb_freqs = result2[5]
+                    pout_peaks_indices2, _ = find_peaks(result2[4], height=max(result[4]) + 2)
+                    pout_peak_values2 = result2[4][pout_peaks_indices2]
                     self.all_original_res[str(freq_i)].setdefault('left', {})[
                         f'original,tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
-                        'bb_pout_array': bb_pout_array2, 'bb_freqs': bb_freqs}
-                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
-                        self.elemenat_closer_lobs_peak(pout_peaks_indices,bb_freqs,pout_peak_values,bb_pout_array)
-                    self.bb60c.plot(f'tx,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]},calc_median={noise_floor_median},calc_with_ref_median={noise_floor_median+abs(self.ref_level_delta)}')
-                    self.all_res[str(freq_i)].setdefault('left', {})[f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
-                        'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
-                        'pout_peaks_indices': result_pout_peaks_indices,'calc_median': noise_floor_median, 'calc_with_ref_median': noise_floor_median+abs(self.ref_level_delta)}
-                    print(
-                        f'result_pout_peaks_indices2,tx,left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{result_pout_peaks_indices}')
-                    print(
-                        f'result_pout_peak_max2,tx,left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}:{result_pout_peak_max}')
+                        'bb_pout_array': result2[4], 'bb_freqs': bb_freqs}
+                    if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
+                        freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
+                            self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, result2)
+                        self.all_res[str(freq_i)].setdefault('left', {})[
+                            f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
+                            'pout_peak_values': result_pout_peak_max, 'freq_values': result_freq_values,
+                            'pout_peaks_indices': result_pout_peaks_indices}
+                    else:
+                        self.all_res[str(freq_i)].setdefault('left', {})[
+                            f'tx,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}'] = {
+                            'pout_peak_values': [], 'freq_values': [],
+                            'pout_peaks_indices': []}
+                    self.bb60c.plot(
+                        f'tx,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
                 self.bb60c.close_device()
-
 
             compare_result = {}
             final_result = {}
+            print(f'self.all_res:{self.all_res}')
+            get_file_debugger().debug(f"self.all_res:{self.all_res}")
             for freq_i in self.freq_s:
                 all_res = self.all_res[str(freq_i)]['right']
                 final_result.setdefault(str(freq_i), {})
                 compare_result.setdefault(str(freq_i), {})
                 compare_res, final_res = self.compare_all_with_first(all_res)
+                print(f'compare_res for {freq_i}:{compare_res}')
+                get_file_debugger().debug(f"compare_res for {freq_i}:{compare_res}")
+                print(f'final_res for {freq_i}:{final_res}')
+                get_file_debugger().debug(f"final_res for {freq_i}:{final_res}")
                 compare_result[str(freq_i)]['right'] = compare_res
                 final_result[str(freq_i)]['right'] = final_res
                 all_res = self.all_res[str(freq_i)]['left']
                 compare_res, final_res = self.compare_all_with_first(all_res)
+                print(f'compare_res2 for {freq_i}:{compare_res}')
+                get_file_debugger().debug(f"compare_res2 for {freq_i}:{compare_res}")
+                print(f'final_res2 for {freq_i}:{final_res}')
+                get_file_debugger().debug(f"final_res2 for {freq_i}:{final_res}")
                 compare_result[str(freq_i)]['left'] = compare_res
                 final_result[str(freq_i)]['left'] = final_res
-            self.pout_diff_result = self.calculate_pout_diff(final_result)
 
+            self.pout_diff_result = self.calculate_pout_diff(final_result)
+            print(f'self.pout_diff_result:{self.pout_diff_result}')
+            get_file_debugger().debug(f"self.pout_diff_result:{self.pout_diff_result}")
             result_comparison = self.compare_pout_results(self.pout_diff_result, self.parameters["tests"][13]["oscillation"]["pout_diff_result"])
             print(f'self.details:{self.details}')
+            get_file_debugger().debug(f"self.details:{self.details}")
             print(f'result_comparison:{result_comparison}')
+            get_file_debugger().debug(f"result_comparison:{result_comparison}")
 
             self.oscillation['all_res'] = self.all_res
             self.oscillation['compare_result'] = compare_result
             self.oscillation['final_result'] = final_result
             self.oscillation['pout_diff_result'] = self.pout_diff_result
             self.oscillation['result_comparison'] = result_comparison
-
+            cleaned_all_res = self.remove_empty_entries(self.all_res)
+            cleaned_compare_result = self.remove_empty_entries(compare_result)
+            cleaned_final_result = self.remove_empty_entries(final_result)
+            cleaned_pout_diff_result = self.remove_empty_entries(self.pout_diff_result)
+            cleaned_result_comparison = self.remove_empty_entries(result_comparison)
+            print(f'cleaned_all_res:{cleaned_all_res}')
+            get_file_debugger().debug(f"cleaned_all_res:{cleaned_all_res}")
+            print(f'cleaned_compare_result:{cleaned_compare_result}')
+            get_file_debugger().debug(f"cleaned_compare_result:{cleaned_compare_result}")
+            print(f'cleaned_final_result:{cleaned_final_result}')
+            get_file_debugger().debug(f"cleaned_final_result:{cleaned_final_result}")
+            print(f'cleaned_pout_diff_result:{cleaned_pout_diff_result}')
+            get_file_debugger().debug(f"cleaned_pout_diff_result:{cleaned_pout_diff_result}")
+            print(f'cleaned_result_comparison:{cleaned_result_comparison}')
+            get_file_debugger().debug(f"cleaned_result_comparison:{cleaned_result_comparison}")
+            self.oscillation['cleaned_all_res'] = cleaned_all_res
+            self.oscillation['cleaned_compare_result'] = cleaned_compare_result
+            self.oscillation['cleaned_final_result'] = cleaned_final_result
+            self.oscillation['cleaned_pout_diff_result'] =cleaned_pout_diff_result
+            self.oscillation['cleaned_result_comparison'] = cleaned_result_comparison
         else:
             self.details.append(f'no ping from terminal')
 
@@ -646,3 +725,14 @@ class Oscillation(allInitDefinitions):
         newvalues = {"$set": {
             'oscillation_test_result': {'oscillation_result': native_oscillation}}}
         mycol.update_one(myquery, newvalues)
+
+
+        get_file_debugger().debug(f"Oscillation ended at {self.end_time}")
+        print(f"Oscillation test duration: {self.test_duration}")
+        get_file_debugger().debug(f"Oscillation test duration: {self.test_duration}")
+        # play_text('e i r p Test finised')
+        print(f"Oscillation test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"Oscillation test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"Oscillation test duration: {self.test_duration}")
+        get_file_debugger().debug(f"Oscillation test finished at {datetime.now()} !")
+        self.my_eng.close_engine()

@@ -19,7 +19,7 @@ class MongoEcos16x16():
         self.col_name = None
         self.mydb = ''
         self.manufacturerXML = ''
-        self.tester_params = get_params_file()
+        # self.tester_params = get_params_file()
         self.collection_names = get_db_collection_names()
         self.g = mongo_db(self.collection_names[35],self.collection_names[34])
 
@@ -68,8 +68,8 @@ class CreateManufacturerEcos():
         # self.manufacturer_ecos_as_xml = GetJabilXML(get_serial_number())
         # self.manufacturerXML = self.manufacturer_ecos_as_xml.get_data_from_serial_number()
 
-        self.tester_params = get_params_file()
-        self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
+        # self.tester_params = get_params_file()
+        # self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
         print(f"manufacturer data and hisky eco version retrieved successfully")
         get_file_debugger().debug(f"manufacturer data and hisky eco version retrieved successfully")
         im.logger.log(logging.INFO, f"manufacturer data and hisky eco version retrieved successfully")

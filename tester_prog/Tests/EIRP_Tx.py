@@ -345,8 +345,8 @@ class eirp_tx(allInitDefinitions):
                 self.angle_x = borst_x
 
                 # only for V2 units, that are too big, make the yAxis from 0.
-                if self.hw_version == "V2":
-                    xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
+                # if self.hw_version == "V2":
+                xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 if do_y == 'y' and not get_is_16x16():

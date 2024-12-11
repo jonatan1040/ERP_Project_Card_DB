@@ -249,6 +249,7 @@ class down_link(allInitDefinitions):
         # pdb.set_trace()
 
     def activate_down_link(self):
+        turn_gps_amulator_off()
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
         # play_text('down Link Test Started')
         self.down_linkStatus.set("Execution")
