@@ -68,6 +68,8 @@ sn_input = False
 tester_can_run = False
 ext_count = 0
 sw_version = 0
+tester_selected_name = ''
+all_params_doc = ''
 
 
 def get_db_collection_names():
@@ -104,6 +106,9 @@ def get_check_ping_ext_count():
     return ext_count
 
 
+is_sau = False
+
+
 def set_is_sau(issau):
     global is_sau
     is_sau = issau
@@ -131,6 +136,18 @@ def set_is_16x16(is16x16):
 
 def get_is_16x16():
     return is_16x16
+
+
+is_manufacturer = 0
+
+
+def set_is_manufacturer(ismanufacturer):
+    global is_manufacturer
+    is_manufacturer = ismanufacturer
+
+
+def get_is_manufacturer():
+    return is_manufacturer
 
 
 def set_transmit_fsk(istransmit):
@@ -364,13 +381,13 @@ def get_product_type():
 def set_hw_version(hw_version, isjabil=1):
     global hwVersion
     print(f"set_hw_version:{hw_version}")
-    debug_to_file.debug(f"set_hw_version:{hw_version}")
+    # debug_to_file.debug(f"set_hw_version:{hw_version}")
     print(f"set_hw_version1:{type(hw_version)}")
-    debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
+    # debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
         hwVersion = hw_version[2:]
         print(f"set_hw_version2:{hw_version[2:]}")
-        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
+        # debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
     else:
         hwVersion = hw_version
     return hwVersion
@@ -416,6 +433,24 @@ def get_eco_rev():
     return eco_rev
 
 
+def set_tester_selected_name(tester_selected_names):
+    global tester_selected_name
+    tester_selected_name = tester_selected_names
+
+
+def get_tester_selected_name():
+    return tester_selected_name
+
+
+def set_all_params_doc(all_params_doc):
+    global all_params_docs
+    all_params_docs = all_params_doc
+
+
+def get_all_params_doc():
+    return all_params_docs
+
+
 class GetParamsFromTerminal:
     def __init__(self, tester_name):
         try:
@@ -439,6 +474,10 @@ class GetParamsFromTerminal:
             set_product_type(self.terminal_name_arr[1])
             set_hw_version(self.terminal_name_arr[2])
             set_static_or_dynamic(self.terminal_name_arr[1])
+            is16x16 = 0
+            if '16' in self.terminal_name_arr[1]:
+                is16x16 = 1
+            set_is_16x16(is16x16)
         except Exception as e:
             print(
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
@@ -1289,12 +1328,12 @@ def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
 
 def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
     global hwVersion
-    if hwVersion == "V2":
-        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    # if hwVersion == "V2":
+    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
+    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
+    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
+    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
+    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
     get_file_debugger().debug(
         f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
@@ -1308,12 +1347,12 @@ def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
 
 def config_Hub_modem_rx(rcvDH, all_strck, symRate=22, spreadFact=32):
     global hwVersion
-    if hwVersion == "V2":
-        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    # if hwVersion == "V2":
+    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
+    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
+    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
+    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
+    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
     get_file_debugger().debug(f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
                               f"all_strck.hub_modemConfigMsg_v2['modType']:{all_strck.hub_modemConfigMsg_v2['modType']},"

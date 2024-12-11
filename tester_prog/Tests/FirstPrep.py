@@ -203,14 +203,14 @@ class firstPrep(allInitDefinitions):
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
             im.logger.log(logging.INFO, f"check led color")
             from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
-            led_dominant_color = get_led_color()
-            if led_dominant_color == "green":
+            led_state = get_led_color()
+            if led_state != "off":
                 led_res = 'pass'
-                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test pass")
+                im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
             else:
                 led_res = 'fail'
-                self.status.append(f'led scanner recognize dominant color is: {led_dominant_color}')
-                im.logger.log(logging.INFO, f"led color is: {led_dominant_color}, test fail")
+                self.status.append(f'led is: {led_state}')
+                im.logger.log(logging.INFO, f"led is: {led_state}, test fail")
             # ledscanner = LedScanner()
             # ledscanner.open_device_with_settings()
             # ledscanner.read_manufacturer_id_register()
@@ -236,8 +236,8 @@ class firstPrep(allInitDefinitions):
             #     self.status.append('led scanner did not found light from terminal led')
             print(f'led_res: {led_res}')
             get_file_debugger().debug(f'led_res: {led_res}')
-            print(f'led scanner recognize dominant color is: {led_dominant_color}')
-            get_file_debugger().debug(f'led scanner recognize dominant color is: {led_dominant_color}')
+            print(f'led_state: {led_state}')
+            get_file_debugger().debug(f'led_state: {led_state}')
 
             # save to db
             self.create_test_duration()
@@ -507,9 +507,13 @@ class firstPrep(allInitDefinitions):
             self.rcvD.disconnect_reconnect()
             self.sw_version = self.rcvD.get_ver("0")  # sw
 
+            # source_version_is_fota = True
+            # if self.sw_version < '2.0.0':
+            #     source_version_is_fota = False
+
             # qspi burnning process
             qspi_burnning_status = [False]
-            if get_is_16x16():
+            if not get_is_sau():
                 from Drivers.qspi.qspi_burnning import qspi_burnning
                 qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
                 qspi_burnning.upload_qspi_zip_version_to_mongo()
@@ -525,6 +529,62 @@ class firstPrep(allInitDefinitions):
             else:
                 flag_out_qspi = False  # regular sw burn
 
+            # check st version
+            if not get_is_sau():
+                sw = SwViaSsh()
+                sw.create_ssh_conn()
+                sw.conn_to_host()
+                self.st_ver = sw.st_check()
+                st_status = 'fail'
+                if not self.st_ver[0]:
+                    print(f"st version is unknown")
+                    get_file_debugger().debug(f"st version is unknown")
+                    im.logger.log(logging.INFO, f"st version is unknown")
+                    print(f"start burnning st version {get_params_file()['paths']['st_version']}")
+                    get_file_debugger().debug(
+                        f"start burnning st version {get_params_file()['paths']['st_version']}")
+                    im.logger.log(logging.INFO,
+                                  f"start burnning st version {get_params_file()['paths']['st_version']}")
+                    st_status = sw.burn_st()
+                    self.st_ver = sw.st_check()
+                print(f"st version is: {self.st_ver}")
+                get_file_debugger().debug(f"st version is: {self.st_ver}")
+                im.logger.log(logging.INFO, f"st version is: {self.st_ver}")
+                bootloader_expected_outputs = get_params_file()["tests"][0]["firstPrep"]["bootloader_version"]
+                main_app_expected_outputs = get_params_file()["tests"][0]["firstPrep"]["main_app_version"]
+                if self.st_ver[1]['bootloader_version'] in bootloader_expected_outputs and self.st_ver[0][
+                    'main_app_version'] in main_app_expected_outputs:
+                    print(
+                        f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    get_file_debugger().debug(
+                        f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    im.logger.log(logging.INFO,
+                                  f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    st_status = 'pass'
+                else:
+                    print(
+                        f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    get_file_debugger().debug(
+                        f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    im.logger.log(logging.INFO,
+                                  f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    self.status.append(
+                        f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                sw.close_ssh_conn()
+
+                # save to db
+                self.create_test_duration()
+                self.st_version_burned_dict['end_date'] = self.end_time
+                self.st_version_burned_dict['duration'] = self.test_duration
+                self.st_version_burned_dict['st_version_burned'] = self.st_ver
+                self.st_version_burned_dict['status'] = st_status
+                self.st_version_burned_dict['details'] = self.status
+
+                col_name = self.collection_names[41]
+                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+                mycol.insert_one(self.st_version_burned_dict)
+
+
             # burnning NMS sw version to terminal
             print(f"before burnning sw_version: {self.sw_version}")
             get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
@@ -535,9 +595,9 @@ class firstPrep(allInitDefinitions):
             # print(f"self.version_to_install10: {self.version_to_install}")
             # get_file_debugger().debug(
             #     f"self.version_to_install10: {self.version_to_install}")
-
-            # if self.version_to_install != self.sw_version:
-            if get_params_file()['paths']['sw_version'] != self.sw_version: # self.sw_version='1.0.6'
+            #
+            # if self.version_to_install != self.sw_version: # self.sw_version='1.0.6'
+            if get_params_file()['paths']['sw_version'] != self.sw_version:  # self.sw_version='1.0.6'
                 from SW.burn_version_to_terminal import MongoConn
                 print('start burnning version')
                 get_file_debugger().debug(f"start burnning version")
@@ -791,48 +851,6 @@ class firstPrep(allInitDefinitions):
                 CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                 reset_check_ping_ext_count()
                 CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-
-            # check st version
-            if not get_is_sau():
-                sw = SwViaSsh()
-                sw.create_ssh_conn()
-                sw.conn_to_host()
-                self.st_ver = sw.st_check()
-                st_status = 'fail'
-                if not self.st_ver[0]:
-                    print(f"st version is unknown")
-                    get_file_debugger().debug(f"st version is unknown")
-                    im.logger.log(logging.INFO, f"st version is unknown")
-                else:
-                    print(f"st version is: {self.st_ver}")
-                    get_file_debugger().debug(f"st version is: {self.st_ver}")
-                    im.logger.log(logging.INFO, f"st version is: {self.st_ver}")
-                    expected_outputs = get_params_file()["tests"][0]["firstPrep"]["st_versions"]
-                    if self.st_ver[1]['bootloader_version'] in expected_outputs:
-                        print(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        get_file_debugger().debug(f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        im.logger.log(logging.INFO, f"st version match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        st_status = 'pass'
-                    else:
-                        print(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        get_file_debugger().debug(
-                            f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        im.logger.log(logging.INFO,
-                                      f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                        self.status.append(f"st version not match to db,terminal st is: {self.st_ver}, db st is: {expected_outputs}")
-                sw.close_ssh_conn()
-
-                # save to db
-                self.create_test_duration()
-                self.st_version_burned_dict['end_date'] = self.end_time
-                self.st_version_burned_dict['duration'] = self.test_duration
-                self.st_version_burned_dict['st_version_burned'] = self.st_ver
-                self.st_version_burned_dict['status'] = st_status
-                self.st_version_burned_dict['details'] = self.status
-
-                col_name = self.collection_names[41]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.st_version_burned_dict)
 
             # if get_is_16x16():
             #     sw = SwViaSsh()

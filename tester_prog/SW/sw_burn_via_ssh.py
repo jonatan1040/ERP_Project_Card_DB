@@ -16,7 +16,8 @@ import subprocess
 import time
 from ftplib import FTP
 import io
-from Tests.commFunctions import get_is_sau, get_serial_number, get_db_collection_names, get_file_debugger
+from Tests.commFunctions import get_is_sau, get_serial_number, get_db_collection_names, get_file_debugger, get_base_dir, \
+    get_params_file
 
 
 class SwViaSsh:
@@ -729,7 +730,7 @@ class SwViaSsh:
             print(f"An error occurred while rename_file_on_device: {e}")
             get_file_debugger().debug(f"An error occurredwhile rename_file_on_device: {e}")
 
-    def parse_versions(self,version_string):
+    def parse_versions(self, version_string):
         # Define a regular expression pattern to capture the version numbers
         pattern = r"Main APP Version:(\w+) ,BootLoader Version: (\w+)"
 
@@ -750,7 +751,7 @@ class SwViaSsh:
             return version_info
         else:
             # Handle the case where the pattern does not match
-            raise ValueError("The input string does not match the expected format.")
+            False
 
     def st_check(self):
         # 3. Run 'st_check' command
@@ -759,10 +760,11 @@ class SwViaSsh:
         print(f"return_code:{return_code}")
         print(f"output:{output}")
         print(f"error:{error}")
-        if return_code == 0:
+        version_info = self.parse_versions(output)
+        if return_code == 0 and version_info:
             print(f"st version is:{output}")
             get_file_debugger().debug(f"st version is:{output}")
-            version_info = self.parse_versions(output)
+            # version_info = self.parse_versions(output)
             print(f"version_info is:{version_info}")
             get_file_debugger().debug(f"version_info is:{version_info}")
             return [True, version_info]
@@ -772,23 +774,65 @@ class SwViaSsh:
             return [False, 'no_st_version']
 
     def burn_st(self):
-        # 3. Run 'st_check' command
-        burn_st_command = (
-            "mount /dev/mmcblk0p1 /mnt; sleep 1; /opt/zedboard/bin/stm_soft_control.elf -t /dev/ttyUL1 "
-            "--boot_update -f /mnt/st_boot.bin ; sleep 10 ; umount /mnt ")
+        transfer files
+        burn_st_command = 'chmod a+x kill_and_update_stm_in_iot.sh; ./kill_and_update_stm_in_iot.sh'
         return_code, output, error = self.run_ssh_command(burn_st_command)
         print(f"return_code:{return_code}")
         print(f"output:{output}")
         print(f"error:{error}")
-        pdb.set_trace()
-        if return_code == 0:
-            print(f"st version is:{output}")
-            get_file_debugger().debug(f"st version is:{output}")
-            return output
+        # Success pattern
+        success_pattern = r"(st\.bin: Update successful).*(st_boot\.bin: Update successful)"
+        # Failure pattern
+        failure_pattern = r"(st\.bin: Update failed|st_boot\.bin: Update failed)"
+        res = re.search(success_pattern, output, re.DOTALL) and not re.search(failure_pattern, output)
+        if return_code == 0 and res:
+            print(f"st Updates were successful:{output}")
+            get_file_debugger().debug(f"st Updates were successful:{output}")
+            return [True, output]
         else:
-            print(f"st version is unknown")
-            get_file_debugger().debug(f"st version is unknown")
-            return False
+            print(f"st Updates were fail")
+            get_file_debugger().debug(f"st Updates were fail")
+            return [False, 'st Updates were fail']
+
+    # def burn_st2(self):
+    #     kill_process_command = "pids=$(ps | grep 'opt' | grep -v 'grep' | awk '{print $1}'); for pid in $pids; do kill -9 $pid; done"
+    #     update_main_app_command = './stm_soft_control.elf -t /dev/ttyUL1 -u -f /root/st.bin'
+    #     update_boot_command = './stm_soft_control.elf -t /dev/ttyUL1 --boot_update -f /root/st_boot.bin'
+    #
+    #     download_st_path =
+    #     local_directory = Path(
+    #         get_base_dir().as_posix() + fr"{download_st_path.name}")
+    #     remote_directory = Path("/")
+    #
+    #     # Step 2: Copy files to /root/ directory on the remote terminal and verify
+    #     self.ssh_transfer_files_and_subdir(local_directory, remote_directory)
+    #
+    #     # Step 3: Give execute permission to stm_soft_control.elf
+    #     chmod_command = f"chmod a+x /root/stm_soft_control.elf"
+    #     mount_command = "mount /dev/mmcblk0p1 /mnt"
+    #     return_code, stdout, stderr = self.run_ssh_command(chmod_command)
+    #     print("Chmod command executed. Output:", stdout, stderr)
+    #
+    #     # Step 4: Kill processes and update ST main app
+    #     return_code, stdout, stderr = self.run_ssh_command(kill_process_command)
+    #     print("Kill process command executed for main app update. Output:", stdout, stderr)
+    #
+    #     # Main app update
+    #     return_code, stdout_main, stderr_main = self.run_ssh_command(update_main_app_command)
+    #     print("Main app update executed. Output:", stdout_main, stderr_main)
+    #     time.sleep(5)  # Delay between the updates
+    #
+    #     # Boot update
+    #     return_code, stdout_boot, stderr_boot = self.run_ssh_command(update_boot_command)
+    #     print("Boot update executed. Output:", stdout_boot, stderr_boot)
+    #
+    #     # Step 6: Check if both updates were successful
+    #     if "success" in stdout_main.lower() and "success" in stdout_boot.lower():
+    #         print("Both Main app and Boot updates succeeded.")
+    #         return 0  # Success
+    #     else:
+    #         print("Either Main app or Boot update failed.")
+    #         return 1  # Failure
 
 
 

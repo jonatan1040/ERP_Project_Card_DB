@@ -418,13 +418,34 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic['end_date'] = self.end_time
             self.up_link_UL_toHub_dynamic['duration'] = self.test_duration
             self.up_link_UL_toHub_dynamic["status"] = self.up_linkStatus.get()
-            self.up_link_UL_toHub_dynamic["EbNo"].append(float(self.modemSnr))
-            self.up_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
-            self.up_link_UL_toHub_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
-            self.up_link_UL_toHub_dynamic["sync"].append(float(self.modemSync))
-            self.up_link_UL_toHub_dynamic["packets_total"].append(float(self.totPacksH))
-            self.up_link_UL_toHub_dynamic["crc"].append(float(self.crcH))
-            self.up_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
+            if self.modemSnr is not None:
+                self.up_link_UL_toHub_dynamic["EbNo"].append(float(self.modemSnr))
+            else:
+                self.up_link_UL_toHub_dynamic["EbNo"].append(self.modemSnr)
+            if self.modemSnr_avg is not None:
+                self.up_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
+            else:
+                self.up_link_UL_toHub_dynamic["avg_EbNo"].append(self.modemSnr_avg)
+            if self.modemEstFreq is not None:
+                self.up_link_UL_toHub_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
+            else:
+                self.up_link_UL_toHub_dynamic["Freq_Offset"].append(self.modemEstFreq)
+            if self.modemSync is not None:
+                self.up_link_UL_toHub_dynamic["sync"].append(float(self.modemSync))
+            else:
+                self.up_link_UL_toHub_dynamic["sync"].append(self.modemSync)
+            if self.totPacksH is not None:
+                self.up_link_UL_toHub_dynamic["packets_total"].append(float(self.totPacksH))
+            else:
+                self.up_link_UL_toHub_dynamic["packets_total"].append(self.totPacksH)
+            if self.crcH is not None:
+                self.up_link_UL_toHub_dynamic["crc"].append(float(self.crcH))
+            else:
+                self.up_link_UL_toHub_dynamic["crc"].append(self.crcH)
+            if self.dropedH is not None:
+                self.up_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
+            else:
+                self.up_link_UL_toHub_dynamic["droped"].append(self.dropedH)
             self.up_link_UL_toHub_dynamic["dig_Att"].append(self.digital_att)
             self.up_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
             self.up_link_UL_toHub_dynamic["selected_tpc"] = (self.p1db_tpc_val_arr[1])
