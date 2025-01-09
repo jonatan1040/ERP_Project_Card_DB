@@ -363,6 +363,10 @@ class Oscillation(allInitDefinitions):
             self.rcvD.turn_rx_off()
             self.id_oscillation_pwr_results = id_general
 
+            # pdb.set_trace()
+            # tx_check_current_options(self.rcvD, 'oscillation', self.iCD)
+            # pdb.set_trace()
+
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
                 get_file_debugger().debug(f"freq_i in loop is: {freq_i}")
@@ -379,7 +383,7 @@ class Oscillation(allInitDefinitions):
                 time.sleep(3)
                 counter = 0
                 counter_bool = True
-                while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.ref_tpc))[0]) and counter_bool:
+                while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.ref_tpc,"oscillation"))[0]) and counter_bool:
                     self.rcvD.set_TPC(self.ref_tpc)
                     self.rcvD.change_tx_state(2)
                     time.sleep(3)
@@ -736,3 +740,7 @@ class Oscillation(allInitDefinitions):
         im.logger.log(logging.INFO, f"Oscillation test duration: {self.test_duration}")
         get_file_debugger().debug(f"Oscillation test finished at {datetime.now()} !")
         self.my_eng.close_engine()
+
+        if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('oscillationStatus', self.oscillationStat)
+            self.oscillationStat.set("Pass")

@@ -3,8 +3,12 @@ from pymongo import MongoClient
 from datetime import datetime
 import os
 
-MONGO_DB_PASSWORD = "MG841752!"
-client = MongoClient(f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net')
+from aws.get_mongodb_cradentials_from_aws import GetMongoCredentialsFromAws
+
+aws_mongo_crad = GetMongoCredentialsFromAws()
+mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
+
+client = MongoClient(mongo_uri)
 tester = 8   # int of tester number
 db_name = f"tester{tester}-IT-jabil"
 db = client[db_name]

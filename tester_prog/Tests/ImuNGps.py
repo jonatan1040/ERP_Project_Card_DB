@@ -202,3 +202,7 @@ class imuNgps(allInitDefinitions):
         im.logger.log(logging.INFO, f"imu test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"imu test duration: {self.test_duration}")
         get_file_debugger().debug(f"imu test finished at {datetime.now()} !")
+
+        if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('imuGpsStatus', self.imuGpsStatus)
+            self.imuGpsStatus.set("Pass")

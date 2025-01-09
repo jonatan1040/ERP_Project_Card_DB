@@ -3,9 +3,15 @@ from datetime import datetime
 import json
 import os
 
+from Tests.commFunctions import get_mongo_crad, set_mongo_crad
+from aws.get_mongodb_cradentials_from_aws import GetMongoCredentialsFromAws
+
+
 def connect_to_mongo(db_name):
-    MONGO_DB_PASSWORD = "MG841752!"
-    client = MongoClient(f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}', tlsAllowInvalidCertificates=True)
+    # connect to aws and get mongo db cradentials
+    aws_mongo_crad = GetMongoCredentialsFromAws()
+    mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
+    client = MongoClient(f'{mongo_uri}/{db_name}', tlsAllowInvalidCertificates=True)
     db = client[db_name]
     collection = db['general_tester_data']
     return collection

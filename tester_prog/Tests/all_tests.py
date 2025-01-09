@@ -10,7 +10,7 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
     LowpwrCurr, send_mail, get_testercard, get_16x16_ecos_results, get_is_manufacturer, get_tester_selected_name, \
-    get_all_params_doc, get_is_16x16
+    get_all_params_doc, get_is_16x16, get_real_test_status
 from ecos.create_and_compare_ecos import CreateJabilEcos
 import copy
 
@@ -123,10 +123,9 @@ class all_tests:
                 im.logger.log(logging.INFO,
                               "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and manufacturer")
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                          receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com','leiag@hiskysat.com','danl@hiskysat.com'
-                                            ],
-                          message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} checking ecos fail",
-                          mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch"
+                          receiver_address=get_params_file()["email_addresses"]["eco_manufacturer_mismatch"],
+                          message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} has a mismatch between hisky eco and manufacturer",
+                          mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch between hisky eco and manufacturer"
                                        f"pn_no_matches is: {manufacturer_pn_no_matches} and rev_no_match is: {manufacturer_rev_no_match}\n"
                                        f"please contact hisky tester support\n"
                                        f"\nPlease do not reply to this message via e - mail.This address is automated, "
@@ -139,8 +138,7 @@ class all_tests:
             self._16x16ecos_check = 'fail'
             im.logger.log(logging.INFO, "checking ecos fail,hisky eco doc was not found")
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com','leiag@hiskysat.com',"danl@hiskysat.com",
-                                        ],
+                      receiver_address=get_params_file()["email_addresses"]["hisky_eco_not_found_manufacturer"],
                       message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
                       mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
                                    f"please contact hisky tester support\n"
@@ -165,14 +163,9 @@ class all_tests:
                 self.ecos_check = 'fail'
                 im.logger.log(logging.INFO, "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and jabil")
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                                 'leiag@hiskysat.com','danl@hiskysat.com',
-                                                 'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
-                                                 'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
-                                                 'Antonio_dellagatta@jabil.com'
-                                                 ],
-                               message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} checking ecos fail",
-                               mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch"
+                               receiver_address=get_params_file()["email_addresses"]["eco_jabil_mismatch"],
+                               message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} has a mismatch between hisky eco and jabil",
+                               mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch between hisky eco and jabil"
                                             f"pn_no_matches is: {pn_no_matches} and rev_no_match is: {rev_no_match}\n"
                                             f"please contact hisky tester support\n"
                                             f"\nPlease do not reply to this message via e - mail.This address is automated, "
@@ -185,12 +178,7 @@ class all_tests:
             self.ecos_check = 'fail'
             im.logger.log(logging.INFO, "checking ecos fail,hisky eco doc was not found")
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                             'leiag@hiskysat.com','danl@hiskysat.com',
-                                             'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
-                                             'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
-                                             'Antonio_dellagatta@jabil.com'
-                                             ],
+                           receiver_address=get_params_file()["email_addresses"]["hisky_eco_not_found_jabil"],
                            message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
                            mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
                                         f"please contact hisky tester support\n"
@@ -270,17 +258,6 @@ class all_tests:
         self.tcv = txc.TxCalib(TxCalStatus, txCalLbl, product_type, self.all_strck, self.rcvD)
         self.tcv.activate(self.last_id_in_col)
 
-    def TxActivate(self, EirpTx, oscillation, p1dB, TxCal, EirpTxtatus, eirpTxLbl, oscillationStatus, oscillationLbl,
-                   p1dBStatus, p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version):
-        if EirpTx and not get_has_test_failed():
-            self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
-        if oscillation and not get_has_test_failed():
-            self.oscillation(oscillationStatus, oscillationLbl, product_type, hw_version)
-        if p1dB and not get_has_test_failed():
-            self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
-        if TxCal and not get_has_test_failed():
-            self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
-
     def eirp_rx(self, EirpRxStatus, eirpRxLbl, product_type):
         import Tests.EIRP_Rx as eir
         self.er = eir.eirp_rx(EirpRxStatus, eirpRxLbl, self.last_id_in_col, product_type, self.all_strck, self.rcvD)
@@ -308,14 +285,6 @@ class all_tests:
         self.gnf = rgnf.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, self.last_id_in_col, product_type, self.all_strck,
                                    self.rcvD)
         self.rx_w_pnt = self.gnf.find_working_point()
-
-    def RxActivate(self, EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type):
-        if EirpRx or RxGainNF:
-            self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
-        if EirpRx:
-            self.eirp_rx(EirpRxStatus, eirpRxLbl, product_type)
-        if RxGainNF:
-            self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
 
     def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
         import Tests.Gps_fix as gpfix
@@ -557,26 +526,53 @@ class all_tests:
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
+                firstprepStatus = get_real_test_status()["firstprepStatus"]
             if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
+                imuGpsStatus = get_real_test_status()["imuGpsStatus"]
             if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
+                voltageSweepStatus = get_real_test_status()["voltageSweepStatus"]
             if TcxoCal and not get_has_test_failed():
                 self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
-            self.TxActivate(EirpTx, oscillation, p1dB, TxCal, EirpTxtatus, eirpTxLbl, oscillationStatus, oscillationLbl, p1dBStatus,
-                            p1dbLbl, TxCalStatus, txCalLbl, product_type, hw_version)
-            self.RxActivate(EirpRx, RxGainNF, EirpRxStatus, eirpRxLbl, RxGainNFStatus, rxGainNFLbl, product_type)
+                TcxoCalStatus = get_real_test_status()["TcxoCalStatus"]
+            if EirpTx and not get_has_test_failed():
+                self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
+                EirpTxtatus = get_real_test_status()["EirpTxtatus"]
+            if oscillation and not get_has_test_failed():
+                self.oscillation(oscillationStatus, oscillationLbl, product_type, hw_version)
+                oscillationStatus = get_real_test_status()["oscillationStatus"]
+            if p1dB and not get_has_test_failed():
+                self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
+                p1dBStatus = get_real_test_status()["p1dBStatus"]
+            if TxCal and not get_has_test_failed():
+                self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
+                TxCalStatus = get_real_test_status()["TxCalStatus"]
+            # if EirpRx or RxGainNF:
+            #     self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
+            #     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
+            if EirpRx:
+                self.eirp_rx(EirpRxStatus, eirpRxLbl, product_type)
+                EirpRxStatus = get_real_test_status()["EirpRxStatus"]
+            if RxGainNF:
+                self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
+                RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
+                gpsfixStatus = get_real_test_status()["gpsfixStatus"]
             if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
+                down_linkStatus = get_real_test_status()["down_linkStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
+                catalinaStatus = get_real_test_status()["catalinaStatus"]
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
+                up_linkStatus = get_real_test_status()["up_linkStatus"]
             if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
+                logs_macs_and_burnning_status = get_real_test_status()["logs_macs_and_burnning_status"]
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not oscillation and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not catalina and not up_link and not logs_macs_and_burnning:
                 print("No test was chosen. Choose a test and try again.")
@@ -751,6 +747,8 @@ class all_tests:
         newvalues = {"$set": {"Tests_failed": self.tests_failed}}
         self.mycol.update_one(myquery, newvalues)
 
+        # if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+        #     passFailGen = "Pass"
 
         print(f'jabil_eco_status:{self.jabil_ecos_obj}')
         get_file_debugger().debug(f'jabil_eco_status:{self.jabil_ecos_obj}')
@@ -815,20 +813,14 @@ class all_tests:
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                                 'leiag@hiskysat.com',
-                                                 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
-                                                 ],
+                               receiver_address=get_params_file()["email_addresses"]["golden_unit_in_jabil_maintenance_result"],
                                message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
                                mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n"
                                             f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
             elif self.general_result.lower() == 'fail':
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                                 'leiag@hiskysat.com',
-                                                 'Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
-                                                 ],
+                               receiver_address=get_params_file()["email_addresses"]["golden_unit_in_jabil_maintenance_result"],
                                message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
                                mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "

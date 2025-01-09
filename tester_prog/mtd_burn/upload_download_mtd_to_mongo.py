@@ -99,6 +99,10 @@ class MongoConn_mtd:
             # Define the new content and new tag name
             new_content = macaddr
             new_tag = 'macaddr'  # This is the new tag name
+            if macaddr == 0:
+                new_tag.string = str(macaddr)
+            else:
+                new_tag.string = macaddr
             # Use regex to replace the <hiSkyId> tag and its content with the new tag and content
             pattern = re.compile(rf'<{new_tag}>.*?</{new_tag}>', re.DOTALL)
             replacement = f'<{new_tag}>{new_content}</{new_tag}>'

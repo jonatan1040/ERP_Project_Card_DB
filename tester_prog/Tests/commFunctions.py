@@ -70,6 +70,10 @@ ext_count = 0
 sw_version = 0
 tester_selected_name = ''
 all_params_doc = ''
+mongo_pass_ = ''
+mongo_uri_ = ''
+mongo_crad = ''
+real_test_status = {}
 
 
 def get_db_collection_names():
@@ -86,7 +90,8 @@ def get_db_collection_names():
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
                         # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
-                        'sealing_check', 'catalina_result', 'st_version_burned', 'awake', 'oscillation'  # 39-43
+                        'sealing_check', 'catalina_result', 'st_version_burned', 'awake', 'oscillation',  # 39-43
+                        'qspi_version_burned'  # 44-44
                         ]
     return collection_names
 
@@ -172,10 +177,22 @@ def get_sw_version():
     return sw_version
 
 
+def set_mongo_crad(uri, password):
+    global mongo_uri_, mongo_pass_, mongo_crad
+    mongo_uri_ = uri
+    mongo_pass_ = password
+    mongo_crad = mongo_uri_, mongo_pass_
+
+
+def get_mongo_crad():
+    return mongo_crad
+
+
 class mongo_db:
     def __init__(self, db_name, col_name):
-        self.MONGO_DB_PASSWORD = "MG841752!"
-        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{db_name}'
+        self.mongo_uri, self.mongo_password = get_mongo_crad()
+        self.MONGO_DB_PASSWORD = self.mongo_uri
+        self.con_str = f'{self.mongo_password}/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
@@ -190,13 +207,13 @@ class mongo_db:
         return self.col_db
 
     def change_to_another_db(self, another_db_name):
-        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
+        self.con_str = f'{self.mongo_password}/{another_db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         return self.mydb
 
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
-        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/{another_db_name}'
+        self.con_str = f'{self.mongo_password}/{another_db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         self.col_name = another_col_name
@@ -449,6 +466,15 @@ def set_all_params_doc(all_params_doc):
 
 def get_all_params_doc():
     return all_params_docs
+
+
+def set_real_test_status(test_name, status):
+    global real_test_status
+    real_test_status[test_name] = status
+
+
+def get_real_test_status():
+    return real_test_status
 
 
 class GetParamsFromTerminal:
@@ -745,6 +771,22 @@ def turn_awake_off():
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
     time.sleep(5)
+
+
+def relay_change_dc_to_power_supply():
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')  # openOclose=1=ps,openOclose=2=ac to dc ps
+    time.sleep(5)
+    turn_ps_on()
+    print(f"Relay is on power_supply")
+    # debug_to_file.debug(f"Relay is on power_supply")
+
+
+def relay_change_power_supply_to_dc():
+    turn_ps_on(0)
+    time.sleep(5)
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.50')  # openOclose=1=ps,openOclose=2=ac to dc ps
+    print(f"Relay is on dc power_supply")
+    # debug_to_file.debug(f"Relay is on dc power_supply")
 
 
 def checkWifi(rcvD):
@@ -1089,7 +1131,7 @@ def check_ping_exist_old(host, check_process_running=True, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist_old(get_params_file()['ips']['unit_ip'],check_process_running,type)
+                check_ping_exist_old(get_params_file()['ips']['unit_ip'], check_process_running, type)
     my_ps.close()
 
     if not no_responses:  # got ping
@@ -1102,15 +1144,15 @@ def check_ping_exist_old(host, check_process_running=True, type='terminal'):
     debug_to_file.debug(f'after list(check_status()):{list(check_status())}')
     if check_process_running:
         if type == 'terminal':
-            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+            while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
                 time.sleep(5)
-                check_ping_exist_old(host, check_process_running,type)
+                check_ping_exist_old(host, check_process_running, type)
     if type != 'terminal':
-        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',
+        while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf',
                                        type) and \
-                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+                not check_process_exists(host, '/media/SDcard/catalina.elf', type):
             time.sleep(5)
-            check_ping_exist_old(host, check_process_running,type)
+            check_ping_exist_old(host, check_process_running, type)
     return [addr, rtt]
 
 
@@ -1181,7 +1223,7 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
             my_ps.close()
             if get_check_ping_ext_count() < 3:
                 increment_check_ping_ext_count()
-                check_ping_exist(get_params_file()['ips']['unit_ip'],check_process_running,type)
+                check_ping_exist(get_params_file()['ips']['unit_ip'], check_process_running, type)
     my_ps.close()
 
     if ping_result[0]:  # got ping
@@ -1194,14 +1236,52 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     print(f'rtt is:{ping_result[2]}')
     if check_process_running:
         if type == 'terminal':
-            while not check_process_exists(host,'/opt/zedboard/bin/hsModem', type):
+            while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
                 time.sleep(5)
-                check_ping_exist(host, check_process_running,type)
+                check_ping_exist(host, check_process_running, type)
     if type != 'terminal':
-        while not check_process_exists(host,'/media/SDcard/mobileTerminal.elf',type) and \
-                not check_process_exists(host,'/media/SDcard/catalina.elf', type):
+        while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf', type) and \
+                not check_process_exists(host, '/media/SDcard/catalina.elf', type):
             time.sleep(5)
-            check_ping_exist(host, check_process_running,type)
+            check_ping_exist(host, check_process_running, type)
+    return [addr, rtt]
+
+
+def check_ping_exist_only(host):
+    print(f'check_ping_exist_only')
+
+    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    # source_ip = '192.168.1.66'  # The source IP address
+
+    target_ip = host  # The target IP address
+
+    delete_arp_entry2(host)
+
+    count2 = 5  # Number of pings to send each interval
+    interval = 1  # Interval in seconds
+
+    ping_result = send_pings(source_ip, target_ip, count2, interval)
+    print(f'ping_result_only:{ping_result}')
+
+    addr = ''
+    rtt = ''
+    count = 0
+
+    start_time = datetime.datetime.now()
+    while not ping_result[0] and count < 3:
+        end_time = datetime.datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
+        print(f'time_diff_arr_only:{time_diff_arr}')
+        ping_result = send_pings(source_ip, target_ip, count2, interval)
+
+    if ping_result[0]:  # got ping
+        rtt = ping_result[2]
+        addr = ping_result[3]
+        print(f'responses{addr} got replay in {rtt} only')
+    print(f'addr is:{ping_result[3]} only')
+    print(f'rtt is:{ping_result[2]} only')
     return [addr, rtt]
 
 
@@ -1469,6 +1549,42 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     relaySock.do_status("status")
     time.sleep(my_timeout)
     relaySock.close()
+
+
+def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
+    rcvD.set_TPC(20,set_tpc_config)
+    rcvD.change_tx_state(2)
+    time.sleep(3)
+    a = []
+    r = 0
+    if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
+        r = len(icd.TPC_VEC_16x16_KU_DYNAMIC)
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
+    for x in range(r):
+        rcvD.set_TPC(x,set_tpc_config)
+        time.sleep(3)
+        print(f'test_name is: {test_name}, tpc val is: {x}')
+        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        sum = sum_ch_i_original()
+        debug_to_file.debug(f"sum2:{sum}")
+        a.append(sum)
+    print(f'test_name is: {test_name}, len(a) is: {len(a)}')
+    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    print(f'test_name is: {test_name}, a is: {a}')
+    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
 
 
 if __name__ == '__main__':

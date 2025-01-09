@@ -21,7 +21,7 @@ class down_link(allInitDefinitions):
         self.modemEnN0Rem = 0
         self.prodType = product_type
         self.freq_tx = self.parameters["tests"][8]["down_link"]["freq_tx_tested"][0]
-        self.freq_rx = self.parameters["tests"][8]["down_link"]["freq_rx_tested"][0]
+        self.freq_rx = self.parameters["tests"][8]["down_link"]["freq_rx_tested"]
         self.droped_crc_precentage_from_total = self.parameters["tests"][8]["down_link"][
             "droped_crc_precentage_from_total"]
         self.downlink_rx_freq_offset_limit = self.parameters["tests"][8]["down_link"]["downlink_rx_freq_offset_limit"]
@@ -48,8 +48,19 @@ class down_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"down Link Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.totPacksT = 0
+        self.crcT = 0
+        self.dropedT = 0
+        self.rcvD.disconnect_reconnect()
+        self.all_strck.MxFEAxiRegMsg["addr"] = 0x6e
+        self.all_strck.MxFEAxiRegMsg["data"] = 0
+        self.rcvD.send_MxFEAxiRegMsg()
+        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
+        self.full_link_DL_toTerminal_dynamic = {}
+        self.downlink_doc_reset()
 
-        self.full_link_DL_toTerminal_dynamic = {
+    def downlink_doc_reset(self):
+        self.full_link_DL_toTerminal_dynamic2 = {
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
@@ -67,16 +78,6 @@ class down_link(allInitDefinitions):
             "HW_att_calculated": [],
             'details': []
         }
-
-        self.totPacksT = 0
-        self.crcT = 0
-        self.dropedT = 0
-
-        self.rcvD.disconnect_reconnect()
-        self.all_strck.MxFEAxiRegMsg["addr"] = 0x6e
-        self.all_strck.MxFEAxiRegMsg["data"] = 0
-        self.rcvD.send_MxFEAxiRegMsg()
-        print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
 
     def create_test_duration(self):
         self.end_time = datetime.now()
@@ -97,8 +98,8 @@ class down_link(allInitDefinitions):
                                   f"self.all_strck.modemConfigMsg_v2['preIntrvl']:{self.all_strck.modemConfigMsg_v2['preIntrvl']},"
                                   f"self.all_strck.modemConfigMsg_v2['codeRate']:{self.all_strck.modemConfigMsg_v2['codeRate']},")
 
-    def config_terminal(self):
-        self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)
+    def config_terminal(self,freq):
+        self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=freq, verShift=0, horShift=0)
         self.modem_config()
         self.rcvD.config_modem_rx()
         config_Hub_modem_rx(self.rcvDH,self.all_strck)
@@ -109,7 +110,7 @@ class down_link(allInitDefinitions):
         self.rcvD.turn_tpc_calib(0)  # disable tpc
         self.rcvD.turn_lo_calib(0)  # disable lo
         self.rcvD.change_tx_state(0)  # change it from save to off
-        self.all_strck.Admv4420FreqMsg["rfFreq"] = self.freq_rx
+        self.all_strck.Admv4420FreqMsg["rfFreq"] = freq
         self.rcvD.send_Admv4420FreqMsg()
 
     def config_hub(self):
@@ -118,12 +119,12 @@ class down_link(allInitDefinitions):
         self.all_strck.setTxGainMsg["txGain"] = float(80.0)
         ConfigHubTxAtt(self.rcvC, self.all_strck, float(80))
 
-    def config_tester_card_downlink(self):
+    def config_tester_card_downlink(self,freq):
         print(f"config_tester_card_downlink")
         print("config tester card downlink...")
         get_file_debugger().debug(f"config tester card downlink...")
-        print(f"self.freq_rx:{self.freq_rx}")
-        get_file_debugger().debug(f"self.freq_rx:{self.freq_rx}")
+        print(f"freq:{freq}")
+        get_file_debugger().debug(f"freq:{freq}")
         print(f"self.hub_tx:{self.hub_tx}")
         get_file_debugger().debug(f"self.hub_tx:{self.hub_tx}")
         self.mytestercard.recover_connection()
@@ -131,7 +132,7 @@ class down_link(allInitDefinitions):
         time.sleep(0.5)
         self.mytestercard.set_upConverterATT2(0)
         time.sleep(0.5)
-        self.mytestercard.config_upconverter(rfFreq=self.freq_rx * 1e6, ifFreq=self.hub_tx * 1e6)
+        self.mytestercard.config_upconverter(rfFreq=freq * 1e6, ifFreq=self.hub_tx * 1e6)
 
     def update_link_params_T(self):
         start_time = datetime.now()
@@ -171,14 +172,14 @@ class down_link(allInitDefinitions):
             f"self.modemSync:{self.modemSync}, "
             f"self.modemEnN0Rem:{self.modemEnN0Rem}, ")
 
-    def create_downlink_ku(self):
+    def create_downlink_ku(self,freq):
         print(f"create_downlink_ku")
         get_file_debugger().debug(f"create_downlink_ku")
         self.rcvDH.disconnect_reconnect()
         self.config_hub()
-        self.config_terminal()
+        self.config_terminal(freq)
         time.sleep(1)
-        self.config_tester_card_downlink()  # updownconverter emulator
+        self.config_tester_card_downlink(freq)  # updownconverter emulator
         for self.hub_att in range(60, -10, -10):
             print(f"hub att is: {self.hub_att}")
             get_file_debugger().debug(f"hub att is: {self.hub_att}")
@@ -249,51 +250,75 @@ class down_link(allInitDefinitions):
         # pdb.set_trace()
 
     def activate_down_link(self):
-        turn_gps_amulator_off()
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
         # play_text('down Link Test Started')
         self.down_linkStatus.set("Execution")
         self.downLinkLabl.config(bg="gold2")
+        stat = []
 
-        self.mytestercard.turn_gps(0)
-        time.sleep(2)
-        self.mytestercard.turn_off_amp_to_sa()
+        for i,freq in enumerate(self.freq_rx):
+            self.downlink_pass = False
+            turn_gps_amulator_off()
+            self.mytestercard.turn_gps(0)
+            time.sleep(2)
+            self.mytestercard.turn_off_amp_to_sa()
 
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
-        from Drivers.test import CheckSwHwPicRegs
-        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-        reset_check_ping_ext_count()
-        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        if addr and rtt != '':
-            reset_hub_card()
-            reset_tester_card()
-            self.mytestercard.recover_connection()
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            if addr and rtt != '':
+                reset_hub_card()
+                reset_tester_card()
+                self.mytestercard.recover_connection()
 
-            self.create_downlink_ku()
-            # pdb.set_trace()
+                self.create_downlink_ku(freq)
+                # pdb.set_trace()
+                if not self.downlink_pass:
+                    print(f"---DOWNLINK IS NOT ESTABLISHED---"
+                          f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                          f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                          f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                    im.logger.log(logging.INFO, f"---DOWNLINK IS NOT ESTABLISHED---"
+                          f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                          f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                          f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                    self.downlink_status.append(f"---DOWNLINK IS NOT ESTABLISHED---"
+                          f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                          f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                          f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+                    get_file_debugger().debug(f"---DOWNLINK IS NOT ESTABLISHED---"
+                          f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
+                          f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
+                          f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
+            else:
+                self.downlink_status.append(f'could not ping to terminal in downlink test start')
+            self.downlink_doc_reset()
+
             if not self.downlink_pass:
-                print(f"---DOWNLINK IS NOT ESTABLISHED---"
-                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
-                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
-                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
-                im.logger.log(logging.INFO, f"---DOWNLINK IS NOT ESTABLISHED---"
-                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
-                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
-                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
-                self.downlink_status.append(f"---DOWNLINK IS NOT ESTABLISHED---"
-                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
-                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
-                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
-                get_file_debugger().debug(f"---DOWNLINK IS NOT ESTABLISHED---"
-                      f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "
-                      f"should be in the rang of {self.hub_att_lower_limit} to {self.hub_att_upper_limit}, att is: {self.hub_att}, terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.downlink_rx_freq_offset_limit}, "
-                      f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
-        else:
-            self.downlink_status.append(f'could not ping to terminal in downlink test start')
+                stat.append("Fail")
+            else:
+                stat.append("Pass")
 
-        if not self.downlink_pass:
+            self.create_test_duration()
+            self.full_link_DL_toTerminal_dynamic2["EbNo"].append(float(self.modemSnr))
+            self.full_link_DL_toTerminal_dynamic2["avg_EbNo"].append(float(self.modemSnr_avg))
+            self.full_link_DL_toTerminal_dynamic2["Freq_Offset"].append(float(self.modemEstFreq))
+            self.full_link_DL_toTerminal_dynamic2["sync"].append(float(self.modemSync))
+            self.full_link_DL_toTerminal_dynamic2["packets_total"].append(float(self.totPacksT))
+            self.full_link_DL_toTerminal_dynamic2["crc"].append(float(self.crcT))
+            self.full_link_DL_toTerminal_dynamic2["droped"].append(float(self.dropedT))
+            self.full_link_DL_toTerminal_dynamic2["HW_att"].append(self.hub_att)
+            self.full_link_DL_toTerminal_dynamic2["HW_att_calculated"].append(self.hub_att_calculated)
+            self.full_link_DL_toTerminal_dynamic2["details"].append(self.downlink_status)
+            self.full_link_DL_toTerminal_dynamic2["status"] = stat[i]
+            self.full_link_DL_toTerminal_dynamic2["duration"] = self.test_duration
+            self.full_link_DL_toTerminal_dynamic[f"{freq}"] = self.full_link_DL_toTerminal_dynamic2
+
+        if "fail" in [s.lower() for s in stat]:
             self.down_linkStatus.set("Fail")
             # play_text('down Link Test Fail')
             self.downLinkLabl.config(bg="tomato")
@@ -302,21 +327,6 @@ class down_link(allInitDefinitions):
             self.down_linkStatus.set("Pass")
             # play_text('down Link Test Pass')
             self.downLinkLabl.config(bg="pale green")
-
-        self.create_test_duration()
-
-        self.full_link_DL_toTerminal_dynamic["EbNo"].append(float(self.modemSnr))
-        self.full_link_DL_toTerminal_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
-        self.full_link_DL_toTerminal_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
-        self.full_link_DL_toTerminal_dynamic["sync"].append(float(self.modemSync))
-        self.full_link_DL_toTerminal_dynamic["packets_total"].append(float(self.totPacksT))
-        self.full_link_DL_toTerminal_dynamic["crc"].append(float(self.crcT))
-        self.full_link_DL_toTerminal_dynamic["droped"].append(float(self.dropedT))
-        self.full_link_DL_toTerminal_dynamic["HW_att"].append(self.hub_att)
-        self.full_link_DL_toTerminal_dynamic["HW_att_calculated"].append(self.hub_att_calculated)
-        self.full_link_DL_toTerminal_dynamic["details"].append(self.downlink_status)
-        self.full_link_DL_toTerminal_dynamic["status"] = self.down_linkStatus.get()
-        self.full_link_DL_toTerminal_dynamic["duration"] = self.test_duration
 
         col_name = self.collection_names[11]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -338,3 +348,7 @@ class down_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")
         get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
+
+        if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('down_linkStatus', self.down_linkStatus)
+            self.down_linkStatus.set("Pass")

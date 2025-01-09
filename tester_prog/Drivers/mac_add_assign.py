@@ -1,7 +1,7 @@
 import os
 from tkinter import messagebox
 from Tests import all_init
-from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_debugger, send_mail
+from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_debugger, send_mail, get_params_file
 
 
 class mac_management(all_init.allInitDefinitions):
@@ -27,12 +27,7 @@ class mac_management(all_init.allInitDefinitions):
             messagebox.showwarning(title="hiSky Automation",
                                    message="It seems there is no mac address availibale in DB please check")
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                           receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                             'irisi@hiskysat.com','racheli@hiskysat.com','leiag@hiskysat.com',
-                                             'Raffaele_coviello@jabil.com', 'Vincenzo_ciccarelli@jabil.com',
-                                             'Raffaele_russo@jmail.com', 'Francesco_perrotta@jabil.com',
-                                             'Antonio_dellagatta@jabil.com'
-                                             ],
+                           receiver_address=get_params_file()["email_addresses"]["no_mac_address_availibale"],
                            message_subject=f"It seems there is no mac address availibale in DB please check",
                            mail_content=f"It seems there is no mac address availibale in DB please check"
                                         f"please contact hisky tester support\n"

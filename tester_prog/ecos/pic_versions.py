@@ -1,11 +1,14 @@
 import pymongo
 
+from aws.get_mongodb_cradentials_from_aws import GetMongoCredentialsFromAws
+
 
 class GetPicVersionsFromDB:
     def __init__(self):
         try:
-            self.MONGO_DB_PASSWORD = "MG841752!"
-            self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net/jabil_tester1'
+            aws_mongo_crad = GetMongoCredentialsFromAws()
+            mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
+            self.con_str = f'{mongo_uri}/jabil_tester1'
             self.myclient = pymongo.MongoClient(self.con_str,tlsAllowInvalidCertificates=True)
             self.mydb = self.myclient.jabil_tester1
             self.col_name = "pic_versions"

@@ -3,11 +3,13 @@ from pandas import json_normalize
 from pymongo import MongoClient
 from pathlib import Path
 
-# MongoDB password
-MONGO_DB_PASSWORD = "MG841752!"
+from aws.get_mongodb_cradentials_from_aws import GetMongoCredentialsFromAws
+
+aws_mongo_crad = GetMongoCredentialsFromAws()
+mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
 
 # Establish a connection to MongoDB
-client = MongoClient(f'mongodb+srv://testerDBuser:{MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net')
+client = MongoClient(mongo_uri)
 
 # Prompt the user for a comma-separated list of database names
 input_str = input(f"example: jabil_tester1,tester1-IT-jabil,tester2-IT-jabil,tester3-IL-hisky\n"
