@@ -13,9 +13,11 @@ from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name, mongo_db,
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
     set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
-    set_is_sau, set_is_16x16, set_is_manufacturer, set_tester_selected_name, set_all_params_doc
+    set_is_sau, set_is_16x16, set_is_manufacturer, set_tester_selected_name, set_all_params_doc, ctrl_relay, \
+    set_mongo_crad
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
+from aws.get_mongodb_cradentials_from_aws import GetMongoCredentialsFromAws
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import logging
@@ -885,6 +887,11 @@ class HiSkyTGui():
         set_serial_number(self.unitSnumber.get())
         # set_serial_number('29500000003887')
 
+        # connect to aws and get mongo db cradentials
+        aws_mongo_crad = GetMongoCredentialsFromAws()
+        mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
+        set_mongo_crad(mongo_uri, mongo_password)
+
         self.start_test.configure(state='disabled')
         self.create_db_doc_id()
         print(f'id is:{get_id_for_db_doc()}')
@@ -1018,15 +1025,18 @@ class HiSkyTGui():
                     # self.is16x16check.grid(column=4, row=0, sticky=tk.W)
                     type = '16x16'
                 # if get_is_manufacturer() == 1:
-                    # self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
+                # self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
                 print(f'get_params_file():{get_params_file()}')
                 print(f'tests_config:{tests_config}')
-                if type in tests_config[f'{get_static_or_dynamic()}'][f'{get_product_type()}']:
-                    set_params_file(tests_config[f'{get_static_or_dynamic()}'][f'{get_product_type()}'][type])
+                config = tests_config.get(get_static_or_dynamic(), {}).get(get_product_type(), None)
+                if config is not None and type in config:
+                    set_params_file(config[type])
                 else:
-                    tk.messagebox.showwarning(title="Automation",
-                                              message=f"did not found {get_static_or_dynamic()},{get_product_type()},{type} type in system parameters collection")
-                pdb.set_trace()
+                    tk.messagebox.showwarning(
+                        title="Automation",
+                        message=f"Did not find {get_static_or_dynamic()}, {get_product_type()}, {type} in system parameters collection"
+                    )
+                    self.win.destroy()
         # create new debugger save into a file
         dt = datetime.now().strftime('%d-%m-%Y')
         dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
@@ -1056,6 +1066,7 @@ class HiSkyTGui():
         #     set_is_sau(self.issau.get())
         #     set_is_16x16(self.is16x16.get())
         #     set_is_manufacturer(self.ismanufacturer.get())
+        ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
         print(f'BASE DIR:{BASE_DIR}')
@@ -1183,8 +1194,7 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,
-                     # 42-46
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
                      self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
                      self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54

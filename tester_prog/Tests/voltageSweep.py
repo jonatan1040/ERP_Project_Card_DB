@@ -4,13 +4,16 @@ from Tests.all_init import *
 import TesterGUI.init_gui as im
 from Tests.commFunctions import play_text, get_db_collection_names, get_db_col, get_product_type, get_static_or_dynamic, \
     get_params_file, get_file_debugger, turn_ps_on, get_tester_db_name, get_serial_number, set_has_test_failed, \
-    get_is_sau, get_is_16x16
+    get_is_sau, get_is_16x16, relay_change_power_supply_to_dc, relay_change_dc_to_power_supply, \
+    reset_check_ping_ext_count, check_ping_exist_only, set_real_test_status, tx_check_current_options
 import pdb
 from datetime import datetime
 
+from bb_series.examples.python.bb60c import bb60c_scpi2
+
 
 class VoltageSweepTest(allInitDefinitions):
-    def __init__(self, voltageSweepStatus, idGeneral,voltageSweepLbl,all_strck,rcvD):
+    def __init__(self, voltageSweepStatus, idGeneral, voltageSweepLbl, all_strck, rcvD):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.my_ps = PowerSuplyGPD()
@@ -33,10 +36,12 @@ class VoltageSweepTest(allInitDefinitions):
         self.tx_on_voltage = 0
         self.tx_on_currents = 0
         self.tx_on_powers = 0
+        self.tx_unitVer_Adr0 = 1
         self.init_time = datetime.now()
         im.logger.log(logging.INFO, f"Voltage Sweep Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
+        self.bb60c = bb60c_scpi2('Voltage_sweep_test_')
         self.voltage_sweep_dict = {
             "_id": self.id_general,
             "location": get_tester_db_name(),
@@ -45,10 +50,10 @@ class VoltageSweepTest(allInitDefinitions):
             "end_date": '',
             "duration": '',
             "status": '',
-            "tx_volages": 0,
+            "tx_voltages": 0,
             "tx_currents": 0,
             "tx_powers": 0,
-            "volages": 0,
+            "voltages": 0,
             "currents": 0,
             "powers": 0,
             'details': ''
@@ -129,13 +134,13 @@ class VoltageSweepTest(allInitDefinitions):
         self.voltageSweepLbl.config(bg="gold2")
 
         self.my_ps.close()
-        turn_ps_on(1,'voltage_sweep')
+        turn_ps_on(1, 'voltage_sweep')
         self.rcvD.set_TPC(20)
         self.rcvD.change_tx_state(2)
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val,'voltage_sweep'))[0]) and counter_bool:
+        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val, 'voltage_sweep'))[0]) and counter_bool:
             self.rcvD.set_TPC(20)
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -154,7 +159,7 @@ class VoltageSweepTest(allInitDefinitions):
                 print(f'self.tx_on_voltage1:{self.tx_on_voltage}')
                 time.sleep(1)
                 self.my_ps.close()
-                self.tx_on_currents = sum_ch_i(self.tpc_val,'voltage_sweep')[1]
+                self.tx_on_currents = sum_ch_i(self.tpc_val, 'voltage_sweep')[1]
                 get_file_debugger().debug(f"self.tx_on_currents1:{self.tx_on_currents}")
                 print(f'self.tx_on_currents1:{self.tx_on_currents}')
                 self.tx_on_powers = self.tx_on_currents * self.tx_on_voltage
@@ -162,38 +167,9 @@ class VoltageSweepTest(allInitDefinitions):
                 print(f'self.tx_on_powers1:{self.tx_on_powers}')
         self.rcvD.set_TPC(self.tpc_val)
 
-
         # pdb.set_trace()
-        # from Tests.commFunctions import get_product_type, get_static_or_dynamic
-        # self.rcvD.set_TPC(20)
-        # self.rcvD.change_tx_state(2)
-        # time.sleep(3)
-        # a = []
-        # r=0
-        # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-        # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-        # for x in range(r):
-        #     self.rcvD.set_TPC(x)
-        #     time.sleep(3)
-        #     print(f'tpc val is: {x}')
-        #     a.append(sum_ch_i_original())
-        # print(f'len(a) is: {len(a)}')
-        # print(f'voltage_sweep a is: {a}')
+        # tx_check_current_options(self.rcvD, 'voltage_sweep', self.iCD)
         # pdb.set_trace()
-
-
 
 
         count_passes = 0
@@ -229,14 +205,17 @@ class VoltageSweepTest(allInitDefinitions):
                 if self.pw_limits['max_pw'] > v > self.pw_limits['min_pw']:
                     count_passes += 1
                 else:
-                    get_file_debugger().debug(f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
+                    get_file_debugger().debug(
+                        f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
                     self.status.append(
                         f"power value:{v},power index is:{i},current is:{self.currents[i]},voltage is:{self.voltages[i]} was not in limit:{self.pw_limits['min_pw']}-{self.pw_limits['max_pw']}")
             if self.pw_limits['tx_min_pw'] < self.tx_on_powers < self.pw_limits['tx_max_pw']:
                 count_passes += 1
             else:
-                get_file_debugger().debug(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
-                self.status.append(f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
+                get_file_debugger().debug(
+                    f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
+                self.status.append(
+                    f"self.tx_on_powers:{self.tx_on_powers} is not in the range {self.pw_limits['tx_min_pw']} - {self.pw_limits['tx_max_pw']}")
         else:
             self.status.append(f'tx check did not pass at test voltage sweep, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test voltage sweep, tx is off")
@@ -244,7 +223,66 @@ class VoltageSweepTest(allInitDefinitions):
         get_file_debugger().debug(f"count_passes:{count_passes}")
         print(f'count_passes:{count_passes}')
 
-        if count_passes == len(self.powers)+1 and len(self.status) == 0:
+        if get_is_16x16():
+            relay_change_power_supply_to_dc()
+
+            self.parameters = get_params_file()
+            [addr, rtt] = check_ping_exist_only(self.parameters['ips']['unit_ip'])
+
+            if addr and rtt != '':
+                self.rcvD.disconnect_reconnect()
+                self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
+                self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
+                self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
+                self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
+                self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+
+                self.rcvD.config_modem_tx()
+                self.rcvD.config_modem_rx()
+                self.rcvD.change_tx_state(2)
+            else:
+                self.status.append(f'no ping to terminal')
+            [addr, rtt] = check_ping_exist_only(self.parameters['ips']['unit_ip'])
+            if addr and rtt != '':
+                self.rcvD.disconnect_reconnect()
+                self.all_strck.PICReadWriteMsg["cmd"] = 1
+                self.all_strck.PICReadWriteMsg["addr"] = 0
+                self.all_strck.PICReadWriteMsg["data"] = 0
+                self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+            else:
+                self.status.append(f'fail to connect to terminal, no ping to terminal')
+
+            self.bb60c.open_device()
+            self.bb_device_configs = self.parameters["tests"][10]["voltage_sweep"]["bb_device_configs"][0]
+            self.center = self.bb_device_configs['center']
+            self.span = self.bb_device_configs['span']
+            self.ref_level = self.bb_device_configs['ref_level']
+            self.rbw = self.bb_device_configs['rbw']
+            self.vbw = self.bb_device_configs['vbw']
+            self.sweep_time = self.bb_device_configs['sweep_time']
+            self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+            sa_res = self.bb60c.peak_search()
+            self.bb60c.plot(f'tx is on, ')
+            self.bb60c.close_device()
+
+            if addr and rtt != '' and self.tx_unitVer_Adr0 == self.parameters["pic_regs_info"][
+                'tx_sw_ver'] and sa_res[1] < self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
+                count_passes += 1
+            else:
+                if not addr and rtt == '':
+                    self.status.append('no ping was found afte tx on')
+                elif self.tx_unitVer_Adr0 != self.parameters["pic_regs_info"]['tx_sw_ver']:
+                    self.status.append('tx pic reg 0 (tx_sw_ver) is not match or could not be read')
+                elif sa_res[1] >= self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
+                    self.status.append(f'sa_res is: {sa_res[1]} which is bigger then {self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]}')
+
+            relay_change_dc_to_power_supply()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+        if count_passes == len(self.powers) + 2 and len(self.status) == 0:
             self.voltageStatus.set("Pass")
             self.voltageSweepLbl.config(bg="pale green")
             get_file_debugger().debug(f"Voltage Sweep Test Pass'")
@@ -263,10 +301,10 @@ class VoltageSweepTest(allInitDefinitions):
         self.voltage_sweep_dict['end_date'] = self.end_time
         self.voltage_sweep_dict['duration'] = self.test_duration
         self.voltage_sweep_dict['status'] = self.voltageStatus.get()
-        self.voltage_sweep_dict['tx_volages'] = self.tx_on_voltage
+        self.voltage_sweep_dict['tx_voltages'] = self.tx_on_voltage
         self.voltage_sweep_dict['tx_currents'] = self.tx_on_currents
         self.voltage_sweep_dict['tx_powers'] = self.tx_on_powers
-        self.voltage_sweep_dict['volages'] = self.voltages
+        self.voltage_sweep_dict['voltages'] = self.voltages
         self.voltage_sweep_dict['currents'] = self.currents
         self.voltage_sweep_dict['powers'] = self.powers
         self.voltage_sweep_dict['details'] = self.status
@@ -292,6 +330,10 @@ class VoltageSweepTest(allInitDefinitions):
         im.logger.log(logging.INFO, f"voltage sweep test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"voltage sweep test duration: {self.test_duration}")
         get_file_debugger().debug(f"voltage sweep test finished at {datetime.now()} !")
+
+        if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('voltageSweepStatus', self.voltageStatus)
+            self.voltageStatus.set("Pass")
 
 
 if __name__ == "__main__":

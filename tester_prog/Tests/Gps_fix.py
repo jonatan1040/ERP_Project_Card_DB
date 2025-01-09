@@ -211,6 +211,10 @@ class gpsfix(allInitDefinitions):
         im.logger.log(logging.INFO, f"gps test duration: {self.test_duration}")
         get_file_debugger().debug(f"gps test finished at {datetime.now()} !")
 
+        if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('gpsfixStatus', self.GpsfixStatus)
+            self.GpsfixStatus.set("Pass")
+
 
 if __name__ == '__main__':
     gf = gpsfix("1")

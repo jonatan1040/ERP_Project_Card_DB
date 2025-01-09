@@ -17,13 +17,14 @@ import time
 from ftplib import FTP
 import io
 from Tests.commFunctions import get_is_sau, get_serial_number, get_db_collection_names, get_file_debugger, get_base_dir, \
-    get_params_file
+    get_params_file, get_mongo_crad
 
 
 class SwViaSsh:
     def __init__(self):
         # Connect to MongoDB
         from Tests.commFunctions import get_params_file, get_base_dir, get_db_col
+        self.mongo_uri, self.mongo_password = get_mongo_crad()
         self.param = get_params_file()
         self.base_dir = get_base_dir()
         self.db_name = Path(self.param['paths']['swu_download']).name
@@ -31,8 +32,8 @@ class SwViaSsh:
         self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
         self.downloaded_files_path = Path(
             self.base_dir.as_posix() + fr'/burn_versions/downloaded_files/{self.db_name}')
-        self.MONGO_DB_PASSWORD = "MG841752!"
-        self.con_str = f'mongodb+srv://testerDBuser:{self.MONGO_DB_PASSWORD}@cluster0.nfwjm.mongodb.net'
+        self.MONGO_DB_PASSWORD = self.mongo_password
+        self.con_str = self.mongo_uri
         self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.db = self.mongo_client[f"{self.db_name + 'files'}"]
         self.collection = self.db[f"{self.db_name.lower()}"]
@@ -775,6 +776,7 @@ class SwViaSsh:
 
     def burn_st(self):
         transfer files
+        upload/download
         burn_st_command = 'chmod a+x kill_and_update_stm_in_iot.sh; ./kill_and_update_stm_in_iot.sh'
         return_code, output, error = self.run_ssh_command(burn_st_command)
         print(f"return_code:{return_code}")

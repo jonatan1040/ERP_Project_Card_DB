@@ -19,7 +19,7 @@ class up_link(allInitDefinitions):
         self.prodType = product_type
         self.antena_type = get_static_or_dynamic()
         self.parameters = get_params_file()
-        self.freq_tx = get_params_file()["tests"][9]["up_link"]["freq_tx_tested"][0]
+        self.freq_tx = get_params_file()["tests"][9]["up_link"]["freq_tx_tested"]
         self.freq_rx = get_params_file()["tests"][9]["up_link"]["freq_rx_tested"][0]
         self.droped_crc_precentage_from_total = get_params_file()["tests"][9]["up_link"][
             "droped_crc_precentage_from_total"]
@@ -67,7 +67,11 @@ class up_link(allInitDefinitions):
         self.test_duration = 0
         self.tx_check_arr = []
         self.myAtt = DigAtt64()
-        self.up_link_UL_toHub_dynamic = {
+        self.up_link_UL_toHub_dynamic = {}
+        self.uplink_doc_reset()
+
+    def uplink_doc_reset(self):
+        self.up_link_UL_toHub_dynamic2 = {
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
@@ -95,16 +99,16 @@ class up_link(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
 
-    def config_tester_card_uplink(self):
+    def config_tester_card_uplink(self,term_tx):
         print("config tester card uplink...")
         get_file_debugger().debug(f"config tester card uplink...")
         self.mytestercard.recover_connection()
         if self.prodType == "Ka":
             if get_is_sau():
-                self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6,
+                self.mytestercard.config_ka_downconverter(rfFreq=term_tx * 1e6,
                                                           ifFreq=self.hub_rx_ku_downconverter * 1e6)
             else:
-                self.mytestercard.config_ka_downconverter(rfFreq=self.term_tx * 1e6 - 6 * 1e6,
+                self.mytestercard.config_ka_downconverter(rfFreq=term_tx * 1e6 - 6 * 1e6,
                                                           ifFreq=self.hub_rx_ku_downconverter * 1e6
                                                                  # + (
                                                                  #      self.parameters["downconverter_config"][
@@ -116,7 +120,7 @@ class up_link(allInitDefinitions):
                                                           )
                 self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
+            self.mytestercard.config_ku_downconverter(rfFreq=term_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
                                                                   self.parameters["downconverter_config"][
                                                                       "symbol_rate"] *
@@ -150,10 +154,10 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(
             f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
 
-    def terminal_config(self):
+    def terminal_config(self,freq_tx,term_tx):
         self.rcvD.disconnect_reconnect()
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0) # for rx
-        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.freq_tx, verShift=0, horShift=0) # for tx
+        self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=freq_tx, verShift=0, horShift=0) # for tx
         self.modem_config_mesage()
         self.rcvD.config_modem_rx()
         self.rcvD.config_modem_tx()
@@ -162,9 +166,9 @@ class up_link(allInitDefinitions):
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         self.rcvD.turn_rx_off()
-        self.all_strck.Lmx2592FreqMsg["val"] = self.term_tx
+        self.all_strck.Lmx2592FreqMsg["val"] = term_tx
         self.rcvD.send_lmx2592()
-        self.config_tester_card_uplink()
+        self.config_tester_card_uplink(term_tx)
 
     def hub_config(self):
         config_Hub_modem_tx(self.rcvDH, self.all_strck)
@@ -179,12 +183,17 @@ class up_link(allInitDefinitions):
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
-    def create_uplink_ku(self):
+    def create_uplink_ku(self,freq_tx,term_tx):
         print(f"create_uplink_ku")
         get_file_debugger().debug(f"create_uplink_ku")
-        self.terminal_config()
+        self.terminal_config(freq_tx,term_tx)
         self.myAtt.set_attenuation(60.0)
         self.hub_config()
+
+        # pdb.set_trace()
+        # tx_check_current_options(self.rcvD, 'uplink', self.iCD)
+        # pdb.set_trace()
+
         self.rcvD.set_TPC(20)
         if get_is_sau():
             self.rcvD.change_tx_state(0) # in sau there is a bug that amit needs to handel after setting tx modulation i need to send tx turn oof and only then tx turn on in order for packets to continue sending
@@ -192,7 +201,7 @@ class up_link(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.p1db_tpc_val_arr[1]))[0]) and counter_bool:
+        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.p1db_tpc_val_arr[1],"uplink"))[0]) and counter_bool:
             self.rcvD.set_TPC(20)
             if get_is_sau():
                 self.rcvD.change_tx_state(0)
@@ -354,7 +363,9 @@ class up_link(allInitDefinitions):
             sw.close_ssh_conn()
             check_ping_exist(get_params_file()['ips']['unit_ip'])
 
-        try:
+        stat = []
+        for index,freq_tx in enumerate(self.freq_tx):
+            term_tx = self.term_tx[index]
             print(f"rebooting terminal before uplink")
             get_file_debugger().debug(f"rebooting terminal before uplink")
             turn_ps_on(0)
@@ -376,7 +387,7 @@ class up_link(allInitDefinitions):
                 self.my_eng.rotate_absolute(str(self.working_point[1]))
                 self.my_eng.change_engine_type()
 
-                self.create_uplink_ku()
+                self.create_uplink_ku(freq_tx,term_tx)
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
                     f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
@@ -400,66 +411,75 @@ class up_link(allInitDefinitions):
                     f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
             else:
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
-        finally:
+            self.uplink_doc_reset()
+
             if not self.uplink_pass:
-                self.up_linkStatus.set("Fail")
-                self.upLinkLabl.config(bg="tomato")
+                stat.append("Fail")
                 if len(self.tx_check_arr) != 0:
                     self.uplink_status.append(f'tx on has failed')
-                set_has_test_failed(True)
-                # play_text('up link Test fail')
             else:
-                self.up_linkStatus.set("Pass")
-                self.upLinkLabl.config(bg="pale green")
-                # play_text('up link Test pass')
+                stat.append("Pass")
 
             self.create_test_duration()
 
-            self.up_link_UL_toHub_dynamic['end_date'] = self.end_time
-            self.up_link_UL_toHub_dynamic['duration'] = self.test_duration
-            self.up_link_UL_toHub_dynamic["status"] = self.up_linkStatus.get()
+            self.up_link_UL_toHub_dynamic2['end_date'] = self.end_time
+            self.up_link_UL_toHub_dynamic2['duration'] = self.test_duration
+            self.up_link_UL_toHub_dynamic2["status"] = stat[index]
             if self.modemSnr is not None:
-                self.up_link_UL_toHub_dynamic["EbNo"].append(float(self.modemSnr))
+                self.up_link_UL_toHub_dynamic2["EbNo"].append(float(self.modemSnr))
             else:
-                self.up_link_UL_toHub_dynamic["EbNo"].append(self.modemSnr)
+                self.up_link_UL_toHub_dynamic2["EbNo"].append(self.modemSnr)
             if self.modemSnr_avg is not None:
-                self.up_link_UL_toHub_dynamic["avg_EbNo"].append(float(self.modemSnr_avg))
+                self.up_link_UL_toHub_dynamic2["avg_EbNo"].append(float(self.modemSnr_avg))
             else:
-                self.up_link_UL_toHub_dynamic["avg_EbNo"].append(self.modemSnr_avg)
+                self.up_link_UL_toHub_dynamic2["avg_EbNo"].append(self.modemSnr_avg)
             if self.modemEstFreq is not None:
-                self.up_link_UL_toHub_dynamic["Freq_Offset"].append(float(self.modemEstFreq))
+                self.up_link_UL_toHub_dynamic2["Freq_Offset"].append(float(self.modemEstFreq))
             else:
-                self.up_link_UL_toHub_dynamic["Freq_Offset"].append(self.modemEstFreq)
+                self.up_link_UL_toHub_dynamic2["Freq_Offset"].append(self.modemEstFreq)
             if self.modemSync is not None:
-                self.up_link_UL_toHub_dynamic["sync"].append(float(self.modemSync))
+                self.up_link_UL_toHub_dynamic2["sync"].append(float(self.modemSync))
             else:
-                self.up_link_UL_toHub_dynamic["sync"].append(self.modemSync)
+                self.up_link_UL_toHub_dynamic2["sync"].append(self.modemSync)
             if self.totPacksH is not None:
-                self.up_link_UL_toHub_dynamic["packets_total"].append(float(self.totPacksH))
+                self.up_link_UL_toHub_dynamic2["packets_total"].append(float(self.totPacksH))
             else:
-                self.up_link_UL_toHub_dynamic["packets_total"].append(self.totPacksH)
+                self.up_link_UL_toHub_dynamic2["packets_total"].append(self.totPacksH)
             if self.crcH is not None:
-                self.up_link_UL_toHub_dynamic["crc"].append(float(self.crcH))
+                self.up_link_UL_toHub_dynamic2["crc"].append(float(self.crcH))
             else:
-                self.up_link_UL_toHub_dynamic["crc"].append(self.crcH)
+                self.up_link_UL_toHub_dynamic2["crc"].append(self.crcH)
             if self.dropedH is not None:
-                self.up_link_UL_toHub_dynamic["droped"].append(float(self.dropedH))
+                self.up_link_UL_toHub_dynamic2["droped"].append(float(self.dropedH))
             else:
-                self.up_link_UL_toHub_dynamic["droped"].append(self.dropedH)
-            self.up_link_UL_toHub_dynamic["dig_Att"].append(self.digital_att)
-            self.up_link_UL_toHub_dynamic["dig_att_calculated"].append(self.digital_att_calculated)
-            self.up_link_UL_toHub_dynamic["selected_tpc"] = (self.p1db_tpc_val_arr[1])
-            self.up_link_UL_toHub_dynamic["details"].append(self.uplink_status)
+                self.up_link_UL_toHub_dynamic2["droped"].append(self.dropedH)
+            self.up_link_UL_toHub_dynamic2["dig_Att"].append(self.digital_att)
+            self.up_link_UL_toHub_dynamic2["dig_att_calculated"].append(self.digital_att_calculated)
+            self.up_link_UL_toHub_dynamic2["selected_tpc"] = (self.p1db_tpc_val_arr[1])
+            self.up_link_UL_toHub_dynamic2["details"].append(self.uplink_status)
+            self.up_link_UL_toHub_dynamic[f"{freq_tx}"] = self.up_link_UL_toHub_dynamic2
 
-            col_name = self.collection_names[12]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.up_link_UL_toHub_dynamic.copy())
+        if "fail" in [s.lower() for s in stat]:
+            self.up_linkStatus.set("Fail")
+            self.upLinkLabl.config(bg="tomato")
+            if len(self.tx_check_arr) != 0:
+                self.uplink_status.append(f'tx on has failed')
+            set_has_test_failed(True)
+            # play_text('up link Test fail')
+        else:
+            self.up_linkStatus.set("Pass")
+            self.upLinkLabl.config(bg="pale green")
+            # play_text('up link Test pass')
 
-            myquery = {"_id": self.id_general}
-            col_name = self.collection_names[14]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {'uplink results': self.up_link_UL_toHub_dynamic}}
-            mycol.update_one(myquery, newvalues)
+        col_name = self.collection_names[12]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.up_link_UL_toHub_dynamic.copy())
+
+        myquery = {"_id": self.id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {'uplink results': self.up_link_UL_toHub_dynamic}}
+        mycol.update_one(myquery, newvalues)
 
         self.rcvDH.disconnect()
         self.rcvC.disconnect()
@@ -472,3 +492,7 @@ class up_link(allInitDefinitions):
         im.logger.log(logging.INFO, f"uplink test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"uplink test duration: {self.test_duration}")
         get_file_debugger().debug(f"uplink test finished at {datetime.now()} !")
+
+        if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('up_linkStatus', self.up_linkStatus)
+            self.up_linkStatus.set("Pass")

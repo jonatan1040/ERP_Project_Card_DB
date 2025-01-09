@@ -129,7 +129,10 @@ class qspi_burnning():
         else:
             return False # no need to burn qspi
 
-    def burn_qspi(self):
+    def get_qspi_version(self):
+        sw.run_ssh_command("cat /opt/zedboard/bin/pkg_ver.txt")
+
+        def burn_qspi(self):
         if self.check_sw_version():
             sw = SwViaSsh()
             sw.create_ssh_conn()
@@ -227,7 +230,7 @@ class qspi_burnning():
                 return [True, True,
                         "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
             else:
-                return [True, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
+                return [False, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
         else:
             return [False, False,
                     f'did not need to run revert qspi burnning process because version {self.sw_version} is lower or equal to 1.7.7']

@@ -1,3 +1,5 @@
+import pdb
+
 from SW.sw_burn_via_ssh import SwViaSsh
 from Tests.all_init import *
 from datetime import datetime
@@ -6,7 +8,7 @@ from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
 from Tests.commFunctions import base_dir, get_params_file, get_tester_db_name, get_id_for_db_doc, get_serial_number, \
     get_db_col, get_db_collection_names, get_arr_tpc_from_p1db, set_has_test_failed, turn_ps_on, send_mail, saveMtdFile, \
     reset_check_ping_ext_count, get_static_or_dynamic, get_product_type, get_rx_freq_offset, get_is_16x16, get_base_dir, \
-    check_ping_exist, get_is_sau, get_file_debugger
+    check_ping_exist, get_is_sau, get_file_debugger, set_real_test_status
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 import TesterGUI.init_gui as im
 from pymongo import MongoClient
@@ -102,7 +104,29 @@ class logs_macs_and_burnning(allInitDefinitions):
             print("burn mtd2 failed")
             self.status.append(f'burn mtd0 and mtd2 failed')
 
-    def burn_defults_to_mtd(self):
+    def burn_defults_to_mtd(self,mac_address):
+        if mac_address == 0:
+            # change params in mtd0 file
+            mtd_to_burn = "0"
+            extention_type = get_params_file()["paths"]["mtd0_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            kwargs = {"hiskyid": "hiSkyId", "macaddr": mac_address}
+            db3.change_mtd0_file(**kwargs)
+            # burn mtd0 file to terminal
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(base_dir, get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            try:
+                saveMtdFile(file_location)
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd0 was changed and burn to terminal')
+            except:
+                print("burn mtd0 failed")
+                self.status.append(f'burn mtd0 failed')
+            print('mtd0 was changed and burn to terminal')
+            im.logger.log(logging.INFO, "mtd0 was changed and burn to terminal")
+
         # change mtd1
         # change params in mtd1 file
         mtd_to_burn = "1"
@@ -238,22 +262,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         print(f"mac_serial_exist:{mac_serial_exist}")
         print(f"self.isjabil:{self.isjabil}")
         count_mac_left = self.count_mac_left()
-        if count_mac_left < 500:
+        if count_mac_left < 1000:
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                      receiver_address=['Jonatanm@hiskysat.com', 'bennyv@hiskysat.com', 'volovikv@hiskysat.com',
-                                        'irisi@hiskysat.com','racheli@hiskysat.com','leiag@hiskysat.com',
-                                        'liza@hiskysat.com','nirz@hiskysat.com'
-                                        ],
+                      receiver_address=get_params_file()["email_addresses"]["mac_address_run_out"],
                       message_subject=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB",
                       mail_content=f"mac address in mongoDB are almost run out,there are {count_mac_left} left to use. please add more mac addresses to DB"
                                    f"please contact hisky tester support\n"
                                    f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                    f"unattended, and cannot help with questions or requests.")
+        pdb.set_trace()
         if mac_serial_exist == '':
             self.mac_address = mac_obj.add_mac(get_serial_number())
             if self.mac_address is not None:
                 self.burn_mac_address_to_mtds(self.mac_address)
-
             else:
                 self.mac_address = 0
                 self.status.append(f'It seems there is no mac address availibale in DB please check')
@@ -269,7 +290,7 @@ class logs_macs_and_burnning(allInitDefinitions):
             'mac_address': self.mac_address}}
         mycol.update_one(myquery, newvalues)
 
-        self.burn_defults_to_mtd()
+        self.burn_defults_to_mtd(self.mac_address)
 
         # if get_is_16x16():
         #     sw = SwViaSsh()
@@ -384,3 +405,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
+
+        if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            set_real_test_status('logs_macs_and_burnning_status',self.logs_macs_and_burnning_status)
+            self.logs_macs_and_burnning_status.set("Pass")

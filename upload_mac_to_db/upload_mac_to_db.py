@@ -1,30 +1,33 @@
 import pymongo
-import pdb
 
 # Define the MongoDB connection
-client = pymongo.MongoClient(f'mongodb+srv://testerDBuser:MG841752!@cluster0.nfwjm.mongodb.net/jabil_tester1',tlsAllowInvalidCertificates=True)  # Replace with your MongoDB connection URI
+client = pymongo.MongoClient(f'mongodb+srv://testerDBuser:MG841752!@cluster0.nfwjm.mongodb.net/jabil_tester1',
+                             tlsAllowInvalidCertificates=True)  # Replace with your MongoDB connection URI
 
 # Create or access the database
 db = client["testers_config"]  # Replace with your database name
 
+# Delete the collection if it exists
+collection_name = "mac_addresses"
+# if collection_name in db.list_collection_names():
+#     db[collection_name].drop()
+#     print(f"The collection '{collection_name}' has been deleted.")
+
 # Create or access the collection
-collection = db["mac_addresses"]
+collection = db[collection_name]
 
-print(f'are you sure you want to continue and insert macs to db?')
+print(f'Are you sure you want to continue and insert MACs to the database?')
+
 # Define the common MAC address prefix
-mac_prefix = "8C:1F:64:C1:"
+mac_prefix = "8C:1F:64:CB:"
 
-# Create a list of MAC addresses
-mac_addresses = []
-
-# Loop through the hexadecimal values from 0xB000 to 0xBFFF
-for i in range(0xB000, 0xC000):
-    # Convert the current value to a hexadecimal string (e.g., "B000" to "BFFF")
-    hex_value = format(i, '04X')
-    hex_value= hex_value[:2] + ':' + hex_value[2:]
-    # Combine the prefix with the current value
+# Loop through the hexadecimal range for the last two octets (A0:00 to AF:FF)
+for i in range(0xA000, 0xB000):  # Hexadecimal range for A0:00 to AF:FF
+    # Format the hexadecimal value as A0:00 to AF:FF
+    hex_value = f"{(i >> 8) & 0xFF:02X}:{i & 0xFF:02X}"
+    # Combine the prefix with the formatted hexadecimal value
     mac_address = f"{mac_prefix}{hex_value}"
-    # pdb.set_trace()
+
     document = {
         "Mac_Address": mac_address,
         "isTaken": "FALSE",
@@ -32,7 +35,7 @@ for i in range(0xB000, 0xC000):
     }
     collection.insert_one(document)
 
-print("MAC addresses have been written to mac_addresses db")
+print(f"MAC addresses have been written to the {collection_name} collection in the database.")
 
 # Close the MongoDB connection
 client.close()
