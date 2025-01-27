@@ -407,13 +407,13 @@ def get_product_type():
 def set_hw_version(hw_version, isjabil=1):
     global hwVersion
     print(f"set_hw_version:{hw_version}")
-    # debug_to_file.debug(f"set_hw_version:{hw_version}")
+    debug_to_file.debug(f"set_hw_version:{hw_version}")
     print(f"set_hw_version1:{type(hw_version)}")
-    # debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
+    debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
         hwVersion = hw_version[2:]
         print(f"set_hw_version2:{hw_version[2:]}")
-        # debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
+        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
     else:
         hwVersion = hw_version
     return hwVersion
@@ -696,7 +696,7 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
@@ -740,11 +740,11 @@ def reset_gps_amulator():
     ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(5)
     print(f"gps amulator turn off")
-    # debug_to_file.debug(f"gps amulator turn off")
+    debug_to_file.debug(f"gps amulator turn off")
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn on
     time.sleep(1)
     print(f"gps amulator turn on")
-    # debug_to_file.debug(f"gps amulator turn on")
+    debug_to_file.debug(f"gps amulator turn on")
 
 
 def turn_gps_amulator_on():
@@ -760,25 +760,25 @@ def turn_gps_amulator_off():
 def reset_awake():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    # debug_to_file.debug(f"awake turn off")
+    debug_to_file.debug(f"awake turn off")
     time.sleep(7)
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     time.sleep(1)
     print(f"awake turn on")
-    # debug_to_file.debug(f"awake turn on")
+    debug_to_file.debug(f"awake turn on")
 
 
 def turn_awake_on():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     print(f"awake turn on")
-    # debug_to_file.debug(f"awake turn on")
+    debug_to_file.debug(f"awake turn on")
     time.sleep(15)
 
 
 def turn_awake_off():
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    # debug_to_file.debug(f"awake turn off")
+    debug_to_file.debug(f"awake turn off")
     time.sleep(5)
 
 
@@ -787,7 +787,7 @@ def relay_change_dc_to_power_supply():
     time.sleep(5)
     turn_ps_on()
     print(f"Relay is on power_supply")
-    # debug_to_file.debug(f"Relay is on power_supply")
+    debug_to_file.debug(f"Relay is on power_supply")
 
 
 def relay_change_power_supply_to_dc():
@@ -795,7 +795,7 @@ def relay_change_power_supply_to_dc():
     time.sleep(5)
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.50')  # openOclose=1=ps,openOclose=2=ac to dc ps
     print(f"Relay is on dc power_supply")
-    # debug_to_file.debug(f"Relay is on dc power_supply")
+    debug_to_file.debug(f"Relay is on dc power_supply")
 
 
 def checkWifi(rcvD):
@@ -1029,16 +1029,16 @@ def send_pings(source_ip, target_ip, count, interval):
     while count > count2:
         success, output, response_time, ip = ping_once(source_ip, target_ip)
         print(f"success: {success}")
-        # debug_to_file.debug(f'success:{success}')
+        debug_to_file.debug(f'success:{success}')
         print(f"output: {output}")
-        # debug_to_file.debug(f'output:{output}')
+        debug_to_file.debug(f'output:{output}')
         print(f"response_time: {response_time}")
-        # debug_to_file.debug(f'response_time:{response_time}')
+        debug_to_file.debug(f'response_time:{response_time}')
         print(f"ip: {ip}")
-        # debug_to_file.debug(f'ip:{ip}')
+        debug_to_file.debug(f'ip:{ip}')
         total_response_time = total_response_time + response_time
         print(f"total_response_time: {total_response_time}")
-        # debug_to_file.debug(f'total_response_time:{total_response_time}')
+        debug_to_file.debug(f'total_response_time:{total_response_time}')
         if success:
             successful_pings = successful_pings + 1
         time.sleep(0.05)
@@ -1714,4 +1714,4 @@ if __name__ == '__main__':
     #     print(f"The IP address {ip_address} is not reachable.")
     #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
     # print('done')
-    # debug_to_file.debug('done')
+    debug_to_file.debug('done')
