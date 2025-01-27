@@ -1,3 +1,4 @@
+import time
 from tkinter import ttk
 import tkinter.messagebox
 
@@ -34,6 +35,10 @@ class HiSkyTGui():
         self.debugger_testers = []
         self.production_testers = []
         self.all_params_docs = []
+        # connect to aws and get mongo db cradentials
+        aws_mongo_crad = GetMongoCredentialsFromAws()
+        mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
+        set_mongo_crad(mongo_uri, mongo_password)
         self.collection_names = get_db_collection_names()
         self.db_col = mongo_db(self.collection_names[35], self.collection_names[34])
         set_db_col(self.db_col)
@@ -293,8 +298,7 @@ class HiSkyTGui():
     def create_db_doc_id(self):
         col = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         print(f'create_db_doc_id:{col}')
-        res = list(col.find())
-        if not len(res):
+        if col.count_documents({}) == 0:  # Count documents with an empty query
             set_id_for_db_doc(1)
         else:
             set_id_for_db_doc(col.find().sort('_id', pymongo.DESCENDING).limit(1)[0]['_id'] + 1)
@@ -778,7 +782,8 @@ class HiSkyTGui():
         # tk.Label(popup, text="Is Manufacturer:", anchor="w").grid(column=0, row=6, padx=5, pady=5, sticky="w")
         popup_ismanufacturer = tk.IntVar(value=self.ismanufacturer.get())
         if is16x16:
-            ismanufacturer_chk_popup = tk.Checkbutton(popup, text="manufacturer", variable=popup_ismanufacturer, state='disabled')
+            ismanufacturer_chk_popup = tk.Checkbutton(popup, text="manufacturer", variable=popup_ismanufacturer,
+                                                      state='disabled')
         else:
             ismanufacturer_chk_popup = tk.Checkbutton(popup, text="manufacturer", variable=popup_ismanufacturer)
         ismanufacturer_chk_popup.grid(column=1, row=6, padx=5, pady=5, sticky="w")
@@ -882,15 +887,16 @@ class HiSkyTGui():
         self.stop_test.image = tImg2
 
     def start_test_click(self):
+        from aws.uploading_downloading_from_aws_s3 import awsS3
+        from Tests.commFunctions import set_s3_connection
+        s3 = awsS3()
+        s3.connect_to_s3()
+        set_s3_connection(s3)
+
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         set_serial_number(self.unitSnumber.get())
         # set_serial_number('29500000003887')
-
-        # connect to aws and get mongo db cradentials
-        aws_mongo_crad = GetMongoCredentialsFromAws()
-        mongo_uri, mongo_password = aws_mongo_crad.get_mongo_credentials()
-        set_mongo_crad(mongo_uri, mongo_password)
 
         self.start_test.configure(state='disabled')
         self.create_db_doc_id()
@@ -900,6 +906,60 @@ class HiSkyTGui():
         self.testerNameEntry = ttk.Entry(width=self.entryLen,
                                          textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
+
+
+
+
+        self.rcvD = TerminalDevice(self.all_strck, '192.168.1.5', 8889)
+        self.rcvD.connect2device()
+        self.rcvD.send_receive_order()
+        self.rcvD.poly_searchmode_calib()
+        # self.sw_version = self.rcvD.get_ver("0")
+        self.sw_version = '2.0.3'
+        from SW.main import BurnSwVersion
+        burn_version = BurnSwVersion(self.rcvD)
+        flag_out_qspi = False  # regular sw burn
+        from Drivers.qspi.qspi_burnning import qspi_burnning
+        from Tests.commFunctions import set_s3_connection
+        from SW.sw_burn_via_ssh import SwViaSsh
+        from aws.uploading_downloading_from_aws_s3 import awsS3
+        qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
+        qspi_ver_match = qspi_burnning.get_qspi_version()
+        pdb.set_trace()
+        qspi_burnning.burn_qspi()
+        sw = SwViaSsh()
+        stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
+        download_sw_file_folder_path,download_sw_file_name = s3.upload_download_package_to_s3()
+        print(f'download_sw_file_here:{download_sw_file_folder_path}')
+        sw.burn_st(self.rcvD)
+        pdb.set_trace()
+        self.rcvD.disconnect_reconnect()
+        sw.create_ssh_conn()
+        sw.conn_to_host()
+        sw.conn_via_scp_to_host()
+        sw.ssh_mount()
+        st_check = sw.st_check()
+        print(f'st_check2:{st_check}')
+        sw.close_scp_conn()
+        sw.close_ssh_conn()
+        self.sw_version = self.rcvD.get_ver("0")
+        sw_zip_path = pathlib.Path(download_sw_file_folder_path,download_sw_file_name)
+        self.burn_status = burn_version.burn_sw_version(flag_out_qspi, sw_zip_path.as_posix())
+        pdb.set_trace()
+        sw.create_ssh_conn()
+        sw.conn_to_host()
+        partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
+        if partition_name == "recovery":
+            qspi_burnning.get_qspi_version(pathlib.Path(pathlib.Path(download_sw_file_folder_path).parent,'qspi'))
+        pdb.set_trace()
+        qspi_burnning.burn_qspi()
+        pdb.set_trace()
+
+
+
+
+
+
 
         if self.isjabil.get():
             GetParamsFromTerminal(self.testerName.get().lower().lower())
@@ -923,7 +983,8 @@ class HiSkyTGui():
             manufacturer = False
             manufacturer_name = ''
             print(f'doc:{doc}')
-            print(f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            print(
+                f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
             if not doc and res[0]["tester_config"]["terminal_config_pop_up"] == 1:
                 self.create_popup()
                 static_or_dynamic = self.stOrDy.get()
@@ -1194,7 +1255,8 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl, # 42-46
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,
+                     # 42-46
                      self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
                      self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54

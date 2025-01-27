@@ -28,10 +28,10 @@ class SwViaSsh:
         self.param = get_params_file()
         self.base_dir = get_base_dir()
         self.db_name = Path(self.param['paths']['swu_download']).name
-        self.uploaded_files_path = Path(self.base_dir.as_posix() + fr'/burn_versions/uploaded_files\{self.db_name}')
+        self.uploaded_files_path = Path(self.base_dir + fr'/burn_versions/uploaded_files\{self.db_name}')
         self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
         self.downloaded_files_path = Path(
-            self.base_dir.as_posix() + fr'/burn_versions/downloaded_files/{self.db_name}')
+            self.base_dir + fr'/burn_versions/downloaded_files/{self.db_name}')
         self.MONGO_DB_PASSWORD = self.mongo_password
         self.con_str = self.mongo_uri
         self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
@@ -53,12 +53,12 @@ class SwViaSsh:
         elif not get_is_sau():
             self.port = 22
             self.password = 'qwerty'
-        self.source_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\downloaded_files\{self.db_name}')
+        self.source_directory = Path(self.base_dir + fr'\burn_versions\downloaded_files\{self.db_name}')
         self.destination_directory = Path(r'/mnt')
-        self.tar_file = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
-        self.tar_output_dir = Path(self.base_dir.as_posix() + fr'\burn_versions\uploaded_files\{self.db_name}')
-        self.zip_file_path = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}.zip')
-        self.zip_output_directory = Path(self.base_dir.as_posix() + fr'\burn_versions\download\{self.db_name}')
+        self.tar_file = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
+        self.tar_output_dir = Path(self.base_dir + fr'\burn_versions\uploaded_files\{self.db_name}')
+        self.zip_file_path = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}.zip')
+        self.zip_output_directory = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}')
         self.remote_path = ''
         self.file_name = self.param["paths"]["swu_download"].split('\\')[-1]
         self.upload_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_upload"])
@@ -67,14 +67,14 @@ class SwViaSsh:
 
     def calculate_md5(self, file_path):
         print(f"calculate_md5: {file_path}")
-        get_file_debugger().debug(f"calculate_md5: {file_path}")
+        # get_file_debugger().debug(f"calculate_md5: {file_path}")
         md5_hash = hashlib.md5()
         with open(file_path, "rb") as file:
             # Read the file in chunks to handle large files
             for chunk in iter(lambda: file.read(4096), b""):
                 md5_hash.update(chunk)
         print(f"md5_hash.hexdigest(): {md5_hash.hexdigest()}")
-        get_file_debugger().debug(f"md5_hash.hexdigest(): {md5_hash.hexdigest()}")
+        # get_file_debugger().debug(f"md5_hash.hexdigest(): {md5_hash.hexdigest()}")
         return md5_hash.hexdigest()
 
     def compare_files_md5_by_name(self):
@@ -82,30 +82,30 @@ class SwViaSsh:
         directory2 = Path(self.destination_directory)
 
         print(f"directory1: {directory1}")
-        get_file_debugger().debug(f"directory1: {directory1}")
+        # get_file_debugger().debug(f"directory1: {directory1}")
 
         print(f"directory2: {directory2}")
-        get_file_debugger().debug(f"directory2: {directory2}")
+        # get_file_debugger().debug(f"directory2: {directory2}")
 
         # Fetch the list of files in /mnt on the remote server
         stdin, stdout, stderr = self.client.exec_command(f"ls {directory2.as_posix()}")
         remote_files = stdout.read().decode('utf-8').splitlines()
 
         print(f"remote_files: {remote_files}")
-        get_file_debugger().debug(f"remote_files: {remote_files}")
+        # get_file_debugger().debug(f"remote_files: {remote_files}")
 
         files1 = list(directory1.glob("*"))
 
         print(f"files1: {files1}")
-        get_file_debugger().debug(f"files1: {files1}")
+        # get_file_debugger().debug(f"files1: {files1}")
 
         all_files_match = True
         for file1 in files1:
             file1_name = file1.name
 
             if file1_name not in remote_files:
-                print(f"File not found in {self.destination_directory}\{file1_name}")
-                get_file_debugger().debug(f"File not found in {self.destination_directory}\{file1_name}")
+                print(f"File not found in {self.destination_directory}/{file1_name}")
+                # get_file_debugger().debug(f"File not found in {self.destination_directory}\{file1_name}")
                 all_files_match = False
                 continue
 
@@ -118,41 +118,41 @@ class SwViaSsh:
             md5_2 = hashlib.md5(remote_file_content).hexdigest()
 
             print(f"md5_1: {md5_1}")
-            get_file_debugger().debug(f"md5_1: {md5_1}")
+            # get_file_debugger().debug(f"md5_1: {md5_1}")
             print(f"md5_2: {md5_2}")
-            get_file_debugger().debug(f"md5_2: {md5_2}")
+            # get_file_debugger().debug(f"md5_2: {md5_2}")
 
             if md5_1 != md5_2:
                 print(
                     f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
-                get_file_debugger().debug(
-                    f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
+                # get_file_debugger().debug(
+                #     f"MD5 mismatch for files: {file1_name} in {self.source_directory} and {self.destination_directory}")
                 all_files_match = False
             else:
                 print(f"MD5 match for files: {file1_name}")
-                get_file_debugger().debug(f"MD5 match for files: {file1_name}")
+                # get_file_debugger().debug(f"MD5 match for files: {file1_name}")
         return all_files_match
 
     def is_database_exists(self):
         # Check if the specified database exists
         database_name = f"{self.db_name + 'files'}"
         print(f"is_database_exists:{database_name}")
-        get_file_debugger().debug(f"is_database_exists:{database_name}")
+        # get_file_debugger().debug(f"is_database_exists:{database_name}")
         return database_name in self.db_col.get_db_list()
 
     def is_collection_exists(self):
         # Check if the specified collection exists within the database
         collection_name = f"{self.db_name.lower()}"
         print(f"is_collection_exists:{collection_name}")
-        get_file_debugger().debug(f"is_collection_exists:{collection_name}")
+        # get_file_debugger().debug(f"is_collection_exists:{collection_name}")
         return collection_name in self.db_col.get_collection_list_of_db()
 
     # Function to upload files from a directory to MongoDB
     def upload_to_mongo(self):
         print(f"upload_to_mongo")
-        get_file_debugger().debug(f"upload_to_mongo")
+        # get_file_debugger().debug(f"upload_to_mongo")
         print(f"upload_to_mongo")
-        get_file_debugger().debug(f"upload_to_mongo")
+        # get_file_debugger().debug(f"upload_to_mongo")
         self.fs = GridFS(self.mydb)
         for root, dirs, files in os.walk(self.uploaded_files_path):
             for filename in files:
@@ -167,7 +167,7 @@ class SwViaSsh:
     # Function to download files from MongoDB to a directory
     def download_from_mongo(self):
         print(f"download_from_mongo")
-        get_file_debugger().debug(f"download_from_mongo")
+        # get_file_debugger().debug(f"download_from_mongo")
         if self.is_database_exists() and self.is_collection_exists():
             files = self.fs.find()
             for file in files:
@@ -184,17 +184,17 @@ class SwViaSsh:
 
     def run_ssh_command(self, command):
         print(f"run_ssh_command:{command}")
-        get_file_debugger().debug(f"run_ssh_command:{command}")
+        # get_file_debugger().debug(f"run_ssh_command:{command}")
         try:
             # Run the command
             stdin, stdout, stderr = self.client.exec_command(command)
             # Get the output and error
             output = stdout.read().decode('utf-8')
             print(f"output:{output}")
-            get_file_debugger().debug(f"output:{output}")
+            # get_file_debugger().debug(f"output:{output}")
             error = stderr.read().decode('utf-8')
             print(f"error:{error}")
-            get_file_debugger().debug(f"error:{error}")
+            # get_file_debugger().debug(f"error:{error}")
             # Return code is not directly available in paramiko, assuming success if no exception is raised
             return 0, output, error
 
@@ -203,7 +203,7 @@ class SwViaSsh:
 
     def run_scp_command(self, local_path, remote_path):
         print(f"run_scp_command")
-        get_file_debugger().debug(f"run_scp_command")
+        # get_file_debugger().debug(f"run_scp_command")
         try:
             # Use SCP to transfer the file
             file_name = Path(local_path).name
@@ -222,7 +222,7 @@ class SwViaSsh:
     def upload_files_to_mongo(self):
         # Upload file to MongoDB
         print(f"upload_files_to_mongo")
-        get_file_debugger().debug(f"upload_files_to_mongo")
+        # get_file_debugger().debug(f"upload_files_to_mongo")
         # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
         if not self.is_database_exists() and not self.is_collection_exists():
             self.extract_zip()
@@ -234,7 +234,7 @@ class SwViaSsh:
 
     def download_files_from_mongo(self):
         print(f"download_files_from_mongo")
-        get_file_debugger().debug(f"download_files_from_mongo")
+        # get_file_debugger().debug(f"download_files_from_mongo")
         # Download file from MongoDB to temp folder
         # downloaded_files_path = Path(get_base_dir(), r'\burn_versions\downloaded_files')
         self.downloaded_files_path.mkdir(exist_ok=True, parents=True)
@@ -246,18 +246,18 @@ class SwViaSsh:
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
         print(f"create_ssh_conn")
-        # get_file_debugger().debug(f"create_ssh_conn")
+#         # get_file_debugger().debug(f"create_ssh_conn")
 
     def conn_to_host(self):
         # Connect to the remote host
         self.client.connect(self.host, port=self.port,username=self.username, password=self.password, banner_timeout=60)
         print(f"conn_to_host")
-        # get_file_debugger().debug(f"conn_to_host")
+#         # get_file_debugger().debug(f"conn_to_host")
 
     def conn_via_scp_to_host(self):
         # Connect to the remote host
         print(f"conn_via_scp_to_host")
-        # get_file_debugger().debug(f"conn_via_scp_to_host")
+#         # get_file_debugger().debug(f"conn_via_scp_to_host")
         self.scp_client = SCPClient(self.client.get_transport())
 
     def ssh_mount(self):
@@ -267,18 +267,18 @@ class SwViaSsh:
 
         if return_code == 0:
             print("Mount successful!")
-            get_file_debugger().debug(f"Mount successful!")
+            # get_file_debugger().debug(f"Mount successful!")
             print(output)
         else:
             print("Error during mount:")
-            get_file_debugger().debug(f"Error during mount:")
+            # get_file_debugger().debug(f"Error during mount:")
             print(error)
 
     def ssh_transfer_files(self):
         # List of files in the source directory
         source_files = list(self.source_directory.glob("*"))
         print(f"ssh_transfer_files:{source_files}")
-        get_file_debugger().debug(f"Error during mount:{source_files}")
+        # get_file_debugger().debug(f"Error during mount:{source_files}")
         # Transfer each file to the remote destination
         res =[]
         for source_file in source_files:
@@ -287,16 +287,16 @@ class SwViaSsh:
             return_code, output, error = self.run_scp_command(local_file_path, remote_file_path)
             if return_code == 0:
                 print(f"File name {Path(local_file_path).name} transfer successful")
-                get_file_debugger().debug(f"File name {Path(local_file_path).name} transfer successful")
+                # get_file_debugger().debug(f"File name {Path(local_file_path).name} transfer successful")
                 print(output)
                 res.append(True)
             else:
                 print(f"Error during file transfer")
-                get_file_debugger().debug(f"Error during file transfer")
+                # get_file_debugger().debug(f"Error during file transfer")
                 print(error)
                 res.append(False)
         print(f"ssh_transfer_files res is: {res}")
-        get_file_debugger().debug(f"ssh_transfer_files res is: {res}")
+        # get_file_debugger().debug(f"ssh_transfer_files res is: {res}")
         if all(res):
             return True
         else:
@@ -343,7 +343,7 @@ class SwViaSsh:
         return_code, output, error = self.run_ssh_command(sync_command)
         if return_code == 0:
             print("sync successful!")
-            get_file_debugger().debug("sync successful!")
+            # get_file_debugger().debug("sync successful!")
 
     def ssh_umount(self):
         # 4. Umount command
@@ -352,7 +352,7 @@ class SwViaSsh:
         if return_code == 0:
             print("Umount successful!")
             print(f"ssh_umount")
-            get_file_debugger().debug(f"ssh_umount")
+            # get_file_debugger().debug(f"ssh_umount")
 
     def ssh_reboot_device(self):
         # 5. reboot command
@@ -361,18 +361,18 @@ class SwViaSsh:
         if return_code == 0:
             print("reboot successful!")
             print(f"ssh_reboot_device")
-            get_file_debugger().debug(f"ssh_reboot_device")
+            # get_file_debugger().debug(f"ssh_reboot_device")
             time.sleep(5)
 
     def close_ssh_conn(self):
         self.client.close()
         print(f"close_ssh_conn")
-        # get_file_debugger().debug(f"close_ssh_conn")
+#         # get_file_debugger().debug(f"close_ssh_conn")
 
     def close_scp_conn(self):
         self.scp_client.close()
         print(f"close_scp_conn")
-        # get_file_debugger().debug(f"close_ssh_conn")
+#         # get_file_debugger().debug(f"close_ssh_conn")
 
     def check_md5(self):
         # check md5 between terminal to pc files
@@ -383,16 +383,16 @@ class SwViaSsh:
         if all_files_match:
             general_sw_result = True
             print(f'md5 check result is: {all_files_match}')
-            get_file_debugger().debug(f"md5 check result is: {all_files_match}")
+            # get_file_debugger().debug(f"md5 check result is: {all_files_match}")
             print(f'file transfer and files on terminal with md5 check result is: {general_sw_result}')
-            get_file_debugger().debug(
-                f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
+            # get_file_debugger().debug(
+            #     f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
         else:
             print(f'md5 check result is: {all_files_match}')
-            get_file_debugger().debug(f"md5 check result is: {all_files_match}")
+            # get_file_debugger().debug(f"md5 check result is: {all_files_match}")
             print(f'file transfer and files on terminal with md5 check result is: {general_sw_result}')
-            get_file_debugger().debug(
-                f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
+            # get_file_debugger().debug(
+            #     f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
         return general_sw_result
 
     def delete_directory(self):
@@ -401,7 +401,7 @@ class SwViaSsh:
                 child.unlink()  # Remove the file
         self.zip_output_directory.rmdir()
         print(f'delete_directory')
-        get_file_debugger().debug(f"delete_directory")
+        # get_file_debugger().debug(f"delete_directory")
 
     def extract_tar_with_7zip(self):
         try:
@@ -414,7 +414,7 @@ class SwViaSsh:
             subprocess.run(command, input=input_data, check=True, text=True)
 
             print(f"Extraction successful. Output directory: {self.tar_output_dir}")
-            get_file_debugger().debug(f"Extraction successful. Output directory: {self.tar_output_dir}")
+            # get_file_debugger().debug(f"Extraction successful. Output directory: {self.tar_output_dir}")
 
             self.delete_directory()
         except subprocess.CalledProcessError as e:
@@ -430,14 +430,14 @@ class SwViaSsh:
             subprocess.run(command, input=input_data, check=True, text=True)
 
             print(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
-            get_file_debugger().debug(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+            # get_file_debugger().debug(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
         except subprocess.CalledProcessError as e:
             print(f"Error during extraction: {e}")
 
     def delete_file_from_device(self, file_path):
         self.run_ssh_command(f"rm {file_path}")
         print(f"delete_file_from_device")
-        get_file_debugger().debug(f"delete_file_from_device")
+        # get_file_debugger().debug(f"delete_file_from_device")
 
     def delete_dir_files_from_device(self, directory_path):
         try:
@@ -463,7 +463,7 @@ class SwViaSsh:
         except Exception as e:
             print(f"Error deleting files: {e}")
         print(f"delete_dir_files_from_device")
-        get_file_debugger().debug(f"delete_dir_files_from_device")
+        # get_file_debugger().debug(f"delete_dir_files_from_device")
 
     def ssh_modify_json(self, file_path, sw_or_mtd="sw"):
         try:
@@ -490,14 +490,14 @@ class SwViaSsh:
             # Close the SFTP session and SSH connection
             sftp.close()
             print(f"ssh_modify_json")
-            get_file_debugger().debug(f"ssh_modify_json")
+            # get_file_debugger().debug(f"ssh_modify_json")
 
         except Exception as e:
             print(f"Error: {e}")
 
     def run_ssh_command2(self, command):
         print(f"run_ssh_command: {command}")
-        get_file_debugger().debug(f"run_ssh_command: {command}")
+        # get_file_debugger().debug(f"run_ssh_command: {command}")
         try:
             stdin, stdout, stderr = self.client.exec_command(command)
             output = stdout.read().decode('utf-8').strip()
@@ -512,14 +512,14 @@ class SwViaSsh:
         command = f"test -f {file_path}"
         res = self.run_ssh_command2(command)
         print(f'res is:{res}')
-        get_file_debugger().debug(f"res is:{res}")
+        # get_file_debugger().debug(f"res is:{res}")
         if res[0] == 0:
             print(f'File exist in {file_path}')
-            get_file_debugger().debug(f"File exist in {file_path}")
+            # get_file_debugger().debug(f"File exist in {file_path}")
             return True
         else:
             print(f'File does not exist in {file_path}')
-            get_file_debugger().debug(f"File does not exist in {file_path}")
+            # get_file_debugger().debug(f"File does not exist in {file_path}")
             return False
 
     def check_if_file_pattern_exist(self, directory, file_name_pattern):
@@ -533,18 +533,18 @@ class SwViaSsh:
         split_parts = path_obj.name
         if res[0] == 0 and split_parts:  # Command succeeded and output is not empty
             print(f'File matching the pattern {file_name_pattern} exists in {directory}: {split_parts}')
-            get_file_debugger().debug(
-                f"File matching the pattern {file_name_pattern} exists in {directory}: {split_parts}")
+            # get_file_debugger().debug(
+            #     f"File matching the pattern {file_name_pattern} exists in {directory}: {split_parts}")
             return True, split_parts
         else:
             print(f'No file matching the pattern {file_name_pattern} found in {directory}')
-            get_file_debugger().debug(f"No file matching the pattern {file_name_pattern} found in {directory}")
+            # get_file_debugger().debug(f"No file matching the pattern {file_name_pattern} found in {directory}")
             return False, None
 
     def download_terminal_version_file_from_mongo(self):
         if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
             print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
-            get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+            # get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
         else:
             self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
             fs = gridfs.GridFS(self.mydb)
@@ -556,7 +556,7 @@ class SwViaSsh:
             output.write(outputdata)
             output.close()
             print(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
-            get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+            # get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
 
     def upload_zip_to_iot(self):
         try:
@@ -578,23 +578,23 @@ class SwViaSsh:
         self.ftp_client.connect(self.host, self.port)
         self.ftp_client.login(self.username)
         # self.ftp_client = FTP(self.host, self.username, self.password)
-        get_file_debugger().debug(f"Create Ftp connection.")
+        # get_file_debugger().debug(f"Create Ftp connection.")
         print("Create Ftp connection.")
 
     def change_remote_path(self,remote_path):
         self.remote_path = remote_path
         print(f"remote_path changed to: {self.remote_path}")
-        get_file_debugger().debug(f"remote_path changed to: {self.remote_path}")
+        # get_file_debugger().debug(f"remote_path changed to: {self.remote_path}")
 
     def change_source_directory_path(self,source_directory):
         self.source_directory = source_directory
         print(f"source_directory changed to: {self.source_directory}")
-        get_file_debugger().debug(f"source_directory changed to: {self.source_directory}")
+        # get_file_debugger().debug(f"source_directory changed to: {self.source_directory}")
 
     def change_destination_directory_path(self,destination_directory):
         self.destination_directory = destination_directory
         print(f"destination_directory changed to: {self.destination_directory}")
-        get_file_debugger().debug(f"destination_directory changed to: {self.destination_directory}")
+        # get_file_debugger().debug(f"destination_directory changed to: {self.destination_directory}")
 
     def change_host(self,host):
         self.host = host
@@ -627,7 +627,7 @@ class SwViaSsh:
             file_content_json = file_content.read().decode('utf-8')
             self.downloaded_content = json.loads(file_content_json)
             print("File download successfully via FTP.")
-            get_file_debugger().debug(f"File download successfully via FTP.")
+            # get_file_debugger().debug(f"File download successfully via FTP.")
         except Exception as e:
             print(f"Error downloading file via FTP: {e}")
 
@@ -677,7 +677,7 @@ class SwViaSsh:
         elif sw_or_mtd == "ssid":
             self.downloaded_content['hostapd.conf']['ssid'] = get_serial_number()
         print("modify json successfully")
-        get_file_debugger().debug(f"modify json successfully")
+        # get_file_debugger().debug(f"modify json successfully")
 
     def ftp_upload_file(self):
         try:
@@ -690,7 +690,7 @@ class SwViaSsh:
             # Upload the file
             self.ftp_client.storbinary(f'STOR {self.remote_path}', io.BytesIO(content_bytes))
             print("File uploaded successfully via FTP.")
-            get_file_debugger().debug(f"File uploaded successfully via FTP.")
+            # get_file_debugger().debug(f"File uploaded successfully via FTP.")
         except Exception as e:
             print(f"Error uploading file via FTP: {e}")
 
@@ -698,7 +698,7 @@ class SwViaSsh:
         # Establish FTP connection
         self.ftp_client.quit()
         print("FTP connection established.")
-        get_file_debugger().debug(f"FTP connection established.")
+        # get_file_debugger().debug(f"FTP connection established.")
 
     def rename_file_on_device(self, old_name, new_name, directory_path):
         try:
@@ -710,26 +710,60 @@ class SwViaSsh:
             rename_command = f"mv {old_path} {new_path}"
             stdin, stdout, stderr = self.client.exec_command(rename_command)
             print(f"stdin is: {stdin}")
-            get_file_debugger().debug(f"stdin is: {stdin}")
+            # get_file_debugger().debug(f"stdin is: {stdin}")
             print(f"stdout is: {stdout}")
-            get_file_debugger().debug(f"stdout is: {stdout}")
+            # get_file_debugger().debug(f"stdout is: {stdout}")
             print(f"stderr is: {stderr}")
-            get_file_debugger().debug(f"stderr is: {stderr}")
+            # get_file_debugger().debug(f"stderr is: {stderr}")
             exit_status = stdout.channel.recv_exit_status()  # Blocking call
             print(f"exit_status is: {exit_status}")
-            get_file_debugger().debug(f"exit_status is: {exit_status}")
+            # get_file_debugger().debug(f"exit_status is: {exit_status}")
             if exit_status == 0:
                 print(f"File renamed from {old_name} to {new_name}")
-                get_file_debugger().debug(f"File renamed from {old_name} to {new_name}")
+                # get_file_debugger().debug(f"File renamed from {old_name} to {new_name}")
                 return exit_status
             else:
                 error_msg = stderr.read().decode()
                 print(f"Error during file rename: {error_msg}")
-                get_file_debugger().debug(f"Error during file rename: {error_msg}")
+                # get_file_debugger().debug(f"Error during file rename: {error_msg}")
                 return error_msg
         except Exception as e:
             print(f"An error occurred while rename_file_on_device: {e}")
-            get_file_debugger().debug(f"An error occurredwhile rename_file_on_device: {e}")
+            # get_file_debugger().debug(f"An error occurredwhile rename_file_on_device: {e}")
+
+    def read_remote_file_range(self, remote_file_path):
+        """Read a specific range from a remote file over SSH."""
+        self.create_ssh_conn()
+        self.conn_to_host()
+
+        # Use `dd` to extract the range of bytes
+        command = f"dd if={remote_file_path} bs=1 status=none"
+        stdin, stdout, stderr = self.run_ssh_command(command)
+        self.close_ssh_conn()
+        return stdout
+
+    def read_local_file_range(self, file_path, start_address, end_address):
+        """Read a specific range from a local file."""
+        file = Path(self.base_dir, file_path)
+
+        with file.open("rb") as f:
+            f.seek(start_address)
+            range_size = end_address - start_address
+            return f.read(range_size)
+
+    def compare_file_content(self,local_file_path, remote_file_path, start_address, end_address,mtd):
+        """Compare a range of bytes between a remote and a local file."""
+        # Read the remote file range
+        remote_data = self.read_remote_file_range(remote_file_path)
+
+        # Read the local file range
+        local_data = self.read_local_file_range(local_file_path, start_address, end_address)
+
+        # Compare the data
+        if remote_data == local_data:
+            return [True,"Files match within the specified range.",start_address, end_address,mtd]
+        else:
+            return [False,"Files do not match within the specified range.",start_address, end_address,mtd]
 
     def parse_versions(self, version_string):
         # Define a regular expression pattern to capture the version numbers
@@ -752,33 +786,59 @@ class SwViaSsh:
             return version_info
         else:
             # Handle the case where the pattern does not match
-            False
+            return False
 
     def st_check(self):
+        self.create_ssh_conn()
+        self.conn_to_host()
+        self.conn_via_scp_to_host()
         # 3. Run 'st_check' command
         st_check_command = "/opt/zedboard/bin/stm_soft_control.elf -t /dev/ttyUL1 -v"
         return_code, output, error = self.run_ssh_command(st_check_command)
+        self.close_scp_conn()
+        self.close_ssh_conn()
         print(f"return_code:{return_code}")
         print(f"output:{output}")
         print(f"error:{error}")
         version_info = self.parse_versions(output)
-        if return_code == 0 and version_info:
-            print(f"st version is:{output}")
-            get_file_debugger().debug(f"st version is:{output}")
-            # version_info = self.parse_versions(output)
-            print(f"version_info is:{version_info}")
-            get_file_debugger().debug(f"version_info is:{version_info}")
-            return [True, version_info]
+        bootloader_expected_outputs = get_params_file()["terminal_versions"]["st"]["bootloader_version"]
+        main_app_expected_outputs = get_params_file()["terminal_versions"]["st"]["main_app_version"]
+        if version_info:
+            if version_info['bootloader_version'] in bootloader_expected_outputs and version_info['main_app_version'] in main_app_expected_outputs:
+                print(f"st version is:{output}")
+                # get_file_debugger().debug(f"st version is:{output}")
+                print(f"version_info is:{version_info}")
+                # get_file_debugger().debug(f"version_info is:{version_info}")
+                return [True, main_app_expected_outputs, bootloader_expected_outputs, version_info]
+            else:
+                return [False, main_app_expected_outputs, bootloader_expected_outputs, version_info]
         else:
             print(f"st version is unknown")
-            get_file_debugger().debug(f"st version is unknown")
-            return [False, 'no_st_version']
+            # get_file_debugger().debug(f"st version is unknown")
+            return [False, main_app_expected_outputs, bootloader_expected_outputs, 'no_st_version']
 
-    def burn_st(self):
-        transfer files
-        upload/download
+    def burn_st(self,rcvD):
+        from Tests.commFunctions import get_s3_connection
+        s3 = get_s3_connection()
+        self.create_ssh_conn()
+        self.conn_to_host()
+        self.conn_via_scp_to_host()
+        self.ssh_mount()
+        stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
+        download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        file_names = s3.get_file_names(stm_soft_control_folder_path)
+        for file_name in file_names:
+            self.run_scp_command(pathlib.Path(self.base_dir,stm_soft_control_folder_path,file_name),'/root')
+            time.sleep(0.5)
+        self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st.bin").as_posix(),'/root')
+        time.sleep(0.5)
+        self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st_boot.bin").as_posix(),'/root')
+        self.ssh_sync()
+        self.ssh_umount()
         burn_st_command = 'chmod a+x kill_and_update_stm_in_iot.sh; ./kill_and_update_stm_in_iot.sh'
         return_code, output, error = self.run_ssh_command(burn_st_command)
+        self.close_scp_conn()
+        self.close_ssh_conn()
         print(f"return_code:{return_code}")
         print(f"output:{output}")
         print(f"error:{error}")
@@ -787,6 +847,12 @@ class SwViaSsh:
         # Failure pattern
         failure_pattern = r"(st\.bin: Update failed|st_boot\.bin: Update failed)"
         res = re.search(success_pattern, output, re.DOTALL) and not re.search(failure_pattern, output)
+        from Drivers.test import CheckSwHwPicRegs
+        from Tests.commFunctions import reset_check_ping_ext_count
+        CheckSwHwPicRegs = CheckSwHwPicRegs(rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        pdb.set_trace()
         if return_code == 0 and res:
             print(f"st Updates were successful:{output}")
             get_file_debugger().debug(f"st Updates were successful:{output}")

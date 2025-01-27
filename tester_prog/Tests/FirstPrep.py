@@ -46,7 +46,9 @@ class firstPrep(allInitDefinitions):
         self.bat_temp = []
         self.digital_temp = []
         self.rf_temp = []
-        self.st_ver = ""
+        self.st_burn_status = None
+        self.qspi_burn_status = None
+        self.sw_burn_status = None
         self.cur_negative_test = "fail"
         self.temp_rais_test = "fail"
         self.collection_names = get_db_collection_names()
@@ -140,7 +142,9 @@ class firstPrep(allInitDefinitions):
             "end_date": '',
             "duration": '',
             "SN": get_serial_number(),
+            'previous_sw_version': '',
             "sw_version_burned": '',
+            "status": '',
         }
 
         self.st_version_burned_dict = {
@@ -164,7 +168,7 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             "status": '',
             "details": '',
-            "qspi_burned_status": '',
+            "qspi_version_burned": '',
         }
 
         self.awake = {
@@ -517,8 +521,25 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.ambient_temp_dict)
 
+            qspi_burn_end_time = "0"
+            qspi_burn_test_duration = "0"
+            st_burn_end_time = "0"
+            st_burn_test_duration = "0"
+            sw_burn_end_time = "0"
+            sw_burn_test_duration = "0"
+
             self.rcvD.disconnect_reconnect()
             self.sw_version = self.rcvD.get_ver("0")  # sw
+
+            from Drivers.qspi.qspi_burnning import qspi_burnning
+            qspi_burnning = qspi_burnning(self.rcvD)
+            from SW.main import BurnSwVersion
+            burn_version = BurnSwVersion(self.rcvD)
+            s3 = awsS3()
+            s3.connect_to_s3()
+            set_s3_connection(s3)
+            sw = SwViaSsh()
+            sw_version = self.rcvD.get_ver("0")  # sw
 
             source_version_is_fota = True
             destination_version_is_fota = True
@@ -527,85 +548,186 @@ class firstPrep(allInitDefinitions):
             if get_params_file()['paths']['sw_version'] < '2.0.0':
                 destination_version_is_fota = False
 
-            qspi_burnning_status = [False]
-            flag_out_qspi = False  # regular sw burn
-            from SW.main import BurnSwVersion
-            b = BurnSwVersion(self.rcvD)
-            st_status = 'fail'
-            sw = SwViaSsh()
-            if not source_version_is_fota and destination_version_is_fota or source_version_is_fota and destination_version_is_fota and not get_is_sau():
-                # qspi burnning process
-                from Drivers.qspi.qspi_burnning import qspi_burnning
-                qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
-                qspi_burnning.upload_qspi_zip_version_to_mongo()
-                qspi_burnning.download_qspi_zip_version_to_mongo()
-                qspi_burnning.extract_zip()
-                qspi_burnning_status = qspi_burnning.burn_qspi()
-                # qspi_burnning_status = qspi_burnning.burn_revert_qspi()
+            if not get_is_sau():
+                need_to_burn_st = False
+                need_to_burn_qspi = False
+                need_to_burn_sw = False
+                partial_burn = False
 
-                qspi_burned_status = 'fail'
-                if qspi_burnning_status[0]:
-                    qspi_burned_status = 'pass'
+                st_ver = sw.st_check()
+                if not st_ver[0]:
+                    need_to_burn_st = True
+
+                if source_version_is_fota:
+                    qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
+                    if qspi_ver:
+                        need_to_burn_qspi = True
                 else:
-                    self.status.append(f"qspi burn failed")
+                    qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
+                    if not qspi_ver:
+                        need_to_burn_qspi = True
 
-                # save to db
-                self.create_test_duration()
-                self.qspi_version_burned_dict['end_date'] = self.end_time
-                self.qspi_version_burned_dict['duration'] = self.test_duration
-                self.qspi_version_burned_dict['qspi_burned_status'] = qspi_burned_status
-                self.qspi_version_burned_dict['status'] = qspi_burned_status
-                self.qspi_version_burned_dict['details'] = self.status
+                if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
+                    need_to_burn_sw = True
 
-                col_name = self.collection_names[44]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.qspi_version_burned_dict)
+                download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+                sw_zip_path = pathlib.Path(download_sw_file_folder_path, download_sw_file_name)
+                pdb.set_trace()
 
-                if qspi_burnning_status[0]:
-                    # check and burn st version
+                if not source_version_is_fota and not destination_version_is_fota:
+                    if need_to_burn_sw:
+                        if check_swu_mode():
+                            partial_burn = True
+                        self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
+                        self.create_test_duration()
+                        sw_burn_end_time = self.end_time
+                        sw_burn_test_duration = self.test_duration
+
+                elif not source_version_is_fota and destination_version_is_fota:
+                    if need_to_burn_st:
+                        self.st_burn_status = sw.burn_st(self.rcvD)
+                        self.create_test_duration()
+                        st_burn_end_time = self.end_time
+                        st_burn_test_duration = self.test_duration
+                    if need_to_burn_qspi:
+                        self.qspi_burn_status = qspi_burnning.burn_qspi()
+                        self.create_test_duration()
+                        qspi_burn_end_time = self.end_time
+                        qspi_burn_test_duration = self.test_duration
+                        partial_burn = True
+                    if check_swu_mode():
+                        partial_burn = True
+                    if need_to_burn_sw or need_to_burn_qspi:
+                        self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
+                        self.create_test_duration()
+                        sw_burn_end_time = self.end_time
+                        sw_burn_test_duration = self.test_duration
+                elif source_version_is_fota and destination_version_is_fota:
                     sw.create_ssh_conn()
                     sw.conn_to_host()
-                    self.st_ver = sw.st_check()
-                    if not self.st_ver[0]:
-                        print(f"st version is unknown")
-                        get_file_debugger().debug(f"st version is unknown")
-                        im.logger.log(logging.INFO, f"st version is unknown")
-                        print(f"start burnning st version {get_params_file()['paths']['st_version']}")
-                        get_file_debugger().debug(
-                            f"start burnning st version {get_params_file()['paths']['st_version']}")
-                        im.logger.log(logging.INFO,
-                                      f"start burnning st version {get_params_file()['paths']['st_version']}")
-                        st_status_inside = sw.burn_st()
-            self.st_ver = sw.st_check()
-            print(f"st version is: {self.st_ver}")
-            get_file_debugger().debug(f"st version is: {self.st_ver}")
-            im.logger.log(logging.INFO, f"st version is: {self.st_ver}")
-            bootloader_expected_outputs = get_params_file()["tests"][0]["firstPrep"]["bootloader_version"]
-            main_app_expected_outputs = get_params_file()["tests"][0]["firstPrep"]["main_app_version"]
-            if self.st_ver[1]['bootloader_version'] in bootloader_expected_outputs and self.st_ver[0][
-                'main_app_version'] in main_app_expected_outputs:
+                    partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
+                    sw.close_ssh_conn()
+                    if partition_name == "recovery":
+                        if need_to_burn_st:
+                            self.st_burn_status = sw.burn_st(self.rcvD)
+                            self.create_test_duration()
+                            st_burn_end_time = self.end_time
+                            st_burn_test_duration = self.test_duration
+                        if need_to_burn_qspi:
+                            self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            self.create_test_duration()
+                            qspi_burn_end_time = self.end_time
+                            qspi_burn_test_duration = self.test_duration
+                            partial_burn = True
+                        if check_swu_mode():
+                            partial_burn = True
+                        if need_to_burn_sw or need_to_burn_qspi:
+                            self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
+                            self.create_test_duration()
+                            sw_burn_end_time = self.end_time
+                            sw_burn_test_duration = self.test_duration
+                    elif partition_name == "Set-a":
+                        if need_to_burn_st:
+                            self.st_burn_status = sw.burn_st(self.rcvD)
+                            self.create_test_duration()
+                            st_burn_end_time = self.end_time
+                            st_burn_test_duration = self.test_duration
+                        if need_to_burn_qspi:
+                            self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            self.create_test_duration()
+                            qspi_burn_end_time = self.end_time
+                            qspi_burn_test_duration = self.test_duration
+                        sw.create_ssh_conn()
+                        sw.conn_to_host()
+                        sw.conn_via_scp_to_host()
+                        sw.ssh_mount()
+                        sw.run_ssh_command("rm -rf /mnt/*")
+                        download_sw_file, file_name = s3.upload_download_package_to_s3()
+                        download_sw_open_folder = Path(download_sw_file, file_name.removesuffix('.zip') + "_package")
+                        sw.ssh_transfer_files_and_subdir(download_sw_open_folder, "/mnt")
+                        sw.ssh_sync()
+                        sw.ssh_umount()
+                        sw.close_scp_conn()
+                        sw.close_ssh_conn()
+                        # turn_ps_on(0)
+                        # time.sleep(2)
+                        # turn_ps_on()
+                        # from Drivers.test import CheckSwHwPicRegs
+                        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                        # reset_check_ping_ext_count()
+                        # [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+                    elif partition_name == "Set-b":
+                        self.status.append(
+                            "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")
+            elif get_is_sau():
+                print('burn sau')
+
+            qspi_status = 'fail'
+            qspi_version_burned = 'old_unknown_qspi_version'
+            if source_version_is_fota:
+                qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
+                qspi_version_burned = qspi_ver[1]
+                if qspi_ver[0]:
+                    qspi_status = 'pass'
+            else:
+                qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
+                if qspi_ver:
+                    qspi_status = 'pass'
+
+            if qspi_status == 'pass':
                 print(
-                    f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    f"qspi version match to db,qspi_version_burned is: {qspi_version_burned}")
                 get_file_debugger().debug(
-                    f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    f"qspi version match to db,qspi_version_burned is: {qspi_version_burned}")
                 im.logger.log(logging.INFO,
-                              f"st version match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
-                st_status = 'pass'
+                              f"qspi version match to db,qspi_version_burned is: {qspi_version_burned}")
             else:
                 print(
-                    f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    f"st version not match to db,qspi_version_burned is: {qspi_version_burned}")
                 get_file_debugger().debug(
-                    f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    f"st version not match to db,qspi_version_burned is: {qspi_version_burned}")
                 im.logger.log(logging.INFO,
-                              f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                              f"st version not match to db,qspi_version_burned is: {qspi_version_burned}")
                 self.status.append(
-                    f"st version not match to db,terminal st is: {self.st_ver}, db st main_app is: {main_app_expected_outputs} and st bootloader is: {bootloader_expected_outputs}")
+                    f"st version not match to db,qspi_version_burned is: {qspi_version_burned}")
 
             # save to db
             self.create_test_duration()
-            self.st_version_burned_dict['end_date'] = self.end_time
-            self.st_version_burned_dict['duration'] = self.test_duration
-            self.st_version_burned_dict['st_version_burned'] = self.st_ver
+            self.qspi_version_burned_dict['end_date'] = qspi_burn_end_time
+            self.qspi_version_burned_dict['duration'] = qspi_burn_test_duration
+            self.qspi_version_burned_dict['qspi_version_burned'] = qspi_version_burned
+            self.qspi_version_burned_dict['status'] = qspi_status
+            self.qspi_version_burned_dict['details'] = self.status
+
+            col_name = self.collection_names[44]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.qspi_version_burned_dict)
+
+            st_ver = sw.st_check()
+            st_status = 'fail'
+            if st_ver[0]:
+                print(
+                    f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                get_file_debugger().debug(
+                    f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                im.logger.log(logging.INFO,
+                              f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                st_status = 'pass'
+            else:
+                print(
+                    f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                get_file_debugger().debug(
+                    f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                im.logger.log(logging.INFO,
+                              f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                self.status.append(
+                    f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+
+            # save to db
+            self.create_test_duration()
+            self.st_version_burned_dict['end_date'] = st_burn_end_time
+            self.st_version_burned_dict['duration'] = st_burn_test_duration
+            self.st_version_burned_dict['st_version_burned'] = st_ver[3]
             self.st_version_burned_dict['status'] = st_status
             self.st_version_burned_dict['details'] = self.status
 
@@ -613,613 +735,342 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.st_version_burned_dict)
 
-            print("Sent grep command...")
-            get_file_debugger().debug(f"Sent grep command...")
-            r, output, error = sw.run_ssh_command("ps | grep swu")
-            print(f"grep output is: {output}")
-            get_file_debugger().debug(f"grep output is: {output}")
-            swu_process_exist = False
-            if "/opt/zedboard/bin/swu" in output:
-                swu_process_exist = True
-                print("swu process found!")
-                get_file_debugger().debug(f"swu process found.")  # process exists
+            self.sw_version = self.rcvD.get_ver("0")
+            sw_status = 'fail'
+            if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
+                self.status.append(
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                print(
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                im.logger.log(logging.INFO,
+                              f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                get_file_debugger().debug(
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
             else:
-                print("swu process not found.")
-                get_file_debugger().debug(f"swu process not found.")  # process doesn't exist
-            sw.close_ssh_conn()
+                print(
+                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                im.logger.log(logging.INFO,
+                              f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                get_file_debugger().debug(
+                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                sw_status = 'pass'
+            set_sw_version(self.sw_version)
 
-            if not source_version_is_fota and destination_version_is_fota:
-                flag_out_qspi = True  # partial sw burn
+            # save to db
+            self.create_test_duration()
+            self.sw_version_burned_dict['end_date'] = sw_burn_end_time
+            self.sw_version_burned_dict['duration'] = sw_burn_test_duration
+            self.sw_version_burned_dict['previous_sw_version'] = sw_version
+            self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
+            self.sw_version_burned_dict['status'] = sw_status
 
-            if not swu_process_exist:
-                # burnning NMS sw version to terminal
-                print(f"before burnning sw_version: {self.sw_version}")
-                get_file_debugger().debug(f"before burnning sw_version: {self.sw_version}")
+            col_name = self.collection_names[32]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.sw_version_burned_dict)
 
-                if get_params_file()['paths']['sw_version'] != self.sw_version:  # self.sw_version='1.0.6'
-                    from SW.burn_version_to_terminal import MongoConn
-                    print('start burnning version')
-                    get_file_debugger().debug(f"start burnning version")
-                    im.logger.log(logging.INFO, "start burnning version")
-                    s3 = awsS3()
-                    s3.connect_to_s3()
-                    s3.create_bucket(bucket_name="testr-files", region="eu-north-1")
-                    s3.upload_tar_to_s3(r'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\upload',
-                                        'VersionControl-SAU_2_3_2_20082024.tar.gz',
-                                        'bundel_versions3', 'SAU_2_3_2', 'testr-files')
+            # burn mtd0 file to terminal for mvp
+            mtd_to_burn = "0"
+            extention_type = get_params_file()["paths"]["mtd0_extention"]
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(get_base_dir(),
+                                                     get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent,
+                                         file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            # burn mtd1 file to terminal for mvp
+            mtd_to_burn = "1"
+            extention_type = get_params_file()["paths"]["mtd1_extention"]
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(get_base_dir(),
+                                                     get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent,
+                                         file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            # burn mtd2 file to terminal for mvp
+            mtd_to_burn = "2"
+            extention_type = get_params_file()["paths"]["mtd2_extention"]
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(get_base_dir(),
+                                                     get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent,
+                                         file_name + extention_type).as_posix()
+            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-                    s3.download_tar_from_s3(
-                        r'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download',
-                        'SAU_2_3_1.tar.gz',
-                        'bundel_versions', 'VersionControl-SAU_2_3_2_20082024.tar.gz',
-                        'testr-files')
+            # check awake mode only for 16x16
+            if get_is_16x16():
+                from Tests.commFunctions import turn_awake_off, turn_awake_on
+                from Drivers.PowerSuplyGPD import check_ps_currents
+                # pdb.set_trace()
+                print(f"checking awake mode")
+                im.logger.log(logging.INFO, f"checking awake mode")
+                get_file_debugger().debug(f"checking awake mode")
+                turn_awake_on()
+                turn_awake_off()
+                [channel1_off_currents, channel2_off_currents] = check_ps_currents()
+                print(f"channel1_off_currents is: {channel1_off_currents}")
+                get_file_debugger().debug(f"channel1_off_currents is: {channel1_off_currents}")
+                print(f"channel2_off_currents is: {channel2_off_currents}")
+                get_file_debugger().debug(f"channel2_off_currents is: {channel2_off_currents}")
+                awake_off_pass = True
+                if channel1_off_currents > self.parameters["tests"][0]["firstPrep"][
+                    "awake_off_max_current"] or channel2_off_currents > self.parameters["tests"][0]["firstPrep"][
+                    "awake_off_max_current"]:
+                    awake_off_pass = False
+                    self.status.append(
+                        f"awake off channel1_off_currents is: {channel1_off_currents},channel2_off_currents: {channel2_off_currents},max awake off current should be lower then {self.parameters['tests'][0]['firstPrep']['awake_off_max_current']} value from db")
+                turn_awake_on()
+                [channel1_on_currents, channel2_on_currents] = check_ps_currents()
+                print(f"channel1_on_currents is: {channel1_on_currents}")
+                get_file_debugger().debug(f"channel1_on_currents is: {channel1_on_currents}")
+                print(f"channel2_on_currents is: {channel2_on_currents}")
+                get_file_debugger().debug(f"channel2_on_currents is: {channel2_on_currents}")
+                awake_on_pass = True
+                if channel1_on_currents < self.parameters["tests"][0]["firstPrep"][
+                    "awake_on_min_current"] or channel2_on_currents < self.parameters["tests"][0]["firstPrep"][
+                    "awake_on_min_current"]:
+                    awake_on_pass = False
+                    self.status.append(
+                        f"awake on channel1_on_currents is: {channel1_on_currents},channel2_on_currents: {channel2_on_currents},max awake on current should be bigger then {self.parameters['tests'][0]['firstPrep']['awake_on_min_current']} value from db")
+                check_ping_exist(get_params_file()['ips']['unit_ip'])
 
-                    local_tar_location = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_1.tar.gz"
-                    extract_tar_location = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_0"
-                    s3.extract_tar_with_7zip(local_tar_location, extract_tar_location)
+                status = 'Fail'
+                if awake_off_pass and awake_on_pass:
+                    status = 'Pass'
 
-                    dir_name = s3.get_dir_names(
-                        r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_0")
-                    pdb.set_trace()
-                    directories = ["Terminal", "Terminal_138", "Terminal_138SL"]
-                    source_folder = fr"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_0\{dir_name[0]}\Binaries"
-                    dest_folder = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_0"
-                    items_to_copy = directories
-                    s3.copy_selected_folders(source_folder, dest_folder, items_to_copy)
-
-                    directory_to_clean = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\SAU_2_3_0"
-                    folders_to_keep_list = directories
-                    s3.delete_all_except(directory_to_clean, folders_to_keep_list)
-
-                    from Tests.commFunctions import get_is_sau
-                    sw = SwViaSsh()
-                    # pdb.set_trace()
-                    if get_is_sau():
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        sw.extract_zip()
-                        sw.extract_tar_with_7zip()
-                        # sw.create_ftp_conn()
-                        # sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        # sw.ftp_download_file()
-                        # sw.save_downloaded_content_to_file_path(fr"{get_base_dir().as_posix()}" + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}" + fr"/json_files/" + "rcp_db.json")
-                        # sw.change_remote_path("/media/SDcard/json_files/config_db.json")
-                        # sw.ftp_download_file()
-                        # sw.save_downloaded_content_to_file_path(
-                        #     fr"{get_base_dir().as_posix()}" + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}" + fr"/json_files/" + "config_db.json")
-                        # sw.change_remote_path("/media/SDcard/json_files/rf_radio_list.json")
-                        # sw.ftp_download_file()
-                        # sw.save_downloaded_content_to_file_path(
-                        #     fr"{get_base_dir().as_posix()}" + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}" + fr"/json_files/" + "rf_radio_list.json")
-                        # sw.close_ftp_conn()
-                        sw.ssh_sync()
-                        sw.close_ssh_conn()
-
-                        # sw.ssh_mount()
-                        # local_directory = Path(r'/mnt/json_files/')
-                        # remote_directory = Path(get_base_dir().as_posix() + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}" + fr"/json_files/")
-                        # sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
-                        # sw.ssh_umount()
-                        # sw.ssh_sync()
-                        # sw.close_ssh_conn()
-                        # pdb.set_trace()
-
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        sw.delete_file_from_device('/media/SDcard/fpga.bin')
-                        sw.ssh_sync()
-                        sw.close_ssh_conn()
-                        turn_ps_on(0)
-                        time.sleep(2)
-                        turn_ps_on()
-                        reset_check_ping_ext_count()
-                        CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                        # pdb.set_trace()
-                    # try:
-                    # pdb.set_trace() # change the rcp_db file and check after burnning that the file is correct data
-                    self.burn_status = b.burn_sw_version(flag_out_qspi)
-                    # self.burn_status = b.burn_sw_version()
-                    if not self.burn_status:
-                        print("sw version burnning process pass")
-                        im.logger.log(logging.INFO, "sw version burnning process pass")
-                        get_file_debugger().debug(f"sw version burnning process pass")
-                        print(f"self.burn_status:{self.burn_status}")
-                        get_file_debugger().debug(f"self.burn_status:{self.burn_status}")
-                        # pdb.set_trace()
-                        # if not self.burn_status and get_is_sau():
-                        #     sw.create_ssh_conn()
-                        #     sw.conn_to_host()
-                        #     sw.create_ftp_conn()
-                        #     sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        #     sw.ftp_download_file()
-                        #     sw.modify_json("rcp")
-                        #     sw.ftp_upload_file()
-                        #     sw.delete_dir_files_from_device("/media/configs/")
-                        #     sw.close_ftp_conn()
-                        #     sw.ssh_sync()
-                        #     sw.ssh_reboot_device()
-                        #     sw.close_ssh_conn()
-                        #     check_ping_exist(get_params_file()['ips']['unit_ip'])
-                    # except:
-                    else:
-                        self.status.append("sw version burnning process failed!")
-                        print("sw version burnning process failed")
-                        im.logger.log(logging.INFO, "sw version burnning process failed")
-                        get_file_debugger().debug(f"sw version burnning process failed")
-                    self.rcvD.disconnect_reconnect()
-                    # turn_ps_on(0)
-                    # time.sleep(2)
-                    # turn_ps_on()
-                    # reset_check_ping_ext_count()
-                    # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                    # self.sw_version = self.rcvD.get_ver("0")  # sw
-                    # print(f'current version is: {self.sw_version}')
-                    # print(f'self.burn_status by default is False: {self.burn_status}')  # true=did not burn
-                    # self.burn_status = True
-                    print(f"self.burn_status2:{self.burn_status}")
-                    if self.burn_status:
-                        check_ping_exist(get_params_file()['ips']['unit_ip'])
-                        if get_is_sau():
-                            # if not sw.check_if_file_exist():
-                            #     sw.download_terminal_version_file_from_mongo()
-                            sw.create_ssh_conn()
-                            sw.conn_to_host()
-                            # sw.extract_zip()
-                            # sw.extract_tar_with_7zip()
-                            sw.ssh_mount()
-                            local_directory = Path(
-                                get_base_dir().as_posix() + fr"\burn_versions\uploaded_files\{Path(get_params_file()['paths']['swu_download']).name}")
-                            remote_directory = Path("/mnt")
-                            sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
-                            # local_directory=Path(get_base_dir().as_posix() + fr"\burn_versions\download\{Path(get_params_file()['paths']['swu_download']).name}")
-                            # remote_directory = Path(r'/mnt')
-                            # pdb.set_trace()
-                            # sw.ssh_transfer_files_and_subdir(local_directory, remote_directory)
-
-                            # sw.create_ftp_conn()
-                            # sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                            # sw.ftp_download_file()
-                            # sw.modify_json("rcp")
-                            # sw.ftp_upload_file()
-                            # sw.delete_dir_files_from_device("/media/configs/")
-                            # sw.close_ftp_conn()
-                            sw.ssh_umount()
-                            sw.ssh_sync()
-                            sw.close_ssh_conn()
-                        elif get_is_sau():
-                            sw.upload_files_to_mongo()
-                            sw.download_files_from_mongo()
-                            sw.create_ssh_conn()
-                            sw.conn_to_host()
-                            sw.ssh_mount()
-                            sw.ssh_transfer_files()
-                            sw.ssh_sync()
-                            sw.ssh_umount()
-                            sw.ssh_reboot_device()
-                            sw.close_ssh_conn()
-                            check_ping_exist(get_params_file()['ips']['unit_ip'])
-                            sw.create_ssh_conn()
-                            sw.conn_to_host()
-                            sw.ssh_mount()
-                            self.md5_check = sw.check_md5()
-                            sw.ssh_umount()
-                            sw.close_ssh_conn()
-                    # turn_ps_on(0)
-                    # time.sleep(2)
-                    # turn_ps_on()
-                    #
-                    # reset_check_ping_ext_count()
-                    # CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                    # self.rcvD.disconnect_reconnect()
-
-                    # pdb.set_trace()
-                    if get_is_sau():
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        sw.create_ftp_conn()
-                        sw.change_remote_path("/media/SDcard/json_files/rcp_db.json")
-                        sw.ftp_download_file()
-                        sw.modify_json("rcp")
-                        sw.ftp_upload_file()
-                        sw.delete_dir_files_from_device("/media/configs/")
-                        sw.close_ftp_conn()
-                        sw.ssh_sync()
-                        # sw.ssh_reboot_device()
-                        sw.close_ssh_conn()
-                        check_ping_exist(get_params_file()['ips']['unit_ip'])
-
-                    turn_ps_on(0)
-                    time.sleep(2)
-                    turn_ps_on()
-
-                    reset_check_ping_ext_count()
-                    CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                    self.rcvD.disconnect_reconnect()
-                    # pdb.set_trace()
-
-                    self.sw_version = self.rcvD.get_ver("0")  # sw
-                    print(f'current version is2: {self.sw_version}')
-                    im.logger.log(logging.INFO,
-                                  f'current version is: {self.sw_version}')
-                    get_file_debugger().debug(f"current version is: {self.sw_version}")
-                    print(f"last version install: {self.sw_version}")
-                    print('finish burnning version')
-                    print(f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    get_file_debugger().debug(
-                        f"file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    # if self.version_to_install != self.sw_version or self.md5_check == False:  # check self.md5_check=false
-                    #     self.status.append(
-                    #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    #     print(
-                    #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    #     im.logger.log(logging.INFO,
-                    #                   f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    #     get_file_debugger().debug(
-                    #         f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {self.version_to_install} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    if get_params_file()['paths'][
-                        'sw_version'] != self.sw_version or self.md5_check == False:  # check self.md5_check=false
-                        self.status.append(
-                            f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                        print(
-                            f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                        im.logger.log(logging.INFO,
-                                      f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                        get_file_debugger().debug(
-                            f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['paths']['sw_version']} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                    else:
-                        print(
-                            f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                        im.logger.log(logging.INFO,
-                                      f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                        get_file_debugger().debug(
-                            f"sw version is matched to db,current sw version in terminal is: {self.sw_version} and file transfer and files on terminal with md5 check result is: {self.md5_check}")
-                set_sw_version(self.sw_version)
-
+                print(f"awake mode test result is: {status}")
+                im.logger.log(logging.INFO, f"awake mode test result is: {status}")
+                get_file_debugger().debug(f"awake mode test result is: {status}")
                 # save to db
                 self.create_test_duration()
-                self.sw_version_burned_dict['end_date'] = self.end_time
-                self.sw_version_burned_dict['duration'] = self.test_duration
-                self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
 
-                col_name = self.collection_names[32]
+                self.awake['end_date'] = self.end_time
+                self.awake['duration'] = self.test_duration
+                self.awake['status'] = status
+                self.awake['details'] = self.status
+                self.awake['awake_off_current'] = [channel1_off_currents, channel2_off_currents]
+                self.awake['awake_on_current'] = [channel1_on_currents, channel2_on_currents]
+
+                col_name = self.collection_names[42]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.sw_version_burned_dict)
+                mycol.insert_one(self.awake)
+                self.rcvD.disconnect_reconnect()
 
-                if qspi_burnning_status[0]:
-                    # burn mtd0 file to terminal for mvp
-                    mtd_to_burn = "0"
-                    extention_type = get_params_file()["paths"]["mtd0_extention"]
-                    file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                    file_name = str(file_name).replace('{num}', mtd_to_burn)
-                    download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-                    file_location = pathlib.Path(download_file_path_object.parent,
-                                                 file_name + extention_type).as_posix()
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    # burn mtd1 file to terminal for mvp
-                    mtd_to_burn = "1"
-                    extention_type = get_params_file()["paths"]["mtd1_extention"]
-                    file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                    file_name = str(file_name).replace('{num}', mtd_to_burn)
-                    download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-                    file_location = pathlib.Path(download_file_path_object.parent,
-                                                 file_name + extention_type).as_posix()
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    # burn mtd2 file to terminal for mvp
-                    mtd_to_burn = "2"
-                    extention_type = get_params_file()["paths"]["mtd2_extention"]
-                    file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                    file_name = str(file_name).replace('{num}', mtd_to_burn)
-                    download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-                    file_location = pathlib.Path(download_file_path_object.parent,
-                                                 file_name + extention_type).as_posix()
-                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    turn_ps_on(0)
-                    time.sleep(2)
-                    turn_ps_on()
-                    from Drivers.test import CheckSwHwPicRegs
-                    CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                    reset_check_ping_ext_count()
-                    CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            # getting tx pic regs 0
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
+            self.all_strck.PICReadWriteMsg["addr"] = 0
+            self.all_strck.PICReadWriteMsg["data"] = 0
+            self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
 
-                # if get_is_16x16():
-                #     sw = SwViaSsh()
-                #     sw.create_ssh_conn()
-                #     sw.conn_to_host()
-                #     sw.ssh_mount()
-                #     # check if the file terminal configuration exist on terminal
-                #     is_file_exist, file_name = sw.check_if_file_exist('/mnt', '_Terminal_Configuration.json')
-                #     if not is_file_exist:
-                #         print(f"_Terminal_Configuration.json file does not exist")
-                #         get_file_debugger().debug(f"_Terminal_Configuration.json file does not exist")
-                #         self.status.append(f'File _Terminal_Configuration.json does not exist')
-                #     else:
-                #         print(f"{file_name} file exist")
-                #         get_file_debugger().debug(f"{file_name} file exist")
-                #         im.logger.log(logging.INFO, f"{file_name} file exist")
-                #         # change the name of a terminal configuration file
-                #         new_filename = f'{get_serial_number()}_Terminal_Configuration.json'
-                #         old_filename = file_name
-                #         directory = '/mnt'
-                #         is_file_renamed = sw.rename_file_on_device(old_filename, new_filename, directory)
-                #         if is_file_renamed == 0:
-                #             print(f"File Terminal_Configuration.json file renamed to {file_name}")
-                #             get_file_debugger().debug(f"File Terminal_Configuration.json file renamed to {file_name}")
-                #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file renamed to {file_name}")
-                #         else:
-                #             self.status.append(f'File Terminal_Configuration.json file did not renamed')
-                #             print(f"File Terminal_Configuration.json file did not renamed")
-                #             get_file_debugger().debug(f"File Terminal_Configuration.json file did not renamed")
-                #             im.logger.log(logging.INFO, f"File Terminal_Configuration.json file did not renamed")
-                #     pdb.set_trace()
-                #     sw.ssh_umount()
-                #     sw.close_ssh_conn()
+            # getting tx pic regs 1
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
+            self.all_strck.PICReadWriteMsg["addr"] = 1
+            self.all_strck.PICReadWriteMsg["data"] = 0
+            self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
 
-                # check awake mode only for 16x16
-                if get_is_16x16():
-                    from Tests.commFunctions import turn_awake_off, turn_awake_on
-                    from Drivers.PowerSuplyGPD import check_ps_currents
-                    # pdb.set_trace()
-                    print(f"checking awake mode")
-                    im.logger.log(logging.INFO, f"checking awake mode")
-                    get_file_debugger().debug(f"checking awake mode")
-                    turn_awake_on()
-                    turn_awake_off()
-                    [channel1_off_currents, channel2_off_currents] = check_ps_currents()
-                    print(f"channel1_off_currents is: {channel1_off_currents}")
-                    get_file_debugger().debug(f"channel1_off_currents is: {channel1_off_currents}")
-                    print(f"channel2_off_currents is: {channel2_off_currents}")
-                    get_file_debugger().debug(f"channel2_off_currents is: {channel2_off_currents}")
-                    awake_off_pass = True
-                    if channel1_off_currents > self.parameters["tests"][0]["firstPrep"][
-                        "awake_off_max_current"] or channel2_off_currents > self.parameters["tests"][0]["firstPrep"][
-                        "awake_off_max_current"]:
-                        awake_off_pass = False
-                        self.status.append(
-                            f"awake off channel1_off_currents is: {channel1_off_currents},channel2_off_currents: {channel2_off_currents},max awake off current should be lower then {self.parameters['tests'][0]['firstPrep']['awake_off_max_current']} value from db")
-                    turn_awake_on()
-                    [channel1_on_currents, channel2_on_currents] = check_ps_currents()
-                    print(f"channel1_on_currents is: {channel1_on_currents}")
-                    get_file_debugger().debug(f"channel1_on_currents is: {channel1_on_currents}")
-                    print(f"channel2_on_currents is: {channel2_on_currents}")
-                    get_file_debugger().debug(f"channel2_on_currents is: {channel2_on_currents}")
-                    awake_on_pass = True
-                    if channel1_on_currents < self.parameters["tests"][0]["firstPrep"][
-                        "awake_on_min_current"] or channel2_on_currents < self.parameters["tests"][0]["firstPrep"][
-                        "awake_on_min_current"]:
-                        awake_on_pass = False
-                        self.status.append(
-                            f"awake on channel1_on_currents is: {channel1_on_currents},channel2_on_currents: {channel2_on_currents},max awake on current should be bigger then {self.parameters['tests'][0]['firstPrep']['awake_on_min_current']} value from db")
-                    check_ping_exist(get_params_file()['ips']['unit_ip'])
+            pic_regs_from_params = self.parameters["pic_regs_info"]
 
-                    status = 'Fail'
-                    if awake_off_pass and awake_on_pass:
-                        status = 'Pass'
+            # check tx sw version match
+            if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
+                self.status.append(
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                print(
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                im.logger.log(logging.INFO,
+                              f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                get_file_debugger().debug(
+                    f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+            else:
+                print(
+                    f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+                im.logger.log(logging.INFO,
+                              f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+                get_file_debugger().debug(f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+            # check hw version match
+            if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
+                self.status.append(
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                print(
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                im.logger.log(logging.INFO,
+                              f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                get_file_debugger().debug(
+                    f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+            else:
+                print(
+                    f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+                im.logger.log(logging.INFO,
+                              f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+                get_file_debugger().debug(f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
 
-                    print(f"awake mode test result is: {status}")
-                    im.logger.log(logging.INFO, f"awake mode test result is: {status}")
-                    get_file_debugger().debug(f"awake mode test result is: {status}")
-                    # save to db
-                    self.create_test_duration()
+            print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+            print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
 
-                    self.awake['end_date'] = self.end_time
-                    self.awake['duration'] = self.test_duration
-                    self.awake['status'] = status
-                    self.awake['details'] = self.status
-                    self.awake['awake_off_current'] = [channel1_off_currents, channel2_off_currents]
-                    self.awake['awake_on_current'] = [channel1_on_currents, channel2_on_currents]
-
-                    col_name = self.collection_names[42]
-                    mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                    mycol.insert_one(self.awake)
-                    self.rcvD.disconnect_reconnect()
-
-                # getting tx pic regs 0
-                self.all_strck.PICReadWriteMsg["cmd"] = 1
+            if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka' and not get_is_sau() or get_is_16x16():
+                # getting rx pic regs 0
+                self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 0
                 self.all_strck.PICReadWriteMsg["data"] = 0
-                self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+                self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
 
-                # getting tx pic regs 1
-                self.all_strck.PICReadWriteMsg["cmd"] = 1
+                # getting rx pic regs 1
+                self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 1
                 self.all_strck.PICReadWriteMsg["data"] = 0
-                self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+                self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
 
-                pic_regs_from_params = self.parameters["pic_regs_info"]
-
-                # check tx sw version match
-                if pic_regs_from_params['tx_sw_ver'] != self.tx_unitVer_Adr0:
+                # check rx sw version match
+                if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
                     self.status.append(
-                        f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                     print(
-                        f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                     im.logger.log(logging.INFO,
-                                  f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                                  f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                     get_file_debugger().debug(
-                        f"tx SW ver not match, sw version of terminal is:{self.tx_unitVer_Adr0} it should be {pic_regs_from_params['tx_sw_ver']} according to db")
+                        f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
                 else:
                     print(
-                        f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
+                        f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
                     im.logger.log(logging.INFO,
-                                  f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-                    get_file_debugger().debug(f"tx SW ver match, terminal sw ver is {self.tx_unitVer_Adr0}")
-                # check hw version match
-                if pic_regs_from_params['tx_hw_ver'] != self.tx_stOdy_Adr1:
+                                  f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+                    get_file_debugger().debug(f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+
+                # check rx hw version match
+                if pic_regs_from_params['rx_hw_ver'] != self.rx_stOdy_Adr1:
                     self.status.append(
-                        f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                     print(
-                        f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                     im.logger.log(logging.INFO,
-                                  f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                                  f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                     get_file_debugger().debug(
-                        f"tx HW ver not match, hw version of terminal is:{self.tx_stOdy_Adr1} it should be {pic_regs_from_params['tx_hw_ver']} according to db")
+                        f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
                 else:
                     print(
-                        f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+                        f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
                     im.logger.log(logging.INFO,
-                                  f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
-                    get_file_debugger().debug(f"tx HW ver match, terminal hw ver is {self.tx_stOdy_Adr1}")
+                                  f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+                    get_file_debugger().debug(f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
 
-                print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
-                print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
+            print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+            print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
 
-                if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka' and not get_is_sau() or get_is_16x16():
-                    # getting rx pic regs 0
-                    self.all_strck.PICReadWriteMsg["cmd"] = 3
-                    self.all_strck.PICReadWriteMsg["addr"] = 0
-                    self.all_strck.PICReadWriteMsg["data"] = 0
-                    self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+            print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
+            print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
+            print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
+            print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
+            print(f"len(self.status) {len(self.status)}")
 
-                    # getting rx pic regs 1
-                    self.all_strck.PICReadWriteMsg["cmd"] = 3
-                    self.all_strck.PICReadWriteMsg["addr"] = 1
-                    self.all_strck.PICReadWriteMsg["data"] = 0
-                    self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+            self.create_test_duration()
 
-                    # check rx sw version match
-                    if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
-                        self.status.append(
-                            f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                        print(
-                            f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                        im.logger.log(logging.INFO,
-                                      f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                        get_file_debugger().debug(
-                            f"rx SW ver not match, sw version of terminal is:{self.rx_unitVer_Adr0} it should be {pic_regs_from_params['rx_sw_ver']} according to db")
-                    else:
-                        print(
-                            f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
-                        im.logger.log(logging.INFO,
-                                      f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
-                        get_file_debugger().debug(f"rx SW ver match, terminal sw ver is {self.rx_unitVer_Adr0}")
+            self.pic_read_dict['end_time'] = self.end_time
+            self.pic_read_dict['test_duration'] = self.test_duration
+            self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
+            self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
+            self.pic_read_dict['rx_version_sw'] = self.rx_unitVer_Adr0
+            self.pic_read_dict['rx_version_hw'] = self.rx_stOdy_Adr1
 
-                    # check rx hw version match
-                    if pic_regs_from_params['rx_hw_ver'] != self.rx_stOdy_Adr1:
-                        self.status.append(
-                            f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                        print(
-                            f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                        im.logger.log(logging.INFO,
-                                      f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                        get_file_debugger().debug(
-                            f"rx HW ver not match, hw version of terminal is:{self.rx_stOdy_Adr1} it should be {pic_regs_from_params['rx_hw_ver']} according to db")
-                    else:
-                        print(
-                            f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
-                        im.logger.log(logging.INFO,
-                                      f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
-                        get_file_debugger().debug(f"rx HW ver match, terminal hw ver is {self.rx_stOdy_Adr1}")
+            # saving to db
+            col_name = self.collection_names[5]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.pic_read_dict)
 
-                print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
-                print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
-
-                print(f"self.tx_unitVer_Adr0, {self.tx_unitVer_Adr0}")
-                print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
-                print(f"self.rx_unitVer_Adr0, {self.rx_unitVer_Adr0}")
-                print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
-                print(f"len(self.status) {len(self.status)}")
-
-                self.create_test_duration()
-
-                self.pic_read_dict['end_time'] = self.end_time
-                self.pic_read_dict['test_duration'] = self.test_duration
-                self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
-                self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
-                self.pic_read_dict['rx_version_sw'] = self.rx_unitVer_Adr0
-                self.pic_read_dict['rx_version_hw'] = self.rx_stOdy_Adr1
-
-                # saving to db
-                col_name = self.collection_names[5]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.pic_read_dict)
-
-                # check cpld version
-                if get_static_or_dynamic().lower() == 'dynamic':
-                    self.cpld_reg_val = self.rcvD.get_cpld()[3]
-                    print(f'self.cpld_reg_val:{self.cpld_reg_val}')
-                    if self.cpld_reg_val != 128:
-                        self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
-                        get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
-                        im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is not OK")
-                    else:
-                        print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-                        im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-                        get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
-                    self.cpld_dict['cpld_reg'] = self.cpld_reg_val
+            # check cpld version
+            if get_static_or_dynamic().lower() == 'dynamic':
+                self.cpld_reg_val = self.rcvD.get_cpld()[3]
+                print(f'self.cpld_reg_val:{self.cpld_reg_val}')
+                if self.cpld_reg_val != 128:
+                    self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+                    get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
+                    im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is not OK")
                 else:
-                    del self.cpld_dict['cpld_reg']
+                    print(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                    im.logger.log(logging.INFO, f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                    get_file_debugger().debug(f"MAX2112 Register value is: {self.cpld_reg_val}, CPLD is OK")
+                self.cpld_dict['cpld_reg'] = self.cpld_reg_val
+            else:
+                del self.cpld_dict['cpld_reg']
 
-                # save to db
-                self.create_test_duration()
+            # save to db
+            self.create_test_duration()
 
-                self.cpld_dict['end_time'] = self.end_time
-                self.cpld_dict['test_duration'] = self.test_duration
+            self.cpld_dict['end_time'] = self.end_time
+            self.cpld_dict['test_duration'] = self.test_duration
 
-                col_name = self.collection_names[36]
-                mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-                mycol.insert_one(self.cpld_dict)
+            col_name = self.collection_names[36]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.cpld_dict)
 
-                # check temp in terminal from pic8
-                self.all_strck.PICReadWriteMsg["cmd"] = 1
-                self.all_strck.PICReadWriteMsg["addr"] = 8
-                self.all_strck.PICReadWriteMsg["data"] = 0
-                self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
-                print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
-                self.digTemp = self.rcvD.get_register_222()[17]
-                print(f"self.digTemp: {self.digTemp}")
+            # check temp in terminal from pic8
+            self.all_strck.PICReadWriteMsg["cmd"] = 1
+            self.all_strck.PICReadWriteMsg["addr"] = 8
+            self.all_strck.PICReadWriteMsg["data"] = 0
+            self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
+            print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
+            self.digTemp = self.rcvD.get_register_222()[17]
+            print(f"self.digTemp: {self.digTemp}")
 
-                # change params in mtd2 file
-                mtd_to_burn = "2"
-                extention_type = get_params_file()["paths"]["mtd2_extention"]
-                db3 = MongoConn_mtd(mtd_to_burn, extention_type)
-                db3.upload_mtd_file_to_mongo()
-                db3.download_mtd_file_to_mongo()
-                kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
-                          "RFtemp": self.RfTemp_Adr8,
-                          "digital": self.digTemp}
-                db3.change_mtd2_file(**kwargs)
+            # change params in mtd2 file
+            mtd_to_burn = "2"
+            extention_type = get_params_file()["paths"]["mtd2_extention"]
+            db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+            db3.upload_mtd_file_to_mongo()
+            db3.download_mtd_file_to_mongo()
+            kwargs = {"system_sn": get_serial_number(), "ambient": self.ambTemp[0], "slope": self.tpc_slope,
+                      "RFtemp": self.RfTemp_Adr8,
+                      "digital": self.digTemp}
+            db3.change_mtd2_file(**kwargs)
 
-                # burn mtd2 file to terminal
-                file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
-                file_name = str(file_name).replace('{num}', mtd_to_burn)
-                download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
-                file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
-                try:
-                    from Tests.commFunctions import get_is_sau
-                    saveMtdFile(file_location)
-                    if get_is_sau():
-                        from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
-                        sau = SauBurnMtd()
-                        sau.conn_to_host()
-                        sau.sau_burn_mtd2()
-                        sau.close_ssh_conn()
-                        print('mtd2 was changed and burn to terminal')
-                    else:
-                        burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                        print('mtd2 was changed and burn to terminal')
-                        get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
-                except:
-                    self.status.append("burn mtd2 failed")
-                    print("burn mtd2 failed")
-                    get_file_debugger().debug(f"burn mtd2 failed")
-                print(f"rebooting terminal after mtd2 burn")
-                get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
-                from Tests.commFunctions import turn_awake_off, turn_awake_on
-                turn_awake_off()
-                turn_ps_on(0)
-                time.sleep(2)
-                turn_ps_on()
-                from Drivers.test import CheckSwHwPicRegs
-                CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                reset_check_ping_ext_count()
-                [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                if addr and rtt == '':
-                    self.status.append(f'could not ping to terminal in p1db after mtd2 burn')
+            # burn mtd2 file to terminal
+            file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+            file_name = str(file_name).replace('{num}', mtd_to_burn)
+            download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+            file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+            try:
+                from Tests.commFunctions import get_is_sau
+                saveMtdFile(file_location)
+                if get_is_sau():
+                    from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                    sau = SauBurnMtd()
+                    sau.conn_to_host()
+                    sau.sau_burn_mtd2()
+                    sau.close_ssh_conn()
+                    print('mtd2 was changed and burn to terminal')
+                else:
+                    burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                    print('mtd2 was changed and burn to terminal')
+                    get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+            except:
+                self.status.append("burn mtd2 failed")
+                print("burn mtd2 failed")
+                get_file_debugger().debug(f"burn mtd2 failed")
+            print(f"rebooting terminal after mtd2 burn")
+            get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+            from Tests.commFunctions import turn_awake_off, turn_awake_on
+            turn_awake_off()
+            turn_ps_on(0)
+            time.sleep(2)
+            turn_ps_on()
+            from Drivers.test import CheckSwHwPicRegs
+            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+            reset_check_ping_ext_count()
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            if addr and rtt == '':
+                self.status.append(f'could not ping to terminal in p1db after mtd2 burn')
             else:
                 if source_version_is_fota and not destination_version_is_fota:
-                    self.status.append(f"source_version_is_fota is: {source_version_is_fota},destination_version_is_fota is: {destination_version_is_fota},can not make downgrade")
-                elif swu_process_exist:
-                    self.status.append(f"swu process is running after qspi/st processes, please check why")
+                    self.status.append(
+                        f"source_version_is_fota is: {source_version_is_fota},destination_version_is_fota is: {destination_version_is_fota},can not make downgrade")
         else:
             self.status.append(f'could not ping to terminal in firstprep test start')
 
