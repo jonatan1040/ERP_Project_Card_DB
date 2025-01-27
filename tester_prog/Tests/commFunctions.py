@@ -2,7 +2,6 @@ import pdb
 import subprocess
 import time
 import telnetlib
-
 from Drivers.StepEngineCtrl import *
 from Drivers.SigGenCtrl import *
 from Drivers.ConnectToWifi import *
@@ -74,6 +73,7 @@ mongo_pass_ = ''
 mongo_uri_ = ''
 mongo_crad = ''
 real_test_status = {}
+s3_connection = None
 
 
 def get_db_collection_names():
@@ -177,6 +177,15 @@ def get_sw_version():
     return sw_version
 
 
+def set_s3_connection(s3connection):
+    global s3_connection
+    s3_connection = s3connection
+
+
+def get_s3_connection():
+    return s3_connection
+
+
 def set_mongo_crad(uri, password):
     global mongo_uri_, mongo_pass_, mongo_crad
     mongo_uri_ = uri
@@ -192,7 +201,7 @@ class mongo_db:
     def __init__(self, db_name, col_name):
         self.mongo_uri, self.mongo_password = get_mongo_crad()
         self.MONGO_DB_PASSWORD = self.mongo_uri
-        self.con_str = f'{self.mongo_password}/{db_name}'
+        self.con_str = f'{self.mongo_uri}/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[db_name]
         self.col_name = col_name
@@ -207,13 +216,13 @@ class mongo_db:
         return self.col_db
 
     def change_to_another_db(self, another_db_name):
-        self.con_str = f'{self.mongo_password}/{another_db_name}'
+        self.con_str = f'{self.mongo_uri}/{another_db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         return self.mydb
 
     def change_to_another_db_and_col(self, another_db_name, another_col_name):
-        self.con_str = f'{self.mongo_password}/{another_db_name}'
+        self.con_str = f'{self.mongo_uri}/{another_db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[another_db_name]
         self.col_name = another_col_name
@@ -1585,6 +1594,28 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
     debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
     print(f'test_name is: {test_name}, a is: {a}')
     debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+
+
+def check_swu_mode():
+    print("Sent grep command...")
+    debug_to_file.debug(f"Sent grep command...")
+    from SW.sw_burn_via_ssh import SwViaSsh
+    sw = SwViaSsh()
+    sw.create_ssh_conn()
+    sw.conn_to_host()
+    r, output, error = sw.run_ssh_command("ps | grep swu")
+    print(f"grep output is: {output}")
+    debug_to_file.debug(f"grep output is: {output}")
+    swu_process_exist = False
+    if "/opt/zedboard/bin/swu" in output:
+        swu_process_exist = True
+        print("swu process found!")
+        debug_to_file.debug(f"swu process found.")  # process exists
+    else:
+        print("swu process not found.")
+        debug_to_file.debug(f"swu process not found.")  # process doesn't exist
+    sw.close_ssh_conn()
+    return swu_process_exist
 
 
 if __name__ == '__main__':

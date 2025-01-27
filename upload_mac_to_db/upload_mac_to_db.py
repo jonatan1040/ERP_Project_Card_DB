@@ -1,3 +1,5 @@
+import pdb
+
 import pymongo
 
 # Define the MongoDB connection
@@ -15,7 +17,7 @@ collection_name = "mac_addresses"
 
 # Create or access the collection
 collection = db[collection_name]
-
+pdb.set_trace()
 print(f'Are you sure you want to continue and insert MACs to the database?')
 
 # Define the common MAC address prefix
