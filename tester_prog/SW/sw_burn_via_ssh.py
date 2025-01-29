@@ -27,21 +27,21 @@ class SwViaSsh:
         self.mongo_uri, self.mongo_password = get_mongo_crad()
         self.param = get_params_file()
         self.base_dir = get_base_dir()
-        self.db_name = Path(self.param['paths']['swu_download']).name
-        self.uploaded_files_path = Path(self.base_dir + fr'/burn_versions/uploaded_files\{self.db_name}')
-        self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
-        self.downloaded_files_path = Path(
-            self.base_dir + fr'/burn_versions/downloaded_files/{self.db_name}')
-        self.MONGO_DB_PASSWORD = self.mongo_password
-        self.con_str = self.mongo_uri
-        self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
-        self.db = self.mongo_client[f"{self.db_name + 'files'}"]
-        self.collection = self.db[f"{self.db_name.lower()}"]
-        self.db_col = get_db_col()
-        self.collection_names = get_db_collection_names()
-        self.col_name = self.collection_names[15]
+        # self.db_name = Path(self.param['paths']['swu_download']).name
+        # self.uploaded_files_path = Path(self.base_dir + fr'/burn_versions/uploaded_files\{self.db_name}')
+        # self.uploaded_files_path.mkdir(exist_ok=True, parents=True)
+        # self.downloaded_files_path = Path(
+        #     self.base_dir + fr'/burn_versions/downloaded_files/{self.db_name}')
+        # self.MONGO_DB_PASSWORD = self.mongo_password
+        # self.con_str = self.mongo_uri
+        # self.mongo_client = MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
+        # self.db = self.mongo_client[f"{self.db_name + 'files'}"]
+        # self.collection = self.db[f"{self.db_name.lower()}"]
+        # self.db_col = get_db_col()
+        # self.collection_names = get_db_collection_names()
+        # self.col_name = self.collection_names[15]
         # self.col_name = 'ku151'
-        self.mycol = self.db_col.change_to_another_db_and_col(f"{self.db_name + 'files'}", f"{self.db_name.lower()}")
+        # self.mycol = self.db_col.change_to_another_db_and_col(f"{self.db_name + 'files'}", f"{self.db_name.lower()}")
         import paramiko
         self.client = paramiko.SSHClient()
         self.client.set_missing_host_key_policy(paramiko.AutoAddPolicy())
@@ -53,17 +53,17 @@ class SwViaSsh:
         elif not get_is_sau():
             self.port = 22
             self.password = 'qwerty'
-        self.source_directory = Path(self.base_dir + fr'\burn_versions\downloaded_files\{self.db_name}')
-        self.destination_directory = Path(r'/mnt')
-        self.tar_file = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
-        self.tar_output_dir = Path(self.base_dir + fr'\burn_versions\uploaded_files\{self.db_name}')
-        self.zip_file_path = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}.zip')
-        self.zip_output_directory = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}')
-        self.remote_path = ''
-        self.file_name = self.param["paths"]["swu_download"].split('\\')[-1]
-        self.upload_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_upload"])
-        self.download_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_download"])
-        self.mydb = self.db_col.change_to_another_db(self.db_name)
+        # self.source_directory = Path(self.base_dir + fr'\burn_versions\downloaded_files\{self.db_name}')
+        # self.destination_directory = Path(r'/mnt')
+        # self.tar_file = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}\{self.db_name}')
+        # self.tar_output_dir = Path(self.base_dir + fr'\burn_versions\uploaded_files\{self.db_name}')
+        # self.zip_file_path = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}.zip')
+        # self.zip_output_directory = Path(self.base_dir + fr'\burn_versions\download\{self.db_name}')
+        # self.remote_path = ''
+        # self.file_name = self.param["paths"]["swu_download"].split('\\')[-1]
+        # self.upload_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_upload"])
+        # self.download_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_download"])
+        # self.mydb = self.db_col.change_to_another_db(self.db_name)
 
     def calculate_md5(self, file_path):
         print(f"calculate_md5: {file_path}")
@@ -133,54 +133,54 @@ class SwViaSsh:
                 # get_file_debugger().debug(f"MD5 match for files: {file1_name}")
         return all_files_match
 
-    def is_database_exists(self):
-        # Check if the specified database exists
-        database_name = f"{self.db_name + 'files'}"
-        print(f"is_database_exists:{database_name}")
-        # get_file_debugger().debug(f"is_database_exists:{database_name}")
-        return database_name in self.db_col.get_db_list()
+    # def is_database_exists(self):
+    #     # Check if the specified database exists
+    #     database_name = f"{self.db_name + 'files'}"
+    #     print(f"is_database_exists:{database_name}")
+    #     # get_file_debugger().debug(f"is_database_exists:{database_name}")
+    #     return database_name in self.db_col.get_db_list()
 
-    def is_collection_exists(self):
-        # Check if the specified collection exists within the database
-        collection_name = f"{self.db_name.lower()}"
-        print(f"is_collection_exists:{collection_name}")
-        # get_file_debugger().debug(f"is_collection_exists:{collection_name}")
-        return collection_name in self.db_col.get_collection_list_of_db()
+    # def is_collection_exists(self):
+    #     # Check if the specified collection exists within the database
+    #     collection_name = f"{self.db_name.lower()}"
+    #     print(f"is_collection_exists:{collection_name}")
+    #     # get_file_debugger().debug(f"is_collection_exists:{collection_name}")
+    #     return collection_name in self.db_col.get_collection_list_of_db()
 
     # Function to upload files from a directory to MongoDB
-    def upload_to_mongo(self):
-        print(f"upload_to_mongo")
-        # get_file_debugger().debug(f"upload_to_mongo")
-        print(f"upload_to_mongo")
-        # get_file_debugger().debug(f"upload_to_mongo")
-        self.fs = GridFS(self.mydb)
-        for root, dirs, files in os.walk(self.uploaded_files_path):
-            for filename in files:
-                file_path = os.path.join(root, filename)
-                with open(file_path, 'rb') as file:
-                    self.fs.put(file, filename=file_path)
-                    # content = file.read()
-                    # binary_data = Binary(content)
-                    # document = {'filename': filename, 'content': binary_data}
-                    # self.mycol.insert_one(document)
+    # def upload_to_mongo(self):
+    #     print(f"upload_to_mongo")
+    #     # get_file_debugger().debug(f"upload_to_mongo")
+    #     print(f"upload_to_mongo")
+    #     # get_file_debugger().debug(f"upload_to_mongo")
+    #     self.fs = GridFS(self.mydb)
+    #     for root, dirs, files in os.walk(self.uploaded_files_path):
+    #         for filename in files:
+    #             file_path = os.path.join(root, filename)
+    #             with open(file_path, 'rb') as file:
+    #                 self.fs.put(file, filename=file_path)
+    #                 # content = file.read()
+    #                 # binary_data = Binary(content)
+    #                 # document = {'filename': filename, 'content': binary_data}
+    #                 # self.mycol.insert_one(document)
 
-    # Function to download files from MongoDB to a directory
-    def download_from_mongo(self):
-        print(f"download_from_mongo")
-        # get_file_debugger().debug(f"download_from_mongo")
-        if self.is_database_exists() and self.is_collection_exists():
-            files = self.fs.find()
-            for file in files:
-                # Create output directory if it doesn't exist
-                output_path = os.path.join(self.downloaded_files_path, os.path.dirname(file.filename))
-                os.makedirs(output_path, exist_ok=True)
-                # Open the file
-                with open(os.path.join(output_path, os.path.basename(file.filename)), 'wb') as output_file:
-                    # Read the file content
-                    output_file.write(file.read())
-            return True
-        else:
-            return False
+    # # Function to download files from MongoDB to a directory
+    # def download_from_mongo(self):
+    #     print(f"download_from_mongo")
+    #     # get_file_debugger().debug(f"download_from_mongo")
+    #     if self.is_database_exists() and self.is_collection_exists():
+    #         files = self.fs.find()
+    #         for file in files:
+    #             # Create output directory if it doesn't exist
+    #             output_path = os.path.join(self.downloaded_files_path, os.path.dirname(file.filename))
+    #             os.makedirs(output_path, exist_ok=True)
+    #             # Open the file
+    #             with open(os.path.join(output_path, os.path.basename(file.filename)), 'wb') as output_file:
+    #                 # Read the file content
+    #                 output_file.write(file.read())
+    #         return True
+    #     else:
+    #         return False
 
     def run_ssh_command(self, command):
         print(f"run_ssh_command:{command}")
@@ -219,27 +219,27 @@ class SwViaSsh:
         except Exception as e:
             return 1, "", str(e)
 
-    def upload_files_to_mongo(self):
-        # Upload file to MongoDB
-        print(f"upload_files_to_mongo")
-        # get_file_debugger().debug(f"upload_files_to_mongo")
-        # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
-        if not self.is_database_exists() and not self.is_collection_exists():
-            self.extract_zip()
-            time.sleep(2)
-            self.extract_tar_with_7zip()
-            self.upload_to_mongo()
-            print(f'Upload file to MongoDB finish')
+    # def upload_files_to_mongo(self):
+    #     # Upload file to MongoDB
+    #     print(f"upload_files_to_mongo")
+    #     # get_file_debugger().debug(f"upload_files_to_mongo")
+    #     # file_path = Path(get_base_dir(), r'\burn_versions\uploaded_files')
+    #     if not self.is_database_exists() and not self.is_collection_exists():
+    #         self.extract_zip()
+    #         time.sleep(2)
+    #         self.extract_tar_with_7zip()
+    #         self.upload_to_mongo()
+    #         print(f'Upload file to MongoDB finish')
 
 
-    def download_files_from_mongo(self):
-        print(f"download_files_from_mongo")
-        # get_file_debugger().debug(f"download_files_from_mongo")
-        # Download file from MongoDB to temp folder
-        # downloaded_files_path = Path(get_base_dir(), r'\burn_versions\downloaded_files')
-        self.downloaded_files_path.mkdir(exist_ok=True, parents=True)
-        self.download_from_mongo()
-        print(f'Download file from MongoDB finish')
+    # def download_files_from_mongo(self):
+    #     print(f"download_files_from_mongo")
+    #     # get_file_debugger().debug(f"download_files_from_mongo")
+    #     # Download file from MongoDB to temp folder
+    #     # downloaded_files_path = Path(get_base_dir(), r'\burn_versions\downloaded_files')
+    #     self.downloaded_files_path.mkdir(exist_ok=True, parents=True)
+    #     self.download_from_mongo()
+    #     print(f'Download file from MongoDB finish')
 
     def create_ssh_conn(self):
         # connect the SSH connection
@@ -395,44 +395,44 @@ class SwViaSsh:
             #     f"file transfer and files on terminal with md5 check result is: {general_sw_result}")
         return general_sw_result
 
-    def delete_directory(self):
-        for child in self.zip_output_directory.iterdir():
-            if child.is_file():
-                child.unlink()  # Remove the file
-        self.zip_output_directory.rmdir()
-        print(f'delete_directory')
-        # get_file_debugger().debug(f"delete_directory")
+    # def delete_directory(self):
+    #     for child in self.zip_output_directory.iterdir():
+    #         if child.is_file():
+    #             child.unlink()  # Remove the file
+    #     self.zip_output_directory.rmdir()
+    #     print(f'delete_directory')
+    #     # get_file_debugger().debug(f"delete_directory")
 
-    def extract_tar_with_7zip(self):
-        try:
-            # Use 7-Zip to extract the .tar file
-            # Replace 'C:\\Program Files\\7-Zip\\7z.exe' with the actual path to your 7z.exe
-            command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.tar_file, f'-o{self.tar_output_dir}']
-            # Add input to automatically answer "Yes" to the overwrite prompt
-            input_data = 'Y\n'
+    # def extract_tar_with_7zip(self):
+    #     try:
+    #         # Use 7-Zip to extract the .tar file
+    #         # Replace 'C:\\Program Files\\7-Zip\\7z.exe' with the actual path to your 7z.exe
+    #         command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.tar_file, f'-o{self.tar_output_dir}']
+    #         # Add input to automatically answer "Yes" to the overwrite prompt
+    #         input_data = 'Y\n'
+    #
+    #         subprocess.run(command, input=input_data, check=True, text=True)
+    #
+    #         print(f"Extraction successful. Output directory: {self.tar_output_dir}")
+    #         # get_file_debugger().debug(f"Extraction successful. Output directory: {self.tar_output_dir}")
+    #
+    #         self.delete_directory()
+    #     except subprocess.CalledProcessError as e:
+    #         print(f"Error during extraction: {e}")
 
-            subprocess.run(command, input=input_data, check=True, text=True)
-
-            print(f"Extraction successful. Output directory: {self.tar_output_dir}")
-            # get_file_debugger().debug(f"Extraction successful. Output directory: {self.tar_output_dir}")
-
-            self.delete_directory()
-        except subprocess.CalledProcessError as e:
-            print(f"Error during extraction: {e}")
-
-    def extract_zip(self):
-        try:
-            # Use the 7-Zip command to extract the .zip file
-            command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.zip_file_path, f'-o{self.zip_output_directory}']
-            # Add input to automatically answer "Yes" to the overwrite prompt
-            input_data = 'Y\n'
-
-            subprocess.run(command, input=input_data, check=True, text=True)
-
-            print(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
-            # get_file_debugger().debug(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
-        except subprocess.CalledProcessError as e:
-            print(f"Error during extraction: {e}")
+    # def extract_zip(self):
+    #     try:
+    #         # Use the 7-Zip command to extract the .zip file
+    #         command = [r'C:\Program Files\7-Zip\7z.exe', 'x', self.zip_file_path, f'-o{self.zip_output_directory}']
+    #         # Add input to automatically answer "Yes" to the overwrite prompt
+    #         input_data = 'Y\n'
+    #
+    #         subprocess.run(command, input=input_data, check=True, text=True)
+    #
+    #         print(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+    #         # get_file_debugger().debug(f"Extraction successful! Files extracted to: {self.zip_output_directory}")
+    #     except subprocess.CalledProcessError as e:
+    #         print(f"Error during extraction: {e}")
 
     def delete_file_from_device(self, file_path):
         self.run_ssh_command(f"rm {file_path}")
@@ -465,35 +465,35 @@ class SwViaSsh:
         print(f"delete_dir_files_from_device")
         # get_file_debugger().debug(f"delete_dir_files_from_device")
 
-    def ssh_modify_json(self, file_path, sw_or_mtd="sw"):
-        try:
-            # Open an SFTP session to transfer the file
-            sftp = self.client.open_sftp()
-
-            # Read the content of the existing file and load it as JSON
-            with sftp.open(file_path, 'r') as file:
-                old_json_content = json.load(file)
-
-            if sw_or_mtd == "sw":
-                # Modify the JSON content
-                old_json_content.update(self.sw_new_json_content)
-            elif sw_or_mtd == "mtd":
-                # Modify the JSON content
-                old_json_content.update(self.mtd_new_json_content)
-
-            # Write the modified JSON content back to the file
-            with sftp.open(file_path, 'w') as file:
-                json.dump(old_json_content, file, indent=4)
-
-            print("JSON content updated successfully.")
-
-            # Close the SFTP session and SSH connection
-            sftp.close()
-            print(f"ssh_modify_json")
-            # get_file_debugger().debug(f"ssh_modify_json")
-
-        except Exception as e:
-            print(f"Error: {e}")
+    # def ssh_modify_json(self, file_path, sw_or_mtd="sw"):
+    #     try:
+    #         # Open an SFTP session to transfer the file
+    #         sftp = self.client.open_sftp()
+    #
+    #         # Read the content of the existing file and load it as JSON
+    #         with sftp.open(file_path, 'r') as file:
+    #             old_json_content = json.load(file)
+    #
+    #         if sw_or_mtd == "sw":
+    #             # Modify the JSON content
+    #             old_json_content.update(self.sw_new_json_content)
+    #         elif sw_or_mtd == "mtd":
+    #             # Modify the JSON content
+    #             old_json_content.update(self.mtd_new_json_content)
+    #
+    #         # Write the modified JSON content back to the file
+    #         with sftp.open(file_path, 'w') as file:
+    #             json.dump(old_json_content, file, indent=4)
+    #
+    #         print("JSON content updated successfully.")
+    #
+    #         # Close the SFTP session and SSH connection
+    #         sftp.close()
+    #         print(f"ssh_modify_json")
+    #         # get_file_debugger().debug(f"ssh_modify_json")
+    #
+    #     except Exception as e:
+    #         print(f"Error: {e}")
 
     def run_ssh_command2(self, command):
         print(f"run_ssh_command: {command}")
@@ -541,36 +541,36 @@ class SwViaSsh:
             # get_file_debugger().debug(f"No file matching the pattern {file_name_pattern} found in {directory}")
             return False, None
 
-    def download_terminal_version_file_from_mongo(self):
-        if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
-            print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
-            # get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
-        else:
-            self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
-            fs = gridfs.GridFS(self.mydb)
-            data = self.mydb.fs.files.find_one({'filename': self.file_name})
-            my_id = data['_id']
-            outputdata = fs.get(my_id).read()
-            download_location = pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip')
-            output = open(download_location, "wb")
-            output.write(outputdata)
-            output.close()
-            print(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
-            # get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+    # def download_terminal_version_file_from_mongo(self):
+    #     if pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip').is_file():
+    #         print(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+    #         # get_file_debugger().debug(f"file to download already exist in folder {self.download_file_path_object.as_posix()}")
+    #     else:
+    #         self.download_file_path_object.parent.mkdir(parents=True, exist_ok=True)
+    #         fs = gridfs.GridFS(self.mydb)
+    #         data = self.mydb.fs.files.find_one({'filename': self.file_name})
+    #         my_id = data['_id']
+    #         outputdata = fs.get(my_id).read()
+    #         download_location = pathlib.Path(self.download_file_path_object.parent, self.file_name + '.zip')
+    #         output = open(download_location, "wb")
+    #         output.write(outputdata)
+    #         output.close()
+    #         print(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
+    #         # get_file_debugger().debug(f"Download Completed - the downloaded software version is in dir path {self.download_file_path_object.as_posix()}")
 
-    def upload_zip_to_iot(self):
-        try:
-            # Change to the remote directory
-            self.ftp_client.cwd(r'/mnt/')
-
-            # Open the local zip file in binary mode
-            with open(self.zip_file_path, 'rb') as file:
-                # Upload the file to the FTP server
-                self.ftp_client.storbinary(f'STOR {self.zip_file_path}', file)
-
-            print("Zip file uploaded successfully.")
-        except Exception as e:
-            print(f"Error: {e}")
+    # def upload_zip_to_iot(self):
+    #     try:
+    #         # Change to the remote directory
+    #         self.ftp_client.cwd(r'/mnt/')
+    #
+    #         # Open the local zip file in binary mode
+    #         with open(self.zip_file_path, 'rb') as file:
+    #             # Upload the file to the FTP server
+    #             self.ftp_client.storbinary(f'STOR {self.zip_file_path}', file)
+    #
+    #         print("Zip file uploaded successfully.")
+    #     except Exception as e:
+    #         print(f"Error: {e}")
 
     def create_ftp_conn(self):
         # Establish FTP connection
@@ -739,6 +739,7 @@ class SwViaSsh:
         # Use `dd` to extract the range of bytes
         command = f"dd if={remote_file_path} bs=1 status=none"
         stdin, stdout, stderr = self.run_ssh_command(command)
+        pdb.set_trace()
         self.close_ssh_conn()
         return stdout
 
@@ -758,7 +759,7 @@ class SwViaSsh:
 
         # Read the local file range
         local_data = self.read_local_file_range(local_file_path, start_address, end_address)
-
+        pdb.set_trace()
         # Compare the data
         if remote_data == local_data:
             return [True,"Files match within the specified range.",start_address, end_address,mtd]
@@ -814,7 +815,7 @@ class SwViaSsh:
                 return [False, main_app_expected_outputs, bootloader_expected_outputs, version_info]
         else:
             print(f"st version is unknown")
-            # get_file_debugger().debug(f"st version is unknown")
+            get_file_debugger().debug(f"st version is unknown")
             return [False, main_app_expected_outputs, bootloader_expected_outputs, 'no_st_version']
 
     def burn_st(self,rcvD):

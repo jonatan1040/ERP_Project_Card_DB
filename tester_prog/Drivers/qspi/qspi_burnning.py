@@ -125,25 +125,46 @@ class qspi_burnning():
         s3 = get_s3_connection()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
         qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
-        pdb.set_trace()
+        terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
+        sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf','/root')  # Copy hsmtd.elf to terminal root directory
         qspi_ver_match = []
         mtd = '11'
+        # qspi_dir_path = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\VersionControl-IOT_v0.10.4_15_12_2024\VersionControl-IOT_v0.10.4_15_12_2024\Binaries\Terminal_138SL\Production\QSPI_flash\qspi.bin"
+        sw.run_ssh_command('chmod a+x ./hsmtd.elf')
+        file_name = "fsbl_recovery.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00000000', '00040000',mtd))
         mtd = '12'
+        file_name = "uboot_recovery.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00040000', '00080000', mtd))
         mtd = '3'
+        file_name = "fsbl_a.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '000C0000', '00040000', mtd))
         mtd = '4'
+        file_name = "uboot_a.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00100000', '00080000', mtd))
         mtd = '5'
+        file_name = "fsbl_b.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00180000', '00040000', mtd))
         mtd = '6'
+        file_name = "uboot_b.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '001C0000', '00080000', mtd))
         mtd = '13'
+        file_name = "ramdisk_recovery.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00240000', '00810000', mtd))
         mtd = '14'
+        file_name = "kernel_recovery.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00A50000', '003E0000', mtd))
         mtd = '15'
+        file_name = "dts_recovery.bin"
+        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00E30000', '00010000', mtd))
         pdb.set_trace()
         qspi_ver=[]
