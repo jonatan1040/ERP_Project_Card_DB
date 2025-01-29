@@ -419,38 +419,8 @@ class p1db(allInitDefinitions):
             self.rcvD.turn_rx_off()
 
             # pdb.set_trace()
-            # from Tests.commFunctions import get_product_type, get_static_or_dynamic
-            # self.rcvD.set_TPC(20)
-            # self.rcvD.change_tx_state(2)
-            # time.sleep(3)
-            # a = []
-            # r = 0
-            # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-            # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-            # for x in range(r):
-            #     self.rcvD.set_TPC(x)
-            #     time.sleep(3)
-            #     print(f'tpc val is: {x}')
-            #     a.append(sum_ch_i_original())
-            # print(f'len(a) is: {len(a)}')
-            # print(f'eirp a is: {a}')
+            tx_check_current_options(self.rcvD, 'p1db', self.iCD)
             # pdb.set_trace()
-
-
-
-
 
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
@@ -753,7 +723,7 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
             self.p1db_pwr_results_dict['details'] = self.status
             self.p1db_pwr_results_dict['frequency'] = freq_i
-            if addr and rtt != '':
+            if addr and rtt != '' and len(self.tx_check_arr) == 0:
                 self.p1db_pwr_results_dict['pout_sa'] = self.pout_sa[str(freq_i)]
                 self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[freq_i]
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict

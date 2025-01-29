@@ -439,6 +439,7 @@ class GetParamsFromTerminal:
             set_product_type(self.terminal_name_arr[1])
             set_hw_version(self.terminal_name_arr[2])
             set_static_or_dynamic(self.terminal_name_arr[1])
+            set_is_16x16()
         except Exception as e:
             print(
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
@@ -1430,6 +1431,42 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     relaySock.do_status("status")
     time.sleep(my_timeout)
     relaySock.close()
+
+
+def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
+    rcvD.set_TPC(20,set_tpc_config)
+    rcvD.change_tx_state(2)
+    time.sleep(3)
+    a = []
+    r = 0
+    if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
+        r = len(icd.TPC_VEC_16x16_KU_DYNAMIC)
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
+    for x in range(r):
+        rcvD.set_TPC(x,set_tpc_config)
+        time.sleep(3)
+        print(f'test_name is: {test_name}, tpc val is: {x}')
+        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        sum = sum_ch_i_original()
+        debug_to_file.debug(f"sum2:{sum}")
+        a.append(sum)
+    print(f'test_name is: {test_name}, len(a) is: {len(a)}')
+    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    print(f'test_name is: {test_name}, a is: {a}')
+    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
 
 
 if __name__ == '__main__':

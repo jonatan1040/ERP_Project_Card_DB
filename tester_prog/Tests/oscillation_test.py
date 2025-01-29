@@ -363,6 +363,10 @@ class Oscillation(allInitDefinitions):
             self.rcvD.turn_rx_off()
             self.id_oscillation_pwr_results = id_general
 
+            # pdb.set_trace()
+            tx_check_current_options(self.rcvD, 'oscillation', self.iCD)
+            # pdb.set_trace()
+
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
                 get_file_debugger().debug(f"freq_i in loop is: {freq_i}")

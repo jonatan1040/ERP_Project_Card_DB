@@ -4,7 +4,7 @@ from Tests.all_init import *
 import TesterGUI.init_gui as im
 from Tests.commFunctions import play_text, get_db_collection_names, get_db_col, get_product_type, get_static_or_dynamic, \
     get_params_file, get_file_debugger, turn_ps_on, get_tester_db_name, get_serial_number, set_has_test_failed, \
-    get_is_sau, get_is_16x16
+    get_is_sau, get_is_16x16, tx_check_current_options
 import pdb
 from datetime import datetime
 
@@ -162,39 +162,9 @@ class VoltageSweepTest(allInitDefinitions):
                 print(f'self.tx_on_powers1:{self.tx_on_powers}')
         self.rcvD.set_TPC(self.tpc_val)
 
-
         # pdb.set_trace()
-        # from Tests.commFunctions import get_product_type, get_static_or_dynamic
-        # self.rcvD.set_TPC(20)
-        # self.rcvD.change_tx_state(2)
-        # time.sleep(3)
-        # a = []
-        # r=0
-        # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-        # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-        #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-        # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-        # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-        # for x in range(r):
-        #     self.rcvD.set_TPC(x)
-        #     time.sleep(3)
-        #     print(f'tpc val is: {x}')
-        #     a.append(sum_ch_i_original())
-        # print(f'len(a) is: {len(a)}')
-        # print(f'voltage_sweep a is: {a}')
+        tx_check_current_options(self.rcvD, 'voltage_sweep', self.iCD)
         # pdb.set_trace()
-
-
-
 
         count_passes = 0
         if len(self.tx_check_arr) == 0:

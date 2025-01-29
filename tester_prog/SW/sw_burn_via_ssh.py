@@ -749,7 +749,7 @@ class SwViaSsh:
             return version_info
         else:
             # Handle the case where the pattern does not match
-            raise ValueError("The input string does not match the expected format.")
+            False
 
     def st_check(self):
         # 3. Run 'st_check' command
@@ -758,10 +758,11 @@ class SwViaSsh:
         print(f"return_code:{return_code}")
         print(f"output:{output}")
         print(f"error:{error}")
-        if return_code == 0:
+        version_info = self.parse_versions(output)
+        if return_code == 0 and version_info:
             print(f"st version is:{output}")
             get_file_debugger().debug(f"st version is:{output}")
-            version_info = self.parse_versions(output)
+            # version_info = self.parse_versions(output)
             print(f"version_info is:{version_info}")
             get_file_debugger().debug(f"version_info is:{version_info}")
             return [True, version_info]
