@@ -508,18 +508,18 @@ class awsS3():
     def upload_download_package_to_s3(self):
         bucket_name = fr"{get_params_file()['paths']['sw']['bucket_name']}"
         upload_source_file_path = fr"{get_params_file()['paths']['sw']['upload_source_file_path']}"
-        upload_source_file_name = fr"{get_params_file()['paths']['sw']['upload_source_file_name']}"
+        upload_source_file_name = fr"{get_params_file()['paths']['sw']['upload_source_file_name']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         upload_dest_file_path = fr"{get_params_file()['paths']['sw']['upload_dest_file_path']}"
-        upload_dest_file_name = fr"{get_params_file()['paths']['sw']['upload_dest_file_name']}"
+        upload_dest_file_name = fr"{get_params_file()['paths']['sw']['upload_dest_file_name']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         download_dest_file_path = fr"{get_params_file()['paths']['sw']['download_dest_file_path']}"
-        download_dest_file_name = fr"{get_params_file()['paths']['sw']['download_dest_file_name']}"
+        download_dest_file_name = fr"{get_params_file()['paths']['sw']['download_dest_file_name']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         download_source_file_path = fr"{get_params_file()['paths']['sw']['download_source_file_path']}"
-        download_source_file_name = fr"{get_params_file()['paths']['sw']['download_source_file_name']}"
-        local_tar_location = fr"{get_params_file()['paths']['sw']['local_tar_location']}"
-        extract_tar_location = fr"{get_params_file()['paths']['sw']['extract_tar_location']}"
-        source_folder = fr"{get_params_file()['paths']['sw']['source_folder']}"
-        dest_folder = fr"{get_params_file()['paths']['sw']['dest_folder']}"
-        directory_to_clean = fr"{get_params_file()['paths']['sw']['directory_to_clean']}"
+        download_source_file_name = fr"{get_params_file()['paths']['sw']['download_source_file_name']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
+        local_tar_location = fr"{get_params_file()['paths']['sw']['local_tar_location']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
+        extract_tar_location = fr"{get_params_file()['paths']['sw']['extract_tar_location']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
+        source_folder = fr"{get_params_file()['paths']['sw']['source_folder']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
+        dest_folder = fr"{get_params_file()['paths']['sw']['dest_folder']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
+        directory_to_clean = fr"{get_params_file()['paths']['sw']['directory_to_clean']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         delete_all_except_directories = fr"{get_params_file()['paths']['sw']['delete_all_except_directories']}"
         self.create_bucket(bucket_name=bucket_name, region="eu-north-1")
         self.upload_tar_to_s3(upload_source_file_path, upload_source_file_name, upload_dest_file_path,

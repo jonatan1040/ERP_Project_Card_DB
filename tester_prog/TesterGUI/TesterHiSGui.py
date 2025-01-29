@@ -907,60 +907,6 @@ class HiSkyTGui():
                                          textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
 
-
-
-
-        self.rcvD = TerminalDevice(self.all_strck, '192.168.1.5', 8889)
-        self.rcvD.connect2device()
-        self.rcvD.send_receive_order()
-        self.rcvD.poly_searchmode_calib()
-        # self.sw_version = self.rcvD.get_ver("0")
-        self.sw_version = '2.0.3'
-        from SW.main import BurnSwVersion
-        burn_version = BurnSwVersion(self.rcvD)
-        flag_out_qspi = False  # regular sw burn
-        from Drivers.qspi.qspi_burnning import qspi_burnning
-        from Tests.commFunctions import set_s3_connection
-        from SW.sw_burn_via_ssh import SwViaSsh
-        from aws.uploading_downloading_from_aws_s3 import awsS3
-        qspi_burnning = qspi_burnning(self.rcvD, self.sw_version)
-        qspi_ver_match = qspi_burnning.get_qspi_version()
-        pdb.set_trace()
-        qspi_burnning.burn_qspi()
-        sw = SwViaSsh()
-        stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
-        download_sw_file_folder_path,download_sw_file_name = s3.upload_download_package_to_s3()
-        print(f'download_sw_file_here:{download_sw_file_folder_path}')
-        sw.burn_st(self.rcvD)
-        pdb.set_trace()
-        self.rcvD.disconnect_reconnect()
-        sw.create_ssh_conn()
-        sw.conn_to_host()
-        sw.conn_via_scp_to_host()
-        sw.ssh_mount()
-        st_check = sw.st_check()
-        print(f'st_check2:{st_check}')
-        sw.close_scp_conn()
-        sw.close_ssh_conn()
-        self.sw_version = self.rcvD.get_ver("0")
-        sw_zip_path = pathlib.Path(download_sw_file_folder_path,download_sw_file_name)
-        self.burn_status = burn_version.burn_sw_version(flag_out_qspi, sw_zip_path.as_posix())
-        pdb.set_trace()
-        sw.create_ssh_conn()
-        sw.conn_to_host()
-        partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
-        if partition_name == "recovery":
-            qspi_burnning.get_qspi_version(pathlib.Path(pathlib.Path(download_sw_file_folder_path).parent,'qspi'))
-        pdb.set_trace()
-        qspi_burnning.burn_qspi()
-        pdb.set_trace()
-
-
-
-
-
-
-
         if self.isjabil.get():
             GetParamsFromTerminal(self.testerName.get().lower().lower())
         else:

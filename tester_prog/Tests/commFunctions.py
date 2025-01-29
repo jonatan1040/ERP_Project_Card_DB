@@ -407,13 +407,13 @@ def get_product_type():
 def set_hw_version(hw_version, isjabil=1):
     global hwVersion
     print(f"set_hw_version:{hw_version}")
-    debug_to_file.debug(f"set_hw_version:{hw_version}")
+    # debug_to_file.debug(f"set_hw_version:{hw_version}")
     print(f"set_hw_version1:{type(hw_version)}")
-    debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
+    # debug_to_file.debug(f"set_hw_version1:{type(hw_version)}")
     if isjabil:
         hwVersion = hw_version[2:]
         print(f"set_hw_version2:{hw_version[2:]}")
-        debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
+        # debug_to_file.debug(f"set_hw_version2:{hw_version[2:]}")
     else:
         hwVersion = hw_version
     return hwVersion
@@ -493,18 +493,18 @@ class GetParamsFromTerminal:
             # get from jabil xml the terminal name according to terminal serial number
             print("get terminal system name from jabil xml")
             # im.logger.log(logging.INFO, "get terminal system name from jabil xml")
-            debug_to_file.debug("get terminal system name from jabil xml")
+            # debug_to_file.debug("get terminal system name from jabil xml")
             jabil_init = GetJabilXML(unitSerialnum)
             jabil_init.get_data_from_serial_number()
             self.terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
             print(f"self.terminal_name:{self.terminal_name}")
-            debug_to_file.debug(f"self.terminal_name:{self.terminal_name}")
+            # debug_to_file.debug(f"self.terminal_name:{self.terminal_name}")
             print("setting system parameters")
-            debug_to_file.debug("setting system parameters")
+            # debug_to_file.debug("setting system parameters")
             # im.logger.log(logging.INFO, "setting system parameters")
             self.terminal_name_arr = self.terminal_name.split('_')
             print(f"self.terminal_name_arr:{self.terminal_name_arr}")
-            debug_to_file.debug(f"self.terminal_name_arr:{self.terminal_name_arr}")
+            # debug_to_file.debug(f"self.terminal_name_arr:{self.terminal_name_arr}")
             # now that we have he terminal name from jabil lets set all the terminal global params
             set_product_type(self.terminal_name_arr[1])
             set_hw_version(self.terminal_name_arr[2])
@@ -557,7 +557,7 @@ def send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftw
     session.sendmail(sender_address, receiver_address, message.as_string())
     session.quit()
     print('Mail Sent')
-    debug_to_file.debug('Mail Sent')
+    # debug_to_file.debug('Mail Sent')
 
 
 def ipus_all(rcvC, all_strck):
@@ -569,12 +569,12 @@ def ipus_all(rcvC, all_strck):
         time.sleep(5)
     # im.logger.log(logging.INFO, "Doing initial tester reset...")
     print("Doing initial tester reset...")
-    debug_to_file.debug("Doing initial tester reset...")
+    # debug_to_file.debug("Doing initial tester reset...")
     turn_ps_on()
     time.sleep(2)
     # im.logger.log(logging.INFO, "Turning unit ON with power supply...")
     print("Turning unit ON with power supply...")
-    debug_to_file.debug("Turning unit ON with power supply...")
+    # debug_to_file.debug("Turning unit ON with power supply...")
     time.sleep(5)
     # DigAtt_putMax()
     # signal_off()
@@ -626,16 +626,16 @@ def delete_arp_entry(ip_address):
     try:
         administrator_name = get_administrator_name()
         print(f"Administrator Account Name: {administrator_name}")
-        debug_to_file.debug(f"Administrator Account Name: {administrator_name}")
+        # debug_to_file.debug(f"Administrator Account Name: {administrator_name}")
         command = f'arp -d {ip_address}'
         elevated_command = f"runas /user:{administrator_name} \"{command}\""
         process = subprocess.Popen(elevated_command, shell=True)
         process.wait()
         print(f"ARP entry for {ip_address} deleted successfully.")
-        debug_to_file.debug(f"ARP entry for {ip_address} deleted successfully.")
+        # debug_to_file.debug(f"ARP entry for {ip_address} deleted successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
-        debug_to_file.debug(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
+        # debug_to_file.debug(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
 
 
 def get_administrator_name():
@@ -696,34 +696,34 @@ def turn_ps_on(onoff=1, test=''):
             turn_ps_on(onoff, test)
     my_ps.send_cmd(f"OUT{onoff}")
     print(f'turn_ps_on_stat:{onoff}')
-    debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
+    # debug_to_file.debug(f'turn_ps_on_stat:{onoff}')
     my_ps.close()
 
 
 def reset_hub_card():
     print("Sending reset to hub card...")
-    debug_to_file.debug("Sending reset to hub card...")
+    # debug_to_file.debug("Sending reset to hub card...")
     ctrl_relay(chNum=1, openOclose=2)
     time.sleep(0.5)
     ctrl_relay(chNum=1, openOclose=1)
     print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
+    # debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
     [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], True, 'any')
     print(f'reset to hub...')
-    debug_to_file.debug(f'reset to hub...')
+    # debug_to_file.debug(f'reset to hub...')
     return [addr, rtt]
 
 
 def reset_tester_card():
     # im.logger.log(logging.INFO, "Sending reset to tester card...")
     print("Sending reset to tester card...")
-    debug_to_file.debug("Sending reset to tester card...")
+    # debug_to_file.debug("Sending reset to tester card...")
     ctrl_relay(chNum=2, openOclose=2)
     time.sleep(1)
     ctrl_relay(chNum=2, openOclose=1)
     time.sleep(2)
     print(f'reset_tester_card')
-    debug_to_file.debug(f'reset_tester_card')
+    # debug_to_file.debug(f'reset_tester_card')
 
 
 def reset_engine_motor():
@@ -740,11 +740,11 @@ def reset_gps_amulator():
     ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.200')  # turn off
     time.sleep(5)
     print(f"gps amulator turn off")
-    debug_to_file.debug(f"gps amulator turn off")
+    # debug_to_file.debug(f"gps amulator turn off")
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.200')  # turn on
     time.sleep(1)
     print(f"gps amulator turn on")
-    debug_to_file.debug(f"gps amulator turn on")
+    # debug_to_file.debug(f"gps amulator turn on")
 
 
 def turn_gps_amulator_on():
@@ -760,25 +760,25 @@ def turn_gps_amulator_off():
 def reset_awake():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    debug_to_file.debug(f"awake turn off")
+    # debug_to_file.debug(f"awake turn off")
     time.sleep(7)
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     time.sleep(1)
     print(f"awake turn on")
-    debug_to_file.debug(f"awake turn on")
+    # debug_to_file.debug(f"awake turn on")
 
 
 def turn_awake_on():
     awake_ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.200')  # /////////// TURNS TERMINAL ON
     print(f"awake turn on")
-    debug_to_file.debug(f"awake turn on")
+    # debug_to_file.debug(f"awake turn on")
     time.sleep(15)
 
 
 def turn_awake_off():
     awake_ctrl_relay(chNum=2, openOclose=1, ip='192.168.1.200')  # ///////// SHUTS TERMINAL OFF
     print(f"awake turn off")
-    debug_to_file.debug(f"awake turn off")
+    # debug_to_file.debug(f"awake turn off")
     time.sleep(5)
 
 
@@ -787,7 +787,7 @@ def relay_change_dc_to_power_supply():
     time.sleep(5)
     turn_ps_on()
     print(f"Relay is on power_supply")
-    debug_to_file.debug(f"Relay is on power_supply")
+    # debug_to_file.debug(f"Relay is on power_supply")
 
 
 def relay_change_power_supply_to_dc():
@@ -795,7 +795,7 @@ def relay_change_power_supply_to_dc():
     time.sleep(5)
     ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.50')  # openOclose=1=ps,openOclose=2=ac to dc ps
     print(f"Relay is on dc power_supply")
-    debug_to_file.debug(f"Relay is on dc power_supply")
+    # debug_to_file.debug(f"Relay is on dc power_supply")
 
 
 def checkWifi(rcvD):
@@ -806,7 +806,7 @@ def checkWifi(rcvD):
         a = CheckPingAllAngles(uut_ip, 3)
         if a == -1:
             print("Could not ping to terminal wifi")
-            debug_to_file.debug("Could not ping to terminal wifi")
+            # debug_to_file.debug("Could not ping to terminal wifi")
             # im.logger.log(logging.INFO, "Could not ping to terminal wifi")
             myWifi = Wifi_Connection()
             net = myWifi.wifi_connect_to_terminal(unitSerialnum)
@@ -869,17 +869,17 @@ def checkWifi(rcvD):
                 net = myWifi.wifi_connect_to_terminal(unitSerialnum)
                 a = CheckPingAllAngles(uut_ip, 3)
                 print(f"ping to wifi is: {a}")
-                debug_to_file.debug(f"ping to wifi is: {a}")
+                # debug_to_file.debug(f"ping to wifi is: {a}")
                 wifi_times_trying = wifi_times_trying + 1
             if net is not None:
                 return [1, myWifi]
         else:
             print("Ping to terminal wifi is ok")
-            debug_to_file.debug("Ping to terminal wifi is ok")
+            # debug_to_file.debug("Ping to terminal wifi is ok")
             # im.logger.log(logging.INFO, "Ping to terminal wifi is ok")
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
-        debug_to_file.debug(f"OSError: [WinError 10055] ping was error, trying ping again ...")
+        # debug_to_file.debug(f"OSError: [WinError 10055] ping was error, trying ping again ...")
 
 
 # def DigAtt_putMax():
@@ -954,10 +954,10 @@ def check_process_exists(host, process_name, type):
     sw.conn_to_host()
     grep_command = f"ps | grep {process_name} \n"
     print(f"grep_command: {grep_command}")
-    debug_to_file.debug(f'grep_command: {grep_command}')
+    # debug_to_file.debug(f'grep_command: {grep_command}')
     message = sw.run_ssh_command(grep_command)[1]
     print(f"message: {message}")
-    debug_to_file.debug(f'message: {message}')
+    # debug_to_file.debug(f'message: {message}')
     sw.ssh_sync()
     sw.ssh_umount()
     sw.close_ssh_conn()
@@ -965,14 +965,14 @@ def check_process_exists(host, process_name, type):
     sw.change_password(previous_password)
     result = [line for line in message.splitlines() if 'grep' not in line]
     print(f"result: {result}")
-    debug_to_file.debug(f'result: {result}')
+    # debug_to_file.debug(f'result: {result}')
     if result:
         print(f"process_name found: {process_name}")
-        debug_to_file.debug(f'process_name found: {process_name}')
+        # debug_to_file.debug(f'process_name found: {process_name}')
         return True
     else:
         print(f"process_name found: {process_name}")
-        debug_to_file.debug(f'process_name not found: {process_name}')
+        # debug_to_file.debug(f'process_name not found: {process_name}')
         return False
 
 
@@ -1029,16 +1029,16 @@ def send_pings(source_ip, target_ip, count, interval):
     while count > count2:
         success, output, response_time, ip = ping_once(source_ip, target_ip)
         print(f"success: {success}")
-        debug_to_file.debug(f'success:{success}')
+        # debug_to_file.debug(f'success:{success}')
         print(f"output: {output}")
-        debug_to_file.debug(f'output:{output}')
+        # debug_to_file.debug(f'output:{output}')
         print(f"response_time: {response_time}")
-        debug_to_file.debug(f'response_time:{response_time}')
+        # debug_to_file.debug(f'response_time:{response_time}')
         print(f"ip: {ip}")
-        debug_to_file.debug(f'ip:{ip}')
+        # debug_to_file.debug(f'ip:{ip}')
         total_response_time = total_response_time + response_time
         print(f"total_response_time: {total_response_time}")
-        debug_to_file.debug(f'total_response_time:{total_response_time}')
+        # debug_to_file.debug(f'total_response_time:{total_response_time}')
         if success:
             successful_pings = successful_pings + 1
         time.sleep(0.05)
@@ -1055,11 +1055,11 @@ def send_pings(source_ip, target_ip, count, interval):
 
 def check_ping_exist_old(host, check_process_running=True, type='terminal'):
     print(f'check_ping_exist')
-    debug_to_file.debug(f'check_ping_exist')
+    # debug_to_file.debug(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
-    debug_to_file.debug(f'list(check_status())[5]:{list(check_status())[5]}')
+    # debug_to_file.debug(f'list(check_status())[5]:{list(check_status())[5]}')
     print(f'list(check_status()):{list(check_status())}')
-    debug_to_file.debug(f'list(check_status()):{list(check_status())}')
+    # debug_to_file.debug(f'list(check_status()):{list(check_status())}')
     # if type == 'terminal':
     delete_arp_entry(host)
     # else:
@@ -1079,38 +1079,38 @@ def check_ping_exist_old(host, check_process_running=True, type='terminal'):
     start_time = datetime.datetime.now()
     while len(no_responses) != 0 and count < 3:
         print(f'len(no_responses):{len(no_responses)}')
-        debug_to_file.debug(f'len(no_responses):{len(no_responses)}')
+        # debug_to_file.debug(f'len(no_responses):{len(no_responses)}')
         print(f'list(check_status()):{list(check_status())}')
-        debug_to_file.debug(f'list(check_status()):{list(check_status())}')
+        # debug_to_file.debug(f'list(check_status()):{list(check_status())}')
         print(f'type:{type}')
-        debug_to_file.debug(f'type:{type}')
+        # debug_to_file.debug(f'type:{type}')
         end_time = datetime.datetime.now()
         time_diff = end_time - start_time
         seconds_in_day = 24 * 60 * 60
         time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
         print(f'time_diff_arr:{time_diff_arr}')
-        debug_to_file.debug(f'time_diff_arr:{time_diff_arr}')
+        # debug_to_file.debug(f'time_diff_arr:{time_diff_arr}')
         if type == 'terminal':
             print(f'pinging terminal to check if live')
-            debug_to_file.debug(f'pinging terminal to check if live')
+            # debug_to_file.debug(f'pinging terminal to check if live')
             print(f'list(check_status())[51]:{list(check_status())[5]}')
-            debug_to_file.debug(f'list(check_status())[51]:{list(check_status())[5]}')
+            # debug_to_file.debug(f'list(check_status())[51]:{list(check_status())[5]}')
             status = int(list(check_status())[5])
             print(f'status:{status}')
-            debug_to_file.debug(f'status:{status}')
+            # debug_to_file.debug(f'status:{status}')
             if status == 0 or time_diff_arr > 2:
                 turn_ps_on(0)
                 time.sleep(2)
                 turn_ps_on()
                 print(f'inside list(check_status()):{list(check_status())}')
-                debug_to_file.debug(f'inside list(check_status()):{list(check_status())}')
+                # debug_to_file.debug(f'inside list(check_status()):{list(check_status())}')
                 count += 1
                 print(f'count9999:{count}')
-                debug_to_file.debug(f'count:{count}')
+                # debug_to_file.debug(f'count:{count}')
                 start_time = datetime.datetime.now()
         else:
             print(f'pinging hub to check if live')
-            debug_to_file.debug(f'pinging hub to check if live')
+            # debug_to_file.debug(f'pinging hub to check if live')
             if time_diff_arr > 3:
                 reset_hub_card()
                 count += 1
@@ -1146,11 +1146,11 @@ def check_ping_exist_old(host, check_process_running=True, type='terminal'):
     if not no_responses:  # got ping
         for addr, rtt in responses.items():
             print(f'responses{addr} got replay in {rtt}')
-            debug_to_file.debug(f'responses{addr} got replay in {rtt}')
+            # debug_to_file.debug(f'responses{addr} got replay in {rtt}')
     print(f'after list(check_status())[5]:{list(check_status())[5]}')
-    debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
+    # debug_to_file.debug(f'after list(check_status())[5]:{list(check_status())[5]}')
     print(f'after list(check_status()):{list(check_status())}')
-    debug_to_file.debug(f'after list(check_status()):{list(check_status())}')
+    # debug_to_file.debug(f'after list(check_status()):{list(check_status())}')
     if check_process_running:
         if type == 'terminal':
             while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
@@ -1455,7 +1455,7 @@ def config_Hub_modem_rx(rcvDH, all_strck, symRate=22, spreadFact=32):
 def find_calib(freq):
     global params_file
     print(f'commfunctions_params_file:{params_file} ')
-    debug_to_file.debug(f'commfunctions_params_file:{params_file} ')
+    # debug_to_file.debug(f'commfunctions_params_file:{params_file} ')
     calib_unit_to_sa = params_file["p1db_calibration"]["tx_unit_to_SA"]
     short_freq = round((freq / 1000), 1)
     if 24 <= short_freq < 26:
@@ -1486,7 +1486,7 @@ def find_calib(freq):
         return calib_unit_to_sa["14.5GHz"]
     else:
         print(f"freq {freq} couldn't find cal , should be in MHz.")
-        debug_to_file.debug(f"freq {freq} couldn't find cal , should be in MHz.")
+        # debug_to_file.debug(f"freq {freq} couldn't find cal , should be in MHz.")
 
         # im.logger.log(logging.ERROR, f"freq {freq} couldn't find cal , should be in MHz.")
 
@@ -1538,7 +1538,7 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
         time.sleep(3)
         pingToRelay = CheckPingAllAngles(host_ip, 5)
         print(f'pingToRelay:{pingToRelay}')
-        debug_to_file.debug(f'pingToRelay:{pingToRelay}')
+        # debug_to_file.debug(f'pingToRelay:{pingToRelay}')
         index_connection += 1
         ctrl_relay(chNum, openOclose, ip)
     pingToRelay = 0
@@ -1580,40 +1580,40 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
         r = len(icd.TPC_VEC_SAU_KU_DYNAMIC)
     elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
         r = len(icd.TPC_VEC_16x16_KU_DYNAMIC)
-    debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
-    debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
+    # debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
+    # debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
     for x in range(r):
         rcvD.set_TPC(x,set_tpc_config)
         time.sleep(3)
         print(f'test_name is: {test_name}, tpc val is: {x}')
-        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        # debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
         sum = sum_ch_i_original()
-        debug_to_file.debug(f"sum2:{sum}")
+        # debug_to_file.debug(f"sum2:{sum}")
         a.append(sum)
     print(f'test_name is: {test_name}, len(a) is: {len(a)}')
-    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    # debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
     print(f'test_name is: {test_name}, a is: {a}')
-    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+    # debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
 
 
 def check_swu_mode():
     print("Sent grep command...")
-    debug_to_file.debug(f"Sent grep command...")
+    # debug_to_file.debug(f"Sent grep command...")
     from SW.sw_burn_via_ssh import SwViaSsh
     sw = SwViaSsh()
     sw.create_ssh_conn()
     sw.conn_to_host()
     r, output, error = sw.run_ssh_command("ps | grep swu")
     print(f"grep output is: {output}")
-    debug_to_file.debug(f"grep output is: {output}")
+    # debug_to_file.debug(f"grep output is: {output}")
     swu_process_exist = False
     if "/opt/zedboard/bin/swu" in output:
         swu_process_exist = True
         print("swu process found!")
-        debug_to_file.debug(f"swu process found.")  # process exists
+        # debug_to_file.debug(f"swu process found.")  # process exists
     else:
         print("swu process not found.")
-        debug_to_file.debug(f"swu process not found.")  # process doesn't exist
+        # debug_to_file.debug(f"swu process not found.")  # process doesn't exist
     sw.close_ssh_conn()
     return swu_process_exist
 
@@ -1692,26 +1692,26 @@ if __name__ == '__main__':
     #     result = subprocess.run(['ping', '-n', num_of_trys, ip_address], capture_output=True, text=True)
     #     output = result.stdout
     #     print(f'output:{output}')
-    #     debug_to_file.debug(f'output:{output}')
+#     #     debug_to_file.debug(f'output:{output}')
     #     print(f'finish')
-    #     debug_to_file.debug(f'finish')
+#     #     debug_to_file.debug(f'finish')
     #     if 'Reply from' in output:
     #         string = output.split("\n")
     #         print(f"string:{string}")
-    #         debug_to_file.debug(f"string:{string}")
+#     #         debug_to_file.debug(f"string:{string}")
     #         print(f"time:{string[2:int(num_of_trys) + 2]}")
-    #         debug_to_file.debug(f"time:{string[2:int(num_of_trys) + 2]}")
+#     #         debug_to_file.debug(f"time:{string[2:int(num_of_trys) + 2]}")
     #         print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
-    #         debug_to_file.debug(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
+#     #         debug_to_file.debug(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
     #         return True
     #     else:
     #         return False
     # ip_address = '192.168.1.5'
     # if ping_ip(ip_address):
     #     print(f"The IP address {ip_address} is reachable.")
-    #     debug_to_file.debug(f"The IP address {ip_address} is reachable.")
+#     #     debug_to_file.debug(f"The IP address {ip_address} is reachable.")
     # else:
     #     print(f"The IP address {ip_address} is not reachable.")
-    #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
+#     #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
     # print('done')
-    debug_to_file.debug('done')
+    # debug_to_file.debug('done')

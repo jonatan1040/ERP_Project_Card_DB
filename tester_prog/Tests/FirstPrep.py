@@ -481,46 +481,7 @@ class firstPrep(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.ping_stat_dict)
 
-            # get ambiant temp of tester
-            self.get_temp_sens_temp()
-
-            print(f"self.ambTemp: {self.ambTemp}")
-            print(f"self.ambTemp[0]: {self.ambTemp[0]}")
-            print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
-            print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
-            print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
-
-            status = "Pass"
-            if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
-                status = "Fail"
-                self.status.append(
-                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                im.logger.log(logging.INFO,
-                              f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(
-                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            else:
-                print(
-                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                im.logger.log(logging.INFO,
-                              f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(
-                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-
-            # save to db
-            self.create_test_duration()
-
-            self.ambient_temp_dict['end_date'] = self.end_time
-            self.ambient_temp_dict['duration'] = self.test_duration
-            self.ambient_temp_dict['status'] = status
-            self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
-            self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
-
-            col_name = self.collection_names[0]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.ambient_temp_dict)
-
+            # burnning qspi/st/sw
             qspi_burn_end_time = "0"
             qspi_burn_test_duration = "0"
             st_burn_end_time = "0"
@@ -649,13 +610,13 @@ class firstPrep(allInitDefinitions):
                         sw.ssh_umount()
                         sw.close_scp_conn()
                         sw.close_ssh_conn()
-                        # turn_ps_on(0)
-                        # time.sleep(2)
-                        # turn_ps_on()
-                        # from Drivers.test import CheckSwHwPicRegs
-                        # CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                        # reset_check_ping_ext_count()
-                        # [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+                        turn_ps_on(0)
+                        time.sleep(2)
+                        turn_ps_on()
+                        from Drivers.test import CheckSwHwPicRegs
+                        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                        reset_check_ping_ext_count()
+                        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
                     elif partition_name == "Set-b":
                         self.status.append(
                             "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")
@@ -805,6 +766,46 @@ class firstPrep(allInitDefinitions):
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
             CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+            # get ambiant temp of tester
+            self.get_temp_sens_temp()
+
+            print(f"self.ambTemp: {self.ambTemp}")
+            print(f"self.ambTemp[0]: {self.ambTemp[0]}")
+            print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
+            print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
+            print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
+
+            status = "Pass"
+            if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
+                status = "Fail"
+                self.status.append(
+                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                im.logger.log(logging.INFO,
+                              f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(
+                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            else:
+                print(
+                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                im.logger.log(logging.INFO,
+                              f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+                get_file_debugger().debug(
+                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+
+            # save to db
+            self.create_test_duration()
+
+            self.ambient_temp_dict['end_date'] = self.end_time
+            self.ambient_temp_dict['duration'] = self.test_duration
+            self.ambient_temp_dict['status'] = status
+            self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
+            self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
+
+            col_name = self.collection_names[0]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.ambient_temp_dict)
 
             # check awake mode only for 16x16
             if get_is_16x16():
