@@ -519,14 +519,19 @@ class firstPrep(allInitDefinitions):
                 if not st_ver[0]:
                     need_to_burn_st = True
 
-                if source_version_is_fota:
-                    qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
-                    if qspi_ver:
-                        need_to_burn_qspi = True
-                else:
-                    qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
-                    if not qspi_ver:
-                        need_to_burn_qspi = True
+                sw.create_ssh_conn()
+                sw.conn_to_host()
+                partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
+                sw.close_ssh_conn()
+
+                # if source_version_is_fota and partition_name == "recovery":
+                #     qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
+                #     if qspi_ver:
+                #         need_to_burn_qspi = True
+                # else:
+                #     qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
+                #     if not qspi_ver:
+                #         need_to_burn_qspi = True
 
                 if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
                     need_to_burn_sw = True
@@ -564,10 +569,6 @@ class firstPrep(allInitDefinitions):
                         sw_burn_end_time = self.end_time
                         sw_burn_test_duration = self.test_duration
                 elif source_version_is_fota and destination_version_is_fota:
-                    sw.create_ssh_conn()
-                    sw.conn_to_host()
-                    partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
-                    sw.close_ssh_conn()
                     if partition_name == "recovery":
                         if need_to_burn_st:
                             self.st_burn_status = sw.burn_st(self.rcvD)
