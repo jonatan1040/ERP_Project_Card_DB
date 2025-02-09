@@ -76,6 +76,7 @@ real_test_status = {}
 s3_connection = None
 
 
+
 def get_db_collection_names():
     collection_names = ["first_prep_ambient_temp", "first_prep_current_consumption", "first_prep_excel_RH_Data",  # 0-2
                         "first_prep_gui_textbx", "first_prep_led_status", "first_prep_pic_version",  # 3-5
@@ -112,10 +113,13 @@ def get_check_ping_ext_count():
 
 
 is_sau = False
+sau_changed_flag = False
 
 
 def set_is_sau(issau):
     global is_sau
+    if is_sau != issau:
+        set_sau_changed_flag()
     is_sau = issau
     if is_sau == 1:
         is_sau = True
@@ -123,11 +127,21 @@ def set_is_sau(issau):
         is_sau = False
 
 
+def set_sau_changed_flag():
+    global sau_changed_flag
+    sau_changed_flag = True
+
+
+def get_sau_changed_flag():
+    return sau_changed_flag
+
+
 def get_is_sau():
     return is_sau
 
 
 is_16x16 = 0
+_16x16_changed_flag = False
 
 
 def set_is_16x16(is16x16):
@@ -139,16 +153,35 @@ def set_is_16x16(is16x16):
         is_16x16 = False
 
 
+def set_16x16_changed_flag():
+    global _16x16_changed_flag
+    _16x16_changed_flag = True
+
+
+def get_16x16_changed_flag():
+    return _16x16_changed_flag
+
+
 def get_is_16x16():
     return is_16x16
 
 
 is_manufacturer = 0
+manufacturer_changed_flag = False
 
 
 def set_is_manufacturer(ismanufacturer):
     global is_manufacturer
     is_manufacturer = ismanufacturer
+
+
+def set_manufacturer_changed_flag():
+    global manufacturer_changed_flag
+    manufacturer_changed_flag = True
+
+
+def get_manufacturer_changed_flag():
+    return manufacturer_changed_flag
 
 
 def get_is_manufacturer():
@@ -394,9 +427,9 @@ def set_product_type(product_type):
     global productType
     product_type = product_type.lower()
     if 'ku' in product_type:
-        productType = 'Ku'
+        productType = 'ku'
     else:
-        productType = 'Ka'
+        productType = 'ka'
     return productType
 
 
@@ -1561,7 +1594,7 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
 
 
 def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
-    rcvD.set_TPC(20,set_tpc_config)
+    rcvD.set_TPC(20, set_tpc_config)
     rcvD.change_tx_state(2)
     time.sleep(3)
     a = []
@@ -1583,7 +1616,7 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
     # debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
     # debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
     for x in range(r):
-        rcvD.set_TPC(x,set_tpc_config)
+        rcvD.set_TPC(x, set_tpc_config)
         time.sleep(3)
         print(f'test_name is: {test_name}, tpc val is: {x}')
         # debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
@@ -1693,25 +1726,25 @@ if __name__ == '__main__':
     #     output = result.stdout
     #     print(f'output:{output}')
 #     #     debug_to_file.debug(f'output:{output}')
-    #     print(f'finish')
+#     print(f'finish')
 #     #     debug_to_file.debug(f'finish')
-    #     if 'Reply from' in output:
-    #         string = output.split("\n")
-    #         print(f"string:{string}")
+#     if 'Reply from' in output:
+#         string = output.split("\n")
+#         print(f"string:{string}")
 #     #         debug_to_file.debug(f"string:{string}")
-    #         print(f"time:{string[2:int(num_of_trys) + 2]}")
+#         print(f"time:{string[2:int(num_of_trys) + 2]}")
 #     #         debug_to_file.debug(f"time:{string[2:int(num_of_trys) + 2]}")
-    #         print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
+#         print(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
 #     #         debug_to_file.debug(f"time2:{string[int(num_of_trys) + 4:int(num_of_trys) + 5]}")
-    #         return True
-    #     else:
-    #         return False
-    # ip_address = '192.168.1.5'
-    # if ping_ip(ip_address):
-    #     print(f"The IP address {ip_address} is reachable.")
+#         return True
+#     else:
+#         return False
+# ip_address = '192.168.1.5'
+# if ping_ip(ip_address):
+#     print(f"The IP address {ip_address} is reachable.")
 #     #     debug_to_file.debug(f"The IP address {ip_address} is reachable.")
-    # else:
-    #     print(f"The IP address {ip_address} is not reachable.")
+# else:
+#     print(f"The IP address {ip_address} is not reachable.")
 #     #     debug_to_file.debug(f"The IP address {ip_address} is not reachable.")
-    # print('done')
-    # debug_to_file.debug('done')
+# print('done')
+# debug_to_file.debug('done')
