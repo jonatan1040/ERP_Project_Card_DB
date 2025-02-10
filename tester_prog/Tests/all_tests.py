@@ -488,7 +488,7 @@ class all_tests:
                                     f"HW version {hw_version}")
 
         try:
-            if isjabil and get_params_file()["type"] == 'production':
+            if isjabil:
                 self.check_system_params()
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
