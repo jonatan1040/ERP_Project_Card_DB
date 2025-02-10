@@ -525,11 +525,11 @@ class firstPrep(allInitDefinitions):
                 sw.close_ssh_conn()
 
                 # if source_version_is_fota and partition_name == "recovery":
-                #     qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
+                    qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
                 #     if qspi_ver:
                 #         need_to_burn_qspi = True
                 # else:
-                #     qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
+                    qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
                 #     if not qspi_ver:
                 #         need_to_burn_qspi = True
 

@@ -1,4 +1,3 @@
-import time
 from tkinter import ttk
 import tkinter.messagebox
 
@@ -8,10 +7,8 @@ import TesterGUI.tooltipModule as tt
 from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
 import TesterGUI.ConsoleUi as cu
-import TesterGUI.init_gui as im
 from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name, mongo_db, set_db_col, set_params_file, \
-    set_tester_db_name, get_file_debugger, get_db_collection_names, set_serial_number, set_product_type, set_hw_version, \
-    set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
+    set_tester_db_name, get_db_collection_names, set_serial_number, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
     set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
     set_is_sau, set_is_16x16, set_is_manufacturer, set_tester_selected_name, set_all_params_doc, ctrl_relay, \
@@ -577,11 +574,11 @@ class HiSkyTGui():
         # self.console_frame.grid(column=1, row=0, sticky='WE', padx=10, pady=5)
         self.console = cu.ConsoleUi(self.console_frame)
 
-    def updateTextArea(self, msg):
-        self.text_area.configure(state='normal')
-        self.text_area.insert(tk.INSERT, msg + '\n')
-        # Autoscroll to the bottom
-        self.text_area.yview(tk.END)
+    # def updateTextArea(self, msg):
+    #     self.text_area.configure(state='normal')
+    #     self.text_area.insert(tk.INSERT, msg + '\n')
+    #     # Autoscroll to the bottom
+    #     self.text_area.yview(tk.END)
 
     def toggle_show_debugger(self):
         show_debugger = self.show_debugger.get()
@@ -631,10 +628,10 @@ class HiSkyTGui():
             self.type_cmbx.set('')
             self.product_type_cmbx.set('')
             self.hw_version_cmbx.set('')
-            if self.prodction_tester_doc['type'] == "production":
-                self.type_cmbx.set(get_params_file()['stORdy'])
-                self.product_type_cmbx.set(get_params_file()['product_type'])
-                self.hw_version_cmbx.set(get_params_file()['hardware_version'])
+            # if self.prodction_tester_doc['type'] == "production":
+            #     self.type_cmbx.set(get_params_file()['stORdy'])
+            #     self.product_type_cmbx.set(get_params_file()['product_type'])
+            #     self.hw_version_cmbx.set(get_params_file()['hardware_version'])
                 # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
                 # set_product_type(self.product_type_cmbx.get())
                 # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
@@ -695,17 +692,17 @@ class HiSkyTGui():
                     if tests_config['type'] == "production":
                         print(f"tests_config['tester_config']:{tests_config['tester_config']}")
                         print(f"tests_config['tester_config']222:{tests_config}")
-                        if tests_config['tester_config']['issau'] == 1:
-                            self.issaucheck.grid(column=3, row=0, sticky=tk.W)
-                            self.issau.set(self.prodction_tester_doc["tester_config"]["issau"])
+                        # if tests_config['tester_config']['issau'] == 1:
+                        #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
+                        #     self.issau.set(self.prodction_tester_doc["tester_config"]["issau"])
                             # set_is_sau(self.prodction_tester_doc["tester_config"]["issau"])
-                        if tests_config['tester_config']['is16x16'] == 1:
-                            self.is16x16check.grid(column=4, row=0, sticky=tk.W)
-                            self.is16x16.set(self.prodction_tester_doc["tester_config"]["is16x16"])
+                        # if tests_config['tester_config']['is16x16'] == 1:
+                        #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
+                        #     self.is16x16.set(self.prodction_tester_doc["tester_config"]["is16x16"])
                             # set_is_16x16(self.prodction_tester_doc["tester_config"]["is16x16"])
-                        if tests_config['tester_config']['ismanufacturer'] == 1:
-                            self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
-                            self.ismanufacturer.set(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
+                        # if tests_config['tester_config']['ismanufacturer'] == 1:
+                        #     self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
+                        #     self.ismanufacturer.set(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
                             # set_is_manufacturer(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
                         set_params_file(tests_config)
                         for k, v in tests_config['tester_config'].items():
@@ -784,7 +781,7 @@ class HiSkyTGui():
         # Confirm and cancel buttons
         confirm_button = ttk.Button(popup, text="Confirm",
                                     command=lambda: self.apply_changes(popup_stOrDy, popup_product_type,
-                                                                       popup_hw_version, popup_isjabil,
+                                                                       popup_hw_version,
                                                                        popup_issau, popup_is16x16, popup_ismanufacturer,
                                                                        popup))
         confirm_button.grid(column=0, row=7, columnspan=2, pady=10)
@@ -793,12 +790,16 @@ class HiSkyTGui():
         self.win.wait_window(popup)
         print("End of create_popup")
 
-    def apply_changes(self, stOrDy_var, product_type_var, hw_version_var, isjabil, issau, is16x16, ismanufacturer,
+    def apply_changes(self, stOrDy_var, product_type_var, hw_version_var, issau, is16x16, ismanufacturer,
                       popup):
         # Update main dropdown values with popup selection
+        from Tests.commFunctions import set_static_or_dynamic,set_product_type,set_hw_version
         self.type_cmbx.set(stOrDy_var.get())
         self.product_type_cmbx.set(product_type_var.get())
         self.hw_version_cmbx.set(hw_version_var.get())
+        set_static_or_dynamic(stOrDy_var.get())
+        set_product_type(product_type_var.get())
+        set_hw_version(hw_version_var.get(),0)
         type = '8x8'
         if issau.get() == 1:
             self.issaucheck.grid(column=3, row=0, sticky=tk.W)
@@ -808,10 +809,10 @@ class HiSkyTGui():
             type = '16x16'
         if ismanufacturer.get() == 1:
             self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
-        self.isjabil.set(isjabil.get())
         self.issau.set(issau.get())
         self.is16x16.set(is16x16.get())
         self.ismanufacturer.set(ismanufacturer.get())
+
         self.win.update()
         popup.destroy()
         # return stOrDy_var, product_type_var, hw_version_var
@@ -921,16 +922,16 @@ class HiSkyTGui():
                 doc1 = x
             doc = doc1
 
-            product_type = None
-            static_or_dynamic = None
-            hw_version_cmbx = None
-            sau = False
-            size_16x16 = False
-            manufacturer = False
+            # product_type = None
+            # static_or_dynamic = None
+            # hw_version_cmbx = None
+            # sau = False
+            # size_16x16 = False
+            # manufacturer = False
             manufacturer_name = ''
             print(f'doc:{doc}')
-            print(
-                f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            print(f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            print(f'res[0]["type"]:{res[0]["type"]}')
             if not doc:
                 print(f'no doc')
                 if res[0]['type'] == "debug" and res[0]["tester_config"]["terminal_config_pop_up"] == 1:
@@ -952,35 +953,46 @@ class HiSkyTGui():
                     )
                     turn_ps_on(0)
                     self.win.destroy()
+                    exit(1)
             else:
                 catalog_number = doc['Catalog_number']
                 # Determine product_type and static_or_dynamic based on catalog_number
+                from Tests.commFunctions import set_product_type,set_static_or_dynamic
                 if "DKA" in catalog_number:
-                    product_type = "ka"
-                    static_or_dynamic = "dynamic"
+                    set_product_type("ka")
+                    set_static_or_dynamic("dynamic")
+                    # product_type = "ka"
+                    # static_or_dynamic = "dynamic"
                 elif "DKU" in catalog_number:
-                    product_type = "ku"
-                    static_or_dynamic = "dynamic"
+                    set_product_type("ku")
+                    set_static_or_dynamic("dynamic")
+                    # product_type = "ku"
+                    # static_or_dynamic = "dynamic"
                 elif "FKU" in catalog_number:
-                    product_type = "ku"
-                    static_or_dynamic = "static"
+                    set_product_type("ka")
+                    set_static_or_dynamic("static")
+                    # product_type = "ku"
+                    # static_or_dynamic = "static"
                 elif "ELTD" in catalog_number:
-                    product_type = "ka"
-                    static_or_dynamic = "dynamic"
+                    set_product_type("ka")
+                    set_static_or_dynamic("dynamic")
                 # Check for additional attributes
                 if "EL" in catalog_number:
-                    sau = True
+                    # sau = True
                     self.issau.set(1)
                     set_is_sau(1)
+                    self.issaucheck.grid(column=3, row=0, sticky=tk.W)
                 if "16" in catalog_number:
-                    size_16x16 = True
+                    # size_16x16 = True
                     self.is16x16.set(1)
                     set_is_16x16(1)
+                    self.is16x16check.grid(column=4, row=0, sticky=tk.W)
                     if "Radion assembled" == doc['Notes']:
-                        manufacturer = True
+                        # manufacturer = True
                         manufacturer_name = doc['Notes']
                         self.ismanufacturer.set(1)
                         set_is_manufacturer(1)
+                        self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
                 if "Radion assembled" == doc['Notes']:
                     if res[0]['type'] == "production":
                         if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
@@ -992,8 +1004,10 @@ class HiSkyTGui():
                             )
                             turn_ps_on(0)
                             self.win.destroy()
-                        else:
-                            self.create_popup(True)
+                            exit(1)
+                        # else:
+                        #     doc['Catalog_number']
+                            # self.create_popup(True)
                             # static_or_dynamic = self.stOrDy.get()
                             # product_type = self.product_type.get()
                             # hw_version_cmbx = self.hw_version.get()
@@ -1006,20 +1020,21 @@ class HiSkyTGui():
                         )
                         turn_ps_on(0)
                         self.win.destroy()
+                        exit(1)
 
                 elif "Radion assembled" != doc['Notes']:
                     # if res[0]['type'] == "production":
                     #     setup the params config without popup
                     if res[0]['type'] == "debug":
-                        if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
+                        # if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
                             # self.is16x16.set(1)
                             # self.ismanufacturer.set(0)
                             # self.issau.set(0)
-                            self.create_popup(True)
+                            # self.create_popup(True)
                             # static_or_dynamic = self.stOrDy.get()
                             # product_type = self.product_type.get()
                             # hw_version_cmbx = self.hw_version.get()
-                        else:
+                        if res[0]["tester_config"]["terminal_config_pop_up"] == 0:
                             print(
                                 f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production")
                             tk.messagebox.showwarning(
@@ -1028,7 +1043,21 @@ class HiSkyTGui():
                             )
                             turn_ps_on(0)
                             self.win.destroy()
+                            exit(1)
+                    else:
+                        print(
+                            f"the doc was not radion assembled so it can not in production mode, only debug")
+                        tk.messagebox.showwarning(
+                            title="Automation",
+                            message=f"the doc was not radion assembled so it can not in production mode, only debug"
+                        )
+                        turn_ps_on(0)
+                        self.win.destroy()
+                        exit(1)
 
+            # static_or_dynamic = self.stOrDy.get()
+            # product_type = self.product_type.get()
+            # hw_version_cmbx = self.hw_version.get()
             # if product_type.lower() == 'ku':
             #     self.product_type_cmbx.current(0)  # Ku, Ka
             # else:
@@ -1039,9 +1068,9 @@ class HiSkyTGui():
             #     self.type_cmbx.current(1)
             # if hw_version_cmbx is None:
             #     self.hw_version_cmbx.current(1)  # V1,V2
-            # elif hw_version_cmbx.lower() == 'v1':
+            # elif hw_version_cmbx is not None and hw_version_cmbx.lower() == 'v1':
             #     self.hw_version_cmbx.current(1)
-            # elif hw_version_cmbx.lower() == 'v2':
+            # elif hw_version_cmbx is not None and hw_version_cmbx.lower() == 'v2':
             #     self.hw_version_cmbx.current(0)
             # if size_16x16:
             #     self.is16x16.set(1)
@@ -1055,7 +1084,7 @@ class HiSkyTGui():
             #     self.ismanufacturer.set(1)
             # else:
             #     self.ismanufacturer.set(0)
-            #
+
             # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
             # set_product_type(self.product_type_cmbx.get())
             # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
@@ -1077,7 +1106,6 @@ class HiSkyTGui():
                 print(f"tests_config['tester_config']22222:{tests_config['tester_config']}")
                 print(f"tests_config['tester_config']22222:{tests_config}")
                 type = '8x8'
-                # pdb.set_trace()
                 try:
                     config = tests_config[get_static_or_dynamic()][get_product_type()]
                 except KeyError:
@@ -1090,12 +1118,12 @@ class HiSkyTGui():
                 #     turn_ps_on(0)
                 #     self.win.destroy()
                 if config is not None and type in config:
-                    # if get_is_sau():
+                    if get_is_sau():
                     #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
-                    #     type = 'sau'
-                    # if get_is_16x16():
+                        type = 'sau'
+                    if get_is_16x16():
                     #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
-                    #     type = '16x16'
+                        type = '16x16'
                     # if get_is_manufacturer() == 1:
                     #     self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
                     # set_is_sau(config[type]['tester_config']['issau'])
@@ -1110,6 +1138,8 @@ class HiSkyTGui():
                     )
                     turn_ps_on(0)
                     self.win.destroy()
+                    exit(1)
+        # pdb.set_trace()
         # create new debugger save into a file
         dt = datetime.now().strftime('%d-%m-%Y')
         dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
@@ -1139,7 +1169,6 @@ class HiSkyTGui():
         print(f"get_product_type(): {get_product_type()}")
         print(f"get_hw_version(): {get_hw_version()}")
         print(f"get_static_or_dynamic(): {get_static_or_dynamic()}")
-        pdb.set_trace()
 
         if self.isjabil.get() and (product_type == "" or hw_version == "" or st_or_dy == ""):
             tk.messagebox.showwarning(
@@ -1148,14 +1177,16 @@ class HiSkyTGui():
             )
             turn_ps_on(0)
             self.win.destroy()
+            exit(1)
+        pdb.set_trace()
 
-        # ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
+        ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
         print(f'BASE DIR:{BASE_DIR}')
         file_logger.debug(f'BASE DIR:{BASE_DIR}')
         set_base_dir(BASE_DIR)
-        # check_ping_exist(get_params_file()['ips']['unit_ip'])
+        check_ping_exist(get_params_file()['ips']['unit_ip'])
 
         # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
@@ -1325,6 +1356,7 @@ class HiSkyTGui():
         # time.sleep(2)
         # turn_ps_on()
         self.win.destroy()
+        exit(1)
 
 
 # ======================
