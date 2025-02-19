@@ -20,7 +20,7 @@ class tcxo_cal(allInitDefinitions):
         self.unitSnum = unitSnum
         self.Signal_freq = 26.0
         self.ang_x = self.ang_y = 0
-        self.tpc_val = 3
+        self.tpc_val = 0
         self.TcxoCalStatus = TcxoCalStatus
         self.tcxocalLbl = tcxoCalLbl
         self.hwVersion = hw_version
@@ -86,9 +86,9 @@ class tcxo_cal(allInitDefinitions):
         self.rcvD.config_modem_tx()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
