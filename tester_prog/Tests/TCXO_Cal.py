@@ -78,11 +78,11 @@ class tcxo_cal(allInitDefinitions):
         print('enter config uut')
         get_file_debugger().debug(f"enter config uut")
         self.rcvD.disconnect_reconnect()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":

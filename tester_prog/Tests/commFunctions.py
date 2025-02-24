@@ -1448,14 +1448,21 @@ def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
     rcvC.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
 
 
-def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
+def config_Hub_modem_tx(rcvDH, all_strck,test_name):
     global hwVersion
     # if hwVersion == "V2":
-    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    if test_name == 'uplink':
+        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["modType"]
+        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["symRate"]
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["spreadFact"]
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["preIntrvl"]
+        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["codeRate"]
+    elif test_name == 'downlink':
+        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["modType"]
+        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["symRate"]
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["spreadFact"]
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["preIntrvl"]
+        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
     get_file_debugger().debug(
         f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
@@ -1467,14 +1474,21 @@ def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
     rcvDH.send_the_message("hub_modemConfigMsg_v2", all_strck.hub_modemConfigMsg_v2)
 
 
-def config_Hub_modem_rx(rcvDH, all_strck, symRate=22, spreadFact=32):
+def config_Hub_modem_rx(rcvDH, all_strck, test_name):
     global hwVersion
     # if hwVersion == "V2":
-    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    if test_name == 'uplink':
+        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["modType"]
+        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["symRate"]
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["spreadFact"]
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["preIntrvl"]
+        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["tests"][9]["up_link"]["hub_modemconfig"]["codeRate"]
+    elif test_name == 'downlink':
+        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["modType"]
+        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["symRate"]
+        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["spreadFact"]
+        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["preIntrvl"]
+        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["tests"][8]["down_link"]["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
     get_file_debugger().debug(f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
                               f"all_strck.hub_modemConfigMsg_v2['modType']:{all_strck.hub_modemConfigMsg_v2['modType']},"
