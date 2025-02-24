@@ -87,11 +87,11 @@ class down_link(allInitDefinitions):
 
     def modem_config(self):
         get_file_debugger().debug(f"modem_config")
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
         get_file_debugger().debug(f"self.all_strck.modemConfigMsg_v2['modType']:{self.all_strck.modemConfigMsg_v2['modType']},"
                                   f"self.all_strck.modemConfigMsg_v2['symRate']:{self.all_strck.modemConfigMsg_v2['symRate']},"
                                   f"self.all_strck.modemConfigMsg_v2['spreadFact']:{self.all_strck.modemConfigMsg_v2['spreadFact']},"
@@ -102,8 +102,8 @@ class down_link(allInitDefinitions):
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=freq, verShift=0, horShift=0)
         self.modem_config()
         self.rcvD.config_modem_rx()
-        config_Hub_modem_rx(self.rcvDH,self.all_strck)
-        config_Hub_modem_tx(self.rcvDH,self.all_strck)
+        config_Hub_modem_rx(self.rcvDH,self.all_strck,'downlink')
+        config_Hub_modem_tx(self.rcvDH,self.all_strck,'downlink')
         # Config the UUT Terminal :
         self.all_strck.setFnPllCalib["data"] = 0
         self.rcvD.turn_fn_calib()  # disable fnpll

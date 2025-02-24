@@ -147,9 +147,9 @@ class p1db(allInitDefinitions):
             self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=freqFrom * 1e6, ifFreq=freqTo * 1e6 + (
-                    self.parameters["downconverter_config"]["symbol_rate"] *
-                    self.parameters["downconverter_config"]["spread_factor"] *
-                    self.parameters["downconverter_config"]["constant"] * 1000))
+                    self.parameters["tests"][8]["down_link"]["downconverter_config"]["symbol_rate"] *
+                    self.parameters["tests"][8]["down_link"]["downconverter_config"]["spread_factor"] *
+                    self.parameters["tests"][8]["down_link"]["downconverter_config"]["constant"] * 1000))
             if self.antena_type == 'dynamic':
                 self.rcvD.signal_select()
             elif self.antena_type == 'static':
@@ -343,11 +343,11 @@ class p1db(allInitDefinitions):
         return first_sa_with_cal, second_sa_with_cal, third_sa_with_cal
 
     def modem_config(self):
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
 
     def create_test_duration(self):
         self.end_time = datetime.now()
