@@ -213,7 +213,6 @@ class tcxo_cal(allInitDefinitions):
                     self.status.append("burn mtd2 failed")
                     print("burn mtd2 failed")
                     get_file_debugger().debug(f"burn mtd2 failed")
-
                 turn_ps_on(0)
                 time.sleep(2)
                 turn_ps_on()
