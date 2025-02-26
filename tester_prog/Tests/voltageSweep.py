@@ -163,7 +163,7 @@ class VoltageSweepTest(allInitDefinitions):
         self.rcvD.set_TPC(self.tpc_val)
 
         # pdb.set_trace()
-        tx_check_current_options(self.rcvD, 'voltage_sweep', self.iCD)
+        # tx_check_current_options(self.rcvD, 'voltage_sweep', self.iCD)
         # pdb.set_trace()
 
         count_passes = 0

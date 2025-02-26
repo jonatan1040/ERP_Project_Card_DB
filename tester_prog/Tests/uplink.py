@@ -88,11 +88,11 @@ class up_link(allInitDefinitions):
         }
 
     def modem_config_mesage(self):
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"]["codeRate"]
 
     def config_tester_card_uplink(self):
         print("config tester card uplink...")
@@ -117,11 +117,11 @@ class up_link(allInitDefinitions):
         elif self.prodType == "Ku":
             self.mytestercard.config_ku_downconverter(rfFreq=self.term_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
-                                                                  self.parameters["downconverter_config"][
+                                                                  self.parameters["tests"][9]["up_link"]["downconverter_config"][
                                                                       "symbol_rate"] *
-                                                                  self.parameters["downconverter_config"][
+                                                                  self.parameters["tests"][9]["up_link"]["downconverter_config"][
                                                                       "spread_factor"] *
-                                                                  self.parameters["downconverter_config"][
+                                                                  self.parameters["tests"][9]["up_link"]["downconverter_config"][
                                                                       "constant"] * 1000))
             if self.antena_type == 'dynamic':
                 self.rcvD.signal_select()
@@ -166,8 +166,8 @@ class up_link(allInitDefinitions):
         self.config_tester_card_uplink()
 
     def hub_config(self):
-        config_Hub_modem_tx(self.rcvDH, self.all_strck)
-        config_Hub_modem_rx(self.rcvDH, self.all_strck)
+        config_Hub_modem_tx(self.rcvDH, self.all_strck,'uplink')
+        config_Hub_modem_rx(self.rcvDH, self.all_strck,'uplink')
         ConfigHubTxAtt(self.rcvC, self.all_strck, float(89))
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
@@ -327,7 +327,6 @@ class up_link(allInitDefinitions):
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
         # if self.modemSync == 0:
-        #     pdb.set_trace()
 
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
@@ -367,6 +366,7 @@ class up_link(allInitDefinitions):
                 reset_tester_card()
                 reset_hub_card()
                 self.mytestercard.recover_connection()
+                ConfigHubTxAtt(self.rcvC, self.all_strck, float(89.75))
                 # move the engine to the working point x,y
                 print(f"self.working_point uplink2: {self.working_point}")
                 get_file_debugger().debug(f"self.working_point uplink2: {self.working_point}")
@@ -413,7 +413,6 @@ class up_link(allInitDefinitions):
                 # play_text('up link Test pass')
 
             self.create_test_duration()
-
             self.up_link_UL_toHub_dynamic['end_date'] = self.end_time
             self.up_link_UL_toHub_dynamic['duration'] = self.test_duration
             self.up_link_UL_toHub_dynamic["status"] = self.up_linkStatus.get()

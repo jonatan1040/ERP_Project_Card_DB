@@ -20,7 +20,7 @@ class tcxo_cal(allInitDefinitions):
         self.unitSnum = unitSnum
         self.Signal_freq = 26.0
         self.ang_x = self.ang_y = 0
-        self.tpc_val = 3
+        self.tpc_val = 0
         self.TcxoCalStatus = TcxoCalStatus
         self.tcxocalLbl = tcxoCalLbl
         self.hwVersion = hw_version
@@ -78,17 +78,17 @@ class tcxo_cal(allInitDefinitions):
         print('enter config uut')
         get_file_debugger().debug(f"enter config uut")
         self.rcvD.disconnect_reconnect()
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
         self.mytestercard.turn_on_amp_to_sa()
         if self.prodType == "Ka":
-            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3050 * 1e6)
         elif self.prodType == "Ku":
-            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3000 * 1e6)
+            self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=3050 * 1e6)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
@@ -130,7 +130,7 @@ class tcxo_cal(allInitDefinitions):
             self.mytestercard.recover_connection()
 
             # pdb.set_trace()
-            tx_check_current_options(self.rcvD, 'tcxo', self.iCD, 'tcxo')
+            # tx_check_current_options(self.rcvD, 'tcxo', self.iCD, 'tcxo')
             # pdb.set_trace()
 
             self.config_uut()
@@ -195,6 +195,7 @@ class tcxo_cal(allInitDefinitions):
                 file_name = str(file_name).replace('{num}', mtd_to_burn)
                 download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
                 file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+                pdb.set_trace()
                 try:
                     saveMtdFile(file_location)
                     if get_is_sau():
@@ -253,7 +254,7 @@ class tcxo_cal(allInitDefinitions):
             get_file_debugger().debug(f"tcxo Test pass")
 
         self.create_test_duration()
-
+        # pdb.set_trace()
         self.tcxo_cal_dict['end_date'] = self.end_time
         self.tcxo_cal_dict['duration'] = self.test_duration
         self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)

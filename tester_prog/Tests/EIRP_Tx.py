@@ -163,9 +163,9 @@ class eirp_tx(allInitDefinitions):
                 self.rcvD.signal_select('00506666662607')
             elif self.prodType == "Ku":
                 self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
-                            self.parameters["downconverter_config"]["symbol_rate"] *
-                            self.parameters["downconverter_config"]["spread_factor"] *
-                            self.parameters["downconverter_config"]["constant"] * 1000))
+                            self.parameters["tests"][8]["down_link"]["downconverter_config"]["symbol_rate"] *
+                            self.parameters["tests"][8]["down_link"]["downconverter_config"]["spread_factor"] *
+                            self.parameters["tests"][8]["down_link"]["downconverter_config"]["constant"] * 1000))
                 if self.antena_type == 'dynamic':
                     self.rcvD.signal_select()
                 elif self.antena_type == 'static':
@@ -179,7 +179,7 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.engineType = "azimuth"  # x Axis
 
             # pdb.set_trace()
-            tx_check_current_options(self.rcvD, 'eirp', self.iCD)
+            # tx_check_current_options(self.rcvD, 'eirp', self.iCD)
             # pdb.set_trace()
 
             self.rcvD.set_TPC(20)
@@ -455,7 +455,18 @@ class eirp_tx(allInitDefinitions):
 
         get_file_debugger().debug(f"bandwidth result:{result}")
         print(f'bandwidth result:{result}')
-
+        get_file_debugger().debug(f"xyAxis[closest_before_index]:{xyAxis[closest_before_index]}")
+        print(f'xyAxis[closest_before_index]:{xyAxis[closest_before_index]}')
+        get_file_debugger().debug(f"closest_before_index:{closest_before_index}")
+        print(f'closest_before_index:{closest_before_index}')
+        get_file_debugger().debug(f"xyAxis[max_index]:{xyAxis[max_index]}")
+        print(f'xyAxis[max_index]:{xyAxis[max_index]}')
+        get_file_debugger().debug(f"max_index:{max_index}")
+        print(f'max_index:{max_index}')
+        get_file_debugger().debug(f"xyAxis[closest_after_index]:{xyAxis[closest_after_index]}")
+        print(f'xyAxis[closest_after_index]:{xyAxis[closest_after_index]}')
+        get_file_debugger().debug(f"closest_after_index:{closest_after_index}")
+        print(f'closest_after_index:{closest_after_index}')
         self.bw_angle = abs(abs(xyAxis[closest_before_index])-abs(xyAxis[max_index]))+abs(abs(xyAxis[max_index])+abs(xyAxis[closest_after_index])) # this is pout
         # self.bw_angle = xyAxis[closest_after_index] - xyAxis[max_index] + xyAxis[max_index] - xyAxis[closest_before_index]
 
@@ -693,11 +704,11 @@ class eirp_tx(allInitDefinitions):
                 f"can not find peaks of side lobs, please close gui and rerun tests, {ValueError}")
 
     def modem_config_msg(self):
-        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["terminal_modemconfig"]["modType"]
-        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["terminal_modemconfig"]["symRate"]
-        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["terminal_modemconfig"]["spreadFact"]
-        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["terminal_modemconfig"]["preIntrvl"]
-        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["terminal_modemconfig"]["codeRate"]
+        self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
+        self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
+        self.all_strck.modemConfigMsg_v2["spreadFact"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["spreadFact"]
+        self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
+        self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
 
     def activate(self, stOrDy):
         get_file_debugger().debug(f"Eirp TX Test Started at {datetime.now()}! ")

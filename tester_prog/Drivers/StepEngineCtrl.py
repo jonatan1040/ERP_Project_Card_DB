@@ -397,7 +397,10 @@ def main():
     # eirp_test(my_eng)
     # my_eng.set_speed("10")
     # my_eng.rotate_absolute("0")
-    my_eng.rotate_absolute("10")
+    my_eng.rotate_absolute("-35")
+    pdb.set_trace()
+    my_eng.rotate_absolute("35")
+    pdb.set_trace()
     # pdb.set_trace()
     # my_eng.rotate_absolute("0")
     # pdb.set_trace()
@@ -412,6 +415,7 @@ def main():
     # from Tests.terminal_communication import TerminalDevice
     # rcvD = TerminalDevice()
     # rcvD.connect2device()
+    my_eng.rotate_absolute("-10")
     # rcvD.poly_searchmode_calib()
     # imuYaw_list = []
     # imuPitch_list = []
