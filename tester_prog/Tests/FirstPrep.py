@@ -519,19 +519,33 @@ class firstPrep(allInitDefinitions):
                 if not st_ver[0]:
                     need_to_burn_st = True
 
-                sw.create_ssh_conn()
-                sw.conn_to_host()
-                partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
-                sw.close_ssh_conn()
+                if source_version_is_fota:
+                    sw.create_ssh_conn()
+                    sw.conn_to_host()
+                    partition_name = sw.run_ssh_command("cat /sys/hsmisc/appset")
+                    sw.close_ssh_conn()
 
-                # if source_version_is_fota and partition_name == "recovery":
-                #     qspi_ver = qspi_burnning.get_qspi_version_from_terminal()
-                #     if qspi_ver:
-                #         need_to_burn_qspi = True
-                # else:
-                #     qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files()
-                #     if not qspi_ver:
-                #         need_to_burn_qspi = True
+                addresses = {}
+                if not source_version_is_fota:
+                    addresses = {'FSBL_start':0x0,'FSBL_finish':0x40000,
+                                 'UBOOT_start':0x40000,'UBOOT_finish':0xA0000,
+                                 'UBOOT_enviroment_start':0xE0000,'UBOOT_enviroment_finish':0x20000,
+                                 'KERNEL_start':0x100000,'KERNEL_finish':0x400000,
+                                 'File_System_start':0x500000,'File_System_finish':0x900000,
+                                 'DTB_start':0xE00000,'DTB_finish':0x20000}
+                else:
+                    addresses = {'FSBL_RECOVERY_start': 0x00000000, 'FSBL_RECOVERY_finish': 0x00040000,
+                                 'UBOOT_RECOVERY_start': 0x00040000, 'UBOOT_RECOVERY_finish': 0x00080000,
+                                 'FSBL_A_start': 0x000C0000, 'FSBL_A_finish': 0x00040000,
+                                 'UBOOT_A_start': 0x00100000, 'UBOOT_A_finish': 0x00080000,
+                                 'FSBL_B_start': 0x00180000, 'FSBL_B_finish': 0x00040000,
+                                 'UBOOT_B_start': 0x001C0000, 'UBOOT_B_finish': 0x00080000,
+                                 'RAMDISK_RECOVERY_start': 0x00240000, 'RAMDISK_RECOVERY_finish': 0x00810000,
+                                 'KERNEL_RECOVERY_start': 0x00A50000, 'KERNEL_RECOVERY_finish': 0x003E0000,
+                                 'DTS_RECOVERY_start': 0x00E30000, 'DTS_RECOVERY_finish': 0x00010000}
+                qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
+                if qspi_ver:
+                    need_to_burn_qspi = True
 
                 if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
                     need_to_burn_sw = True
@@ -560,7 +574,7 @@ class firstPrep(allInitDefinitions):
                         self.create_test_duration()
                         qspi_burn_end_time = self.end_time
                         qspi_burn_test_duration = self.test_duration
-                        partial_burn = True
+                        # partial_burn = True
                     if check_swu_mode():
                         partial_burn = True
                     if need_to_burn_sw or need_to_burn_qspi:
@@ -580,7 +594,7 @@ class firstPrep(allInitDefinitions):
                             self.create_test_duration()
                             qspi_burn_end_time = self.end_time
                             qspi_burn_test_duration = self.test_duration
-                            partial_burn = True
+                            # partial_burn = True
                         if check_swu_mode():
                             partial_burn = True
                         if need_to_burn_sw or need_to_burn_qspi:
@@ -622,7 +636,8 @@ class firstPrep(allInitDefinitions):
                         self.status.append(
                             "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")
             elif get_is_sau():
-                print('burn sau')
+                print('burn sau is not yet acceptebale')
+                self.status.append("burn sau is not yet acceptebale")
 
             qspi_status = 'fail'
             qspi_version_burned = 'old_unknown_qspi_version'
