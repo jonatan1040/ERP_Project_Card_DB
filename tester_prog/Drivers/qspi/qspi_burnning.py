@@ -7,6 +7,7 @@ from Tests.commFunctions import turn_ps_on, reset_check_ping_ext_count, get_file
     get_base_dir
 import subprocess
 import os
+from pathlib import Path
 
 
 class qspi_burnning():
@@ -115,6 +116,99 @@ class qspi_burnning():
     #         except subprocess.CalledProcessError as e:
     #             print(f"Error during extraction: {e}")
 
+    # compare specific start/end addresses between 2 files
+    def compare_bin_files(self, bin1_path, bin2_path, start_address, end_address):
+        """Compare a specific range of two binary files and report mismatched addresses.
+
+        Returns False if mismatches are found, otherwise returns True.
+        """
+
+        bin1 = Path(bin1_path).read_bytes()
+        bin2 = Path(bin2_path).read_bytes()
+
+        # Ensure end_address does not exceed file lengths
+        file1_end = min(end_address, len(bin1))
+        file2_end = min(end_address, len(bin2))
+        min_size = min(file1_end - start_address, file2_end - start_address)
+
+        mismatches = []
+
+        # Compare the specified range
+        for i in range(min_size):
+            addr = start_address + i
+            if bin1[addr] != bin2[addr]:
+                mismatches.append((hex(addr), bin1[addr], bin2[addr]))  # Store address and values
+
+        # Check if one file is shorter in the range
+        if file1_end < end_address:
+            for i in range(file1_end, file2_end):
+                mismatches.append((hex(i), "EOF", bin2[i]))  # bin1 ended first
+        elif file2_end < end_address:
+            for i in range(file2_end, file1_end):
+                mismatches.append((hex(i), bin1[i], "EOF"))  # bin2 ended first
+
+        # Print results
+        if mismatches:
+            print("\nDifferences found at the following addresses:")
+            for addr, b1, b2 in mismatches:
+                if b1 == "EOF":
+                    print(f"Address {addr}: bin1 ended, bin2 = {b2}")
+                elif b2 == "EOF":
+                    print(f"Address {addr}: bin2 ended, bin1 = {b1}")
+                else:
+                    print(f"Address {addr}: bin1 = {b1}, bin2 = {b2}")
+
+            print(f"\nTotal mismatches found: {len(mismatches)}")
+            return False  # Mismatch found
+
+        print(f"Files are identical in the range {hex(start_address)} to {hex(end_address)}.")
+        return True  # No mismatches
+
+
+    # compare whole file content again another whole file content
+    def compare_bin_files(self, bin1_path, bin2_path):
+        """Compare two binary files and report all mismatched addresses.
+        Returns False if mismatches are found, otherwise returns True.
+        """
+
+        bin1 = Path(bin1_path).read_bytes()
+        bin2 = Path(bin2_path).read_bytes()
+
+        # Determine the minimum file size to avoid out-of-bounds errors
+        min_size = min(len(bin1), len(bin2))
+        mismatches = []
+
+        # Compare byte by byte
+        for i in range(min_size):
+            if bin1[i] != bin2[i]:
+                mismatches.append((hex(i), bin1[i], bin2[i]))  # Store address and values
+
+        # Check if one file is longer than the other
+        if len(bin1) > len(bin2):
+            for i in range(min_size, len(bin1)):
+                mismatches.append((hex(i), bin1[i], "EOF"))  # bin2 ended first
+        elif len(bin2) > len(bin1):
+            for i in range(min_size, len(bin2)):
+                mismatches.append((hex(i), "EOF", bin2[i]))  # bin1 ended first
+
+        # Print results
+        if mismatches:
+            print("\nDifferences found at the following addresses:")
+            for addr, b1, b2 in mismatches:
+                if b1 == "EOF":
+                    print(f"Address {addr}: bin1 ended, bin2 = {b2}")
+                elif b2 == "EOF":
+                    print(f"Address {addr}: bin2 ended, bin1 = {b1}")
+                else:
+                    print(f"Address {addr}: bin1 = {b1}, bin2 = {b2}")
+
+            print(f"\nTotal mismatches found: {len(mismatches)}")
+            return False  # Mismatch found
+
+        print("Files are identical.")
+        return True  # No mismatches
+
+
     def get_qspi_version_from_compare_qspi_files(self):
         sw = SwViaSsh()
         sw.create_ssh_conn()
@@ -126,14 +220,16 @@ class qspi_burnning():
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
         qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
         terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
-        sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf','/root')  # Copy hsmtd.elf to terminal root directory
+        sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
+                           '/root')  # Copy hsmtd.elf to terminal root directory
         qspi_ver_match = []
+        # compare_bin_files(self, bin1_path, bin2_path, start_address, end_address)
         mtd = '11'
         # qspi_dir_path = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\VersionControl-IOT_v0.10.4_15_12_2024\VersionControl-IOT_v0.10.4_15_12_2024\Binaries\Terminal_138SL\Production\QSPI_flash\qspi.bin"
         sw.run_ssh_command('chmod a+x ./hsmtd.elf')
         file_name = "fsbl_recovery.bin"
         sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00000000', '00040000',mtd))
+        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00000000', '00040000', mtd))
         mtd = '12'
         file_name = "uboot_recovery.bin"
         sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
@@ -167,7 +263,7 @@ class qspi_burnning():
         sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
         qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00E30000', '00010000', mtd))
         pdb.set_trace()
-        qspi_ver=[]
+        qspi_ver = []
         for item in qspi_ver_match:
             if not item[0]:
                 qspi_ver.append(item)
@@ -187,9 +283,9 @@ class qspi_burnning():
         return_code, output, error = sw.run_ssh_command("cat /opt/zedboard/bin/pkg_ver.txt")
         pdb.set_trace()
         if output == get_params_file()["terminal_versions"]["qspi"]["version"]:
-            return [True,output]
+            return [True, output]
         else:
-            return [False,output]
+            return [False, output]
 
     def burn_qspi(self):
         sw = SwViaSsh()
@@ -203,8 +299,10 @@ class qspi_burnning():
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.dtb','/mnt') #Copy “zynq-zed.dtb” /mnt
-        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.md5','/mnt') #Copy “zynq-zed.md5” to /mnt
+        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.dtb',
+                           '/mnt')  # Copy “zynq-zed.dtb” /mnt
+        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.md5',
+                           '/mnt')  # Copy “zynq-zed.md5” to /mnt
         sw.ssh_sync()
         sw.ssh_umount()
         sw.close_scp_conn()
@@ -226,8 +324,9 @@ class qspi_burnning():
             sw.ssh_mount()
             qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
             terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
-            sw.run_scp_command(pathlib.Path(self.base_dir,terminal_applications_dir_path) / 'hsmtd.elf', '/root') #Copy hsmtd.elf to terminal root directory
-            sw.run_scp_command(qspi_dir_path, '/root') #Copy the appropriate qspi.bin file to root directory
+            sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
+                               '/root')  # Copy hsmtd.elf to terminal root directory
+            sw.run_scp_command(qspi_dir_path, '/root')  # Copy the appropriate qspi.bin file to root directory
             sw.run_ssh_command('chmod a+x hsmtd.elf')
             time.sleep(1)
             sw.ssh_sync()
@@ -249,45 +348,48 @@ class qspi_burnning():
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
             if addr and rtt != '':
-                return [True,True,"qspi burnning process finished successfully"] # [qspi burn_status,ping,message]
+                return [True, True, "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
             else:
-                return [True,False,f'got stuck after reboot,did not got ping in qspi burnning process inside']
+                return [True, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
         else:
             [False, False, f'got stuck after reboot,did not got ping in qspi burnning process']
 
-    # def burn_revert_qspi(self):
-    #     sw = SwViaSsh()
-    #     sw.create_ssh_conn()
-    #     time.sleep(0.5)
-    #     sw.conn_to_host()
-    #     time.sleep(0.5)
-    #     sw.conn_via_scp_to_host()
-    #     time.sleep(0.5)
-    #     sw.ssh_mount()
-    #     sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'qspi.bin',
-    #                        '/root')  # Copy the appropriate qspi.bin file to root directory
-    #     sw.run_scp_command(pathlib.Path(self.download_file_path_object) / 'hsmtd.elf',
-    #                        '/root')  # Copy hsmtd.elf to terminal root directory
-    #     sw.run_ssh_command('chmod a+x hsmtd.elf')
-    #     sw.run_ssh_command('./hsmtd.elf -m 10 -f qspi.bin')
-    #     sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 1')
-    #     sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 2')
-    #     sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 3')
-    #     sw.run_ssh_command("echo -e 'n\np\n1\n\n\nw' | /sbin/fdisk /dev/mmcblk0")
-    #     sw.run_ssh_command('/sbin/mkfs.vfat /dev/mmcblk0p1')
-    #     sw.ssh_sync()
-    #     sw.ssh_umount()
-    #     sw.close_scp_conn()
-    #     sw.close_ssh_conn()
-    #     turn_ps_on(0)
-    #     time.sleep(2)
-    #     turn_ps_on()
-    #     from Drivers.test import CheckSwHwPicRegs
-    #     CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-    #     reset_check_ping_ext_count()
-    #     [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
-    #     if addr and rtt != '':
-    #         return [True, True,
-    #                 "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
-    #     else:
-    #         return [False, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
+    def burn_revert_qspi(self):
+        sw = SwViaSsh()
+        sw.create_ssh_conn()
+        time.sleep(0.5)
+        sw.conn_to_host()
+        time.sleep(0.5)
+        sw.conn_via_scp_to_host()
+        time.sleep(0.5)
+        sw.ssh_mount()
+        from Tests.commFunctions import get_s3_connection
+        s3 = get_s3_connection()
+        download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'qspi.bin',
+                           '/root')  # Copy the appropriate qspi.bin file to root directory
+        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'hsmtd.elf',
+                           '/root')  # Copy hsmtd.elf to terminal root directory
+        sw.run_ssh_command('chmod a+x hsmtd.elf')
+        sw.run_ssh_command('./hsmtd.elf -m 10 -f qspi.bin')
+        sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 1')
+        sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 2')
+        sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 3')
+        sw.run_ssh_command("echo -e 'n\np\n1\n\n\nw' | /sbin/fdisk /dev/mmcblk0")
+        sw.run_ssh_command('/sbin/mkfs.vfat /dev/mmcblk0p1')
+        sw.ssh_sync()
+        sw.ssh_umount()
+        sw.close_scp_conn()
+        sw.close_ssh_conn()
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+        if addr and rtt != '':
+            return [True, True,
+                    "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
+        else:
+            return [False, False, f'got stuck after reboot,did not got ping in qspi burnning process inside']
