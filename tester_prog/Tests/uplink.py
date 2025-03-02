@@ -399,6 +399,7 @@ class up_link(allInitDefinitions):
                     f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}, self.dropedH: {self.dropedH} should be < {self.totPacksH * self.droped_crc_precentage_from_total / 100}")
             else:
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
+            pdb.set_trace()
         finally:
             if not self.uplink_pass:
                 self.up_linkStatus.set("Fail")

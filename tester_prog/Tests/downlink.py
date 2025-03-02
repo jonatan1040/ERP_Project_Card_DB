@@ -295,6 +295,7 @@ class down_link(allInitDefinitions):
                           f"self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}, self.dropedT: {self.dropedT} should be < {self.totPacksT * self.droped_crc_precentage_from_total / 100}")
             else:
                 self.downlink_status.append(f'could not ping to terminal in downlink test start')
+            pdb.set_trace()
             self.downlink_doc_reset()
 
             if not self.downlink_pass:
