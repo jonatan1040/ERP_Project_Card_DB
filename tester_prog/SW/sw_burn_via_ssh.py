@@ -219,6 +219,12 @@ class SwViaSsh:
         except Exception as e:
             return 1, "", str(e)
 
+    def download_file_from_terminal(self, remote_path, local_path):
+        # remote_path is the Path to the file on the IoT device
+        # local_path is the Destination path on your computer
+        with self.scp_client as scp:
+            scp.get(remote_path, local_path)
+
     # def upload_files_to_mongo(self):
     #     # Upload file to MongoDB
     #     print(f"upload_files_to_mongo")

@@ -1325,9 +1325,9 @@ class TerminalDevice:
         self.SendCommand(message, hex(self.all_strcks.setLoCalibStat["opcode"]).replace('0x', '').zfill(8))
 
     def set_TPC(self, tpc_indx, test_name=''):
-        from Tests.commFunctions import get_params_file
-        productType = get_params_file()['product_type']
-        stOrDy = get_params_file()['stORdy']
+        from Tests.commFunctions import get_product_type,get_static_or_dynamic
+        productType = get_product_type()
+        stOrDy = get_static_or_dynamic()
         tpc71val = 0
         tpcPIC4val = 0
         # pdb.set_trace()

@@ -332,8 +332,9 @@ class VoltageSweepTest(allInitDefinitions):
         get_file_debugger().debug(f"voltage sweep test finished at {datetime.now()} !")
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('voltageSweepStatus', self.voltageStatus)
             self.voltageStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('voltageSweepStatus', self.voltageStatus)
 
 
 if __name__ == "__main__":

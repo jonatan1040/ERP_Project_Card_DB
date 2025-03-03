@@ -742,5 +742,6 @@ class Oscillation(allInitDefinitions):
         self.my_eng.close_engine()
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('oscillationStatus', self.oscillationStat)
             self.oscillationStat.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('oscillationStatus', self.oscillationStat)
