@@ -1178,7 +1178,6 @@ class HiSkyTGui():
             turn_ps_on(0)
             self.win.destroy()
             exit(1)
-        pdb.set_trace()
 
         ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
@@ -1286,6 +1285,7 @@ class HiSkyTGui():
         reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
+
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
@@ -1328,6 +1328,22 @@ class HiSkyTGui():
         self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
+
+
+
+        from Drivers.qspi.qspi_burnning import qspi_burnning
+        addresses = [{'FSBL_start': 0x0, 'FSBL_finish': 0x40000},
+                     {'UBOOT_start': 0x40000, 'UBOOT_finish': 0xA0000},
+                     {'UBOOT_enviroment_start': 0xE0000, 'UBOOT_enviroment_finish': 0x20000},
+                     {'KERNEL_start': 0x100000, 'KERNEL_finish': 0x400000},
+                     {'File_System_start': 0x500000, 'File_System_finish': 0x900000},
+                     {'DTB_start': 0xE00000, 'DTB_finish': 0x20000}]
+        qspi_burnning = qspi_burnning(self.rcvD)
+        qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
+
+
+
+
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,

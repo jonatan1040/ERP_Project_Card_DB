@@ -767,8 +767,9 @@ class p1db(allInitDefinitions):
         get_file_debugger().debug(f"p1db test finished at {datetime.now()} !")
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('p1dBStatus', self.p1dbStat)
             self.p1dbStat.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('p1dBStatus', self.p1dbStat)
 
 
 if __name__ == "__main__":

@@ -489,9 +489,6 @@ class firstPrep(allInitDefinitions):
             sw_burn_end_time = "0"
             sw_burn_test_duration = "0"
 
-            self.rcvD.disconnect_reconnect()
-            self.sw_version = self.rcvD.get_ver("0")  # sw
-
             from Drivers.qspi.qspi_burnning import qspi_burnning
             qspi_burnning = qspi_burnning(self.rcvD)
             from SW.main import BurnSwVersion
@@ -500,7 +497,8 @@ class firstPrep(allInitDefinitions):
             s3.connect_to_s3()
             set_s3_connection(s3)
             sw = SwViaSsh()
-            sw_version = self.rcvD.get_ver("0")  # sw
+            self.rcvD.disconnect_reconnect()
+            self.sw_version = self.rcvD.get_ver("0")  # sw
 
             source_version_is_fota = True
             destination_version_is_fota = True
@@ -527,24 +525,24 @@ class firstPrep(allInitDefinitions):
 
                 addresses = {}
                 if not source_version_is_fota:
-                    addresses = {'FSBL_start':0x0,'FSBL_finish':0x40000,
-                                 'UBOOT_start':0x40000,'UBOOT_finish':0xA0000,
-                                 'UBOOT_enviroment_start':0xE0000,'UBOOT_enviroment_finish':0x20000,
-                                 'KERNEL_start':0x100000,'KERNEL_finish':0x400000,
-                                 'File_System_start':0x500000,'File_System_finish':0x900000,
-                                 'DTB_start':0xE00000,'DTB_finish':0x20000}
+                    addresses = [{'FSBL_start': 0x0, 'FSBL_finish': 0x40000},
+                                 {'UBOOT_start': 0x40000, 'UBOOT_finish': 0xA0000},
+                                 {'UBOOT_enviroment_start': 0xE0000, 'UBOOT_enviroment_finish': 0x20000},
+                                 {'KERNEL_start': 0x100000, 'KERNEL_finish': 0x400000},
+                                 {'File_System_start': 0x500000, 'File_System_finish': 0x900000},
+                                 {'DTB_start': 0xE00000, 'DTB_finish': 0x20000}]
                 else:
-                    addresses = {'FSBL_RECOVERY_start': 0x00000000, 'FSBL_RECOVERY_finish': 0x00040000,
-                                 'UBOOT_RECOVERY_start': 0x00040000, 'UBOOT_RECOVERY_finish': 0x00080000,
-                                 'FSBL_A_start': 0x000C0000, 'FSBL_A_finish': 0x00040000,
-                                 'UBOOT_A_start': 0x00100000, 'UBOOT_A_finish': 0x00080000,
-                                 'FSBL_B_start': 0x00180000, 'FSBL_B_finish': 0x00040000,
-                                 'UBOOT_B_start': 0x001C0000, 'UBOOT_B_finish': 0x00080000,
-                                 'RAMDISK_RECOVERY_start': 0x00240000, 'RAMDISK_RECOVERY_finish': 0x00810000,
-                                 'KERNEL_RECOVERY_start': 0x00A50000, 'KERNEL_RECOVERY_finish': 0x003E0000,
-                                 'DTS_RECOVERY_start': 0x00E30000, 'DTS_RECOVERY_finish': 0x00010000}
+                    addresses = [{'FSBL_RECOVERY_start': 0x00000000, 'FSBL_RECOVERY_finish': 0x00040000},
+                                 {'UBOOT_RECOVERY_start': 0x00040000, 'UBOOT_RECOVERY_finish': 0x00080000},
+                                 {'FSBL_A_start': 0x000C0000, 'FSBL_A_finish': 0x00040000},
+                                 {'UBOOT_A_start': 0x00100000, 'UBOOT_A_finish': 0x00080000},
+                                 {'FSBL_B_start': 0x00180000, 'FSBL_B_finish': 0x00040000},
+                                 {'UBOOT_B_start': 0x001C0000, 'UBOOT_B_finish': 0x00080000},
+                                 {'RAMDISK_RECOVERY_start': 0x00240000, 'RAMDISK_RECOVERY_finish': 0x00810000},
+                                 {'KERNEL_RECOVERY_start': 0x00A50000, 'KERNEL_RECOVERY_finish': 0x003E0000},
+                                 {'DTS_RECOVERY_start': 0x00E30000, 'DTS_RECOVERY_finish': 0x00010000}]
                 qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
-                if qspi_ver:
+                if not qspi_ver:
                     need_to_burn_qspi = True
 
                 if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
@@ -1146,7 +1144,8 @@ class firstPrep(allInitDefinitions):
         get_file_debugger().debug(f"first prep test finished at {datetime.now()} !")
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('firstprepStatus', self.firstPrepStatus)
             self.firstPrepStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('firstprepStatus', self.firstPrepStatus)
 
         return self.sw_version

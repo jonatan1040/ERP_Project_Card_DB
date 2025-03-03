@@ -407,5 +407,6 @@ class logs_macs_and_burnning(allInitDefinitions):
         mycol.update_one(myquery, newvalues)
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('logs_macs_and_burnning_status',self.logs_macs_and_burnning_status)
             self.logs_macs_and_burnning_status.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('logs_macs_and_burnning_status',self.logs_macs_and_burnning_status)

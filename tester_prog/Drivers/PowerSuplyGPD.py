@@ -106,8 +106,7 @@ def check_status():
 
 
 def construct_test_string(test_name,tpc_val):
-    from Tests.commFunctions import get_params_file,get_is_sau,get_is_16x16
-    from Tests.commFunctions import get_file_debugger
+    from Tests.commFunctions import get_params_file,get_is_sau,get_is_16x16,get_static_or_dynamic,get_file_debugger,get_product_type
     result = []
 
     # Check conditions for prefix
@@ -118,8 +117,8 @@ def construct_test_string(test_name,tpc_val):
 
     # Add parameters to the string
     params = get_params_file()
-    result.append(params['product_type'].lower())
-    result.append(params['stORdy'].lower())
+    result.append(get_product_type().lower())
+    result.append(get_static_or_dynamic().lower())
     result.append(test_name.lower())
 
     # Construct the string
@@ -128,10 +127,20 @@ def construct_test_string(test_name,tpc_val):
     # Search in tx_check_current_options
     tx_check_options = params.get("tx_check_current_options", {})
     get_file_debugger().debug(f"tx_check_options:{tx_check_options}")
-    if constructed_string in tx_check_options:
-        check_current = tx_check_options[constructed_string]["current_for_tpc"][tpc_val] - tx_check_options[constructed_string]["tx_check_current"]
-        get_file_debugger().debug(f"check_current_inside:{check_current}")
-        return check_current
+    key_found=False
+    for key in tx_check_options.keys():
+        if key.startswith(constructed_string):
+            check_current = tx_check_options[key]["current_for_tpc"][tpc_val] - tx_check_options[key]["tx_check_current"]
+            get_file_debugger().debug(f"check_current_inside:{check_current}")
+            key_found = True
+            return check_current
+    if not key_found:
+        # If not found
+        import logging
+        import TesterGUI.init_gui as im
+        im.logger.log(logging.WARNING,f"did not found check_current object for this device")
+        get_file_debugger().debug(f"did not found check_current object for this device")
+        return 0
 
     # If not found
     import logging

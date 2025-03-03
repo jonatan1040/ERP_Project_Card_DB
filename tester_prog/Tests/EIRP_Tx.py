@@ -923,5 +923,6 @@ class eirp_tx(allInitDefinitions):
         self.my_eng.close_engine()
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('EirpTxtatus', self.eirptxStatus)
             self.eirptxStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('EirpTxtatus', self.eirptxStatus)

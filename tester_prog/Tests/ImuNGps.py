@@ -204,5 +204,6 @@ class imuNgps(allInitDefinitions):
         get_file_debugger().debug(f"imu test finished at {datetime.now()} !")
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('imuGpsStatus', self.imuGpsStatus)
             self.imuGpsStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('imuGpsStatus', self.imuGpsStatus)

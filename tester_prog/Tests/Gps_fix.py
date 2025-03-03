@@ -212,8 +212,9 @@ class gpsfix(allInitDefinitions):
         get_file_debugger().debug(f"gps test finished at {datetime.now()} !")
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('gpsfixStatus', self.GpsfixStatus)
             self.GpsfixStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('gpsfixStatus', self.GpsfixStatus)
 
 
 if __name__ == '__main__':

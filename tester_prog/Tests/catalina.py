@@ -169,5 +169,6 @@ class catalina(allInitDefinitions):
         get_file_debugger().debug(f"catalina test finished at {datetime.now()} !")
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('catalinaStatus', self.catalinaStatus)
             self.catalinaStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('catalinaStatus', self.catalinaStatus)

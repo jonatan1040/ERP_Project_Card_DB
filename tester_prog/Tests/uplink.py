@@ -495,5 +495,6 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(f"uplink test finished at {datetime.now()} !")
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('up_linkStatus', self.up_linkStatus)
             self.up_linkStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('up_linkStatus', self.up_linkStatus)

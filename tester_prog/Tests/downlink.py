@@ -350,5 +350,6 @@ class down_link(allInitDefinitions):
         get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            set_real_test_status('down_linkStatus', self.down_linkStatus)
             self.down_linkStatus.set("Pass")
+            set_has_test_failed(False)
+            set_real_test_status('down_linkStatus', self.down_linkStatus)

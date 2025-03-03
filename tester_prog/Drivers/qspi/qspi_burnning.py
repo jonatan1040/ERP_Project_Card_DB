@@ -164,7 +164,6 @@ class qspi_burnning():
         print(f"Files are identical in the range {hex(start_address)} to {hex(end_address)}.")
         return True  # No mismatches
 
-
     # compare whole file content again another whole file content
     def compare_bin_files(self, bin1_path, bin2_path):
         """Compare two binary files and report all mismatched addresses.
@@ -208,60 +207,32 @@ class qspi_burnning():
         print("Files are identical.")
         return True  # No mismatches
 
-
-    def get_qspi_version_from_compare_qspi_files(self):
+    def get_qspi_version_from_compare_qspi_files(self, addresses):
         sw = SwViaSsh()
         sw.create_ssh_conn()
         time.sleep(0.5)
         sw.conn_to_host()
         time.sleep(0.5)
+        sw.ssh_mount()
+        sw.conn_via_scp_to_host()
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
         qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
         terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
-        sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
-                           '/root')  # Copy hsmtd.elf to terminal root directory
+        pdb.set_trace()
+        sw.download_file_from_terminal("/mnt", pathlib.Path(self.base_dir, terminal_applications_dir_path))
+        sw.download_file_from_terminal("/mnt", pathlib.Path(self.base_dir, terminal_applications_dir_path))
+
         qspi_ver_match = []
-        # compare_bin_files(self, bin1_path, bin2_path, start_address, end_address)
-        mtd = '11'
-        # qspi_dir_path = r"C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB\burn_versions\download\VersionControl-IOT_v0.10.4_15_12_2024\VersionControl-IOT_v0.10.4_15_12_2024\Binaries\Terminal_138SL\Production\QSPI_flash\qspi.bin"
-        sw.run_ssh_command('chmod a+x ./hsmtd.elf')
-        file_name = "fsbl_recovery.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00000000', '00040000', mtd))
-        mtd = '12'
-        file_name = "uboot_recovery.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00040000', '00080000', mtd))
-        mtd = '3'
-        file_name = "fsbl_a.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '000C0000', '00040000', mtd))
-        mtd = '4'
-        file_name = "uboot_a.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00100000', '00080000', mtd))
-        mtd = '5'
-        file_name = "fsbl_b.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00180000', '00040000', mtd))
-        mtd = '6'
-        file_name = "uboot_b.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '001C0000', '00080000', mtd))
-        mtd = '13'
-        file_name = "ramdisk_recovery.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00240000', '00810000', mtd))
-        mtd = '14'
-        file_name = "kernel_recovery.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00A50000', '003E0000', mtd))
-        mtd = '15'
-        file_name = "dts_recovery.bin"
-        sw.run_ssh_command(f'./hsmtd.elf -m {mtd} -r {file_name}')
-        qspi_ver_match.append(sw.compare_file_content(qspi_dir_path, r"\root", '00E30000', '00010000', mtd))
+        bin1_path =
+        bin2_path =
+        for entry in addresses:
+            keys = list(entry.keys())  # Get the keys in order
+            start_address = entry[keys[0]]
+            end_address = entry[keys[1]]
+            self.compare_bin_files(bin1_path, bin2_path, start_address, end_address)
+
         pdb.set_trace()
         qspi_ver = []
         for item in qspi_ver_match:
