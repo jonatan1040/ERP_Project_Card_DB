@@ -27,9 +27,9 @@ class PowerSuplyGPD:
     def __init__(self):
         try:
             from Tests.commFunctions import get_params_file
-            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            # self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -231,7 +231,7 @@ def sum_ch_i(tpc_val, test_name=''):
         terminal_current = True
     get_file_debugger().debug(f"terminal_current:{terminal_current}")
     print(f'terminal_current:{terminal_current}')
-    return [terminal_current,sum]
+    return [terminal_current,sum,check_current]
 
 
 def sum_ch_i_original():

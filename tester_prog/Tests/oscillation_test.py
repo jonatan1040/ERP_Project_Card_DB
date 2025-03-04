@@ -291,7 +291,7 @@ class Oscillation(allInitDefinitions):
                                     min_pout_diffs = pout_diff_from_mongo[freq_key][side_key][shift_key]['min_pout_diffs']
 
                                     for pout_diff in shift_data['pout_diffs']:
-                                        if min_pout_diffs > pout_diff or pout_diff > max_pout_diffs:
+                                        if abs(pout_diff) < max_pout_diffs:
                                             self.details.append(f'for {freq_key}, {side_key}, {shift_key}, pout_diff is {pout_diff} which is not in range {min_pout_diffs}-{max_pout_diffs}')
                                             comparison_result[freq_key][side_key][shift_key]['status'] = 'fail'
         return comparison_result
@@ -363,6 +363,10 @@ class Oscillation(allInitDefinitions):
             self.rcvD.turn_rx_off()
             self.id_oscillation_pwr_results = id_general
 
+            # pdb.set_trace()
+            tx_check_current_options(self.rcvD, 'oscillation', self.iCD)
+            # pdb.set_trace()
+
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
                 get_file_debugger().debug(f"freq_i in loop is: {freq_i}")
@@ -371,7 +375,6 @@ class Oscillation(allInitDefinitions):
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
-
                 self.rcvD.set_TPC(self.ref_tpc)
                 if get_is_sau():
                     self.rcvD.change_tx_state(0)
@@ -379,7 +382,8 @@ class Oscillation(allInitDefinitions):
                 time.sleep(3)
                 counter = 0
                 counter_bool = True
-                while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.ref_tpc))[0]) and counter_bool:
+                [terminal_current, sum, check_current] = sum_ch_i(self.ref_tpc)
+                while (self.rcvD.check_tx_state()[0] or not terminal_current) and counter_bool:
                     self.rcvD.set_TPC(self.ref_tpc)
                     self.rcvD.change_tx_state(2)
                     time.sleep(3)
@@ -388,6 +392,9 @@ class Oscillation(allInitDefinitions):
                     if counter == 10:
                         counter_bool = False
                         self.tx_check_arr.append('tx_is_off')
+                    [terminal_current, sum, check_current] = sum_ch_i(self.ref_tpc)
+                    get_file_debugger().debug(f"oscillation sum:{sum}")
+                    get_file_debugger().debug(f"oscillation check_current:{check_current}")
                 self.rcvD.set_TPC(self.ref_tpc)
 
                 self.bb60c.open_device()

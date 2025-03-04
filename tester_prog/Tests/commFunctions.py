@@ -104,6 +104,9 @@ def get_check_ping_ext_count():
     return ext_count
 
 
+is_sau = False
+
+
 def set_is_sau(issau):
     global is_sau
     is_sau = issau
@@ -439,6 +442,10 @@ class GetParamsFromTerminal:
             set_product_type(self.terminal_name_arr[1])
             set_hw_version(self.terminal_name_arr[2])
             set_static_or_dynamic(self.terminal_name_arr[1])
+            is16x16 = 0
+            if '16' in self.terminal_name_arr[1]:
+                is16x16 = 1
+            set_is_16x16(is16x16)
         except Exception as e:
             print(
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
@@ -706,6 +713,22 @@ def turn_awake_off():
     print(f"awake turn off")
     # debug_to_file.debug(f"awake turn off")
     time.sleep(5)
+
+
+def relay_change_dc_to_power_supply():
+    ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50') # openOclose=1=ps,openOclose=2=ac to dc ps
+    time.sleep(5)
+    turn_ps_on()
+    print(f"Relay is on power_supply")
+    # debug_to_file.debug(f"Relay is on power_supply")
+
+
+def relay_change_power_supply_to_dc():
+    turn_ps_on(0)
+    time.sleep(5)
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.50')  # openOclose=1=ps,openOclose=2=ac to dc ps
+    print(f"Relay is on dc power_supply")
+    # debug_to_file.debug(f"Relay is on dc power_supply")
 
 
 def checkWifi(rcvD):
@@ -1166,6 +1189,44 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     return [addr, rtt]
 
 
+def check_ping_exist_only(host):
+    print(f'check_ping_exist_only')
+
+    source_ip = get_params_file()['ips']['computer_ip']  # The source IP address
+    # source_ip = '192.168.1.66'  # The source IP address
+
+    target_ip = host  # The target IP address
+
+    delete_arp_entry2(host)
+
+    count2 = 5  # Number of pings to send each interval
+    interval = 1  # Interval in seconds
+
+    ping_result = send_pings(source_ip, target_ip, count2, interval)
+    print(f'ping_result_only:{ping_result}')
+
+    addr = ''
+    rtt = ''
+    count = 0
+
+    start_time = datetime.datetime.now()
+    while not ping_result[0] and count < 3:
+        end_time = datetime.datetime.now()
+        time_diff = end_time - start_time
+        seconds_in_day = 24 * 60 * 60
+        time_diff_arr = divmod(time_diff.days * seconds_in_day + time_diff.seconds, 60)[0]  # (minutes, seconds)
+        print(f'time_diff_arr_only:{time_diff_arr}')
+        ping_result = send_pings(source_ip, target_ip, count2, interval)
+
+    if ping_result[0]:  # got ping
+        rtt = ping_result[2]
+        addr = ping_result[3]
+        print(f'responses{addr} got replay in {rtt} only')
+    print(f'addr is:{ping_result[3]} only')
+    print(f'rtt is:{ping_result[2]} only')
+    return [addr, rtt]
+
+
 def check_ping_exist3(host):
     print(f'check_ping_exist')
     print(f'list(check_status())[5]:{list(check_status())[5]}')
@@ -1289,12 +1350,12 @@ def ConfigHubTxAtt(rcvC, all_strck, tx_att=45.5):
 
 def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
     global hwVersion
-    if hwVersion == "V2":
-        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    # if hwVersion == "V2":
+    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
+    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
+    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
+    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
+    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
     get_file_debugger().debug(
         f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
@@ -1308,12 +1369,12 @@ def config_Hub_modem_tx(rcvDH, all_strck, symRate=22, spreadFact=32):
 
 def config_Hub_modem_rx(rcvDH, all_strck, symRate=22, spreadFact=32):
     global hwVersion
-    if hwVersion == "V2":
-        all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
-        all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
-        all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
-        all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
-        all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
+    # if hwVersion == "V2":
+    all_strck.hub_modemConfigMsg_v2["modType"] = get_params_file()["hub_modemconfig"]["modType"]
+    all_strck.hub_modemConfigMsg_v2["symRate"] = get_params_file()["hub_modemconfig"]["symRate"]
+    all_strck.hub_modemConfigMsg_v2["spreadFact"] = get_params_file()["hub_modemconfig"]["spreadFact"]
+    all_strck.hub_modemConfigMsg_v2["preIntrvl"] = get_params_file()["hub_modemconfig"]["preIntrvl"]
+    all_strck.hub_modemConfigMsg_v2["codeRate"] = get_params_file()["hub_modemconfig"]["codeRate"]
     all_strck.hub_modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
     get_file_debugger().debug(f"all_strck.hub_modemConfigMsg_v2['opcode']:{all_strck.hub_modemConfigMsg_v2['opcode']},"
                               f"all_strck.hub_modemConfigMsg_v2['modType']:{all_strck.hub_modemConfigMsg_v2['modType']},"
@@ -1432,11 +1493,50 @@ def ctrl_relay(chNum=1, openOclose=1, ip="192.168.1.100"):
     relaySock.close()
 
 
+def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
+    rcvD.set_TPC(20,set_tpc_config)
+    rcvD.change_tx_state(2)
+    time.sleep(3)
+    a = []
+    r = 0
+    if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KU_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_KA_STATIC)
+    elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KA_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+        r = len(icd.TPC_VEC_SAU_KU_DYNAMIC)
+    elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
+        r = len(icd.TPC_VEC_16x16_KU_DYNAMIC)
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
+    for x in range(r):
+        rcvD.set_TPC(x,set_tpc_config)
+        time.sleep(3)
+        print(f'test_name is: {test_name}, tpc val is: {x}')
+        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        sum = sum_ch_i_original()
+        debug_to_file.debug(f"sum2:{sum}")
+        a.append(sum)
+    print(f'test_name is: {test_name}, len(a) is: {len(a)}')
+    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    print(f'test_name is: {test_name}, a is: {a}')
+    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+
+
 if __name__ == '__main__':
     # play_text('hi this is a test')
     # turn_ps_on(0)
     # turn_ps_on()
     # check_ping_exist('192.168.1.5')
+    relay_change_power_supply_to_dc()
+    pdb.set_trace()
+    relay_change_dc_to_power_supply()
     pdb.set_trace()
     reset_engine_motor()
     pdb.set_trace()

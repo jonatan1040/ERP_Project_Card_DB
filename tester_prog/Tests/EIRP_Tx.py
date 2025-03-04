@@ -178,41 +178,9 @@ class eirp_tx(allInitDefinitions):
             self.my_eng.get_to_home()
             self.my_eng.engineType = "azimuth"  # x Axis
 
-
-
-
             # pdb.set_trace()
-            # from Tests.commFunctions import get_product_type, get_static_or_dynamic
-            # self.rcvD.set_TPC(20)
-            # self.rcvD.change_tx_state(2)
-            # time.sleep(3)
-            # a = []
-            # r = 0
-            # if get_product_type() == 'Ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type() == 'Ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type() == 'Ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-            # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-            # for x in range(r):
-            #     self.rcvD.set_TPC(x)
-            #     time.sleep(3)
-            #     print(f'tpc val is: {x}')
-            #     a.append(sum_ch_i_original())
-            # print(f'len(a) is: {len(a)}')
-            # print(f'eirp a is: {a}')
+            tx_check_current_options(self.rcvD, 'eirp', self.iCD)
             # pdb.set_trace()
-
-
-
 
             self.rcvD.set_TPC(20)
             if get_is_sau():
@@ -221,7 +189,8 @@ class eirp_tx(allInitDefinitions):
             time.sleep(3)
             counter = 0
             counter_bool = True
-            while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
+            [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val)
+            while (self.rcvD.check_tx_state()[0] or not terminal_current) and counter_bool:
                 self.rcvD.set_TPC(20)
                 self.rcvD.change_tx_state(2)
                 time.sleep(3)
@@ -230,6 +199,9 @@ class eirp_tx(allInitDefinitions):
                 if counter == 10:
                     counter_bool = False
                     self.tx_check_arr.append('tx_is_off')
+                [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val)
+                get_file_debugger().debug(f"eirp sum:{sum}")
+                get_file_debugger().debug(f"eirp check_current:{check_current}")
             self.rcvD.set_TPC(self.tpc_val)
 
             if len(self.tx_check_arr) == 0:
@@ -345,8 +317,8 @@ class eirp_tx(allInitDefinitions):
                 self.angle_x = borst_x
 
                 # only for V2 units, that are too big, make the yAxis from 0.
-                if self.hw_version == "V2":
-                    xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
+                # if self.hw_version == "V2":
+                xyAxis = range(self.ang_range_y[0], self.ang_range_y[1], self.ang_range_y[2])
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 if do_y == 'y' and not get_is_16x16():

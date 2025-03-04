@@ -2,12 +2,14 @@ import cv2
 import numpy as np
 import time
 
+from Tests.commFunctions import get_file_debugger
+
 
 def get_led_color():
     # Configuration
-    num_frames = 200  # Number of frames to analyze
-    frame_interval = 0.5  # Time (seconds) between frames
-    brightness_threshold = 2  # Brightness threshold for "on" state, adjust as needed
+    num_frames = 20  # Number of frames to analyze
+    frame_interval = 0.2  # Time (seconds) between frames
+    brightness_threshold = 3  # Brightness threshold for "on" state, adjust as needed
     led_states = []  # Store the brightness state per frame
 
     try:
@@ -28,6 +30,7 @@ def get_led_color():
             gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             average_brightness = np.mean(gray_frame)
             print(f"Frame {i + 1} - Average brightness: {average_brightness}")
+            get_file_debugger().debug(f"Frame {i + 1} - Average brightness: {average_brightness}")
 
             # Determine LED state based on brightness
             if average_brightness > brightness_threshold:
@@ -52,7 +55,7 @@ def get_led_color():
         else:
             # Check if the LED is blinking
             state_changes = sum(1 for i in range(1, len(led_states)) if led_states[i] != led_states[i - 1])
-            if state_changes > 5:  # Arbitrary threshold for blinking detection
+            if state_changes > 0.2*num_frames:  # Arbitrary threshold for blinking detection
                 led_state = "blinking"
             else:
                 led_state = "inconsistent or intermittent"

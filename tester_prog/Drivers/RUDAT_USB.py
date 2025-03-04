@@ -27,42 +27,51 @@ class USBDAT():
 
     def __init__(self):
         # find the device
-        self.dev = usb.core.find(idVendor=0x20ce, idProduct=0x0023)
-        # was it found?
-        if self.dev is None:
-            raise ValueError('Device not found')
-        # set the active configuration. with no args we use first config.
-        #  for Linux only
-        if (platform.system == 'Linux'):
+        counter = 0
+        while counter < 10:
+            try:
+                self.dev = usb.core.find(idVendor=0x20ce, idProduct=0x0023)
+                # was it found?
+                if self.dev is None:
+                    raise ValueError('Device not found')
+                # set the active configuration. with no args we use first config.
+                #  for Linux only
+                if (platform.system == 'Linux'):
 
-            for configuration in self.dev:
-                for interface in configuration:
-                    ifnum = interface.bInterfaceNumber
-                if not self.dev.is_kernel_driver_active(ifnum):
-                    continue
-                try:
-                    # print "detach kernel driver from device %s: interface %s" % (dev, ifnum)
-                    self.dev.detach_kernel_driver(ifnum)
-                except usb.core.USBError:
-                    pass
+                    for configuration in self.dev:
+                        for interface in configuration:
+                            ifnum = interface.bInterfaceNumber
+                        if not self.dev.is_kernel_driver_active(ifnum):
+                            continue
+                        try:
+                            # print "detach kernel driver from device %s: interface %s" % (dev, ifnum)
+                            self.dev.detach_kernel_driver(ifnum)
+                        except usb.core.USBError:
+                            pass
 
-        self.dev.set_configuration()
-        self.cmd1[0] = 41
-        self.dev.write(0x01, self.cmd1)  # SN
-        s = self.dev.read(0x81, 64)
-        self.SerialNumber = ""
-        i = 1
-        while (s[i] > 0):
-            self.SerialNumber = self.SerialNumber + chr(s[i])
-            i = i + 1
-        self.cmd1[0] = 40
-        self.dev.write(0x01, self.cmd1)  # Model
-        s = self.dev.read(0x81, 64)
-        self.ModelName = ""
-        i = 1
-        while (s[i] > 0):
-            self.ModelName = self.ModelName + chr(s[i])
-            i = i + 1
+                self.dev.set_configuration()
+                self.cmd1[0] = 41
+                self.dev.write(0x01, self.cmd1)  # SN
+                s = self.dev.read(0x81, 64)
+                self.SerialNumber = ""
+                i = 1
+                while (s[i] > 0):
+                    self.SerialNumber = self.SerialNumber + chr(s[i])
+                    i = i + 1
+                self.cmd1[0] = 40
+                self.dev.write(0x01, self.cmd1)  # Model
+                s = self.dev.read(0x81, 64)
+                self.ModelName = ""
+                i = 1
+                while (s[i] > 0):
+                    self.ModelName = self.ModelName + chr(s[i])
+                    i = i + 1
+            except Exception:
+                pass
+
+            if self.SerialNumber != "" and self.ModelName != "":
+                break
+            counter += 1
 
     def ReadSN(self):
         return str(self.SerialNumber)
@@ -88,4 +97,3 @@ class USBDAT():
             RetStr = RetStr + chr(s[i])
             i = i + 1
         return str(RetStr)
-

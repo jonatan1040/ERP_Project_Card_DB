@@ -958,8 +958,9 @@ class SwViaSsh:
 # # Close the SSH connection
 # client.close()
 # print("close ssh connection successful!")
-# sw = SwViaSsh()
+sw = SwViaSsh()
 # sw.close_ssh_conn()
-# sw.create_ssh_conn()
-# sw.conn_to_host()
+sw.create_ssh_conn()
+sw.conn_to_host()
+# pdb.set_trace()
 # sw.check_if_file_exist('/mnt/zzzhiSkyIDzzz_Terminal_Configuration.json')

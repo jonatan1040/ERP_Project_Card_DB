@@ -9,7 +9,7 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
     get_db_col, set_has_test_failed, get_has_test_failed, get_serial_number, \
     get_ecos_results, get_static_or_dynamic, get_st_or_dy_int, get_product_type, get_hw_version, get_params_file, \
     get_id_for_db_doc, get_tester_db_name, get_file_debugger, turn_ps_on, ipus_all, get_base_dir, PicVresionError, \
-    LowpwrCurr, send_mail, get_testercard, get_16x16_ecos_results
+    LowpwrCurr, send_mail, get_testercard, get_16x16_ecos_results, get_is_16x16
 from ecos.create_and_compare_ecos import CreateJabilEcos
 import copy
 
@@ -69,14 +69,28 @@ class all_tests:
         get_file_debugger().debug(f"get_static_or_dynamic():{get_static_or_dynamic()}")
         print(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
         get_file_debugger().debug(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
+        print(f"get_is_16x16():{get_is_16x16()}")
+        get_file_debugger().debug(f"get_is_16x16():{get_is_16x16()}")
+        print(f"get_params_file()['tester_config']['is16x16']:{get_params_file()['tester_config']['is16x16']}")
+        get_file_debugger().debug(f"get_params_file()['tester_config']['is16x16']:{get_params_file()['tester_config']['is16x16']}")
         if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()[
-            'hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy']:
+            'hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy'] and get_is_16x16() == get_params_file()['tester_config']['is16x16']:
             self.terminal_vs_tester_parmas_check = 'pass'
             im.logger.log(logging.INFO, "checking system params vs db pass")
+            get_file_debugger().debug(f"checking system params vs db pass")
         else:
             set_has_test_failed(True)
             self.terminal_vs_tester_parmas_check = 'fail'
-            im.logger.log(logging.INFO, "checking system params vs db fail")
+            im.logger.log(logging.INFO, f"checking system params vs db fail,"
+                                        f"MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type']}"
+                                        f"MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}"
+                                        f"MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}"
+                                        f"MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+            get_file_debugger().debug(f"checking system params vs db fail,"
+                                        f"MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type']}"
+                                        f"MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}"
+                                        f"MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}"
+                                        f"MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
 
     # check jabil eco against hisky eco
     def check_sealing_ecos(self):
@@ -220,10 +234,10 @@ class all_tests:
 
     def voltage_sweep(self, voltageSweepStatus, product_type, hw_version, voltageSweepLbl):
         import Tests.voltageSweep as vlttest
-        if hw_version == "V2":
-            self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl, self.all_strck,
-                                               self.rcvD)
-            self.vt.activate()
+        # if hw_version == "V2":
+        self.vt = vlttest.VoltageSweepTest(voltageSweepStatus, self.last_id_in_col, voltageSweepLbl, self.all_strck,
+                                           self.rcvD)
+        self.vt.activate()
 
     def tcxo_cal(self, TcxoCalStatus, tcxoCalLbl, product_type, hw_version):
         import Tests.TCXO_Cal as tcc
@@ -507,10 +521,11 @@ class all_tests:
                                     f"HW version {hw_version}")
 
         try:
-            self.check_system_params()
+            if isjabil and get_params_file()["type"] == 'production':
+                self.check_system_params()
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
-            if is16x16 and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
+            if not isjabil and is16x16 and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_manufacturer_ecos()
             # ecos check
             self.jabil_ecos_obj = ''
@@ -625,11 +640,11 @@ class all_tests:
         if oscillationStatus.get().lower() == "fail":
             self.tests_failed.append("oscillation")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Feirp_tx"] = "qF"
+                newvalues["tests_status"]["Foscillation"] = "qF"
         elif oscillationStatus.get().lower() == "pass":
             self.tests_passed.append("oscillation")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Meirp_tx"] = "qP"
+                newvalues["tests_status"]["Moscillation"] = "qP"
         if p1dBStatus.get().lower() == "fail":
             self.tests_failed.append("p1dB")
             if self.jabil_ecos_obj != '':
@@ -770,6 +785,11 @@ class all_tests:
                     f.write(k + '\n@\n' + v + '\n@\n')
             import shutil
             shutil.copy(filepath, final_path)
+            # Define the folder path
+            extra_path = pathlib.Path("C:/jabil_tester_reviews")
+            # Ensure the folder exists
+            extra_path.mkdir(parents=True, exist_ok=True)
+            shutil.copy(filepath, extra_path / pathlib.Path(filepath).name)
 
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':

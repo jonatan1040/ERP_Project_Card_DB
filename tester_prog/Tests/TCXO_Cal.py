@@ -4,7 +4,7 @@ from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
     get_serial_number, get_id_for_db_doc, get_file_debugger, get_testercard, play_text, reset_tester_card, base_dir, \
     turn_ps_on, set_has_test_failed, set_rx_freq_offset, reset_check_ping_ext_count, get_is_sau, get_base_dir, \
-    get_is_16x16
+    get_is_16x16, tx_check_current_options
 from bb_series.examples.python.bb60c import bb60c_scpi2
 from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -95,6 +95,11 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_lmx2592()
         self.rcvD.signal_select()
+
+        # pdb.set_trace()
+        tx_check_current_options(self.rcvD, 'tcxo', self.iCD, 'tcxo')
+        # pdb.set_trace()
+
         self.rcvD.set_TPC(20, 'tcxo')
         if get_is_sau():
             self.rcvD.change_tx_state(0)
@@ -102,7 +107,8 @@ class tcxo_cal(allInitDefinitions):
         time.sleep(3)
         counter = 0
         counter_bool = True
-        while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val, 'tcxo'))[0]) and counter_bool:
+        [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val,"tcxo")
+        while (self.rcvD.check_tx_state()[0] or not terminal_current) and counter_bool:
             self.rcvD.set_TPC(20, 'tcxo')
             self.rcvD.change_tx_state(2)
             time.sleep(3)
@@ -111,6 +117,9 @@ class tcxo_cal(allInitDefinitions):
             if counter == 10:
                 counter_bool = False
                 self.tx_check_arr.append('tx_is_off')
+            [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val,"tcxo")
+            get_file_debugger().debug(f"tcxo sum:{sum}")
+            get_file_debugger().debug(f"tcxo check_current:{check_current}")
         self.rcvD.set_TPC(self.tpc_val, 'tcxo')
 
     def activate(self, id_general):
@@ -128,40 +137,6 @@ class tcxo_cal(allInitDefinitions):
         if addr and rtt != '':
             reset_tester_card()
             self.mytestercard.recover_connection()
-
-
-            # pdb.set_trace()
-            # from Tests.commFunctions import get_product_type,get_static_or_dynamic
-            # self.rcvD.set_TPC(20,'tcxo')
-            # self.rcvD.change_tx_state(2)
-            # time.sleep(3)
-            # a = []
-            # r=0
-            # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-            # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-            # for x in range(r):
-            #     self.rcvD.set_TPC(x, 'tcxo')
-            #     time.sleep(3)
-            #     print(f'tpc val is: {x}')
-            #     a.append(sum_ch_i_original())
-            # print(f'len(a) is: {len(a)}')
-            # print(f'tcxo a is: {a}')
-            # pdb.set_trace()
-
-
-
             self.config_uut()
             if len(self.tx_check_arr) == 0:
                 print("configure bb60c sa...")

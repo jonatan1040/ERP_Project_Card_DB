@@ -71,6 +71,9 @@ class DigAtt64:
 if __name__ == "__main__":
     myAtt = DigAtt64()
     print(f"sn is: {myAtt.read_sn()}")
+    myAtt.set_attenuation(60.0)
+    import pdb
+    pdb.set_trace()
     # print(f"att value is: {myAtt.get_att()} with type {type(myAtt.get_att())}")
     # print(f"model is: {myAtt.read_model()}")
     # at = random.uniform(10.5, 60)

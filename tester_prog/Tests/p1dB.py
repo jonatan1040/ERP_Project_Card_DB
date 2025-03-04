@@ -419,38 +419,8 @@ class p1db(allInitDefinitions):
             self.rcvD.turn_rx_off()
 
             # pdb.set_trace()
-            # from Tests.commFunctions import get_product_type, get_static_or_dynamic
-            # self.rcvD.set_TPC(20)
-            # self.rcvD.change_tx_state(2)
-            # time.sleep(3)
-            # a = []
-            # r = 0
-            # if get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KU_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'static' and get_is_sau() == False and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_KA_STATIC)
-            # elif get_product_type().lower() == 'ka' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
-            #     r = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
-            # elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
-            # r = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
-            # for x in range(r):
-            #     self.rcvD.set_TPC(x)
-            #     time.sleep(3)
-            #     print(f'tpc val is: {x}')
-            #     a.append(sum_ch_i_original())
-            # print(f'len(a) is: {len(a)}')
-            # print(f'eirp a is: {a}')
+            tx_check_current_options(self.rcvD, 'p1db', self.iCD)
             # pdb.set_trace()
-
-
-
-
 
             self.id_p1db_pwr_results = id_general
             for freq_i in self.freq_s:
@@ -469,7 +439,8 @@ class p1db(allInitDefinitions):
                 time.sleep(3)
                 counter = 0
                 counter_bool = True
-                while (self.rcvD.check_tx_state()[0] or not (sum_ch_i(self.tpc_val))[0]) and counter_bool:
+                [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val)
+                while (self.rcvD.check_tx_state()[0] or not terminal_current) and counter_bool:
                     self.rcvD.set_TPC(self.tpc_val)
                     self.rcvD.change_tx_state(2)
                     time.sleep(3)
@@ -478,6 +449,9 @@ class p1db(allInitDefinitions):
                     if counter == 10:
                         counter_bool = False
                         self.tx_check_arr.append('tx_is_off')
+                    [terminal_current, sum, check_current] = sum_ch_i(self.tpc_val)
+                    get_file_debugger().debug(f"p1db sum:{sum}")
+                    get_file_debugger().debug(f"p1db check_current:{check_current}")
                 self.rcvD.set_TPC(self.tpc_val)
 
                 if len(self.tx_check_arr) == 0:

@@ -518,6 +518,9 @@ class firstPrep(allInitDefinitions):
                 qspi_burnning_status = qspi_burnning.burn_qspi()
                 # qspi_burnning_status = qspi_burnning.burn_revert_qspi()
 
+            print(f"qspi_burnning_status[0]: {qspi_burnning_status[0]}")
+            get_file_debugger().debug(f"qspi_burnning_status[0]: {qspi_burnning_status[0]}")
+
             from SW.main import BurnSwVersion
             b = BurnSwVersion(self.rcvD)
             if get_is_16x16() and qspi_burnning_status[0]:
@@ -592,6 +595,9 @@ class firstPrep(allInitDefinitions):
                     # pdb.set_trace()
                 # try:
                     # pdb.set_trace() # change the rcp_db file and check after burnning that the file is correct data
+                print(f"flag_out_qspi: {flag_out_qspi}")
+                get_file_debugger().debug(f"flag_out_qspi: {flag_out_qspi}")
+
                 self.burn_status = b.burn_sw_version(flag_out_qspi)
                     # self.burn_status = b.burn_sw_version()
                 if not self.burn_status:

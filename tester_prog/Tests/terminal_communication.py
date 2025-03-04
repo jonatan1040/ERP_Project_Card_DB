@@ -1205,40 +1205,46 @@ class TerminalDevice:
     def config_modem_tx(self):
         hwVersion = get_hw_version() or "V2"
         struc = None
+        struc2 = None
         message = ''
-        if hwVersion == "V2":
-            self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
-            struc = self.all_strcks.strFormats['modemConfigMsg_v2']
-            message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
-                       self.all_strcks.modemConfigMsg_v2["codeRate"])
-        elif hwVersion == "V1":
-            self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
-            struc = self.all_strcks.strFormats['modemConfigMsg']
-            message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
-                       self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
+        # if hwVersion == "V2":
+        self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
+        struc = self.all_strcks.strFormats['modemConfigMsg_v2']
+        struc2 = self.all_strcks.modemConfigMsg_v2["opcode"]
+        message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
+                   self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
+                   self.all_strcks.modemConfigMsg_v2["codeRate"])
+        # elif hwVersion == "V1":
+        #     self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG_TX
+        #     struc = self.all_strcks.strFormats['modemConfigMsg']
+        #     struc2 = self.all_strcks.modemConfigMsg["opcode"]
+        #     message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
+        #                self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
         message_format = struct.Struct(struc)
         self.SendCommand2(message, message_format,
-                          hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
+                          hex(struc2).replace('0x', '').zfill(8))
 
     def config_modem_rx(self):
         hwVersion = get_hw_version() or "V2"
         struc = None
+        struc2 = None
         message = ''
-        if hwVersion == "V2":
-            self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
-            struc = self.all_strcks.strFormats['modemConfigMsg_v2']
-            message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
-                       self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
-                       self.all_strcks.modemConfigMsg_v2["codeRate"])
-        elif hwVersion == "V1":
-            self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
-            struc = self.all_strcks.strFormats['modemConfigMsg']
-            message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
-                       self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
+        # if hwVersion == "V2":
+        self.all_strcks.modemConfigMsg_v2["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
+        struc = self.all_strcks.strFormats['modemConfigMsg_v2']
+        struc2 = self.all_strcks.modemConfigMsg_v2["opcode"]
+        message = (self.all_strcks.modemConfigMsg_v2["modType"], self.all_strcks.modemConfigMsg_v2["symRate"],
+                   self.all_strcks.modemConfigMsg_v2["spreadFact"], self.all_strcks.modemConfigMsg_v2["preIntrvl"],
+                   self.all_strcks.modemConfigMsg_v2["codeRate"])
+        # elif hwVersion == "V1":
+        #     self.all_strcks.modemConfigMsg["opcode"] = self.all_strcks.iCD.IOT_MODEM_CONFIG
+        #     struc = self.all_strcks.strFormats['modemConfigMsg']
+        #     struc2 = self.all_strcks.modemConfigMsg["opcode"]
+        #     message = (self.all_strcks.modemConfigMsg["modType"], self.all_strcks.modemConfigMsg["symRate"],
+        #                self.all_strcks.modemConfigMsg["spreadFact"], self.all_strcks.modemConfigMsg["preIntrvl"])
         message_format = struct.Struct(struc)
         self.SendCommand2(message, message_format,
-                          hex(self.all_strcks.modemConfigMsg_v2["opcode"]).replace('0x', '').zfill(8))
+                          hex(struc2).replace('0x', '').zfill(8))
 
     def change_tx_state(self, stat=0):
         if get_is_sau():

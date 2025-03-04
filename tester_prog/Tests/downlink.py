@@ -245,9 +245,9 @@ class down_link(allInitDefinitions):
                 break
         print(f"hub att5: {self.hub_att}")
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
-        # pdb.set_trace()
 
     def activate_down_link(self):
+        turn_gps_amulator_off()
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
         # play_text('down Link Test Started')
         self.down_linkStatus.set("Execution")
@@ -270,7 +270,6 @@ class down_link(allInitDefinitions):
             self.mytestercard.recover_connection()
 
             self.create_downlink_ku()
-            # pdb.set_trace()
             if not self.downlink_pass:
                 print(f"---DOWNLINK IS NOT ESTABLISHED---"
                       f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "

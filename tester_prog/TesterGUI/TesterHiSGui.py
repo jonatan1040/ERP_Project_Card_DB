@@ -13,7 +13,7 @@ from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name, mongo_db,
     set_static_or_dynamic, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
     set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
-    set_is_sau, set_is_16x16
+    set_is_sau, set_is_16x16, ctrl_relay
 from Tests.terminal_communication import TerminalDevice
 from Tests.hub_communication import ReceiveHubData, ReceiveCatlainaData
 from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
@@ -204,7 +204,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # self.unitSnumber.set('29500000005777')
+        # self.unitSnumber.set('29500000005779')
         # self.unitSnumber.set('29600000000225')
 
         def validate_input(event):
@@ -795,6 +795,7 @@ class HiSkyTGui():
             set_static_or_dynamic(self.stOrDy.get())
             set_is_sau(self.issau.get())
             set_is_16x16(self.is16x16.get())
+        ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
         print(f'BASE DIR:{BASE_DIR}')

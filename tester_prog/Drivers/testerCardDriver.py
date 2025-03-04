@@ -88,8 +88,8 @@ def substring_after(s, delim):
 class TestCard:
     def __init__(self):
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
-            # self.ser = serial.Serial('COM4', 9600, timeout=1)
+            # self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
+            self.ser = serial.Serial('COM4', 9600, timeout=1)
             # self.ser = serial.Serial('COM4', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
@@ -277,7 +277,7 @@ if __name__ == '__main__':
     # reset_hub_card()
     # reset_tester_card()
     # testCard.turn_on_amp_to_sa()
-    testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
+    testCard.config_ka_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
