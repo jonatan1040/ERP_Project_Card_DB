@@ -13,7 +13,7 @@ from Tests.commFunctions import get_base_dir, get_is_sau, get_is_16x16, set_is_1
 class awsS3():
     def __init__(self):
         self.s3 = None
-        self.base_dir = fr'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB'  # get_base_dir()
+        self.base_dir = get_base_dir() # fr'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB'
 
     def connect_to_s3(self):
         try:
@@ -32,11 +32,13 @@ class awsS3():
                     CreateBucketConfiguration={'LocationConstraint': region}
                 )
             print(f"Bucket '{bucket_name}' created successfully!")
-            return response
+            return response  # Ensure response is returned
         except self.s3.exceptions.BucketAlreadyOwnedByYou:
             print(f"Bucket '{bucket_name}' already exists.")
+            return None  # Explicitly return None
         except Exception as e:
             print(f"Error creating bucket '{bucket_name}': {e}")
+            return None  # Explicitly return None
 
     # Updated: Upload folder to S3 with s3_folder_path
     def upload_folder_to_bucket(self, local_folder_path, bucket_name, s3_folder_path=""):
@@ -126,7 +128,7 @@ class awsS3():
             print(f"Error downloading folder from bucket: {e}")
 
     # Updated: Upload specific file with s3_folder_path
-    def upload_file_to_bucket(self, local_file_path, bucket_name, s3_folder_path=""):
+    def upload_file_to_bucket(self, local_file_path, bucket_name, s3_folder_path=''):
         try:
             # Check if the local file exists
             local_file = Path(local_file_path)
@@ -184,7 +186,6 @@ class awsS3():
         # Construct the S3 key
         s3_key = f"{upload_dest_file_path}/{upload_dest_file_name}".strip("/")
         print(f"S3 key: {s3_key}")
-
         # Check if the source file path exists; if not, create the parent folder
         if not source_file.parent.exists():
             print(f"Parent directory {source_file.parent} does not exist. Creating it...")
@@ -249,7 +250,6 @@ class awsS3():
         """Extract a .tar.gz file to a specific location using 7-Zip."""
         local_tar_location = Path(self.base_dir, local_tar_location)
         extract_tar_location = Path(self.base_dir, extract_tar_location)
-
         # Check if the .tar.gz file exists
         if not local_tar_location.is_file():
             print(f"The file {local_tar_location} does not exist.")
@@ -257,13 +257,13 @@ class awsS3():
 
         # Create the extraction folder if it doesn't exist
         extract_tar_location.mkdir(parents=True, exist_ok=True)
-
         try:
             # Call 7-Zip to extract the .tar.gz file
             command = [
-                "7z", "x",  # Extract command
+                r"C:\Program Files\7-Zip\7z.exe", "x",  # Extract command
                 str(local_tar_location),  # Path to the .tar.gz file
-                f"-o{extract_tar_location}"  # Destination folder
+                f"-o{extract_tar_location}",  # Destination folder
+                "-y"
             ]
             print(f"Running command: {' '.join(command)}")
             subprocess.run(command, check=True)
@@ -273,9 +273,10 @@ class awsS3():
             if inner_tar_file.suffix == ".tar":
                 print(f"Found inner tar file: {inner_tar_file}. Extracting...")
                 command = [
-                    "7z", "x",
+                    r"C:\Program Files\7-Zip\7z.exe", "x",
                     str(inner_tar_file),
-                    f"-o{extract_tar_location}"
+                    f"-o{extract_tar_location}",
+                    "-y"
                 ]
                 subprocess.run(command, check=True)
                 # Optionally, delete the intermediate .tar file
@@ -292,7 +293,6 @@ class awsS3():
         """
         source_folder = Path(self.base_dir, source_folder, dir_name[0], "Binaries")
         dest_folder = Path(self.base_dir, dest_folder)
-
         # Check if the source folder exists
         if not source_folder.exists() or not source_folder.is_dir():
             print(f"The source folder '{source_folder}' does not exist or is not a directory.")
@@ -315,7 +315,6 @@ class awsS3():
     def delete_all_except(self, directory, folders_to_keep):
         """Deletes all files and folders in the given directory except the specified folders."""
         directory = Path(self.base_dir, directory)
-
         # Check if the directory exists
         if not directory.exists() or not directory.is_dir():
             print(f"The directory '{directory}' does not exist or is not a directory.")
@@ -478,28 +477,46 @@ class awsS3():
                                          local_folder_path=download_local_folder_path)
         return download_local_folder_path
 
+    def upload_download_default_zynq_files(self):
+        bucket_name = fr"{get_params_file()['paths']['default_zynq_files']['bucket_name']}"
+        upload_local_folder_path = fr"{get_params_file()['paths']['default_zynq_files']['upload_local_folder_path']}"
+        upload_s3_folder_path = fr"{get_params_file()['paths']['default_zynq_files']['upload_s3_folder_path']}"
+        download_local_folder_path = fr"{get_params_file()['paths']['default_zynq_files']['download_local_folder_path']}"
+        download_s3_folder_path = fr"{get_params_file()['paths']['default_zynq_files']['download_s3_folder_path']}"
+        self.create_bucket(bucket_name=bucket_name, region="eu-north-1")
+        # Upload a folder
+        self.upload_folder_to_bucket(local_folder_path=upload_local_folder_path,
+                                     bucket_name=bucket_name,
+                                     s3_folder_path=upload_s3_folder_path)
+        # Download a folder
+        self.download_folder_from_bucket(bucket_name=bucket_name, s3_folder_path=download_s3_folder_path,
+                                         local_folder_path=download_local_folder_path)
+        return Path(download_local_folder_path)
+
     def extract_qspi_to_folder(self, download_sw_file_folder_path):
         """Extracts QSPI tar files to a specific folder if not already extracted."""
         # Define paths for local tar and extraction location
-        local_tar_location = Path(Path(download_sw_file_folder_path).parent, 'qspi')
+        local_tar_location = Path(Path(download_sw_file_folder_path).parent, 'Production')
         extract_tar_location = Path(Path(download_sw_file_folder_path).parent, 'qspi')
-
+        extract_tar_location.mkdir(parents=True, exist_ok=True)
         qspi_bin_file_exist = False
         # Check for 'qspi.bin' in the directory
         for file in extract_tar_location.iterdir():
             if file.is_file() and file.name.lower() == 'qspi.bin':
                 qspi_bin_file_exist = True
-
         qspi_zip_file_exist = ''
         for file in extract_tar_location.iterdir():
             if file.is_file() and file.suffix.lower() == ".rar" and "qspi" in file.name.lower():
                 qspi_zip_file_exist = file.name
-
         # Proceed if the directory doesn't exist or no "qspi" file is found
         if not qspi_bin_file_exist:
-            extract_tar_location.mkdir(parents=True, exist_ok=True)  # Create directory
             # Convert paths to strings relative to `self.base_dir`
-            local_tar_location = Path(str(local_tar_location).replace(str(self.base_dir), "").lstrip("\\"),qspi_zip_file_exist)
+            qspi_file = None
+            for file in local_tar_location.iterdir():
+                if "qspi" in file.name.lower():
+                    qspi_file = file
+                    break  # Stop after finding the first match
+            local_tar_location = Path(str(local_tar_location).replace(str(self.base_dir), "").lstrip("\\"),qspi_file.name)
             extract_tar_location = str(extract_tar_location).replace(str(self.base_dir), "").lstrip("\\")
             # Extract tar file
             self.extract_tar_with_7zip(local_tar_location, extract_tar_location)
@@ -520,13 +537,14 @@ class awsS3():
         source_folder = fr"{get_params_file()['paths']['sw']['source_folder']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         dest_folder = fr"{get_params_file()['paths']['sw']['dest_folder']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         directory_to_clean = fr"{get_params_file()['paths']['sw']['directory_to_clean']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
-        delete_all_except_directories = fr"{get_params_file()['paths']['sw']['delete_all_except_directories']}"
+        delete_all_except_directories = get_params_file()['paths']['sw']['delete_all_except_directories']
         self.create_bucket(bucket_name=bucket_name, region="eu-north-1")
         self.upload_tar_to_s3(upload_source_file_path, upload_source_file_name, upload_dest_file_path,
                               upload_dest_file_name, bucket_name)
         self.download_tar_from_s3(download_dest_file_path, download_dest_file_name, download_source_file_path,
                                   download_source_file_name, bucket_name)
         if not Path(self.base_dir, extract_tar_location).is_dir():
+            print('inside')
             self.extract_tar_with_7zip(local_tar_location, extract_tar_location)
             dir_name = self.get_dir_names(extract_tar_location)
             items_to_copy = delete_all_except_directories
@@ -543,14 +561,12 @@ class awsS3():
         exists = self.directory_name_exists(
             temp.as_posix(),file_name, ignore_case=False)
         if not exists:
-            self.extract_tar_with_7zip(Path(temp,file_name),
-                                       Path(temp,file_name.removesuffix('.zip')))
+            self.extract_tar_with_7zip(Path(temp,file_name),Path(temp,file_name.removesuffix('.zip')))
             self.extract_tar_with_7zip(Path(temp,file_name.removesuffix('.zip'), file_name.removesuffix('.zip')),
                                        Path(temp,file_name.removesuffix('.zip') + "_package"))
             self.remove_directory_by_name(temp, file_name.removesuffix('.zip'))
         download_sw_file = Path(self.base_dir,temp).as_posix()
         print(f"this is self.download_sw_file:{download_sw_file}")
-        pdb.set_trace()
         return download_sw_file,file_name
 
 
@@ -560,7 +576,6 @@ if __name__ == "__main__":
     if s3.s3 is not None:
         s3.create_bucket(bucket_name="testr-files", region="eu-north-1")
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        pdb.set_trace()
         # # Upload a folder
         # s3.upload_folder_to_bucket(local_folder_path=r"burn_versions\upload", bucket_name="testr-files",
         #                            s3_folder_path=r"bundel_versions")

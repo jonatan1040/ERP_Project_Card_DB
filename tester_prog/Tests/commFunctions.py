@@ -551,9 +551,9 @@ class GetParamsFromTerminal:
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
 
 
-def set_base_dir(BASE_DIR):
+def set_base_dir(base_dir_):
     global base_dir
-    base_dir = BASE_DIR
+    base_dir = base_dir_
 
 
 def get_base_dir():
@@ -1276,16 +1276,16 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     print(f'after list(check_status()):{list(check_status())}')
     print(f'addr is:{ping_result[3]}')
     print(f'rtt is:{ping_result[2]}')
-    if check_process_running:
-        if type == 'terminal':
-            while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
-                time.sleep(5)
-                check_ping_exist(host, check_process_running, type)
-    if type != 'terminal':
-        while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf', type) and \
-                not check_process_exists(host, '/media/SDcard/catalina.elf', type):
-            time.sleep(5)
-            check_ping_exist(host, check_process_running, type)
+    # if check_process_running:
+    #     if type == 'terminal':
+    #         while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
+    #             time.sleep(5)
+    #             check_ping_exist(host, check_process_running, type)
+    # if type != 'terminal':
+    #     while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf', type) and \
+    #             not check_process_exists(host, '/media/SDcard/catalina.elf', type):
+    #         time.sleep(5)
+    #         check_ping_exist(host, check_process_running, type)
     return [addr, rtt]
 
 
