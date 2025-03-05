@@ -1,5 +1,6 @@
 import pathlib
 import pdb
+import shutil
 import time
 import gridfs
 from SW.sw_burn_via_ssh import SwViaSsh
@@ -207,41 +208,119 @@ class qspi_burnning():
         print("Files are identical.")
         return True  # No mismatches
 
+    def get_file_names(self, location):
+        """Returns a list of file names from a local directory or a remote URL."""
+        try:
+            location = Path(location)
+
+            if location.exists() and location.is_dir():
+                return [f.name for f in location.iterdir() if f.is_file()]
+            else:
+                print(f"The directory '{location}' does not exist.")
+                return []
+        except Exception as e:
+            print(f"Error retrieving file names: {e}")
+            return []
+
     def get_qspi_version_from_compare_qspi_files(self, addresses):
         sw = SwViaSsh()
+        from Tests.commFunctions import get_s3_connection
+        s3 = get_s3_connection()
+        download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
+        print(f"1")
+        # terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
         sw.create_ssh_conn()
         time.sleep(0.5)
         sw.conn_to_host()
         time.sleep(0.5)
         sw.ssh_mount()
         sw.conn_via_scp_to_host()
-        from Tests.commFunctions import get_s3_connection
-        s3 = get_s3_connection()
-        download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
-        terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
+        # Check if the directory exists and remove it
+        temp_path = pathlib.Path(self.base_dir, qspi_dir_path.parent, "temp")
+        if temp_path.exists():
+            shutil.rmtree(temp_path)
+        # Recreate the directory
+        temp_path.mkdir(parents=True, exist_ok=True)
+        sw.download_file_from_terminal("/mnt/zynq-zed.dtb", temp_path)
+        sw.download_file_from_terminal("/mnt/zynq-zed.md5", temp_path)
+        print(f"2")
+        from aws.uploading_downloading_from_aws_s3 import awsS3
+        awsS3 = awsS3()
+        awsS3.connect_to_s3()
+        default_zynq_files_download_local_folder_path = awsS3.upload_download_default_zynq_files()
+        zynq_file_names = []
+        for file in pathlib.Path(self.base_dir,default_zynq_files_download_local_folder_path).iterdir():
+            if file.is_file():
+                file_name = file.stem  # File name without extension
+                file_extension = file.suffix.lstrip('.')  # File extension without the dot
+                zynq_file_names.append(f"{file_name}.{file_extension}")
         pdb.set_trace()
-        sw.download_file_from_terminal("/mnt", pathlib.Path(self.base_dir, terminal_applications_dir_path))
-        sw.download_file_from_terminal("/mnt", pathlib.Path(self.base_dir, terminal_applications_dir_path))
-
+        sw.run_scp_command(pathlib.Path(self.base_dir,default_zynq_files_download_local_folder_path,zynq_file_names[0]),"/mnt")
+        sw.run_scp_command(pathlib.Path(self.base_dir, default_zynq_files_download_local_folder_path,zynq_file_names[1]),"/mnt")
+        print(f"3")
+        sw.ssh_sync()
+        sw.close_ssh_conn()
+        sw.close_scp_conn()
+        pdb.set_trace()
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        print(f"4")
+        sw.create_ssh_conn()
+        time.sleep(0.5)
+        sw.conn_to_host()
+        time.sleep(0.5)
+        sw.ssh_mount()
+        sw.conn_via_scp_to_host()
+        status, output, error = sw.run_ssh_command("ls /dev/mtd*")
+        num_paths = len(output.strip().split("\n"))
+        if num_paths > 3:
+            print(f'the number of files in ls /dev/mtd* bigger then 3')
+            get_file_debugger().debug("the number of files in ls /dev/mtd* bigger then 3")
+        status, output, error = sw.run_ssh_command("dd if=/dev/mtd0 of=/mnt/terminal_qspi.bin bs=1M")
+        terminal_qspi_file_path = pathlib.Path(qspi_dir_path.parent, "terminal_qspi")
+        if terminal_qspi_file_path.exists():
+            shutil.rmtree(terminal_qspi_file_path)
+        # Recreate the directory
+        terminal_qspi_file_path.mkdir(parents=True, exist_ok=True)
+        pdb.set_trace()
+        sw.download_file_from_terminal("/mnt/terminal_qspi.bin", terminal_qspi_file_path)
+        print(f"5")
         qspi_ver_match = []
-        bin1_path =
-        bin2_path =
+        bin1_path = qspi_dir_path
+        bin2_path = terminal_qspi_file_path
         for entry in addresses:
             keys = list(entry.keys())  # Get the keys in order
             start_address = entry[keys[0]]
             end_address = entry[keys[1]]
-            self.compare_bin_files(bin1_path, bin2_path, start_address, end_address)
+            qspi_ver_match.append(self.compare_bin_files(bin1_path, bin2_path, start_address, end_address))
 
-        pdb.set_trace()
         qspi_ver = []
         for item in qspi_ver_match:
-            if not item[0]:
+            if not item:
                 qspi_ver.append(item)
         if len(qspi_ver) > 0:
             qspi_ver_match = False
         else:
             qspi_ver_match = True
+        print(f"qspi_ver_match:{qspi_ver_match}")
+        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.dtb'),"/mnt/zynq-zed.dtb")
+        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.md5'),"/mnt/zynq-zed.md5")
+        print(f"6")
+        sw.close_ssh_conn()
+        sw.close_scp_conn()
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         pdb.set_trace()
         return qspi_ver_match
 
@@ -269,10 +348,13 @@ class qspi_burnning():
         sw.ssh_mount()
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
+        pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.dtb',
+        pdb.set_trace()
+        download_sw_open_package_file_folder_path = pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip') + "_package")
+        sw.run_scp_command(pathlib.Path(download_sw_open_package_file_folder_path) / 'zynq-zed.dtb',
                            '/mnt')  # Copy “zynq-zed.dtb” /mnt
-        sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'zynq-zed.md5',
+        sw.run_scp_command(pathlib.Path(download_sw_open_package_file_folder_path) / 'zynq-zed.md5',
                            '/mnt')  # Copy “zynq-zed.md5” to /mnt
         sw.ssh_sync()
         sw.ssh_umount()
@@ -284,7 +366,7 @@ class qspi_burnning():
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
-        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
             sw.create_ssh_conn()
             time.sleep(0.5)
@@ -293,8 +375,11 @@ class qspi_burnning():
             sw.conn_via_scp_to_host()
             time.sleep(0.5)
             sw.ssh_mount()
-            qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
+            pdb.set_trace()
+            qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path.parent)
+            pdb.set_trace()
             terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
+            pdb.set_trace()
             sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
                                '/root')  # Copy hsmtd.elf to terminal root directory
             sw.run_scp_command(qspi_dir_path, '/root')  # Copy the appropriate qspi.bin file to root directory
@@ -317,7 +402,7 @@ class qspi_burnning():
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
-            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
             if addr and rtt != '':
                 return [True, True, "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
             else:
@@ -336,11 +421,14 @@ class qspi_burnning():
         sw.ssh_mount()
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
+        pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        pdb.set_trace()
         sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'qspi.bin',
                            '/root')  # Copy the appropriate qspi.bin file to root directory
         sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'hsmtd.elf',
                            '/root')  # Copy hsmtd.elf to terminal root directory
+        pdb.set_trace()
         sw.run_ssh_command('chmod a+x hsmtd.elf')
         sw.run_ssh_command('./hsmtd.elf -m 10 -f qspi.bin')
         sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 1')
@@ -358,7 +446,7 @@ class qspi_burnning():
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
-        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         if addr and rtt != '':
             return [True, True,
                     "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]

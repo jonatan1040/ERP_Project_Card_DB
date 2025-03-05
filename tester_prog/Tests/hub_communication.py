@@ -21,13 +21,13 @@ class ReceiveHubData:
             self.sock.settimeout(1)
             self.sock.connect((self.ip, self.port))
             print("Connected to " + self.ip)
-            get_file_debugger().debug(f"Connected to {self.ip}")
+            # get_file_debugger().debug(f"Connected to {self.ip}")
             time.sleep(0.5)
         except socket.error as error:
             print(f'error.errno:{error.errno}')
-            get_file_debugger().debug(f'error.errno:{error.errno}')
+            # get_file_debugger().debug(f'error.errno:{error.errno}')
             print("No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
-            get_file_debugger().debug(f"No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
+            # get_file_debugger().debug(f"No connection could be made because the target machine actively refused it , please check TCPIP Socket port and IP")
             self.disconnect()
             self.hub_connect_socket()
             return -1
@@ -51,13 +51,13 @@ class ReceiveHubData:
         self.myDatB.msgStruct = msgStruct
         self.myDatB.struct_name = msgName
         print(f"senddatamsg self.myDatB.msgStruct: {self.myDatB.msgStruct}")
-        get_file_debugger().debug(f"senddatamsg self.myDatB.msgStruct: {self.myDatB.msgStruct}")
+        # get_file_debugger().debug(f"senddatamsg self.myDatB.msgStruct: {self.myDatB.msgStruct}")
         print(f"senddatamsg self.myDatB.struct_name: {self.myDatB.struct_name}")
-        get_file_debugger().debug(f"senddatamsg self.myDatB.struct_name: {self.myDatB.struct_name}")
+        # get_file_debugger().debug(f"senddatamsg self.myDatB.struct_name: {self.myDatB.struct_name}")
         self.Buf = self.myDatB.build_data_buffer()
         logging.info(self.Buf)
         print(f"senddatamsg self.Buf: {self.Buf}")
-        get_file_debugger().debug(f"senddatamsg self.Buf: {self.Buf}")
+        # get_file_debugger().debug(f"senddatamsg self.Buf: {self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def get_opcode(self, opcode):
@@ -68,32 +68,32 @@ class ReceiveHubData:
             res_str = str(res.hex())
             counter = 0
             print(f'get_opcode2:{res}')
-            get_file_debugger().debug(f"get_opcode2:{res}")
+            # get_file_debugger().debug(f"get_opcode2:{res}")
             print(f'res_str2:{res_str}')
-            get_file_debugger().debug(f"res_str2:{res_str}")
+            # get_file_debugger().debug(f"res_str2:{res_str}")
             while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 40:
                 res = self.sock.recv(1000)
                 res_str = str(res.hex())
                 counter = counter + 1
                 print(f'get_opcode3:{res}')
-                get_file_debugger().debug(f"get_opcode3:{res}")
+                # get_file_debugger().debug(f"get_opcode3:{res}")
                 print(f'res_str3:{res_str}')
-                get_file_debugger().debug(f"res_str3:{res_str}")
+                # get_file_debugger().debug(f"res_str3:{res_str}")
                 time_diff = int((datetime.datetime.now() - start_time).total_seconds())
-                get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
+                # get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
                 print(f'time_diff in get_opcode:{time_diff}')
             if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
                 res = -1
-                get_file_debugger().debug(f"res6 in get_opcode:{res}")
+                # get_file_debugger().debug(f"res6 in get_opcode:{res}")
                 print(f'res6 in get_opcode:{res}')
             print(f'res_str5:{res_str}')
-            get_file_debugger().debug(f"res_str5:{res_str}")
+            # get_file_debugger().debug(f"res_str5:{res_str}")
             print(f'res:{res}')
-            get_file_debugger().debug(f"res:{res}")
+            # get_file_debugger().debug(f"res:{res}")
             return res
         except Exception as e:
             print(f'get opcode error:{e, e.args}')
-            get_file_debugger().debug(f"get opcode error:{e, e.args}")
+            # get_file_debugger().debug(f"get opcode error:{e, e.args}")
             return -1
 
     def get_hub_ebno(self):
@@ -113,7 +113,7 @@ class ReceiveHubData:
                 modemEnN0Rem,
             ]
         print(f'get_hub_ebno:{res}')
-        get_file_debugger().debug(f"get_hub_ebno:{res}")
+        # get_file_debugger().debug(f"get_hub_ebno:{res}")
         return res
 
     def get_hub_data_packets_status(self):
@@ -140,7 +140,7 @@ class ReceiveHubData:
             rcvBytesCnt
         ]
         print(f'get_data_packets_status:{res}')
-        get_file_debugger().debug(f"get_data_packets_status:{res}")
+        # get_file_debugger().debug(f"get_data_packets_status:{res}")
         return res
 
     def disconnect(self):
@@ -148,7 +148,7 @@ class ReceiveHubData:
             self.sock.shutdown(socket.SHUT_RDWR)
             self.sock.close()
             print('connection is off')
-            get_file_debugger().debug(f"connection is off")
+            # get_file_debugger().debug(f"connection is off")
         except:
             return -1
         return 1
@@ -168,7 +168,7 @@ class ReceiveCatlainaData:
         self.myB.struct_name = msgName
         self.Buf = self.myB.build_buffer()
         print(f"self.Buf:{self.Buf}")
-        get_file_debugger().debug(f"self.Buf:{self.Buf}")
+        # get_file_debugger().debug(f"self.Buf:{self.Buf}")
         self.sock.sendto(bytearray(self.Buf), (self.udp_host, self.udp_port))
 
     def disconnect(self):
@@ -176,7 +176,7 @@ class ReceiveCatlainaData:
             self.sock.shutdown(socket.SHUT_RDWR)
             self.sock.close()
             print('connection is off')
-            get_file_debugger().debug(f"connection is off")
+            # get_file_debugger().debug(f"connection is off")
         except:
             return -1
         return 1

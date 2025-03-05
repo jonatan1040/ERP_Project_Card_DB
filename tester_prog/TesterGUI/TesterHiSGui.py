@@ -209,7 +209,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        self.unitSnumber.set('29200100000234')
+        self.unitSnumber.set('2960000000010')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -881,12 +881,6 @@ class HiSkyTGui():
         self.stop_test.image = tImg2
 
     def start_test_click(self):
-        from aws.uploading_downloading_from_aws_s3 import awsS3
-        from Tests.commFunctions import set_s3_connection
-        s3 = awsS3()
-        s3.connect_to_s3()
-        set_s3_connection(s3)
-
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         set_serial_number(self.unitSnumber.get())
@@ -1329,20 +1323,11 @@ class HiSkyTGui():
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
 
-
-
-        from Drivers.qspi.qspi_burnning import qspi_burnning
-        addresses = [{'FSBL_start': 0x0, 'FSBL_finish': 0x40000},
-                     {'UBOOT_start': 0x40000, 'UBOOT_finish': 0xA0000},
-                     {'UBOOT_enviroment_start': 0xE0000, 'UBOOT_enviroment_finish': 0x20000},
-                     {'KERNEL_start': 0x100000, 'KERNEL_finish': 0x400000},
-                     {'File_System_start': 0x500000, 'File_System_finish': 0x900000},
-                     {'DTB_start': 0xE00000, 'DTB_finish': 0x20000}]
-        qspi_burnning = qspi_burnning(self.rcvD)
-        qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
-
-
-
+        from aws.uploading_downloading_from_aws_s3 import awsS3
+        from Tests.commFunctions import set_s3_connection
+        s3 = awsS3()
+        s3.connect_to_s3()
+        set_s3_connection(s3)
 
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,

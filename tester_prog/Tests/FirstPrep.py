@@ -504,7 +504,7 @@ class firstPrep(allInitDefinitions):
             destination_version_is_fota = True
             if self.sw_version < '2.0.0':
                 source_version_is_fota = False
-            if get_params_file()['paths']['sw_version'] < '2.0.0':
+            if get_params_file()['terminal_versions']['sw']['version'] < '2.0.0':
                 destination_version_is_fota = False
 
             if not get_is_sau():
@@ -517,6 +517,7 @@ class firstPrep(allInitDefinitions):
                 if not st_ver[0]:
                     need_to_burn_st = True
 
+                partition_name = ''
                 if source_version_is_fota:
                     sw.create_ssh_conn()
                     sw.conn_to_host()
@@ -560,18 +561,17 @@ class firstPrep(allInitDefinitions):
                         self.create_test_duration()
                         sw_burn_end_time = self.end_time
                         sw_burn_test_duration = self.test_duration
-
                 elif not source_version_is_fota and destination_version_is_fota:
                     if need_to_burn_st:
                         self.st_burn_status = sw.burn_st(self.rcvD)
                         self.create_test_duration()
                         st_burn_end_time = self.end_time
                         st_burn_test_duration = self.test_duration
-                    if need_to_burn_qspi:
-                        self.qspi_burn_status = qspi_burnning.burn_qspi()
-                        self.create_test_duration()
-                        qspi_burn_end_time = self.end_time
-                        qspi_burn_test_duration = self.test_duration
+                    # if need_to_burn_qspi:
+                    #     self.qspi_burn_status = qspi_burnning.burn_qspi()
+                    #     self.create_test_duration()
+                    #     qspi_burn_end_time = self.end_time
+                    #     qspi_burn_test_duration = self.test_duration
                         # partial_burn = True
                     if check_swu_mode():
                         partial_burn = True
@@ -588,7 +588,10 @@ class firstPrep(allInitDefinitions):
                             st_burn_end_time = self.end_time
                             st_burn_test_duration = self.test_duration
                         if need_to_burn_qspi:
-                            self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            if self.sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                                self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            elif self.sw_version > get_params_file()['terminal_versions']['sw']['version']:
+                                self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
                             self.create_test_duration()
                             qspi_burn_end_time = self.end_time
                             qspi_burn_test_duration = self.test_duration
@@ -607,32 +610,42 @@ class firstPrep(allInitDefinitions):
                             st_burn_end_time = self.end_time
                             st_burn_test_duration = self.test_duration
                         if need_to_burn_qspi:
-                            self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            if self.sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                                self.qspi_burn_status = qspi_burnning.burn_qspi()
+                            elif self.sw_version > get_params_file()['terminal_versions']['sw']['version']:
+                                self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
                             self.create_test_duration()
                             qspi_burn_end_time = self.end_time
                             qspi_burn_test_duration = self.test_duration
-                        sw.create_ssh_conn()
-                        sw.conn_to_host()
-                        sw.conn_via_scp_to_host()
-                        sw.ssh_mount()
-                        sw.run_ssh_command("rm -rf /mnt/*")
-                        download_sw_file, file_name = s3.upload_download_package_to_s3()
-                        download_sw_open_folder = Path(download_sw_file, file_name.removesuffix('.zip') + "_package")
-                        sw.ssh_transfer_files_and_subdir(download_sw_open_folder, "/mnt")
-                        sw.ssh_sync()
-                        sw.ssh_umount()
-                        sw.close_scp_conn()
-                        sw.close_ssh_conn()
-                        turn_ps_on(0)
-                        time.sleep(2)
-                        turn_ps_on()
-                        from Drivers.test import CheckSwHwPicRegs
-                        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
-                        reset_check_ping_ext_count()
-                        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
+                        if need_to_burn_sw or need_to_burn_qspi:
+                            sw.create_ssh_conn()
+                            sw.conn_to_host()
+                            sw.conn_via_scp_to_host()
+                            sw.ssh_mount()
+                            sw.run_ssh_command("rm -rf /mnt/*")
+                            pdb.set_trace()
+                            download_sw_file, file_name = s3.upload_download_package_to_s3()
+                            pdb.set_trace()
+                            download_sw_open_folder = Path(download_sw_file, file_name.removesuffix('.zip') + "_package")
+                            pdb.set_trace()
+                            sw.ssh_transfer_files_and_subdir(download_sw_open_folder, "/mnt")
+                            pdb.set_trace()
+                            sw.ssh_sync()
+                            sw.ssh_umount()
+                            sw.close_scp_conn()
+                            sw.close_ssh_conn()
+                            turn_ps_on(0)
+                            time.sleep(2)
+                            turn_ps_on()
+                            from Drivers.test import CheckSwHwPicRegs
+                            CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                            reset_check_ping_ext_count()
+                            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
                     elif partition_name == "Set-b":
                         self.status.append(
                             "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")
+                    elif partition_name == "":
+                        self.status.append("partition_name is ''")
             elif get_is_sau():
                 print('burn sau is not yet acceptebale')
                 self.status.append("burn sau is not yet acceptebale")

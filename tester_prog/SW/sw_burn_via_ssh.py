@@ -831,19 +831,28 @@ class SwViaSsh:
         self.conn_to_host()
         self.conn_via_scp_to_host()
         self.ssh_mount()
+        pdb.set_trace()
         stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
+        pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        pdb.set_trace()
         file_names = s3.get_file_names(stm_soft_control_folder_path)
+        pdb.set_trace()
         for file_name in file_names:
             self.run_scp_command(pathlib.Path(self.base_dir,stm_soft_control_folder_path,file_name),'/root')
             time.sleep(0.5)
+        pdb.set_trace()
         self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st.bin").as_posix(),'/root')
+        pdb.set_trace()
         time.sleep(0.5)
         self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st_boot.bin").as_posix(),'/root')
+        pdb.set_trace()
         self.ssh_sync()
         self.ssh_umount()
         burn_st_command = 'chmod a+x kill_and_update_stm_in_iot.sh; ./kill_and_update_stm_in_iot.sh'
+        pdb.set_trace()
         return_code, output, error = self.run_ssh_command(burn_st_command)
+        pdb.set_trace()
         self.close_scp_conn()
         self.close_ssh_conn()
         print(f"return_code:{return_code}")
@@ -853,7 +862,9 @@ class SwViaSsh:
         success_pattern = r"(st\.bin: Update successful).*(st_boot\.bin: Update successful)"
         # Failure pattern
         failure_pattern = r"(st\.bin: Update failed|st_boot\.bin: Update failed)"
+        pdb.set_trace()
         res = re.search(success_pattern, output, re.DOTALL) and not re.search(failure_pattern, output)
+        pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         from Tests.commFunctions import reset_check_ping_ext_count
         CheckSwHwPicRegs = CheckSwHwPicRegs(rcvD)
