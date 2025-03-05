@@ -43,7 +43,7 @@ class qspi_burnning():
             if pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip').is_file():
                 print(f"qspi file to upload exist in folder {self.upload_file_path_object.parent.as_posix()}")
                 get_file_debugger().debug(f"qspi file to upload exist in folder {self.upload_file_path_object.parent.as_posix()}")
-                file_location = pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip')
+                file_location = pathlib.Path(self.upload_file_path_object.parent, self.file_name + '.zip').as_posix()
                 file_data = open(file_location, "rb")
                 data = file_data.read()
                 fs = gridfs.GridFS(self.mydb)

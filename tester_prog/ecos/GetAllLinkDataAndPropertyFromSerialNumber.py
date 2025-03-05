@@ -73,7 +73,7 @@ class GetJabilXML:
 
 
 if __name__ == "__main__":
-    jabil_init = GetJabilXML('29500000008384')
+    jabil_init = GetJabilXML('29500000005779')
     jabil_xml = jabil_init.get_data_from_serial_number()
     jabil_name = jabil_init.get_terminal_name_from_jabil_xml()
     jabil_xml1 = jabil_init.get_rma_status_from_serial_number()

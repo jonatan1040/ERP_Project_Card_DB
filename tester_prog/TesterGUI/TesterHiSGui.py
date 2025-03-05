@@ -204,7 +204,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        # self.unitSnumber.set('29500000005779')
+        self.unitSnumber.set('29500000005778')
         # self.unitSnumber.set('29600000000225')
 
         def validate_input(event):
@@ -948,6 +948,7 @@ class HiSkyTGui():
         self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
+
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,
