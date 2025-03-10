@@ -23,6 +23,7 @@ from datetime import datetime
 import pdb
 from Drivers.Terminal.terminalStrucks import icd_strucks
 from Drivers.camera.camera import camera
+import time
 
 
 class HiSkyTGui():
@@ -209,7 +210,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        self.unitSnumber.set('2960000000010')
+        self.unitSnumber.set('29500000006730')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -1283,11 +1284,11 @@ class HiSkyTGui():
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
-                     self.testType.get(), self.testerName.get().lower(), product_type, st_or_dy,  # 10-13
+                     self.testType.get(), self.testerName.get().lower(), product_type.lower(), st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.down_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
-                     self.testType, self.testerName, self.unitSnumber, product_type,  # 25-28
+                     self.testType, self.testerName, self.unitSnumber, product_type.lower(),  # 25-28
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
@@ -1328,6 +1329,90 @@ class HiSkyTGui():
         s3 = awsS3()
         s3.connect_to_s3()
         set_s3_connection(s3)
+
+
+
+
+        # from SW.sw_burn_via_ssh import SwViaSsh
+        # sw = SwViaSsh()
+        # sw.create_ssh_conn()
+        # time.sleep(0.5)
+        # sw.conn_to_host()
+        # time.sleep(0.5)
+        #
+        # def kill_process(inner_sw, process_name, timeout=5, interval=1):
+        #     """
+        #     Kill a process by name and verify it is terminated.
+        #
+        #     :param sw: SSH connection object
+        #     :param process_name: Name of the process to kill
+        #     :param timeout: Maximum time to wait for process termination
+        #     :param interval: Time interval between checks
+        #     """
+        #     r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+        #
+        #     while f"/opt/zedboard/bin/{process_name}" in output:
+        #         # Extract PID from the output
+        #         pid = output.split()[0]  # Extract first word (PID)
+        #         print(f"Killing process {process_name} with PID: {pid}")
+        #
+        #         # Kill the process
+        #         inner_sw.run_ssh_command(f"kill {pid}")
+        #
+        #         # Wait before checking again
+        #         time.sleep(interval)
+        #
+        #         # Re-run the process check
+        #         r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+        #
+        #     print(f"Process '{process_name}' is no longer running.")
+        #
+        # r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        # while "/opt/zedboard/bin/hsModem" in output:
+        #     kill_process(sw, "hsModem", timeout=5, interval=1)
+        #     r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        #     print(f'output:{output}')
+        #
+        # def modify_logfile_level(sw, file_path):
+        #     """
+        #     Modify the 'LOGFILELEVEL' value in hsmodem_log.cfg to 0.
+        #
+        #     :param sw: SSH connection object
+        #     :param file_path: Path to the hsmodem_log.cfg file
+        #     """
+        #     # Read the file content
+        #     r, content, error = sw.run_ssh_command(f"cat {file_path}")
+        #
+        #     if error:
+        #         print(f"Error reading file: {error}")
+        #         return
+        #
+        #     # Modify LOGFILELEVEL value
+        #     updated_content = []
+        #     for line in content.splitlines():
+        #         if line.startswith("LOGFILELEVEL"):
+        #             updated_content.append("LOGFILELEVEL 0")
+        #         else:
+        #             updated_content.append(line)
+        #
+        #     # Create a temporary file with modified content
+        #     temp_file = "/tmp/hsmodem_log.cfg"
+        #     sw.run_ssh_command(f"echo '{chr(10).join(updated_content)}' > {temp_file}")
+        #
+        #     # Move modified file to the original location
+        #     sw.run_ssh_command(f"mv {temp_file} {file_path}")
+        #
+        #     print(f"Updated {file_path}: Set LOGFILELEVEL to 0")
+        #
+        # # Modify log file configuration
+        # log_file_path = "/etc/hsmodem_log.cfg"  # Update with actual path
+        # modify_logfile_level(sw, log_file_path)
+        # r, content, error = sw.run_ssh_command(f"/opt/zedboard/bin/hsModem")
+        # sw.download_file_from_terminal("/tmp/hsmodem.log", get_base_dir())
+
+
+
+
 
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,

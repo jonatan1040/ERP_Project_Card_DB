@@ -249,6 +249,48 @@ class down_link(allInitDefinitions):
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
         # pdb.set_trace()
 
+    def mtd2_burn_invert(self, invert, rx_freq_offset):
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        if get_is_sau():
+            kwargs = {"dac_val": 0, "rx_freq_offset": 20000, "tx_offset_invert": 0}
+        else:
+            kwargs = {"dac_val": 0, "rx_freq_offset": rx_freq_offset,
+                      "tx_offset_invert": invert}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            if get_is_sau():
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+        finally:
+            print('end')
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
     def activate_down_link(self):
         get_file_debugger().debug(f"down Link Test Started at {self.init_time}! ")
         # play_text('down Link Test Started')
@@ -276,7 +318,8 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
-                # pdb.set_trace()
+                pdb.set_trace()
+                # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"
                           f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25,hub_att_calculated is: {self.hub_att_calculated} "

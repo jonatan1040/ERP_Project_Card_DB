@@ -148,7 +148,7 @@ class eirp_tx(allInitDefinitions):
             get_file_debugger().debug(f"freq tested is: {freq_i}")
             self.mytestercard.recover_connection()
             self.mytestercard.turn_on_amp_to_sa()
-            if self.prodType == "Ka":
+            if self.prodType == "Ka".lower():
                 if get_is_sau():
                     self.mytestercard.config_ka_downconverter(rfFreq=freq_i * 1e6,
                                                               ifFreq=3000 * 1e6)
@@ -161,7 +161,7 @@ class eirp_tx(allInitDefinitions):
                                                               # self.parameters["downconverter_config"]["constant"] * 1000)
                                                               )
                 self.rcvD.signal_select('00506666662607')
-            elif self.prodType == "Ku":
+            elif self.prodType == "Ku".lower():
                 self.mytestercard.config_ku_downconverter(rfFreq=freq_i * 1e6, ifFreq=3000 * 1e6 + (
                             self.parameters["tests"][8]["down_link"]["downconverter_config"]["symbol_rate"] *
                             self.parameters["tests"][8]["down_link"]["downconverter_config"]["spread_factor"] *

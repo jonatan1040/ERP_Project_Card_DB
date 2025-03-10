@@ -97,15 +97,15 @@ class MongoConn_mtd:
             get_file_debugger().debug(f"hiskyid in mtd0 file was changed to: {hiskyid}")
         if macaddr is not None:
             # Define the new content and new tag name
-            new_content = macaddr
+            # new_content = macaddr
             new_tag = 'macaddr'  # This is the new tag name
-            if macaddr == 0:
-                new_tag.string = str(macaddr)
-            else:
-                new_tag.string = macaddr
+            # if macaddr == 0:
+            #     new_tag.string = str(macaddr)
+            # else:
+            #     new_tag.string = macaddr
             # Use regex to replace the <hiSkyId> tag and its content with the new tag and content
-            pattern = re.compile(rf'<{new_tag}>.*?</{new_tag}>', re.DOTALL)
-            replacement = f'<{new_tag}>{new_content}</{new_tag}>'
+            pattern = re.compile(rf"(<{new_tag}>).*?(</{new_tag}>)", re.DOTALL)
+            replacement = r"\g<1>{}\g<2>".format(macaddr)
             content = pattern.sub(replacement, content)
             print(f"macaddr in mtd0 file was changed to: {macaddr}")
             get_file_debugger().debug(f"macaddr in mtd0 file was changed to: {macaddr}")

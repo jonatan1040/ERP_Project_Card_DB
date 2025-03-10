@@ -58,20 +58,20 @@ class all_tests:
     # check MES system params (from get params from db in testerhisgui file) with params from configuration file (get_params_file)
     def check_system_params(self):
         im.logger.log(logging.INFO, "checking system params vs db")
-        print(f'get_product_type():{get_product_type()}')
-        get_file_debugger().debug(f'get_product_type():{get_product_type()}')
-        print(f"get_params_file()['product_type']:{get_params_file()['product_type']}")
-        get_file_debugger().debug(f"get_params_file()['product_type']:{get_params_file()['product_type']}")
-        print(f"get_hw_version():{get_hw_version()}")
-        get_file_debugger().debug(f"get_hw_version():{get_hw_version()}")
-        print(f"get_params_file()['hardware_version']:{get_params_file()['hardware_version']}")
-        get_file_debugger().debug(f"get_params_file()['hardware_version']:{get_params_file()['hardware_version']}")
-        print(f"get_static_or_dynamic():{get_static_or_dynamic()}")
-        get_file_debugger().debug(f"get_static_or_dynamic():{get_static_or_dynamic()}")
-        print(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
-        get_file_debugger().debug(f"get_params_file()['stORdy']:{get_params_file()['stORdy']}")
-        if get_product_type() == get_params_file()['product_type'] and get_hw_version() == get_params_file()[
-            'hardware_version'] and get_static_or_dynamic() == get_params_file()['stORdy'] and get_is_16x16() == \
+        print(f'get_product_type().lower():{get_product_type().lower()}')
+        get_file_debugger().debug(f'get_product_type().lower():{get_product_type().lower()}')
+        print(f"get_params_file()['product_type'].lower():{get_params_file()['product_type'].lower()}")
+        get_file_debugger().debug(f"get_params_file()['product_type'].lower():{get_params_file()['product_type'].lower()}")
+        print(f"get_hw_version().lower():{get_hw_version().lower()}")
+        get_file_debugger().debug(f"get_hw_version().lower():{get_hw_version().lower()}")
+        print(f"get_params_file()['hardware_version'].lower():{get_params_file()['hardware_version'].lower()}")
+        get_file_debugger().debug(f"get_params_file()['hardware_version'].lower():{get_params_file()['hardware_version'].lower()}")
+        print(f"get_static_or_dynamic().lower():{get_static_or_dynamic().lower()}")
+        get_file_debugger().debug(f"get_static_or_dynamic().lower():{get_static_or_dynamic().lower()}")
+        print(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
+        get_file_debugger().debug(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
+        if get_product_type().lower() == get_params_file()['product_type'].lower() and get_hw_version().lower() == get_params_file()[
+            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16() == \
                 get_params_file()['tester_config']['is16x16']:
             self.terminal_vs_tester_parmas_check = 'pass'
             im.logger.log(logging.INFO, "checking system params vs db pass")
@@ -79,16 +79,8 @@ class all_tests:
         else:
             set_has_test_failed(True)
             self.terminal_vs_tester_parmas_check = 'fail'
-            im.logger.log(logging.INFO, f"checking system params vs db fail,"
-                                        f"MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type']}"
-                                        f"MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}"
-                                        f"MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}"
-                                        f"MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
-            get_file_debugger().debug(f"checking system params vs db fail,"
-                                      f"MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type']}"
-                                      f"MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}"
-                                      f"MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}"
-                                      f"MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+            im.logger.log(logging.INFO, f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+            get_file_debugger().debug(f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
 
     # check jabil eco against hisky eco
     def check_sealing_ecos(self):

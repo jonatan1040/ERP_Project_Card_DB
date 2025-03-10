@@ -1633,14 +1633,14 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
         rcvD.set_TPC(x, set_tpc_config)
         time.sleep(3)
         print(f'test_name is: {test_name}, tpc val is: {x}')
-        # debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
         sum = sum_ch_i_original()
-        # debug_to_file.debug(f"sum2:{sum}")
+        debug_to_file.debug(f"sum2:{sum}")
         a.append(sum)
     print(f'test_name is: {test_name}, len(a) is: {len(a)}')
-    # debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
     print(f'test_name is: {test_name}, a is: {a}')
-    # debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
 
 
 def check_swu_mode():

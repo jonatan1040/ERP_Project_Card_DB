@@ -42,12 +42,12 @@ class up_link(allInitDefinitions):
         self.modemEnN0Rem = None
         self.numOfTry = None
         self.my_eng = MyStepEngine("azimuth")
-        self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
+        self.p1db_tpc_val_arr = [6,6,6] #get_arr_tpc_from_p1db()
         print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         print(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
-        self.working_point = get_working_point()  # [0,1]
+        self.working_point = [-3,0] # get_working_point()
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
         self.id_general = id_general
@@ -103,7 +103,7 @@ class up_link(allInitDefinitions):
         print("config tester card uplink...")
         get_file_debugger().debug(f"config tester card uplink...")
         self.mytestercard.recover_connection()
-        if self.prodType == "Ka":
+        if self.prodType == "Ka".lower():
             if get_is_sau():
                 self.mytestercard.config_ka_downconverter(rfFreq=term_tx * 1e6,
                                                           ifFreq=self.hub_rx_ku_downconverter * 1e6)
@@ -119,7 +119,7 @@ class up_link(allInitDefinitions):
                                                                  #          "constant"] * 1000)
                                                           )
                 self.rcvD.signal_select('00506666662607')
-        elif self.prodType == "Ku":
+        elif self.prodType == "Ku".lower():
             self.mytestercard.config_ku_downconverter(rfFreq=term_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
                                                                   self.parameters["tests"][9]["up_link"]["downconverter_config"][
@@ -339,6 +339,90 @@ class up_link(allInitDefinitions):
         # if self.modemSync == 0:
         #     pdb.set_trace()
 
+    def mtd2_burn(self,rx_freq_offset):
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        if get_is_sau():
+            kwargs = {"dac_val": 0, "rx_freq_offset": 20000, "tx_offset_invert": 0}
+        else:
+            kwargs = {"dac_val": 0, "rx_freq_offset": rx_freq_offset,
+                      "tx_offset_invert": 0}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            if get_is_sau():
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+        finally:
+            print('end')
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
+    def mtd2_burn_invert(self, invert, rx_freq_offset):
+        # change params in mtd2 file
+        mtd_to_burn = "2"
+        extention_type = get_params_file()["paths"]["mtd2_extention"]
+        from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
+        db3 = MongoConn_mtd(mtd_to_burn, extention_type)
+        if get_is_sau():
+            kwargs = {"dac_val": 0, "rx_freq_offset": 20000, "tx_offset_invert": 0}
+        else:
+            kwargs = {"dac_val": 0, "rx_freq_offset": rx_freq_offset,
+                      "tx_offset_invert": invert}
+        db3.change_mtd2_file(**kwargs)
+
+        # burn mtd2 file to terminal
+        file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+        file_name = str(file_name).replace('{num}', mtd_to_burn)
+        download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+        file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
+        try:
+            saveMtdFile(file_location)
+            if get_is_sau():
+                from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                sau = SauBurnMtd()
+                sau.conn_to_host()
+                sau.sau_burn_mtd2()
+                sau.close_ssh_conn()
+                print('mtd2 was changed and burn to terminal')
+            else:
+                from mtd_burn.burn_mtd_file_to_terminal import burn_mtd_file
+                burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                print('mtd2 was changed and burn to terminal')
+                get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
+        finally:
+            print('end')
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
+        from Drivers.test import CheckSwHwPicRegs
+        CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+        reset_check_ping_ext_count()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+
     def activate_up_link(self):
         get_file_debugger().debug(f"Up Link Test Started at {datetime.now()}! ")
         print(f"Up Link Test Started at {datetime.now()}! ")
@@ -366,6 +450,9 @@ class up_link(allInitDefinitions):
         stat = []
         for index,freq_tx in enumerate(self.freq_tx):
             term_tx = self.term_tx[index]
+            # self.mtd2_burn(get_rx_freq_offset())
+            self.mtd2_burn_invert(1,get_rx_freq_offset())
+
             print(f"rebooting terminal before uplink")
             get_file_debugger().debug(f"rebooting terminal before uplink")
             turn_ps_on(0)
@@ -388,7 +475,10 @@ class up_link(allInitDefinitions):
                 self.my_eng.rotate_absolute(str(self.working_point[1]))
                 self.my_eng.change_engine_type()
 
+                pdb.set_trace()
                 self.create_uplink_ku(freq_tx,term_tx)
+                pdb.set_trace()
+                # rx_freq_offset = 0
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
                     f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
@@ -482,6 +572,9 @@ class up_link(allInitDefinitions):
         newvalues = {"$set": {'uplink results': self.up_link_UL_toHub_dynamic}}
         mycol.update_one(myquery, newvalues)
 
+        self.mtd2_burn_invert(0,-get_rx_freq_offset())
+        self.mtd2_burn_invert(1,-get_rx_freq_offset())
+        pdb.set_trace()
         self.rcvDH.disconnect()
         self.rcvC.disconnect()
 
