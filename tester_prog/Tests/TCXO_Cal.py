@@ -85,9 +85,9 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
         self.rcvD.config_modem_tx()
         self.mytestercard.turn_on_amp_to_sa()
-        if self.prodType == "Ka":
+        if self.prodType == "Ka".lower():
             self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
-        elif self.prodType == "Ku":
+        elif self.prodType == "Ku".lower():
             self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
@@ -153,7 +153,6 @@ class tcxo_cal(allInitDefinitions):
                 get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
                 self.bb60c.close_device()
-                # pdb.set_trace()
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                     # tkinter.messagebox.showwarning(title="Automation Warning",
                     #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
@@ -168,7 +167,11 @@ class tcxo_cal(allInitDefinitions):
                 tcxo_res = round(float(self.center - (sa_results[0])), 2)
                 print(f"tcxo_res: {tcxo_res}")
                 get_file_debugger().debug(f"tcxo_res: {tcxo_res}")
+                # if self.center < sa_results[0]:
+                #     self.rx_freq_offset = round(float(sa_results[0] - self.center), 2)
+                # elif self.center >= sa_results[0]:
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
+                pdb.set_trace()
                 if get_is_sau():
                     set_rx_freq_offset(20000)
                 else:
@@ -188,7 +191,7 @@ class tcxo_cal(allInitDefinitions):
                 if get_is_sau():
                     kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": 20000,"tx_offset_invert": self.tx_offset_invert}
                 else:
-                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset,"tx_offset_invert": self.tx_offset_invert}
+                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": 0,"tx_offset_invert": self.tx_offset_invert}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
@@ -252,7 +255,6 @@ class tcxo_cal(allInitDefinitions):
             set_has_test_failed(True)
             # play_text('t c x o Test fail')
             get_file_debugger().debug(f"tcxo Test pass")
-
         self.create_test_duration()
 
         self.tcxo_cal_dict['end_date'] = self.end_time

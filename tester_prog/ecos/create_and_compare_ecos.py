@@ -65,8 +65,8 @@ class CreateJabilEcos():
         self.db = MongoEcos()  # connect to mongodb
         self.jabil_ecos_as_xml = GetJabilXML(get_serial_number())
         self.jabilXML = self.jabil_ecos_as_xml.get_data_from_serial_number()
-        # self.tester_params = get_params_file()
-        # self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
+        self.tester_params = get_params_file()
+        self.for_jabil_log_file = self.tester_params["for_jabil_log_file"]
         print(f"jabil xml and hisky eco version retrieved successfully")
         get_file_debugger().debug(f"jabil xml and hisky eco version retrieved successfully")
         im.logger.log(logging.INFO, f"jabil xml and hisky eco version retrieved successfully")

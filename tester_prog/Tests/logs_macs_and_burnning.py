@@ -270,7 +270,6 @@ class logs_macs_and_burnning(allInitDefinitions):
                                    f"please contact hisky tester support\n"
                                    f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                    f"unattended, and cannot help with questions or requests.")
-        pdb.set_trace()
         if mac_serial_exist == '':
             self.mac_address = mac_obj.add_mac(get_serial_number())
             if self.mac_address is not None:
