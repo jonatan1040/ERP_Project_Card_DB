@@ -565,7 +565,7 @@ class awsS3():
             self.extract_tar_with_7zip(Path(temp,file_name.removesuffix('.zip'), file_name.removesuffix('.zip')),
                                        Path(temp,file_name.removesuffix('.zip') + "_package"))
             self.remove_directory_by_name(temp, file_name.removesuffix('.zip'))
-        download_sw_file = Path(self.base_dir,temp).as_posix()
+        download_sw_file = Path(self.base_dir,temp)
         print(f"this is self.download_sw_file:{download_sw_file}")
         return download_sw_file,file_name
 

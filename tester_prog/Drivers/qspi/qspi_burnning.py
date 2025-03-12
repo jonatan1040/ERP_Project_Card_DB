@@ -166,7 +166,7 @@ class qspi_burnning():
         return True  # No mismatches
 
     # compare whole file content again another whole file content
-    def compare_bin_files(self, bin1_path, bin2_path):
+    def compare_whole_bin_files(self, bin1_path, bin2_path):
         """Compare two binary files and report all mismatched addresses.
         Returns False if mismatches are found, otherwise returns True.
         """
@@ -227,8 +227,13 @@ class qspi_burnning():
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_download_sw_file_name:{download_sw_file_name}")
+        print(f"get_qspi_version_from_compare_qspi_files_download_sw_file_name:{download_sw_file_name}")
         qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
-        print(f"1")
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_qspi_dir_path:{qspi_dir_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_qspi_dir_path:{qspi_dir_path}")
         # terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
         sw.create_ssh_conn()
         time.sleep(0.5)
@@ -238,31 +243,32 @@ class qspi_burnning():
         sw.conn_via_scp_to_host()
         # Check if the directory exists and remove it
         temp_path = pathlib.Path(self.base_dir, qspi_dir_path.parent, "temp")
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_temp_path:{temp_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_temp_path:{temp_path}")
         if temp_path.exists():
             shutil.rmtree(temp_path)
         # Recreate the directory
         temp_path.mkdir(parents=True, exist_ok=True)
         sw.download_file_from_terminal("/mnt/zynq-zed.dtb", temp_path)
         sw.download_file_from_terminal("/mnt/zynq-zed.md5", temp_path)
-        print(f"2")
         from aws.uploading_downloading_from_aws_s3 import awsS3
         awsS3 = awsS3()
         awsS3.connect_to_s3()
         default_zynq_files_download_local_folder_path = awsS3.upload_download_default_zynq_files()
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_default_zynq_files_download_local_folder_path:{default_zynq_files_download_local_folder_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_default_zynq_files_download_local_folder_path:{default_zynq_files_download_local_folder_path}")
         zynq_file_names = []
         for file in pathlib.Path(self.base_dir,default_zynq_files_download_local_folder_path).iterdir():
             if file.is_file():
                 file_name = file.stem  # File name without extension
                 file_extension = file.suffix.lstrip('.')  # File extension without the dot
                 zynq_file_names.append(f"{file_name}.{file_extension}")
-        pdb.set_trace()
         sw.run_scp_command(pathlib.Path(self.base_dir,default_zynq_files_download_local_folder_path,zynq_file_names[0]),"/mnt")
         sw.run_scp_command(pathlib.Path(self.base_dir, default_zynq_files_download_local_folder_path,zynq_file_names[1]),"/mnt")
-        print(f"3")
         sw.ssh_sync()
         sw.close_ssh_conn()
         sw.close_scp_conn()
-        pdb.set_trace()
+        # pdb.set_trace()
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
@@ -270,7 +276,6 @@ class qspi_burnning():
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        print(f"4")
         sw.create_ssh_conn()
         time.sleep(0.5)
         sw.conn_to_host()
@@ -278,29 +283,47 @@ class qspi_burnning():
         sw.ssh_mount()
         sw.conn_via_scp_to_host()
         status, output, error = sw.run_ssh_command("ls /dev/mtd*")
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_output:{output}")
+        print(f"get_qspi_version_from_compare_qspi_files_output:{output}")
         num_paths = len(output.strip().split("\n"))
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_num_paths:{num_paths}")
+        print(f"get_qspi_version_from_compare_qspi_files_num_paths:{num_paths}")
         if num_paths > 3:
-            print(f'the number of files in ls /dev/mtd* bigger then 3')
-            get_file_debugger().debug("the number of files in ls /dev/mtd* bigger then 3")
-        status, output, error = sw.run_ssh_command("dd if=/dev/mtd0 of=/mnt/terminal_qspi.bin bs=1M")
-        terminal_qspi_file_path = pathlib.Path(qspi_dir_path.parent, "terminal_qspi")
+            print(f'get_qspi_version_from_compare_qspi_files_the number of files in ls /dev/mtd* bigger then 3')
+            get_file_debugger().debug("get_qspi_version_from_compare_qspi_files_the number of files in ls /dev/mtd* bigger then 3")
+        status, output, error = sw.run_ssh_command("dd if=/dev/mtd0 of=/root/terminal_qspi.bin bs=1M")
+        terminal_qspi_file_path = pathlib.Path(self.base_dir,qspi_dir_path.parent, "terminal_qspi")
         if terminal_qspi_file_path.exists():
             shutil.rmtree(terminal_qspi_file_path)
         # Recreate the directory
         terminal_qspi_file_path.mkdir(parents=True, exist_ok=True)
-        pdb.set_trace()
-        sw.download_file_from_terminal("/mnt/terminal_qspi.bin", terminal_qspi_file_path)
-        print(f"5")
+        sw.download_file_from_terminal2("/root/terminal_qspi.bin", terminal_qspi_file_path, min_size=33000000, timeout=30, interval=2)
+        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.dtb'),"/mnt")
+        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.md5'),"/mnt")
+        sw.ssh_sync()
+        sw.ssh_umount()
+        sw.close_scp_conn()
+        sw.close_ssh_conn()
+        turn_ps_on(0)
+        time.sleep(2)
+        turn_ps_on()
         qspi_ver_match = []
-        bin1_path = qspi_dir_path
-        bin2_path = terminal_qspi_file_path
+        terminal_qspi_file_name = self.get_file_names(terminal_qspi_file_path)
+        bin1_path = pathlib.Path(self.base_dir,qspi_dir_path)
+        bin2_path = pathlib.Path(self.base_dir,terminal_qspi_file_path,terminal_qspi_file_name[0])
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_bin1_path:{bin1_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_bin1_path:{bin1_path}")
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_bin2_path:{bin2_path}")
+        print(f"get_qspi_version_from_compare_qspi_files_bin2_path:{bin2_path}")
         for entry in addresses:
             keys = list(entry.keys())  # Get the keys in order
             start_address = entry[keys[0]]
             end_address = entry[keys[1]]
-            qspi_ver_match.append(self.compare_bin_files(bin1_path, bin2_path, start_address, end_address))
-
+            compare_bin_files_res = self.compare_bin_files(bin1_path, bin2_path, start_address, end_address)
+            qspi_ver_match.append(compare_bin_files_res)
         qspi_ver = []
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_qspi_ver_match:{qspi_ver_match}")
+        print(f"get_qspi_version_from_compare_qspi_files_qspi_ver_match:{qspi_ver_match}")
         for item in qspi_ver_match:
             if not item:
                 qspi_ver.append(item)
@@ -308,20 +331,12 @@ class qspi_burnning():
             qspi_ver_match = False
         else:
             qspi_ver_match = True
-        print(f"qspi_ver_match:{qspi_ver_match}")
-        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.dtb'),"/mnt/zynq-zed.dtb")
-        sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.md5'),"/mnt/zynq-zed.md5")
-        print(f"6")
-        sw.close_ssh_conn()
-        sw.close_scp_conn()
-        turn_ps_on(0)
-        time.sleep(2)
-        turn_ps_on()
+        get_file_debugger().debug(f"get_qspi_version_from_compare_qspi_files_qspi_ver_match1:{qspi_ver_match}")
+        print(f"get_qspi_version_from_compare_qspi_files_qspi_ver_match1:{qspi_ver_match}")
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        pdb.set_trace()
         return qspi_ver_match
 
     def get_qspi_version_from_terminal(self):
@@ -329,9 +344,7 @@ class qspi_burnning():
         sw.create_ssh_conn()
         time.sleep(0.5)
         sw.conn_to_host()
-        pdb.set_trace()
         return_code, output, error = sw.run_ssh_command("cat /opt/zedboard/bin/pkg_ver.txt")
-        pdb.set_trace()
         if output == get_params_file()["terminal_versions"]["qspi"]["version"]:
             return [True, output]
         else:
@@ -348,10 +361,14 @@ class qspi_burnning():
         sw.ssh_mount()
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
-        pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        pdb.set_trace()
+        get_file_debugger().debug(f"burn_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        print(f"burn_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        get_file_debugger().debug(f"burn_qspi_download_sw_file_name:{download_sw_file_name}")
+        print(f"burn_qspi_download_sw_file_name:{download_sw_file_name}")
         download_sw_open_package_file_folder_path = pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip') + "_package")
+        get_file_debugger().debug(f"burn_qspi_download_sw_open_package_file_folder_path:{download_sw_open_package_file_folder_path}")
+        print(f"burn_qspi_download_sw_open_package_file_folder_path:{download_sw_open_package_file_folder_path}")
         sw.run_scp_command(pathlib.Path(download_sw_open_package_file_folder_path) / 'zynq-zed.dtb',
                            '/mnt')  # Copy “zynq-zed.dtb” /mnt
         sw.run_scp_command(pathlib.Path(download_sw_open_package_file_folder_path) / 'zynq-zed.md5',
@@ -376,9 +393,13 @@ class qspi_burnning():
             time.sleep(0.5)
             sw.ssh_mount()
             pdb.set_trace()
-            qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path.parent)
+            qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
+            get_file_debugger().debug(f"burn_qspi_qspi_dir_path:{qspi_dir_path}")
+            print(f"burn_qspi_qspi_dir_path:{qspi_dir_path}")
             pdb.set_trace()
             terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
+            get_file_debugger().debug(f"burn_qspi_terminal_applications_dir_path:{terminal_applications_dir_path}")
+            print(f"burn_qspi_terminal_applications_dir_path:{terminal_applications_dir_path}")
             pdb.set_trace()
             sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
                                '/root')  # Copy hsmtd.elf to terminal root directory
@@ -423,6 +444,10 @@ class qspi_burnning():
         s3 = get_s3_connection()
         pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        get_file_debugger().debug(f"burn_revert_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        print(f"burn_revert_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        get_file_debugger().debug(f"burn_revert_qspi_download_sw_file_name:{download_sw_file_name}")
+        print(f"burn_revert_qspi_download_sw_file_name:{download_sw_file_name}")
         pdb.set_trace()
         sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'qspi.bin',
                            '/root')  # Copy the appropriate qspi.bin file to root directory
