@@ -171,7 +171,7 @@ class tcxo_cal(allInitDefinitions):
                 #     self.rx_freq_offset = round(float(sa_results[0] - self.center), 2)
                 # elif self.center >= sa_results[0]:
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
-                pdb.set_trace()
+                # pdb.set_trace()
                 if get_is_sau():
                     set_rx_freq_offset(20000)
                 else:
@@ -191,7 +191,7 @@ class tcxo_cal(allInitDefinitions):
                 if get_is_sau():
                     kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": 20000,"tx_offset_invert": self.tx_offset_invert}
                 else:
-                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": 0,"tx_offset_invert": self.tx_offset_invert}
+                    kwargs = {"dac_val": self.val2Dac, "rx_freq_offset": self.rx_freq_offset,"tx_offset_invert": self.tx_offset_invert}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal

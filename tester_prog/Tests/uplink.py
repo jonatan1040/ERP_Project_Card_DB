@@ -451,7 +451,7 @@ class up_link(allInitDefinitions):
         for index,freq_tx in enumerate(self.freq_tx):
             term_tx = self.term_tx[index]
             # self.mtd2_burn(get_rx_freq_offset())
-            self.mtd2_burn_invert(1,get_rx_freq_offset())
+            # self.mtd2_burn_invert(1,get_rx_freq_offset())
 
             print(f"rebooting terminal before uplink")
             get_file_debugger().debug(f"rebooting terminal before uplink")
@@ -475,9 +475,10 @@ class up_link(allInitDefinitions):
                 self.my_eng.rotate_absolute(str(self.working_point[1]))
                 self.my_eng.change_engine_type()
 
-                pdb.set_trace()
+                # pdb.set_trace()
+                self.mtd2_burn(-get_rx_freq_offset())
                 self.create_uplink_ku(freq_tx,term_tx)
-                pdb.set_trace()
+                # pdb.set_trace()
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
@@ -572,9 +573,9 @@ class up_link(allInitDefinitions):
         newvalues = {"$set": {'uplink results': self.up_link_UL_toHub_dynamic}}
         mycol.update_one(myquery, newvalues)
 
-        self.mtd2_burn_invert(0,-get_rx_freq_offset())
-        self.mtd2_burn_invert(1,-get_rx_freq_offset())
-        pdb.set_trace()
+        # self.mtd2_burn_invert(0,-get_rx_freq_offset())
+        # self.mtd2_burn_invert(1,-get_rx_freq_offset())
+        # pdb.set_trace()
         self.rcvDH.disconnect()
         self.rcvC.disconnect()
 

@@ -405,6 +405,92 @@ class logs_macs_and_burnning(allInitDefinitions):
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
 
+        # from SW.sw_burn_via_ssh import SwViaSsh
+        sw = SwViaSsh()
+        sw.create_ssh_conn()
+        time.sleep(0.5)
+        sw.conn_to_host()
+        time.sleep(0.5)
+        sw.conn_via_scp_to_host()
+        time.sleep(0.5)
+
+        def kill_process(inner_sw, process_name, timeout=5, interval=2):
+            """
+            Kill a process by name and verify it is terminated.
+
+            :param sw: SSH connection object
+            :param process_name: Name of the process to kill
+            :param timeout: Maximum time to wait for process termination
+            :param interval: Time interval between checks
+            """
+            r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+
+            while f"/opt/zedboard/bin/{process_name}" in output:
+                # Extract PID from the output
+                pid = output.split()[0]  # Extract first word (PID)
+                print(f"Killing process {process_name} with PID: {pid}")
+
+                # Kill the process
+                inner_sw.run_ssh_command(f"kill {pid}")
+
+                # Wait before checking again
+                time.sleep(interval)
+
+                # Re-run the process check
+                r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+
+            print(f"Process '{process_name}' is no longer running.")
+
+        def modify_logfile_level(sw, file_path):
+            """
+            Modify the 'LOGFILELEVEL' value in hsmodem_log.cfg to 0.
+
+            :param sw: SSH connection object
+            :param file_path: Path to the hsmodem_log.cfg file
+            """
+            # Read the file content
+            r, content, error = sw.run_ssh_command(f"cat {file_path}")
+
+            if error:
+                print(f"Error reading file: {error}")
+                return
+
+            # Modify LOGFILELEVEL value
+            updated_content = []
+            for line in content.splitlines():
+                if line.startswith("LOGFILELEVEL"):
+                    updated_content.append("LOGFILELEVEL 0")
+                else:
+                    updated_content.append(line)
+
+            # Create a temporary file with modified content
+            temp_file = "/tmp/hsmodem_log.cfg"
+            sw.run_ssh_command(f"echo '{chr(10).join(updated_content)}' > {temp_file}")
+
+            # Move modified file to the original location
+            sw.run_ssh_command(f"mv {temp_file} {file_path}")
+
+            print(f"Updated {file_path}: Set LOGFILELEVEL to 0")
+
+        r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        while "/opt/zedboard/bin/hsModem" in output:
+            kill_process(sw, "hsModem", timeout=5, interval=1)
+            time.sleep(3)
+            r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+            print(f'output:{output}')
+        # Modify log file configuration
+        log_file_path = "/etc/hsmodem_log.cfg"  # Update with actual path
+        modify_logfile_level(sw, log_file_path)
+        # pdb.set_trace()
+        time.sleep(3)
+        pdb.set_trace()
+        # sw.run_ssh_command(f"/opt/zedboard/bin/hsModem")
+        # pdb.set_trace()
+        # sw.download_file_from_terminal("/tmp/hsmodem.log", get_base_dir())
+        # sw.close_scp_conn()
+        # sw.close_ssh_conn()
+        # pdb.set_trace()
+
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.logs_macs_and_burnning_status.set("Pass")
             set_has_test_failed(False)

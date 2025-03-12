@@ -233,7 +233,7 @@ def get_mongo_crad():
 class mongo_db:
     def __init__(self, db_name, col_name):
         self.mongo_uri, self.mongo_password = get_mongo_crad()
-        self.MONGO_DB_PASSWORD = self.mongo_uri
+        self.MONGO_DB_PASSWORD = self.mongo_password
         self.con_str = f'{self.mongo_uri}/{db_name}'
         self.myclient = pymongo.MongoClient(self.con_str, tlsAllowInvalidCertificates=True)
         self.mydb = self.myclient[db_name]

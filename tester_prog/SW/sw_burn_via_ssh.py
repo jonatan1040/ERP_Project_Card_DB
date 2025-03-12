@@ -217,13 +217,62 @@ class SwViaSsh:
             return 0, f"File {Path(local_path).name} transferred successfully", ""
 
         except Exception as e:
-            return 1, "", str(e)
+            return 1, "e1", str(e)
 
     def download_file_from_terminal(self, remote_path, local_path):
         # remote_path is the Path to the file on the IoT device
         # local_path is the Destination path on your computer
         with self.scp_client as scp:
             scp.get(remote_path, local_path)
+
+    def download_file_from_terminal2(self, remote_path, local_path, min_size=30000000, timeout=30, interval=2):
+        """
+        Downloads a file from the IoT device, ensuring its size exceeds 'min_size' before downloading.
+
+        :param remote_path: Path to the file on the IoT device.
+        :param local_path: Destination path on your computer.
+        :param min_size: Minimum required file size in bytes before downloading.
+        :param timeout: Maximum time to wait for the file to reach the required size.
+        :param interval: Time (in seconds) to wait between size checks.
+        """
+        start_time = time.time()
+
+        # Check file size on remote device
+        while time.time() - start_time < timeout:
+            r, output, error = self.run_ssh_command(f"ls -l {remote_path} | awk '{{print $5}}'")
+
+            if error:
+                print(f"Error checking file size: {error}")
+                return False
+
+            try:
+                file_size = int(output.strip())
+                print(f"Current file size: {file_size} bytes")
+
+                if file_size >= min_size:
+                    print(f"File size is sufficient ({file_size} bytes), downloading now...")
+                    break
+            except ValueError:
+                print("Invalid file size output, retrying...")
+
+            time.sleep(interval)
+
+        else:
+            print("Timeout reached. File size did not meet the minimum requirement.")
+            return False
+
+        # Download the file
+        with self.scp_client as scp:
+            scp.get(remote_path, local_path)
+
+        # Verify the downloaded file size
+        downloaded_size = Path(local_path).stat().st_size
+        if downloaded_size >= min_size:
+            print(f"Download successful: {downloaded_size} bytes")
+            return True
+        else:
+            print(f"Downloaded file is too small ({downloaded_size} bytes).")
+            return False
 
     # def upload_files_to_mongo(self):
     #     # Upload file to MongoDB
@@ -804,24 +853,30 @@ class SwViaSsh:
         return_code, output, error = self.run_ssh_command(st_check_command)
         self.close_scp_conn()
         self.close_ssh_conn()
-        print(f"return_code:{return_code}")
-        print(f"output:{output}")
-        print(f"error:{error}")
+        print(f"st_check_return_code:{return_code}")
+        print(f"st_check_output:{output}")
+        print(f"st_check_error:{error}")
         version_info = self.parse_versions(output)
+        get_file_debugger().debug(f"st_check_version_info:{version_info}")
+        print(f"st_check_version_info:{version_info}")
         bootloader_expected_outputs = get_params_file()["terminal_versions"]["st"]["bootloader_version"]
+        get_file_debugger().debug(f"st_check_bootloader_expected_outputs:{bootloader_expected_outputs}")
+        print(f"st_check_bootloader_expected_outputs:{bootloader_expected_outputs}")
         main_app_expected_outputs = get_params_file()["terminal_versions"]["st"]["main_app_version"]
+        get_file_debugger().debug(f"st_check_main_app_expected_outputs:{main_app_expected_outputs}")
+        print(f"st_check_main_app_expected_outputs:{main_app_expected_outputs}")
         if version_info:
             if version_info['bootloader_version'] in bootloader_expected_outputs and version_info['main_app_version'] in main_app_expected_outputs:
-                print(f"st version is:{output}")
-                # get_file_debugger().debug(f"st version is:{output}")
-                print(f"version_info is:{version_info}")
-                # get_file_debugger().debug(f"version_info is:{version_info}")
+                print(f"st_check_st version is:{output}")
+                # get_file_debugger().debug(f"st_check_st version is:{output}")
+                print(f"st_check_version_info is:{version_info}")
+                # get_file_debugger().debug(f"st_check_version_info is:{version_info}")
                 return [True, main_app_expected_outputs, bootloader_expected_outputs, version_info]
             else:
                 return [False, main_app_expected_outputs, bootloader_expected_outputs, version_info]
         else:
-            print(f"st version is unknown")
-            get_file_debugger().debug(f"st version is unknown")
+            print(f"st_check_st version is unknown")
+            get_file_debugger().debug(f"st_check_st version is unknown")
             return [False, main_app_expected_outputs, bootloader_expected_outputs, 'no_st_version']
 
     def burn_st(self,rcvD):
@@ -831,46 +886,43 @@ class SwViaSsh:
         self.conn_to_host()
         self.conn_via_scp_to_host()
         self.ssh_mount()
-        pdb.set_trace()
         stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
-        pdb.set_trace()
+        stm_soft_control_folder_path = pathlib.Path(self.base_dir, stm_soft_control_folder_path)
+        get_file_debugger().debug(f"burn_st_stm_soft_control_folder_path:{stm_soft_control_folder_path}")
+        print(f"burn_st_stm_soft_control_folder_path:{stm_soft_control_folder_path}")
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
-        pdb.set_trace()
+        get_file_debugger().debug(f"burn_st_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        print(f"burn_st_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        get_file_debugger().debug(f"burn_st_download_sw_file_name:{download_sw_file_name}")
+        print(f"burn_st_download_sw_file_name:{download_sw_file_name}")
         file_names = s3.get_file_names(stm_soft_control_folder_path)
-        pdb.set_trace()
+        get_file_debugger().debug(f"burn_st_file_names:{file_names}")
+        print(f"burn_st_file_names:{file_names}")
         for file_name in file_names:
-            self.run_scp_command(pathlib.Path(self.base_dir,stm_soft_control_folder_path,file_name),'/root')
+            self.run_scp_command(pathlib.Path(stm_soft_control_folder_path,file_name),'/root')
             time.sleep(0.5)
-        pdb.set_trace()
         self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st.bin").as_posix(),'/root')
-        pdb.set_trace()
         time.sleep(0.5)
         self.run_scp_command(pathlib.Path(download_sw_file_folder_path,download_sw_file_name.removesuffix('.zip')+"_package","st_boot.bin").as_posix(),'/root')
-        pdb.set_trace()
         self.ssh_sync()
         self.ssh_umount()
         burn_st_command = 'chmod a+x kill_and_update_stm_in_iot.sh; ./kill_and_update_stm_in_iot.sh'
-        pdb.set_trace()
         return_code, output, error = self.run_ssh_command(burn_st_command)
-        pdb.set_trace()
         self.close_scp_conn()
         self.close_ssh_conn()
-        print(f"return_code:{return_code}")
-        print(f"output:{output}")
-        print(f"error:{error}")
+        print(f"burn_st_return_code:{return_code}")
+        print(f"burn_s_toutput:{output}")
+        print(f"burn_s_terror:{error}")
         # Success pattern
         success_pattern = r"(st\.bin: Update successful).*(st_boot\.bin: Update successful)"
         # Failure pattern
         failure_pattern = r"(st\.bin: Update failed|st_boot\.bin: Update failed)"
-        pdb.set_trace()
         res = re.search(success_pattern, output, re.DOTALL) and not re.search(failure_pattern, output)
-        pdb.set_trace()
         from Drivers.test import CheckSwHwPicRegs
         from Tests.commFunctions import reset_check_ping_ext_count
         CheckSwHwPicRegs = CheckSwHwPicRegs(rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-        pdb.set_trace()
         if return_code == 0 and res:
             print(f"st Updates were successful:{output}")
             get_file_debugger().debug(f"st Updates were successful:{output}")
