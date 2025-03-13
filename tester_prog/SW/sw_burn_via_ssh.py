@@ -65,6 +65,9 @@ class SwViaSsh:
         # self.download_file_path_object = pathlib.Path(self.base_dir, self.param["paths"]["swu_download"])
         # self.mydb = self.db_col.change_to_another_db(self.db_name)
 
+    def get_client(self):
+        return self.client
+
     def calculate_md5(self, file_path):
         print(f"calculate_md5: {file_path}")
         # get_file_debugger().debug(f"calculate_md5: {file_path}")

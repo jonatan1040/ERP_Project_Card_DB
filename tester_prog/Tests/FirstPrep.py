@@ -219,15 +219,15 @@ class firstPrep(allInitDefinitions):
         # led check
         if self.parameters["tests"][0]["firstPrep"]["led_scanner"] == 1:
             im.logger.log(logging.INFO, f"check led color")
-            # from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
-            # led_state = get_led_color()
-            # if led_state != "off":
-            #     led_res = 'pass'
-            #     im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
-            # else:
-            #     led_res = 'fail'
-            #     self.status.append(f'led is: {led_state}')
-            #     im.logger.log(logging.INFO, f"led is: {led_state}, test fail")
+            from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
+            led_state = get_led_color()
+            if led_state != "off":
+                led_res = 'pass'
+                im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
+            else:
+                led_res = 'fail'
+                self.status.append(f'led is: {led_state}')
+                im.logger.log(logging.INFO, f"led is: {led_state}, test fail")
             # ledscanner = LedScanner()
             # ledscanner.open_device_with_settings()
             # ledscanner.read_manufacturer_id_register()
@@ -251,18 +251,18 @@ class firstPrep(allInitDefinitions):
             #     print("The list contains only zeros.")
             #     led_res = 'fail'  # fail the test
             #     self.status.append('led scanner did not found light from terminal led')
-            # print(f'led_res: {led_res}')
-            # get_file_debugger().debug(f'led_res: {led_res}')
-            # print(f'led_state: {led_state}')
-            # get_file_debugger().debug(f'led_state: {led_state}')
-            #
-            # # save to db
-            # self.create_test_duration()
-            #
-            # self.led_read_dict['end_date'] = self.end_time
-            # self.led_read_dict['duration'] = self.test_duration
-            # self.led_read_dict['status'] = led_res
-            # self.led_read_dict['details'] = self.status
+            print(f'led_res: {led_res}')
+            get_file_debugger().debug(f'led_res: {led_res}')
+            print(f'led_state: {led_state}')
+            get_file_debugger().debug(f'led_state: {led_state}')
+
+            # save to db
+            self.create_test_duration()
+
+            self.led_read_dict['end_date'] = self.end_time
+            self.led_read_dict['duration'] = self.test_duration
+            self.led_read_dict['status'] = led_res
+            self.led_read_dict['details'] = self.status
 
             col_name = self.collection_names[38]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -459,13 +459,13 @@ class firstPrep(allInitDefinitions):
             #         round_ping_wifi = round(ping_wifi * 1000, 5)
             #         get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
             #         im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
-            #
-            #     # disconnect from wifi
-            #     myWifi.wifi_disconnect_from_terminal()
-            #
-            #     status = "Pass"
-            #     if round_ping_eth == -1 or round_ping_wifi == -1:
-            #         status = "Fail"
+
+                # disconnect from wifi
+                # myWifi.wifi_disconnect_from_terminal()
+
+                # status = "Pass"
+                # if round_ping_eth == -1 or round_ping_wifi == -1:
+                #     status = "Fail"
 
             # save to db
             self.create_test_duration()
@@ -796,7 +796,6 @@ class firstPrep(allInitDefinitions):
             self.rcvD.disconnect_reconnect()
             self.sw_version = self.rcvD.get_ver("0")
             sw_status = 'fail'
-            pdb.set_trace()
             if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
                 self.status.append(
                     f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
