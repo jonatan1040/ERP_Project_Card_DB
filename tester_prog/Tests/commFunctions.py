@@ -575,6 +575,17 @@ def saveMtdFile(path_to_copy):
     shutil.copy(path_to_copy, filename)
 
 
+def saveHsmodemFile():
+    print("Saving Hsmodem log file")
+    dt = datetime.datetime.now().strftime('%d-%m-%Y')
+    filename = pathlib.Path(get_base_dir(), get_params_file()['paths']['debug_folder'])
+    filename = str(filename).replace('{sn}', get_serial_number())
+    filename = str(filename).replace('{dt}', dt)
+    filename = pathlib.Path(filename, "HsmodemLogs")
+    filename.mkdir(exist_ok=True, parents=True)
+    return filename
+
+
 def send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',  # Tester770
               receiver_address=['Jonatanm@hiskysat.com'],
               # ,'bennyv@hiskysat.com','volovikv@hiskysat.com','Raffaele_coviello@jabil.com','Vincenzo_ciccarelli@jabil.com','Raffaele_russo@jmail.com','Francesco_perrotta@jabil.com','Antonio_dellagatta@jabil.com'
@@ -850,6 +861,8 @@ def checkWifi(rcvD):
                 # changing mtd1 file
                 mtd_to_burn = "1"
                 extention_type = get_params_file()["paths"]["mtd1_extention"]
+                print(f"mtd_to_burn:{mtd_to_burn}")
+                print(f"extention_type:{extention_type}")
                 db1 = MongoConn_mtd(mtd_to_burn, extention_type)
                 db1.upload_mtd_file_to_mongo()
                 db1.download_mtd_file_to_mongo()

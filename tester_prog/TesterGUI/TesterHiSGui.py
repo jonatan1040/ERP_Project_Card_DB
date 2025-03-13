@@ -8,7 +8,8 @@ from Tests.all_tests import *
 from Drivers.ThreadWTrace import *
 import TesterGUI.ConsoleUi as cu
 from Tests.commFunctions import set_id_for_db_doc, get_tester_db_name, mongo_db, set_db_col, set_params_file, \
-    set_tester_db_name, get_db_collection_names, set_serial_number, get_product_type, get_hw_version, get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
+    set_tester_db_name, get_db_collection_names, set_serial_number, get_product_type, get_hw_version, \
+    get_static_or_dynamic, turn_ps_on, get_id_for_db_doc, \
     get_params_file, get_serial_number, set_file_debugger, set_base_dir, check_ping_exist, GetParamsFromTerminal, \
     set_testercard, saveMtdFile, set_sn_input, change_tester_can_run, set_tester_type, reset_check_ping_ext_count, \
     set_is_sau, set_is_16x16, set_is_manufacturer, set_tester_selected_name, set_all_params_doc, ctrl_relay, \
@@ -633,13 +634,13 @@ class HiSkyTGui():
             #     self.type_cmbx.set(get_params_file()['stORdy'])
             #     self.product_type_cmbx.set(get_params_file()['product_type'])
             #     self.hw_version_cmbx.set(get_params_file()['hardware_version'])
-                # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
-                # set_product_type(self.product_type_cmbx.get())
-                # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
-                # set_hw_version(self.hw_version_cmbx.get(), self.isjabil.get())
-                # print(f'self.type_cmbx.get():{self.type_cmbx.get()}')
-                # set_static_or_dynamic(self.type_cmbx.get())
-                # pdb.set_trace()
+            # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
+            # set_product_type(self.product_type_cmbx.get())
+            # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
+            # set_hw_version(self.hw_version_cmbx.get(), self.isjabil.get())
+            # print(f'self.type_cmbx.get():{self.type_cmbx.get()}')
+            # set_static_or_dynamic(self.type_cmbx.get())
+            # pdb.set_trace()
         else:
             self.type_cmbx.set('')
             self.product_type_cmbx.set('')
@@ -696,15 +697,15 @@ class HiSkyTGui():
                         # if tests_config['tester_config']['issau'] == 1:
                         #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
                         #     self.issau.set(self.prodction_tester_doc["tester_config"]["issau"])
-                            # set_is_sau(self.prodction_tester_doc["tester_config"]["issau"])
+                        # set_is_sau(self.prodction_tester_doc["tester_config"]["issau"])
                         # if tests_config['tester_config']['is16x16'] == 1:
                         #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
                         #     self.is16x16.set(self.prodction_tester_doc["tester_config"]["is16x16"])
-                            # set_is_16x16(self.prodction_tester_doc["tester_config"]["is16x16"])
+                        # set_is_16x16(self.prodction_tester_doc["tester_config"]["is16x16"])
                         # if tests_config['tester_config']['ismanufacturer'] == 1:
                         #     self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
                         #     self.ismanufacturer.set(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
-                            # set_is_manufacturer(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
+                        # set_is_manufacturer(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
                         set_params_file(tests_config)
                         for k, v in tests_config['tester_config'].items():
                             print(f'k:{k},v:{v}')
@@ -770,7 +771,7 @@ class HiSkyTGui():
             issau_chk_popup = tk.Checkbutton(popup, text="sau", variable=popup_issau, state='disabled')
             is16x16_chk_popup = tk.Checkbutton(popup, text="16x16", variable=popup_is16x16, state='disabled')
             ismanufacturer_chk_popup = tk.Checkbutton(popup, text="manufacturer", variable=popup_ismanufacturer,
-                                                  state='disabled')
+                                                      state='disabled')
         else:
             issau_chk_popup = tk.Checkbutton(popup, text="sau", variable=popup_issau)
             issau_chk_popup.grid(column=1, row=4, padx=5, pady=5, sticky="w")
@@ -794,13 +795,13 @@ class HiSkyTGui():
     def apply_changes(self, stOrDy_var, product_type_var, hw_version_var, issau, is16x16, ismanufacturer,
                       popup):
         # Update main dropdown values with popup selection
-        from Tests.commFunctions import set_static_or_dynamic,set_product_type,set_hw_version
+        from Tests.commFunctions import set_static_or_dynamic, set_product_type, set_hw_version
         self.type_cmbx.set(stOrDy_var.get())
         self.product_type_cmbx.set(product_type_var.get())
         self.hw_version_cmbx.set(hw_version_var.get())
         set_static_or_dynamic(stOrDy_var.get())
         set_product_type(product_type_var.get())
-        set_hw_version(hw_version_var.get(),0)
+        set_hw_version(hw_version_var.get(), 0)
         type = '8x8'
         if issau.get() == 1:
             self.issaucheck.grid(column=3, row=0, sticky=tk.W)
@@ -925,7 +926,8 @@ class HiSkyTGui():
             # manufacturer = False
             manufacturer_name = ''
             print(f'doc:{doc}')
-            print(f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            print(
+                f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
             print(f'res[0]["type"]:{res[0]["type"]}')
             if not doc:
                 print(f'no doc')
@@ -952,7 +954,7 @@ class HiSkyTGui():
             else:
                 catalog_number = doc['Catalog_number']
                 # Determine product_type and static_or_dynamic based on catalog_number
-                from Tests.commFunctions import set_product_type,set_static_or_dynamic
+                from Tests.commFunctions import set_product_type, set_static_or_dynamic
                 if "DKA" in catalog_number:
                     set_product_type("ka")
                     set_static_or_dynamic("dynamic")
@@ -1002,10 +1004,10 @@ class HiSkyTGui():
                             exit(1)
                         # else:
                         #     doc['Catalog_number']
-                            # self.create_popup(True)
-                            # static_or_dynamic = self.stOrDy.get()
-                            # product_type = self.product_type.get()
-                            # hw_version_cmbx = self.hw_version.get()
+                        # self.create_popup(True)
+                        # static_or_dynamic = self.stOrDy.get()
+                        # product_type = self.product_type.get()
+                        # hw_version_cmbx = self.hw_version.get()
                     else:
                         print(
                             f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug")
@@ -1022,13 +1024,13 @@ class HiSkyTGui():
                     #     setup the params config without popup
                     if res[0]['type'] == "debug":
                         # if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                            # self.is16x16.set(1)
-                            # self.ismanufacturer.set(0)
-                            # self.issau.set(0)
-                            # self.create_popup(True)
-                            # static_or_dynamic = self.stOrDy.get()
-                            # product_type = self.product_type.get()
-                            # hw_version_cmbx = self.hw_version.get()
+                        # self.is16x16.set(1)
+                        # self.ismanufacturer.set(0)
+                        # self.issau.set(0)
+                        # self.create_popup(True)
+                        # static_or_dynamic = self.stOrDy.get()
+                        # product_type = self.product_type.get()
+                        # hw_version_cmbx = self.hw_version.get()
                         if res[0]["tester_config"]["terminal_config_pop_up"] == 0:
                             print(
                                 f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production")
@@ -1114,10 +1116,10 @@ class HiSkyTGui():
                 #     self.win.destroy()
                 if config is not None and type in config:
                     if get_is_sau():
-                    #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
+                        #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
                         type = 'sau'
                     if get_is_16x16():
-                    #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
+                        #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
                         type = '16x16'
                     # if get_is_manufacturer() == 1:
                     #     self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
@@ -1280,7 +1282,6 @@ class HiSkyTGui():
         reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
@@ -1329,6 +1330,142 @@ class HiSkyTGui():
         s3 = awsS3()
         s3.connect_to_s3()
         set_s3_connection(s3)
+
+        # def kill_process(inner_sw, process_name, timeout, interval):
+        #     """
+        #     Kill a process by name and verify it is terminated.
+        #
+        #     :param sw: SSH connection object
+        #     :param process_name: Name of the process to kill
+        #     :param timeout: Maximum time to wait for process termination
+        #     :param interval: Time interval between checks
+        #     """
+        #     r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+        #
+        #     while f"/opt/zedboard/bin/{process_name}" in output:
+        #         # Extract PID from the output
+        #         pid = output.split()[0]  # Extract first word (PID)
+        #         print(f"Killing process {process_name} with PID: {pid}")
+        #
+        #         # Kill the process
+        #         inner_sw.run_ssh_command(f"kill {pid}")
+        #
+        #         # Wait before checking again
+        #         time.sleep(interval)
+        #
+        #         # Re-run the process check
+        #         r, output, error = inner_sw.run_ssh_command(f"ps | grep {process_name} | grep -v grep")
+        #         time.sleep(timeout)
+        #
+        #     print(f"Process '{process_name}' is no longer running.")
+        #
+        # def modify_logfile_level(sw, file_path):
+        #     """
+        #     Modify the 'LOGFILELEVEL' value in hsmodem_log.cfg to 0.
+        #
+        #     :param sw: SSH connection object
+        #     :param file_path: Path to the hsmodem_log.cfg file
+        #     """
+        #     # Read the file content
+        #     r, content, error = sw.run_ssh_command(f"cat {file_path}")
+        #
+        #     if error:
+        #         print(f"Error reading file: {error}")
+        #         return
+        #
+        #     # Modify LOGFILELEVEL value
+        #     updated_content = []
+        #     for line in content.splitlines():
+        #         if line.startswith("LOGFILELEVEL"):
+        #             updated_content.append("LOGFILELEVEL 0")
+        #         else:
+        #             updated_content.append(line)
+        #
+        #     # Create a temporary file with modified content
+        #     temp_file = "/tmp/hsmodem_log.cfg"
+        #     sw.run_ssh_command(f"echo '{chr(10).join(updated_content)}' > {temp_file}")
+        #
+        #     # Move modified file to the original location
+        #     sw.run_ssh_command(f"mv {temp_file} {file_path}")
+        #
+        #     print(f"Updated {file_path}: Set LOGFILELEVEL to 0")
+        #
+        # def disconnect_paramiko(sw):
+        #     sw.close_scp_conn()
+        #     sw.close_ssh_conn()
+        #
+        # def connect_paramiko(sw):
+        #     time.sleep(3)
+        #     sw.create_ssh_conn()
+        #     time.sleep(0.5)
+        #     sw.conn_to_host()
+        #     time.sleep(0.5)
+        #     sw.conn_via_scp_to_host()
+        #     time.sleep(0.5)
+        #
+        # def kill_process2(output):
+        #     while "/opt/zedboard/bin/hsModem" in output:
+        #         connect_paramiko(sw)
+        #         kill_process(sw, "hsModem", 5, 2)
+        #         disconnect_paramiko(sw)
+        #         connect_paramiko(sw)
+        #         r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        #         disconnect_paramiko(sw)
+        #         print(f'output:{output}')
+        #
+        # def turn_hsmodem_on(output):
+        #     while not "/opt/zedboard/bin/hsModem" in output:
+        #         connect_paramiko(sw)
+        #         time.sleep(5)
+        #         sw.run_ssh_command(f"/opt/zedboard/bin/hsModem")
+        #         disconnect_paramiko(sw)
+        #         connect_paramiko(sw)
+        #         r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        #         disconnect_paramiko(sw)
+        #         print(f'output2:{output}')
+        #
+        # from SW.sw_burn_via_ssh import SwViaSsh
+        # sw = SwViaSsh()
+        # connect_paramiko(sw)
+        # r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        # disconnect_paramiko(sw)
+        # connect_paramiko(sw)
+        # kill_process2(output)
+        # # pdb.set_trace()
+        # # Modify log file configuration
+        # disconnect_paramiko(sw)
+        # log_file_path = "/etc/hsmodem_log.cfg"  # Update with actual path
+        # connect_paramiko(sw)
+        # modify_logfile_level(sw, log_file_path)
+        # disconnect_paramiko(sw)
+        # connect_paramiko(sw)
+        # pdb.set_trace()
+        # r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        # disconnect_paramiko(sw)
+        # # pdb.set_trace()
+        # connect_paramiko(sw)
+        # client = sw.get_client()
+        # while not "/opt/zedboard/bin/hsModem" in output:
+        #     stdin, stdout, stderr = client.exec_command("/opt/zedboard/bin/hsModem")
+        #     output = stdout.read().decode('utf-8')
+        #     print(f"output:{output}")
+        #     # get_file_debugger().debug(f"output:{output}")
+        #     error = stderr.read().decode('utf-8')
+        #     print(f"error:{error}")
+        #     r, output, error = sw.run_ssh_command("ps | grep hsModem | grep -v grep")
+        # # turn_hsmodem_on(output)
+        # disconnect_paramiko(sw)
+        # from Tests.commFunctions import saveHsmodemFile
+        # connect_paramiko(sw)
+        # filename = saveHsmodemFile()
+        # # pdb.set_trace()
+        # disconnect_paramiko(sw)
+        # connect_paramiko(sw)
+        # sw.download_file_from_terminal("/tmp/hsmodem.log", pathlib.Path(filename,"hsmodemlog" + datetime.now().strftime('%d-%m-%Y_%H-%M-%S')))
+        # disconnect_paramiko(sw)
+        # sw.close_scp_conn()
+        # sw.close_ssh_conn()
+        # pdb.set_trace()
 
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,

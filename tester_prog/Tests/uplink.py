@@ -476,9 +476,9 @@ class up_link(allInitDefinitions):
                 self.my_eng.change_engine_type()
 
                 # pdb.set_trace()
-                self.mtd2_burn(-get_rx_freq_offset())
+                # self.mtd2_burn(-get_rx_freq_offset())
                 self.create_uplink_ku(freq_tx,term_tx)
-                # pdb.set_trace()
+                pdb.set_trace()
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
