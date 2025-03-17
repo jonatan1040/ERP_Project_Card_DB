@@ -42,12 +42,12 @@ class up_link(allInitDefinitions):
         self.modemEnN0Rem = None
         self.numOfTry = None
         self.my_eng = MyStepEngine("azimuth")
-        self.p1db_tpc_val_arr = [6,6,6] #get_arr_tpc_from_p1db()
+        self.p1db_tpc_val_arr = get_arr_tpc_from_p1db()
         print(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr: {self.p1db_tpc_val_arr}")
         print(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
         get_file_debugger().debug(f"self.p1db_tpc_val_arr[1]: {self.p1db_tpc_val_arr[1]}")
-        self.working_point = [-3,0] # get_working_point()
+        self.working_point = get_working_point()
         print(f"self.working_point uplink: {self.working_point}")
         get_file_debugger().debug(f"self.working_point uplink: {self.working_point}")
         self.id_general = id_general
@@ -478,7 +478,7 @@ class up_link(allInitDefinitions):
                 # pdb.set_trace()
                 # self.mtd2_burn(-get_rx_freq_offset())
                 self.create_uplink_ku(freq_tx,term_tx)
-                pdb.set_trace()
+                # pdb.set_trace()
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
