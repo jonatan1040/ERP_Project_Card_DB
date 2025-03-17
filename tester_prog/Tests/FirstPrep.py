@@ -438,34 +438,34 @@ class firstPrep(allInitDefinitions):
                 #     self.test_wifi = True
                 # elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
                 #     self.test_wifi = False
-            # if not get_is_sau() or (get_is_sau() and self.test_wifi):
-            #     # connect wifi and ping to wifi
-            #     print("Try to connect to terminal wifi")
-            #     get_file_debugger().debug(f"Try to connect to terminal wifi")
-            #     im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
-            #     myWifi_arr = checkWifi(self.rcvD)
-            #     myWifi = myWifi_arr[1]
-            #     print("Terminal wifi network connected")
-            #     get_file_debugger().debug(f"Terminal wifi network connected")
-            #     ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
-            #     print(f'ping_wifi is:{ping_wifi}')
-            #     if ping_wifi == -1:
-            #         round_ping_wifi = ping_wifi
-            #         self.status.append("ping to wifi failed")
-            #         print("ping to wifi failed")
-            #         im.logger.log(logging.INFO, "ping to wifi failed")
-            #         get_file_debugger().debug(f"ping to wifi failed")
-            #     else:
-            #         round_ping_wifi = round(ping_wifi * 1000, 5)
-            #         get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
-            #         im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
+            if not get_is_sau() or (get_is_sau() and self.test_wifi):
+                # connect wifi and ping to wifi
+                print("Try to connect to terminal wifi")
+                get_file_debugger().debug(f"Try to connect to terminal wifi")
+                im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
+                myWifi_arr = checkWifi(self.rcvD)
+                myWifi = myWifi_arr[1]
+                print("Terminal wifi network connected")
+                get_file_debugger().debug(f"Terminal wifi network connected")
+                ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
+                print(f'ping_wifi is:{ping_wifi}')
+                if ping_wifi == -1:
+                    round_ping_wifi = ping_wifi
+                    self.status.append("ping to wifi failed")
+                    print("ping to wifi failed")
+                    im.logger.log(logging.INFO, "ping to wifi failed")
+                    get_file_debugger().debug(f"ping to wifi failed")
+                else:
+                    round_ping_wifi = round(ping_wifi * 1000, 5)
+                    get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
+                    im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
 
                 # disconnect from wifi
-                # myWifi.wifi_disconnect_from_terminal()
+                myWifi.wifi_disconnect_from_terminal()
 
-                # status = "Pass"
-                # if round_ping_eth == -1 or round_ping_wifi == -1:
-                #     status = "Fail"
+                status = "Pass"
+                if round_ping_eth == -1 or round_ping_wifi == -1:
+                    status = "Fail"
 
             # save to db
             self.create_test_duration()
