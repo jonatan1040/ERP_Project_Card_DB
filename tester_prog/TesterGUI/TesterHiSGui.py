@@ -211,7 +211,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        self.unitSnumber.set('29500000005779')
+        self.unitSnumber.set('29600000000101')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -1330,7 +1330,6 @@ class HiSkyTGui():
         s3 = awsS3()
         s3.connect_to_s3()
         set_s3_connection(s3)
-
         self.my_all_test = all_tests(self)
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,

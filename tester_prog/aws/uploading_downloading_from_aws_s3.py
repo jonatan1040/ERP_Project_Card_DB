@@ -445,6 +445,22 @@ class awsS3():
         print(f"Directory '{dir_name_to_check}' not found in path: {base_path}")
         return False
 
+    def upload_download_hsmodem_log_config_file(self):
+        bucket_name = fr"{get_params_file()['paths']['hsmodem_log_config_file']['bucket_name']}"
+        upload_local_folder_path = fr"{get_params_file()['paths']['hsmodem_log_config_file']['upload_local_folder_path']}"
+        upload_s3_folder_path = fr"{get_params_file()['paths']['hsmodem_log_config_file']['upload_s3_folder_path']}"
+        download_local_folder_path = fr"{get_params_file()['paths']['hsmodem_log_config_file']['download_local_folder_path']}"
+        download_s3_folder_path = fr"{get_params_file()['paths']['hsmodem_log_config_file']['download_s3_folder_path']}"
+        self.create_bucket(bucket_name=bucket_name, region="eu-north-1")
+        # Upload a folder
+        self.upload_folder_to_bucket(local_folder_path=upload_local_folder_path,
+                                     bucket_name=bucket_name,
+                                     s3_folder_path=upload_s3_folder_path)
+        # Download a folder
+        self.download_folder_from_bucket(bucket_name=bucket_name, s3_folder_path=download_s3_folder_path,
+                                         local_folder_path=download_local_folder_path)
+        return download_local_folder_path
+
     def upload_download_stm_soft_control_files(self):
         bucket_name = fr"{get_params_file()['paths']['stm_soft_controll_files']['bucket_name']}"
         upload_local_folder_path = fr"{get_params_file()['paths']['stm_soft_controll_files']['upload_local_folder_path']}"

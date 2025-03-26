@@ -1284,12 +1284,12 @@ class TerminalDevice:
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
             print("turning sau tx off...")
-            # get_file_debugger().debug(f"turning sau tx off...")
+            get_file_debugger().debug(f"turning sau tx off...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
         # turn Tx on
         elif stat == 2:
             print("turning sautx on...")
-            # get_file_debugger().debug(f"turning sau tx on...")
+            get_file_debugger().debug(f"turning sau tx on...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
         time.sleep(1)
 
@@ -1400,7 +1400,7 @@ class TerminalDevice:
 
     def dynamic_antenna(self, rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
         import pdb
-        # get_file_debugger().debug(f"dynamic_antenna")
+        get_file_debugger().debug(f"dynamic_antenna")
         self.all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
         self.all_strcks.phaseSetDynamicMsg["freqRf"] = freq
         self.all_strcks.phaseSetDynamicMsg["verShift"] = verShift

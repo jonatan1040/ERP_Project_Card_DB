@@ -29,7 +29,8 @@ class firstPrep(allInitDefinitions):
         self.tx_stOdy_Adr1 = 1
         self.rx_unitVer_Adr0 = 1
         self.rx_stOdy_Adr1 = 1
-        self.sw_version = ''
+        self.sw_version_burned = ''
+        self.previous_sw_version = ''
         self.get_cpld_version = False
         self.cpld_reg_val = 0
         self.paInVolt_Adr2 = 0
@@ -156,6 +157,7 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             "status": '',
             "details": '',
+            'previous_st_version': '',
             "st_version_burned": '',
         }
 
@@ -221,9 +223,10 @@ class firstPrep(allInitDefinitions):
             im.logger.log(logging.INFO, f"check led color")
             from Drivers.led_detect_with_camera.led_detect_with_camera import get_led_color
             led_state = get_led_color()
-            if led_state != "off":
+            if led_state != "off" or led_state != "inconsistent or intermittent" or led_state != "always on":
                 led_res = 'pass'
                 im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
+
             else:
                 led_res = 'fail'
                 self.status.append(f'led is: {led_state}')
@@ -461,7 +464,7 @@ class firstPrep(allInitDefinitions):
                     im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
 
                 # disconnect from wifi
-                myWifi.wifi_disconnect_from_terminal()
+                myWifi.disconnect_interface()
 
                 status = "Pass"
                 if round_ping_eth == -1 or round_ping_wifi == -1:
@@ -498,11 +501,11 @@ class firstPrep(allInitDefinitions):
             set_s3_connection(s3)
             sw = SwViaSsh()
             self.rcvD.disconnect_reconnect()
-            self.sw_version = self.rcvD.get_ver("0")  # sw
+            self.previous_sw_version = self.rcvD.get_ver("0")  # sw
 
             source_version_is_fota = True
             destination_version_is_fota = True
-            if self.sw_version < '2.0.0':
+            if self.previous_sw_version < '2.0.0':
                 source_version_is_fota = False
             if get_params_file()['terminal_versions']['sw']['version'] < '2.0.0':
                 destination_version_is_fota = False
@@ -511,8 +514,8 @@ class firstPrep(allInitDefinitions):
             print(f"source_version_is_fota:{source_version_is_fota}")
             get_file_debugger().debug(f"destination_version_is_fota:{destination_version_is_fota}")
             print(f"destination_version_is_fota:{destination_version_is_fota}")
-            get_file_debugger().debug(f"self.sw_version:{self.sw_version}")
-            print(f"self.sw_version:{self.sw_version}")
+            get_file_debugger().debug(f"self.previous_sw_version:{self.previous_sw_version}")
+            print(f"self.previous_sw_version:{self.previous_sw_version}")
             get_file_debugger().debug(f"get_params_file()['terminal_versions']['sw']['version']:{get_params_file()['terminal_versions']['sw']['version']}")
             print(f"get_params_file()['terminal_versions']['sw']['version']:{get_params_file()['terminal_versions']['sw']['version']}")
 
@@ -566,7 +569,7 @@ class firstPrep(allInitDefinitions):
                 if not qspi_ver:
                     need_to_burn_qspi = True
 
-                if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
+                if get_params_file()['terminal_versions']['sw']['version'] != self.previous_sw_version:
                     need_to_burn_sw = True
 
                 get_file_debugger().debug(f"need_to_burn_qspi:{need_to_burn_qspi}")
@@ -582,7 +585,6 @@ class firstPrep(allInitDefinitions):
                 sw_zip_path = pathlib.Path(download_sw_file_folder_path, download_sw_file_name)
                 get_file_debugger().debug(f"sw_zip_path:{sw_zip_path}")
                 print(f"sw_zip_path:{sw_zip_path}")
-
                 if not source_version_is_fota and not destination_version_is_fota:
                     if need_to_burn_sw:
                         if check_swu_mode():
@@ -634,13 +636,13 @@ class firstPrep(allInitDefinitions):
                             st_burn_end_time = self.end_time
                             st_burn_test_duration = self.test_duration
                         if need_to_burn_qspi:
-                            get_file_debugger().debug(f"self.sw_version4:{self.sw_version}")
-                            print(f"self.sw_version4:{self.sw_version}")
+                            get_file_debugger().debug(f"self.sw_version4:{self.previous_sw_version}")
+                            print(f"self.previous_sw_version4:{self.previous_sw_version}")
                             get_file_debugger().debug(f"get_params_file()['terminal_versions']['sw']['version']4:{get_params_file()['terminal_versions']['sw']['version']}")
                             print(f"get_params_file()['terminal_versions']['sw']['version']4:{get_params_file()['terminal_versions']['sw']['version']}")
-                            if self.sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                            if self.previous_sw_version < get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_qspi()
-                            elif self.sw_version > get_params_file()['terminal_versions']['sw']['version']:
+                            elif self.previous_sw_version > get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
                             get_file_debugger().debug(f"self.qspi_burn_status:{self.qspi_burn_status}")
                             print(f"self.qspi_burn_status:{self.qspi_burn_status}")
@@ -676,10 +678,14 @@ class firstPrep(allInitDefinitions):
                             st_burn_end_time = self.end_time
                             st_burn_test_duration = self.test_duration
                         if need_to_burn_qspi:
-                            if self.sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                            if self.previous_sw_versionprevious_sw_version < get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_qspi()
-                            elif self.sw_version > get_params_file()['terminal_versions']['sw']['version']:
+                                get_file_debugger().debug(f"qspi_upgrad")
+                                print(f"qspi_upgrad")
+                            elif self.previous_sw_version > get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
+                                get_file_debugger().debug(f"qspi_downgrad")
+                                print(f"qspi_downgrad")
                             get_file_debugger().debug(f"self.qspi_burn_status2:{self.qspi_burn_status}")
                             print(f"self.qspi_burn_status2:{self.qspi_burn_status}")
                             self.create_test_duration()
@@ -699,8 +705,11 @@ class firstPrep(allInitDefinitions):
                             download_sw_open_folder = Path(download_sw_file, file_name.removesuffix('.zip') + "_package")
                             # sw.ssh_transfer_files_and_subdir(download_sw_open_folder, Path("/mnt"))
                             file_names = s3.get_file_names(download_sw_open_folder)
+                            # pdb.set_trace()
                             for file in file_names:
                                 sw.run_scp_command(Path(download_sw_open_folder,file), "/mnt")
+                                time.sleep(0.5)
+                            time.sleep(10)
                             sw.ssh_sync()
                             sw.ssh_umount()
                             sw.close_scp_conn()
@@ -741,13 +750,13 @@ class firstPrep(allInitDefinitions):
                               f"qspi version match to db,qspi_version_burned is: {qspi_ver}")
             else:
                 print(
-                    f"st version not match to db,qspi_version_burned is: {qspi_ver}")
+                    f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
                 get_file_debugger().debug(
-                    f"st version not match to db,qspi_version_burned is: {qspi_ver}")
+                    f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
                 im.logger.log(logging.INFO,
                               f"st version not match to db,qspi_version_burned is: {qspi_ver}")
                 self.status.append(
-                    f"st version not match to db,qspi_version_burned is: {qspi_ver}")
+                    f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
 
             # save to db
             self.create_test_duration()
@@ -785,6 +794,7 @@ class firstPrep(allInitDefinitions):
             self.create_test_duration()
             self.st_version_burned_dict['end_date'] = st_burn_end_time
             self.st_version_burned_dict['duration'] = st_burn_test_duration
+            self.st_version_burned_dict['previous_st_version'] = st_ver[3]
             self.st_version_burned_dict['st_version_burned'] = st_ver[3]
             self.st_version_burned_dict['status'] = st_status
             self.st_version_burned_dict['details'] = self.status
@@ -794,33 +804,33 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(self.st_version_burned_dict)
 
             self.rcvD.disconnect_reconnect()
-            self.sw_version = self.rcvD.get_ver("0")
+            self.sw_version_burned = self.rcvD.get_ver("0")
             sw_status = 'fail'
-            if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version:
+            if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version_burned:
                 self.status.append(
-                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version_burned} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
                 print(
-                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version_burned} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
                 im.logger.log(logging.INFO,
-                              f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                              f"sw version is not match to db,current sw version in terminal is: {self.sw_version_burned} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
                 get_file_debugger().debug(
-                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
+                    f"sw version is not match to db,current sw version in terminal is: {self.sw_version_burned} and sw version from db is: {get_params_file()['terminal_versions']['sw']['version']}")
             else:
                 print(
-                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version_burned}")
                 im.logger.log(logging.INFO,
-                              f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                              f"sw version is matched to db,current sw version in terminal is: {self.sw_version_burned}")
                 get_file_debugger().debug(
-                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version}")
+                    f"sw version is matched to db,current sw version in terminal is: {self.sw_version_burned}")
                 sw_status = 'pass'
-            set_sw_version(self.sw_version)
+            set_sw_version(self.sw_version_burned)
 
             # save to db
             self.create_test_duration()
             self.sw_version_burned_dict['end_date'] = sw_burn_end_time
             self.sw_version_burned_dict['duration'] = sw_burn_test_duration
-            self.sw_version_burned_dict['previous_sw_version'] = sw_version
-            self.sw_version_burned_dict['sw_version_burned'] = self.sw_version
+            self.sw_version_burned_dict['previous_sw_version'] = self.previous_sw_version
+            self.sw_version_burned_dict['sw_version_burned'] = self.sw_version_burned
             self.sw_version_burned_dict['status'] = sw_status
 
             col_name = self.collection_names[32]
@@ -1232,4 +1242,4 @@ class firstPrep(allInitDefinitions):
             set_has_test_failed(False)
             set_real_test_status('firstprepStatus', self.firstPrepStatus)
 
-        return self.sw_version
+        return self.sw_version_burned
