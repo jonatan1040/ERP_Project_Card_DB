@@ -211,7 +211,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        self.unitSnumber.set('29600000000101')
+        self.unitSnumber.set('2950000000577')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -901,7 +901,7 @@ class HiSkyTGui():
             GetParamsFromTerminal(self.testerName.get().lower().lower())
             self.type_cmbx.set(get_static_or_dynamic())
             self.product_type_cmbx.set(get_product_type())
-            self.hw_version_cmbx.set(get_hw_version)
+            self.hw_version_cmbx.set(get_hw_version())
             from Tests.commFunctions import get_is_16x16
             if get_is_16x16():
                 self.is16x16.set(1)
@@ -1136,7 +1136,6 @@ class HiSkyTGui():
                     turn_ps_on(0)
                     self.win.destroy()
                     exit(1)
-        # pdb.set_trace()
         # create new debugger save into a file
         dt = datetime.now().strftime('%d-%m-%Y')
         dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')

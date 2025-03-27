@@ -6,7 +6,6 @@ from Tests.commFunctions import get_db_collection_names, get_db_col, get_file_de
 
 class mac_management(all_init.allInitDefinitions):
     def __init__(self):
-        self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.next_mac = ''
         self.collection_names = get_db_collection_names()
