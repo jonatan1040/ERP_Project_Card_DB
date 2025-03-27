@@ -24,11 +24,9 @@ class GetJabilXML:
                 # get_file_debugger().debug(f"get_data_from_serial_number:{res}")
                 return res
         except Exception as e:
-            ans = tkinter.messagebox.askretrycancel(title="Automation warning",
-                                                    message="Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
+            ans = tkinter.messagebox.askretrycancel(title="Automation warning",message="Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
             # get_file_debugger().debug("Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
-            print(
-                f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
+            print(f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
 
     def get_rma_status_from_serial_number(self):
         service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetSerialNumberInfo' # production for rma
@@ -73,7 +71,7 @@ class GetJabilXML:
 
 
 if __name__ == "__main__":
-    jabil_init = GetJabilXML('29200100000086')
+    jabil_init = GetJabilXML('29500000005779')
     jabil_xml = jabil_init.get_data_from_serial_number()
     jabil_name = jabil_init.get_terminal_name_from_jabil_xml()
     jabil_xml1 = jabil_init.get_rma_status_from_serial_number()

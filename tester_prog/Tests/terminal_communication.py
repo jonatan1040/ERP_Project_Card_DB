@@ -465,87 +465,87 @@ class TerminalDevice:
         time_diff = 0
         try:
             res = self.connection.recv(1000)
-            get_file_debugger().debug(f"res in get_opcode:{res}")
+            # get_file_debugger().debug(f"res in get_opcode:{res}")
             print(f'res in get_opcode:{res}')
             res_str = str(res.hex())
-            get_file_debugger().debug(f"res_str in get_opcode:{res_str}")
+            # get_file_debugger().debug(f"res_str in get_opcode:{res_str}")
             print(f'res_str in get_opcode:{res_str}')
             counter = 0
-            get_file_debugger().debug(f"counter in get_opcode:{counter}")
+            # get_file_debugger().debug(f"counter in get_opcode:{counter}")
             print(f'counter in get_opcode:{counter}')
             gps = True
             if 'a' == opcode[0] and 'd' == opcode[1]:
-                get_file_debugger().debug(f"opcode in get_opcode:{opcode[0] + opcode[1]}")
+                # get_file_debugger().debug(f"opcode in get_opcode:{opcode[0] + opcode[1]}")
                 print(f'opcode in get_opcode:{opcode[0] + opcode[1]}')
                 while time_diff <= 20 and gps:
                     res = self.connection.recv(1000)
-                    get_file_debugger().debug(f"res2 in get_opcode:{res}")
+                    # get_file_debugger().debug(f"res2 in get_opcode:{res}")
                     print(f'res2 in get_opcode:{res}')
                     if ('a' == res_str[0] and 'd' == res_str[1]) and str(res).split("\\x")[2] == '01':
                         gps = False
-                        get_file_debugger().debug(f"gps in get_opcode:{gps}")
+                        # get_file_debugger().debug(f"gps in get_opcode:{gps}")
                         print(f'gps in get_opcode:{gps}')
                     res_str = str(res.hex())
-                    get_file_debugger().debug(f"res_str2 in get_opcode:{res_str}")
+                    # get_file_debugger().debug(f"res_str2 in get_opcode:{res_str}")
                     print(f'res_str2 in get_opcode:{res_str}')
                     counter = counter + 1
-                    get_file_debugger().debug(f"counter2 in get_opcode:{counter}")
+                    # get_file_debugger().debug(f"counter2 in get_opcode:{counter}")
                     print(f'counter2 in get_opcode:{counter}')
                     time_diff = int((datetime.datetime.now() - start_time).total_seconds())
-                    get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
+                    # get_file_debugger().debug(f"time_diff in get_opcode:{time_diff}")
                     print(f'time_diff in get_opcode:{time_diff}')
                 if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) or (
                         (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and str(res).split("\\x")[2] == '02'):
                     res = -1
-                    get_file_debugger().debug(f"res3 in get_opcode:{res}")
+                    # get_file_debugger().debug(f"res3 in get_opcode:{res}")
                     print(f'res3 in get_opcode:{res}')
-                get_file_debugger().debug(f"res4 in get_opcode:{res}")
+                # get_file_debugger().debug(f"res4 in get_opcode:{res}")
                 print(f'res4 in get_opcode:{res}')
-                get_file_debugger().debug(f"res_str3 in get_opcode:{res_str}")
+                # get_file_debugger().debug(f"res_str3 in get_opcode:{res_str}")
                 print(f'res_str3 in get_opcode:{res_str}')
                 return res
             else:
                 while not (res_str[0] == opcode[0] and res_str[1] == opcode[1]) and time_diff <= 20:
                     res = self.connection.recv(1000)
-                    get_file_debugger().debug(f"res5 in get_opcode:{res}")
+                    # get_file_debugger().debug(f"res5 in get_opcode:{res}")
                     print(f'res5 in get_opcode:{res}')
                     res_str = str(res.hex())
-                    get_file_debugger().debug(f"res_str4 in get_opcode:{res_str}")
+                    # get_file_debugger().debug(f"res_str4 in get_opcode:{res_str}")
                     print(f'res_str4 in get_opcode:{res_str}')
                     counter = counter + 1
-                    get_file_debugger().debug(f"counter3 in get_opcode:{counter}")
+                    # get_file_debugger().debug(f"counter3 in get_opcode:{counter}")
                     print(f'counter3 in get_opcode:{counter}')
                     time_diff = int((datetime.datetime.now() - start_time).total_seconds())
-                    get_file_debugger().debug(f"time_diff2 in get_opcode:{time_diff}")
+                    # get_file_debugger().debug(f"time_diff2 in get_opcode:{time_diff}")
                     print(f'time_diff2 in get_opcode:{time_diff}')
                 if not (res_str[0] == opcode[0] and res_str[1] == opcode[1]):
                     res = -1
-                    get_file_debugger().debug(f"res6 in get_opcode:{res}")
+                    # get_file_debugger().debug(f"res6 in get_opcode:{res}")
                     print(f'res6 in get_opcode:{res}')
-                get_file_debugger().debug(f"res7 in get_opcode:{res}")
+                # get_file_debugger().debug(f"res7 in get_opcode:{res}")
                 print(f'res7 in get_opcode:{res}')
-                get_file_debugger().debug(f"res_str5 in get_opcode:{res_str}")
+                # get_file_debugger().debug(f"res_str5 in get_opcode:{res_str}")
                 print(f'res_str5 in get_opcode:{res_str}')
                 return res
         except Exception as e:
-            get_file_debugger().debug(f"get_opcode except: {e}")
+            # get_file_debugger().debug(f"get_opcode except: {e}")
             return -1
 
     def get_ver(self, addr):
         self.SendCommand(addr, '3d')
         res = self.get_opcode('3d')
-        get_file_debugger().debug(f"res: {res}")
+        # get_file_debugger().debug(f"res: {res}")
         count = 0
         while res == -1 and count <= 5:
             self.SendCommand(addr, '3d')
             res = self.get_opcode('3d')
-            get_file_debugger().debug(f"res3: {res}")
+            # get_file_debugger().debug(f"res3: {res}")
             count += 1
         if res != -1:
             print(f'get_ver:{res}')
             ver = ''.join(c for c in res.decode() if c in '.0123456789')
             print(f'get_ver3:{ver}')
-            get_file_debugger().debug(f"res5: {res}")
+            # get_file_debugger().debug(f"res5: {res}")
             return ver
         else:
             return None
@@ -628,35 +628,35 @@ class TerminalDevice:
     def get_gps_173(self):
         res = self.get_opcode("ad")
         print(f'res in get_gps_173:{res}')
-        get_file_debugger().debug(f"res in get_gps_173:{res}")
+        # get_file_debugger().debug(f"res in get_gps_173:{res}")
         print(f'get_gps_state() in get_gps_173:{get_gps_state()}')
-        get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
+        # get_file_debugger().debug(f"get_gps_state() in get_gps_173:{get_gps_state()}")
         count = 0
-        get_file_debugger().debug(f"count in get_gps_173:{count}")
+        # get_file_debugger().debug(f"count in get_gps_173:{count}")
         print(f'count in get_gps_173:{count}')
         while res == -1 and not get_gps_state() and count <= 30:
             # y = str(res).split('\\x')[2]
-            # get_file_debugger().debug(f"str(res).split(x)[2] in get_gps_173:{y}")
-            get_file_debugger().debug(f"res2 in get_gps_173:{res}")
-            get_file_debugger().debug(f"get_gps_state()2 in get_gps_173:{get_gps_state()}")
-            get_file_debugger().debug(f"count2 in get_gps_173:{count}")
+            # # get_file_debugger().debug(f"str(res).split(x)[2] in get_gps_173:{y}")
+            # get_file_debugger().debug(f"res2 in get_gps_173:{res}")
+            # get_file_debugger().debug(f"get_gps_state()2 in get_gps_173:{get_gps_state()}")
+            # get_file_debugger().debug(f"count2 in get_gps_173:{count}")
             res = self.get_opcode("ad")
             print(f'get_gps_state()3 in get_gps_173_2:{get_gps_state()}')
-            get_file_debugger().debug(f"res3 in get_gps_173:{res}")
-            get_file_debugger().debug(f"get_gps_state()3 in get_gps_173:{get_gps_state()}")
-            get_file_debugger().debug(f"count3 in get_gps_173:{count}")
+            # get_file_debugger().debug(f"res3 in get_gps_173:{res}")
+            # get_file_debugger().debug(f"get_gps_state()3 in get_gps_173:{get_gps_state()}")
+            # get_file_debugger().debug(f"count3 in get_gps_173:{count}")
             count = count + 1
             print(f'count4 in get_gps_173:{count}')
-            get_file_debugger().debug(f"count4 in get_gps_173:{count}")
+            # get_file_debugger().debug(f"count4 in get_gps_173:{count}")
         if res != -1:
             change_gps_state()
             print(f'get_gps_state()4 in get_gps_173:{get_gps_state()}')
-            get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
+            # get_file_debugger().debug(f"get_gps_state()4 in get_gps_173:{get_gps_state()}")
             message = self.all_strcks.strFormats_for_read['gpsGgaMsg']
             size = struct.calcsize(message)
             res = struct.unpack(self.all_strcks.strFormats_for_read['gpsGgaMsg'], res[0:size])
             print(f'get_gps_173:{res}')
-            get_file_debugger().debug(f"get_gps_173:{res}")
+            # get_file_debugger().debug(f"get_gps_173:{res}")
             opcode = res[0],
             gpsTypeMsg = res[1]
             status = res[2]  # // 0 - fix not available, 1 - GPS fix, 2 - Differential GPS fix
@@ -1257,17 +1257,17 @@ class TerminalDevice:
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
             print("turning tx off...")
-            get_file_debugger().debug(f"turning tx off...")
+            # get_file_debugger().debug(f"turning tx off...")
             self.antPwrCtrl(antTyp=4, pwrMod=0)
         # turn Tx save
         elif stat == 1:
             print("turning tx save...")
-            get_file_debugger().debug(f"turning tx save...")
+            # get_file_debugger().debug(f"turning tx save...")
             self.antPwrCtrl(antTyp=4, pwrMod=1)
         # turn Tx on
         elif stat == 2:
             print("turning tx on...")
-            get_file_debugger().debug(f"turning tx on...")
+            # get_file_debugger().debug(f"turning tx on...")
             self.antPwrCtrl(antTyp=4, pwrMod=2)
         time.sleep(1)
 
@@ -1284,12 +1284,12 @@ class TerminalDevice:
         from Tests.commFunctions import get_file_debugger
         if stat == 0:
             print("turning sau tx off...")
-            get_file_debugger().debug(f"turning sau tx off...")
+            # get_file_debugger().debug(f"turning sau tx off...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=0)
         # turn Tx on
         elif stat == 2:
             print("turning sautx on...")
-            get_file_debugger().debug(f"turning sau tx on...")
+            # get_file_debugger().debug(f"turning sau tx on...")
             self.sauantPwrCtrlMsg(antTyp=0, pwrMod=1)
         time.sleep(1)
 
@@ -1377,7 +1377,7 @@ class TerminalDevice:
                 tpcPIC4val = TPC_VEC_16x16_KU_DYNAMIC[tpc_indx][1]
         from Tests.commFunctions import get_file_debugger
         print(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val}")
-        get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
+        # get_file_debugger().debug(f"tpc71val is {tpc71val} tpcPIC4val is {tpcPIC4val} ")
         # pdb.set_trace()
         self.all_strcks.PICReadWriteMsg["cmd"] = self.all_strcks.iCD.TX_SPI_WRITE
         self.all_strcks.PICReadWriteMsg["addr"] = 4
@@ -1400,7 +1400,7 @@ class TerminalDevice:
 
     def dynamic_antenna(self, rxtx=4, leftright=1, freq=29000, verShift=0, horShift=0):
         import pdb
-        get_file_debugger().debug(f"dynamic_antenna")
+        # get_file_debugger().debug(f"dynamic_antenna")
         self.all_strcks.phaseSetDynamicMsg["rtx"] = rxtx  # Tx
         self.all_strcks.phaseSetDynamicMsg["freqRf"] = freq
         self.all_strcks.phaseSetDynamicMsg["verShift"] = verShift
@@ -1411,7 +1411,7 @@ class TerminalDevice:
         print(f'self.all_strcks.phaseSetDynamicMsg["verShift"]:{self.all_strcks.phaseSetDynamicMsg["verShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["horShift"]:{self.all_strcks.phaseSetDynamicMsg["horShift"]}')
         print(f'self.all_strcks.phaseSetDynamicMsg["leftRight"]:{self.all_strcks.phaseSetDynamicMsg["leftRight"]}')
-        # get_file_debugger().debug(
+#         # get_file_debugger().debug(
         #     f"self.all_strcks.phaseSetDynamicMsg['rtx']:{self.all_strcks.phaseSetDynamicMsg['rtx']},"
         #     f"self.all_strcks.phaseSetDynamicMsg['freqRf']:{self.all_strcks.phaseSetDynamicMsg['freqRf']},"
         #     f"self.all_strcks.phaseSetDynamicMsg['verShift']:{self.all_strcks.phaseSetDynamicMsg['verShift']},"
@@ -1473,10 +1473,10 @@ class TerminalDevice:
             data_packets_status = self.get_data_packets_status()
             from Tests.commFunctions import get_file_debugger
             if data_packets_status != -1:
-                get_file_debugger().debug(f"data_packets_status:{data_packets_status[1]}")
+                # get_file_debugger().debug(f"data_packets_status:{data_packets_status[1]}")
                 print(f'data_packets_status:{data_packets_status[1]}')
                 if data_packets_status[1] != 0:
-                    get_file_debugger().debug(f"data_packets_status2:{data_packets_status[1]}")
+                    # get_file_debugger().debug(f"data_packets_status2:{data_packets_status[1]}")
                     print(f'data_packets_status2:{data_packets_status[1]}')
                     tx = False
             else:
@@ -1485,10 +1485,10 @@ class TerminalDevice:
                 self.send_receive_order()
                 self.poly_searchmode_calib()
                 print(f'data_packets_status3:{data_packets_status}')
-                get_file_debugger().debug(f"data_packets_status3:{data_packets_status}")
+                # get_file_debugger().debug(f"data_packets_status3:{data_packets_status}")
             counter = counter + 1
             print(f'counter:{counter}')
-            get_file_debugger().debug(f"counter:{counter}")
+            # get_file_debugger().debug(f"counter:{counter}")
             if counter > 20:
                 counter_bool = False
         return [tx,data_packets_status]

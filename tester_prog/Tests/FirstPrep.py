@@ -448,8 +448,6 @@ class firstPrep(allInitDefinitions):
                 im.logger.log(logging.INFO, f"Try to connect to terminal wifi")
                 myWifi_arr = checkWifi(self.rcvD)
                 myWifi = myWifi_arr[1]
-                print("Terminal wifi network connected")
-                get_file_debugger().debug(f"Terminal wifi network connected")
                 ping_wifi = CheckPingAllAngles(get_params_file()["ips"]["unit_wifi_ip"], 5)  # returns -1 if no ping
                 print(f'ping_wifi is:{ping_wifi}')
                 if ping_wifi == -1:
@@ -465,6 +463,74 @@ class firstPrep(allInitDefinitions):
 
                 # disconnect from wifi
                 myWifi.disconnect_interface()
+
+                if myWifi_arr[0] == 1:
+                    print("Terminal wifi network connected")
+                    get_file_debugger().debug(f"Terminal wifi network connected")
+                    # changing mtd1 file
+                    mtd_to_burn = "1"
+                    extention_type = get_params_file()["paths"]["mtd1_extention"]
+                    db1 = MongoConn_mtd(mtd_to_burn, extention_type)
+                    db1.upload_mtd_file_to_mongo()
+                    db1.download_mtd_file_to_mongo()
+                    kwargs = {'password': 'p', 'ssid': 's', 'b': 'b', 'version': 'v', 'udp_rx': 'udprx',
+                              'udp_tx': 'udptx'
+                        , 'i': 'i', 'i_val': '1305', 'gps_lat': 'gpslat', 'gps_long': 'gpslong', 'gps_alt': 'gpsalt',
+                              'fms': 'fms'
+                        , 'fms_gpspeed': 'fms-gpspeed'}
+                    db1.change_mtd1_file(**kwargs)
+
+                    # burn mtd1 file to terminal
+                    file_name = get_params_file()["paths"]["mtd_download"].split('\\')[-1]
+                    file_name = str(file_name).replace('{num}', mtd_to_burn)
+                    download_file_path_object = pathlib.Path(get_base_dir(), get_params_file()["paths"]["mtd_download"])
+                    file_location = pathlib.Path(download_file_path_object.parent,
+                                                 file_name + extention_type).as_posix()
+                    try:
+                        from Tests.commFunctions import get_is_sau
+                        saveMtdFile(file_location)
+                        if get_is_sau():
+                            from mtd_burn.burn_mtd_file_to_terminal import SauBurnMtd
+                            sau = SauBurnMtd()
+                            sau.conn_to_host()
+                            sau.sau_burn_mtd1_ssid()
+                            sau.sau_burn_mtd1_wifi_pass()
+                            sau.close_ssh_conn()
+                            print('mtd1 was changed and burn to terminal')
+                        else:
+                            burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
+                            print('mtd1 was changed and burn to terminal')
+                            get_file_debugger().debug(f'mtd1 was changed and burn to terminal')
+                    except:
+                        self.status.append("burn mtd1 failed")
+                        print("burn mtd1 failed")
+                        get_file_debugger().debug(f"burn mtd1 failed")
+
+                    print(f"rebooting terminal after mtd1 burn")
+                    get_file_debugger().debug(f"rebooting terminal after mtd1 burn")
+                    from Tests.commFunctions import get_is_sau
+                    if get_is_sau():
+                        sw = SwViaSsh()
+                        sw.conn_to_host()
+                        sw.create_ftp_conn()
+                        sw.change_remote_path("/media/SDcard/json_files/config_db.json")
+                        sw.ftp_download_file()
+                        sw.modify_json("ssid")
+                        sw.ftp_upload_file()
+                        sw.delete_dir_files_from_device("/media/configs/")
+                        sw.close_ftp_conn()
+                        sw.ssh_sync()
+                        # sw.ssh_reboot_device()
+                        sw.close_ssh_conn()
+
+                    # reboot after mtd file burn
+                    turn_ps_on(0)
+                    time.sleep(2)
+                    turn_ps_on()
+                    from Drivers.test import CheckSwHwPicRegs
+                    CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
+                    reset_check_ping_ext_count()
+                    [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
                 status = "Pass"
                 if round_ping_eth == -1 or round_ping_wifi == -1:
