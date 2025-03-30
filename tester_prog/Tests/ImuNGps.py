@@ -159,13 +159,13 @@ class imuNgps(allInitDefinitions):
             self.status.append(f'could not ping to terminal in imu test start')
 
         if len(self.status) == 0:
-            self.imuGpsStatus.set("Pass")
-            self.imuGpslbl.config(bg="pale green")
+            # self.imuGpsStatus.set("Pass")
+            # self.imuGpslbl.config(bg="pale green")
             self.imu_status_dict["imu_status"] = "Pass"
             # play_text('i m u Test pass')
         else:
-            self.imuGpsStatus.set("Fail")
-            self.imuGpslbl.config(bg="tomato")
+            # self.imuGpsStatus.set("Fail")
+            # self.imuGpslbl.config(bg="tomato")
             self.imu_status_dict["imu_status"] = "Fail"
             set_has_test_failed(True)
             # play_text('i m u Test fail')
@@ -205,5 +205,13 @@ class imuNgps(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.imuGpsStatus.set("Pass")
+            self.imuGpslbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('imuGpsStatus', self.imuGpsStatus)
+        else:
+            if len(self.status) == 0:
+                self.imuGpslbl.config(bg="pale green")
+                self.imuGpsStatus.set("Pass")
+            else:
+                self.imuGpslbl.config(bg="tomato")
+                self.imuGpsStatus.set("Fail")

@@ -1182,7 +1182,6 @@ class HiSkyTGui():
         file_logger.debug(f'BASE DIR:{BASE_DIR}')
         set_base_dir(BASE_DIR)
         check_ping_exist(get_params_file()['ips']['unit_ip'])
-
         # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)

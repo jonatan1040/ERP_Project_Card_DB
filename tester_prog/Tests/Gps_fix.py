@@ -170,14 +170,14 @@ class gpsfix(allInitDefinitions):
         else:
             self.status.append(f'could not ping to terminal in gps test start')
         if len(self.status) > 0:
-            self.GpsfixStatus.set("Fail")
-            self.gpsFixLabl.config(bg="tomato")
+            # self.GpsfixStatus.set("Fail")
+            # self.gpsFixLabl.config(bg="tomato")
             self.gps_status_dict["final_result"] = "Fail"
             set_has_test_failed(True)
             # play_text('g p s Test fail')
         else:
-            self.GpsfixStatus.set("Pass")
-            self.gpsFixLabl.config(bg="pale green")
+            # self.GpsfixStatus.set("Pass")
+            # self.gpsFixLabl.config(bg="pale green")
             self.gps_status_dict["final_result"] = "Pass"
             # play_text('g p s Test pass')
 
@@ -213,8 +213,16 @@ class gpsfix(allInitDefinitions):
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.GpsfixStatus.set("Pass")
+            self.gpsFixLabl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('gpsfixStatus', self.GpsfixStatus)
+        else:
+            if len(self.status) > 0:
+                self.GpsfixStatus.set("Fail")
+                self.gpsFixLabl.config(bg="tomato")
+            else:
+                self.GpsfixStatus.set("Pass")
+                self.gpsFixLabl.config(bg="pale green")
 
 
 if __name__ == '__main__':

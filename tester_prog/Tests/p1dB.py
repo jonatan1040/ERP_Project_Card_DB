@@ -703,13 +703,17 @@ class p1db(allInitDefinitions):
         set_tpc_arr_from_p1db(self.p1db_selected_tpc)
 
         if self.count_fails > 0:
-            self.p1dbStat.set("Fail")
-            self.p1dbLabel.config(bg="tomato")
+            self.p1db_dict['status'] = "Fail"
+            self.p1db_pwr_results_dict['status'] = "Fail"
+            # self.p1dbStat.set("Fail")
+            # self.p1dbLabel.config(bg="tomato")
             set_has_test_failed(True)
             # play_text('p 1 d b Test fail')
         else:
-            self.p1dbStat.set("Pass")
-            self.p1dbLabel.config(bg="pale green")
+            # self.p1dbStat.set("Pass")
+            self.p1db_dict['status'] = "Pass"
+            self.p1db_pwr_results_dict['status'] = "Pass"
+            # self.p1dbLabel.config(bg="pale green")
             # play_text('p 1 d b Test pass')
 
         freq_id = id_general
@@ -720,7 +724,7 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['duration'] = self.test_duration
             self.p1db_pwr_results_dict['_id'] = freq_id
             self.p1db_pwr_results_dict['tpc_values'] = self.tpc_values
-            self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
+            # self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
             self.p1db_pwr_results_dict['details'] = self.status
             self.p1db_pwr_results_dict['frequency'] = freq_i
             if addr and rtt != '' and len(self.tx_check_arr) == 0:
@@ -740,7 +744,7 @@ class p1db(allInitDefinitions):
         self.p1db_dict['p1db_sat'] = self.p1db_sat
         self.p1db_dict['p1db_pout_in_wp'] = self.p1db_pout_in_wp
         self.p1db_dict['p1db_Rftemp'] = self.p1db_Rftemp
-        self.p1db_dict['status'] = self.p1dbStat.get()
+        # self.p1db_dict['status'] = self.p1dbStat.get()
         self.p1db_dict['details'] = self.status
 
         # save to db
@@ -768,8 +772,16 @@ class p1db(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.p1dbStat.set("Pass")
+            self.p1dbLabel.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('p1dBStatus', self.p1dbStat)
+        else:
+            if self.count_fails > 0:
+                self.p1dbStat.set("Fail")
+                self.p1dbLabel.config(bg="tomato")
+            else:
+                self.p1dbStat.set("Pass")
+                self.p1dbLabel.config(bg="pale green")
 
 
 if __name__ == "__main__":

@@ -239,14 +239,14 @@ class tcxo_cal(allInitDefinitions):
         else:
             self.rcvD.change_tx_state(1)
         if len(self.status) == 0:
-            self.TcxoCalStatus.set("Pass")
-            self.tcxocalLbl.config(bg="pale green")
+            # self.TcxoCalStatus.set("Pass")
+            # self.tcxocalLbl.config(bg="pale green")
             self.tcxo_cal_dict["status"] = 'Pass'
             # play_text('t c x o Test pass')
             get_file_debugger().debug(f"tcxo Test pass")
         else:
-            self.TcxoCalStatus.set("Fail")
-            self.tcxocalLbl.config(bg="tomato")
+            # self.TcxoCalStatus.set("Fail")
+            # self.tcxocalLbl.config(bg="tomato")
             for index, element in enumerate(self.tx_check_arr):
                 if element == 'tx_is_off':
                     self.status.append(
@@ -289,5 +289,13 @@ class tcxo_cal(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.TcxoCalStatus.set("Pass")
+            self.tcxocalLbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('TcxoCalStatus', self.TcxoCalStatus)
+        else:
+            if len(self.status) == 0:
+                self.tcxocalLbl.config(bg="pale green")
+                self.TcxoCalStatus.set("Pass")
+            else:
+                self.tcxocalLbl.config(bg="tomato")
+                self.TcxoCalStatus.set("Fail")

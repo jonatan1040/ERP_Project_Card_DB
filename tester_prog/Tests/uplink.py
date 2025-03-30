@@ -552,15 +552,15 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic[f"{freq_tx}"] = self.up_link_UL_toHub_dynamic2
 
         if "fail" in [s.lower() for s in stat]:
-            self.up_linkStatus.set("Fail")
-            self.upLinkLabl.config(bg="tomato")
+            # self.up_linkStatus.set("Fail")
+            # self.upLinkLabl.config(bg="tomato")
             if len(self.tx_check_arr) != 0:
                 self.uplink_status.append(f'tx on has failed')
             set_has_test_failed(True)
             # play_text('up link Test fail')
-        else:
-            self.up_linkStatus.set("Pass")
-            self.upLinkLabl.config(bg="pale green")
+        # else:
+            # self.up_linkStatus.set("Pass")
+            # self.upLinkLabl.config(bg="pale green")
             # play_text('up link Test pass')
 
         col_name = self.collection_names[12]
@@ -590,5 +590,13 @@ class up_link(allInitDefinitions):
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.up_linkStatus.set("Pass")
+            self.upLinkLabl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('up_linkStatus', self.up_linkStatus)
+        else:
+            if "fail" in [s.lower() for s in stat]:
+                self.up_linkStatus.set("Fail")
+                self.upLinkLabl.config(bg="tomato")
+            else:
+                self.up_linkStatus.set("Pass")
+                self.upLinkLabl.config(bg="pale green")
