@@ -362,14 +362,14 @@ class down_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic[f"{freq}"] = self.full_link_DL_toTerminal_dynamic2
 
         if "fail" in [s.lower() for s in stat]:
-            self.down_linkStatus.set("Fail")
+            # self.down_linkStatus.set("Fail")
             # play_text('down Link Test Fail')
-            self.downLinkLabl.config(bg="tomato")
+            # self.downLinkLabl.config(bg="tomato")
             set_has_test_failed(True)
-        else:
-            self.down_linkStatus.set("Pass")
+        # else:
+            # self.down_linkStatus.set("Pass")
             # play_text('down Link Test Pass')
-            self.downLinkLabl.config(bg="pale green")
+            # self.downLinkLabl.config(bg="pale green")
 
         col_name = self.collection_names[11]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -394,5 +394,13 @@ class down_link(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.down_linkStatus.set("Pass")
+            self.downLinkLabl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('down_linkStatus', self.down_linkStatus)
+        else:
+            if "fail" in [s.lower() for s in stat]:
+                self.down_linkStatus.set("Fail")
+                self.downLinkLabl.config(bg="tomato")
+            else:
+                self.down_linkStatus.set("Pass")
+                self.downLinkLabl.config(bg="pale green")

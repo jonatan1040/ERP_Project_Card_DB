@@ -283,14 +283,16 @@ class VoltageSweepTest(allInitDefinitions):
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         if count_passes == len(self.powers) + 2 and len(self.status) == 0:
-            self.voltageStatus.set("Pass")
-            self.voltageSweepLbl.config(bg="pale green")
+            # self.voltageStatus.set("Pass")
+            self.voltage_sweep_dict["status"] = "Pass"
+            # self.voltageSweepLbl.config(bg="pale green")
             get_file_debugger().debug(f"Voltage Sweep Test Pass'")
             print(f'Voltage Sweep Test Pass')
             # play_text('Voltage Sweep Test Pass')
         else:
-            self.voltageStatus.set("Fail")
-            self.voltageSweepLbl.config(bg="tomato")
+            # self.voltageStatus.set("Fail")
+            # self.voltageSweepLbl.config(bg="tomato")
+            self.voltage_sweep_dict["status"] = "Fail"
             set_has_test_failed(True)
             get_file_debugger().debug(f"Voltage Sweep Test Fail")
             print(f'Voltage Sweep Test Fail')
@@ -300,7 +302,7 @@ class VoltageSweepTest(allInitDefinitions):
 
         self.voltage_sweep_dict['end_date'] = self.end_time
         self.voltage_sweep_dict['duration'] = self.test_duration
-        self.voltage_sweep_dict['status'] = self.voltageStatus.get()
+        # self.voltage_sweep_dict['status'] = self.voltageStatus.get()
         self.voltage_sweep_dict['tx_voltages'] = self.tx_on_voltage
         self.voltage_sweep_dict['tx_currents'] = self.tx_on_currents
         self.voltage_sweep_dict['tx_powers'] = self.tx_on_powers
@@ -333,8 +335,16 @@ class VoltageSweepTest(allInitDefinitions):
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.voltageStatus.set("Pass")
+            self.voltageSweepLbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('voltageSweepStatus', self.voltageStatus)
+        else:
+            if count_passes == len(self.powers) + 2 and len(self.status) == 0:
+                self.voltageSweepLbl.config(bg="pale green")
+                self.voltageStatus.set("Pass")
+            else:
+                self.voltageSweepLbl.config(bg="tomato")
+                self.voltageStatus.set("Fail")
 
 
 if __name__ == "__main__":

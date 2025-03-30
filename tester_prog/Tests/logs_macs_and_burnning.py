@@ -382,12 +382,12 @@ class logs_macs_and_burnning(allInitDefinitions):
             self.status.append(f'could not ping to terminal in log_macs_and_burnning after mtd2 burn')
 
         if len(self.status) == 0:
-            self.logs_macs_and_burnning_status.set("Pass")
-            self.logs_macs_and_burnning_lbl.config(bg="pale green")
+            # self.logs_macs_and_burnning_status.set("Pass")
+            # self.logs_macs_and_burnning_lbl.config(bg="pale green")
             self.logs_macs_and_burnning_dict["status"] = 'Pass'
         else:
-            self.logs_macs_and_burnning_status.set("Fail")
-            self.logs_macs_and_burnning_lbl.config(bg="tomato")
+            # self.logs_macs_and_burnning_status.set("Fail")
+            # self.logs_macs_and_burnning_lbl.config(bg="tomato")
             self.logs_macs_and_burnning_dict["status"] = 'Fail'
             set_has_test_failed(True)
 
@@ -420,5 +420,13 @@ class logs_macs_and_burnning(allInitDefinitions):
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.logs_macs_and_burnning_status.set("Pass")
+            self.logs_macs_and_burnning_lbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('logs_macs_and_burnning_status',self.logs_macs_and_burnning_status)
+        else:
+            if len(self.status) == 0:
+                self.logs_macs_and_burnning_status.set("Pass")
+                self.logs_macs_and_burnning_lbl.config(bg="pale green")
+            else:
+                self.logs_macs_and_burnning_status.set("Fail")
+                self.logs_macs_and_burnning_lbl.config(bg="tomato")

@@ -1229,7 +1229,7 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     addr = ''
     rtt = ''
     count = 0
-
+    start_time_full = datetime.datetime.now()
     start_time = datetime.datetime.now()
     while not ping_result[0] and count < 3:
         # print(f'len(no_responses):{len(no_responses)}')
@@ -1286,6 +1286,12 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     print(f'after list(check_status()):{list(check_status())}')
     print(f'addr is:{ping_result[3]}')
     print(f'rtt is:{ping_result[2]}')
+    end_time_full = datetime.datetime.now()
+    time_diff_full = end_time_full - start_time_full
+    ping_time_diff = time_diff_full.total_seconds()
+    print(f'ping_time_diff: {ping_time_diff}')
+    debug_to_file.debug(f'ping_time_diff: {ping_time_diff}')
+    # pdb.set_trace()
     # if check_process_running:
     #     if type == 'terminal':
     #         while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
@@ -1636,20 +1642,20 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
         r = len(icd.TPC_VEC_SAU_KU_DYNAMIC)
     elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
         r = len(icd.TPC_VEC_16x16_KU_DYNAMIC)
-    # debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
-    # debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len is: {r}")
+    debug_to_file.debug(f"test_name is: {test_name}, tpc list len range is: {range(r)}")
     for x in range(r):
         rcvD.set_TPC(x, set_tpc_config)
         time.sleep(3)
         print(f'test_name is: {test_name}, tpc val is: {x}')
-        # debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
+        debug_to_file.debug(f"test_name is: {test_name}, tpc val is: {x}")
         sum = sum_ch_i_original()
-        # debug_to_file.debug(f"sum2:{sum}")
+        debug_to_file.debug(f"sum2:{sum}")
         a.append(sum)
     print(f'test_name is: {test_name}, len(a) is: {len(a)}')
-    # debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
+    debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
     print(f'test_name is: {test_name}, a is: {a}')
-    # debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
 
 
 def check_swu_mode():

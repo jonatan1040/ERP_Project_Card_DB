@@ -697,15 +697,17 @@ class Oscillation(allInitDefinitions):
             self.details.append(f'no ping from terminal')
 
         if len(self.details) > 0:
-            self.oscillationStat.set("Fail")
-            self.oscillationLabel.config(bg="tomato")
+            self.oscillation['status'] = "Fail"
+            # self.oscillationStat.set("Fail")
+            # self.oscillationLabel.config(bg="tomato")
             get_file_debugger().debug("oscillation Test Fail")
             print(f'oscillation Test Fail')
             # play_text('oscillation Test Fail')
             set_has_test_failed(True)
         else:
-            self.oscillationStat.set("Pass")
-            self.oscillationLabel.config(bg="pale green")
+            self.oscillation['status'] = "Pass"
+            # self.oscillationStat.set("Pass")
+            # self.oscillationLabel.config(bg="pale green")
             get_file_debugger().debug(f"oscillation Test pass")
             print(f'oscillation Test pass')
             # play_text('oscillation Test pass')
@@ -714,7 +716,7 @@ class Oscillation(allInitDefinitions):
 
         self.oscillation['end_date'] = self.end_time
         self.oscillation['duration'] = self.test_duration
-        self.oscillation['status'] = self.oscillationStat.get()
+        # self.oscillation['status'] = self.oscillationStat.get()
         self.oscillation['details'] = self.details
 
         col_name = self.collection_names[43]
@@ -743,5 +745,13 @@ class Oscillation(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.oscillationStat.set("Pass")
+            self.oscillationLabel.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('oscillationStatus', self.oscillationStat)
+        else:
+            if len(self.details) > 0:
+                self.oscillationStat.set("Fail")
+                self.oscillationLabel.config(bg="tomato")
+            else:
+                self.oscillationStat.set("Pass")
+                self.oscillationLabel.config(bg="pale green")

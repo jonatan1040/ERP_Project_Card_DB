@@ -864,9 +864,10 @@ class eirp_tx(allInitDefinitions):
         get_file_debugger().debug(f"self.status:{self.status}")
 
         if len(self.status) > 0:
-            self.eirptxStatus.set("Fail")
+            # self.eirptxStatus.set("Fail")
+            self.eirp_tx_general_dict["status"] = "Fail"
             # play_text('e i r p Test Fail')
-            self.eirptxLbl.config(bg="tomato")
+            # self.eirptxLbl.config(bg="tomato")
             for index, element in enumerate(self.tx_check_arr):
                 if element == 'tx_is_off':
                     self.status.append(
@@ -875,15 +876,16 @@ class eirp_tx(allInitDefinitions):
                         f"the tx check array is {self.tx_check_arr} and in index: {index},we got value of: {element}")
             set_has_test_failed(True)
         else:
-            self.eirptxStatus.set("Pass")
+            self.eirp_tx_general_dict["status"] = "Pass"
+            # self.eirptxStatus.set("Pass")
             # play_text('e i r p Test Pass')
-            self.eirptxLbl.config(bg="pale green")
+            # self.eirptxLbl.config(bg="pale green")
 
         if len(self.tx_check_arr) == 0:
             # save to db
             self.eirp_tx_general_dict["duration"] = self.test_duration
             self.eirp_tx_general_dict["tpc_val"] = self.tpc_val
-            self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
+            # self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
             self.eirp_tx_general_dict["details"] = self.status
 
         self.create_test_duration()
@@ -924,5 +926,14 @@ class eirp_tx(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.eirptxStatus.set("Pass")
+            self.eirptxLbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('EirpTxtatus', self.eirptxStatus)
+        else:
+            if len(self.status) > 0:
+                self.eirptxStatus.set("Fail")
+                self.eirptxLbl.config(bg="tomato")
+            else:
+                self.eirptxStatus.set("Pass")
+                self.eirptxLbl.config(bg="pale green")
+

@@ -1250,24 +1250,26 @@ class firstPrep(allInitDefinitions):
             self.status.append(f'could not ping to terminal in firstprep test start')
 
         if len(self.status) > 0:
-            self.firstPrepStatus.set("Fail")
-            self.firstPrepLabl.config(bg="tomato")
+            # self.firstPrepStatus.set("Fail")
+            # self.firstPrepLabl.config(bg="tomato")
             get_file_debugger().debug(f"first prep Test Fail")
             print(f'first prep Test Fail')
             # play_text('first prep Test Fail')
+            self.status_dict["status"] = "Fail"
             set_has_test_failed(True)
         else:
-            self.firstPrepStatus.set("Pass")
-            self.firstPrepLabl.config(bg="pale green")
+            # self.firstPrepStatus.set("Pass")
+            # self.firstPrepLabl.config(bg="pale green")
             get_file_debugger().debug(f"first prep Test pass")
             print(f'first prep Test pass')
+            self.status_dict["status"] = "Pass"
             # play_text('first prep Test pass')
 
         self.create_test_duration()
 
         self.status_dict['end_date'] = self.end_time
         self.status_dict['duration'] = self.test_duration
-        self.status_dict['status'] = self.firstPrepStatus.get()
+        # self.status_dict['status'] = self.firstPrepStatus.get()
         self.status_dict['details'] = self.status
 
         col_name = self.collection_names[8]
@@ -1305,7 +1307,14 @@ class firstPrep(allInitDefinitions):
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.firstPrepStatus.set("Pass")
+            self.firstPrepLabl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('firstprepStatus', self.firstPrepStatus)
-
+        else:
+            if len(self.status) > 0:
+                self.firstPrepLabl.config(bg="tomato")
+                self.firstPrepStatus.set("Fail")
+            else:
+                self.firstPrepLabl.config(bg="pale green")
+                self.firstPrepStatus.set("Pass")
         return self.sw_version_burned
