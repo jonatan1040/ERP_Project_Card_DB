@@ -211,7 +211,7 @@ class HiSkyTGui():
                                         textvariable=self.unitSnumber)
         self.serialNumEntry.grid(column=1, row=0)
 
-        self.unitSnumber.set('2950000000577')
+        # self.unitSnumber.set('2950000000577')
 
         def validate_input(event):
             input_text = textbox.get()
