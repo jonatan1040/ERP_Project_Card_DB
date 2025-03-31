@@ -230,6 +230,8 @@ class VoltageSweepTest(allInitDefinitions):
             [addr, rtt] = check_ping_exist_only(self.parameters['ips']['unit_ip'])
 
             if addr and rtt != '':
+                from Tests.commFunctions import reset_tester_card
+                reset_tester_card()
                 self.rcvD.disconnect_reconnect()
                 self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
                 self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
@@ -238,8 +240,21 @@ class VoltageSweepTest(allInitDefinitions):
                 self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
 
                 self.rcvD.config_modem_tx()
-                self.rcvD.config_modem_rx()
+                # self.rcvD.config_modem_rx()
+                self.rcvD.set_TPC(self.tpc_val)
+                self.unit_Freq = self.parameters["tests"][2]["tcxo_freq_cal"]["tx_freq"]
+                from Tests.commFunctions import get_testercard
+                self.prodType = get_product_type()
+                self.mytestercard = get_testercard()
+                self.mytestercard.turn_on_amp_to_sa()
+                self.rcvD.turn_tpc_calib(0)
+                self.rcvD.turn_lo_calib(0)
+                self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=self.unit_Freq)
+                self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
+                self.rcvD.send_lmx2592()
+                self.rcvD.signal_select()
                 self.rcvD.change_tx_state(2)
+
             else:
                 self.status.append(f'no ping to terminal')
             [addr, rtt] = check_ping_exist_only(self.parameters['ips']['unit_ip'])
@@ -261,22 +276,26 @@ class VoltageSweepTest(allInitDefinitions):
             self.vbw = self.bb_device_configs['vbw']
             self.sweep_time = self.bb_device_configs['sweep_time']
             self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+            if self.prodType == "Ka".lower():
+                self.mytestercard.config_ka_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
+            elif self.prodType == "Ku".lower():
+                self.mytestercard.config_ku_downconverter(rfFreq=self.unit_Freq * 1e6, ifFreq=self.center)
             sa_res = self.bb60c.peak_search()
             self.bb60c.plot(f'tx is on, ')
             self.bb60c.close_device()
-
             if addr and rtt != '' and self.tx_unitVer_Adr0 == self.parameters["pic_regs_info"][
-                'tx_sw_ver'] and sa_res[1] < self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
+                'tx_sw_ver'] and sa_res[1] >= self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
                 count_passes += 1
             else:
                 if not addr and rtt == '':
                     self.status.append('no ping was found afte tx on')
                 elif self.tx_unitVer_Adr0 != self.parameters["pic_regs_info"]['tx_sw_ver']:
                     self.status.append('tx pic reg 0 (tx_sw_ver) is not match or could not be read')
-                elif sa_res[1] >= self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
+                elif sa_res[1] < self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
                     self.status.append(f'sa_res is: {sa_res[1]} which is bigger then {self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]}')
 
             relay_change_dc_to_power_supply()
+            self.voltage_sweep_dict['12_volts_signal_pout'] = float(sa_res[1])
             from Drivers.test import CheckSwHwPicRegs
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()

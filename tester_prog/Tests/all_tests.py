@@ -518,53 +518,68 @@ class all_tests:
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
-                firstprepStatus = get_real_test_status()["firstprepStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    firstprepStatus = get_real_test_status()["firstprepStatus"]
             if imuGps and not get_has_test_failed():
                 self.imu_gps(imuGpsStatus, product_type, imuGpsLbl, hw_version)
-                imuGpsStatus = get_real_test_status()["imuGpsStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    imuGpsStatus = get_real_test_status()["imuGpsStatus"]
             if voltage_sweep and not get_has_test_failed():
                 self.voltage_sweep(voltageSweepStatus, product_type, hw_version, voltageSweepLbl)
-                voltageSweepStatus = get_real_test_status()["voltageSweepStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    voltageSweepStatus = get_real_test_status()["voltageSweepStatus"]
             if TcxoCal and not get_has_test_failed():
                 self.tcxo_cal(TcxoCalStatus, tcxoCalLbl, product_type, hw_version)
-                TcxoCalStatus = get_real_test_status()["TcxoCalStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    TcxoCalStatus = get_real_test_status()["TcxoCalStatus"]
             if EirpTx and not get_has_test_failed():
                 self.eirp_tx(EirpTxtatus, eirpTxLbl, product_type, hw_version)
-                EirpTxtatus = get_real_test_status()["EirpTxtatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    EirpTxtatus = get_real_test_status()["EirpTxtatus"]
             if oscillation and not get_has_test_failed():
                 self.oscillation(oscillationStatus, oscillationLbl, product_type, hw_version)
-                oscillationStatus = get_real_test_status()["oscillationStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    oscillationStatus = get_real_test_status()["oscillationStatus"]
             if p1dB and not get_has_test_failed():
                 self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
-                p1dBStatus = get_real_test_status()["p1dBStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    p1dBStatus = get_real_test_status()["p1dBStatus"]
             if TxCal and not get_has_test_failed():
                 self.tx_cal_verification(TxCalStatus, txCalLbl, product_type)
-                TxCalStatus = get_real_test_status()["TxCalStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    TxCalStatus = get_real_test_status()["TxCalStatus"]
             # if EirpRx or RxGainNF:
             #     self.find_rx_work_pnt(RxGainNFStatus, rxGainNFLbl, product_type)
             #     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if EirpRx:
                 self.eirp_rx(EirpRxStatus, eirpRxLbl, product_type)
-                EirpRxStatus = get_real_test_status()["EirpRxStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    EirpRxStatus = get_real_test_status()["EirpRxStatus"]
             if RxGainNF:
                 self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
-                RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if gps_fix_test and not get_has_test_failed():
                 self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
-                gpsfixStatus = get_real_test_status()["gpsfixStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    gpsfixStatus = get_real_test_status()["gpsfixStatus"]
             if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
-                down_linkStatus = get_real_test_status()["down_linkStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    down_linkStatus = get_real_test_status()["down_linkStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
-                catalinaStatus = get_real_test_status()["catalinaStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    catalinaStatus = get_real_test_status()["catalinaStatus"]
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
-                up_linkStatus = get_real_test_status()["up_linkStatus"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    up_linkStatus = get_real_test_status()["up_linkStatus"]
             if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
-                logs_macs_and_burnning_status = get_real_test_status()["logs_macs_and_burnning_status"]
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    logs_macs_and_burnning_status = get_real_test_status()["logs_macs_and_burnning_status"]
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not oscillation and not gps_fix_test \
                     and not p1dB and not TxCal and not EirpRx and not RxGainNF and not voltage_sweep and not down_link and not catalina and not up_link and not logs_macs_and_burnning:
                 print("No test was chosen. Choose a test and try again.")
