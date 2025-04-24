@@ -1292,16 +1292,22 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     print(f'ping_time_diff: {ping_time_diff}')
     debug_to_file.debug(f'ping_time_diff: {ping_time_diff}')
     # pdb.set_trace()
-    # if check_process_running:
-    #     if type == 'terminal':
-    #         while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
-    #             time.sleep(5)
-    #             check_ping_exist(host, check_process_running, type)
-    # if type != 'terminal':
-    #     while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf', type) and \
-    #             not check_process_exists(host, '/media/SDcard/catalina.elf', type):
-    #         time.sleep(5)
-    #         check_ping_exist(host, check_process_running, type)
+    if check_process_running:
+        if type == 'terminal':
+            while not check_process_exists(host, '/opt/zedboard/bin/hsModem', type):
+                time.sleep(5)
+                check_ping_exist(host, check_process_running, type)
+            print(f'process hsmodem is running')
+            debug_to_file.debug(f'process hsmodem is running')
+    if type != 'terminal':
+        while not check_process_exists(host, '/media/SDcard/mobileTerminal.elf', type) and \
+                not check_process_exists(host, '/media/SDcard/catalina.elf', type):
+            time.sleep(5)
+            check_ping_exist(host, check_process_running, type)
+        print(f'process mobileTerminal is running')
+        debug_to_file.debug(f'process mobileTerminal is running')
+        print(f'process catalina is running')
+        debug_to_file.debug(f'process catalina is running')
     return [addr, rtt]
 
 
