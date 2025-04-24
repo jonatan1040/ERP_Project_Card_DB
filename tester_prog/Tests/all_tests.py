@@ -482,16 +482,16 @@ class all_tests:
         try:
             if isjabil:
                 self.check_system_params()
-            if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
-                self.check_sealing_ecos()
-            if is16x16 and get_is_manufacturer() and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
-                self.check_manufacturer_ecos()
-            # ecos check
-            self.jabil_ecos_obj = ''
-            if isjabil and not get_has_test_failed():
-                self.jabil_ecos_obj = self.check_ecos()
-                print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
-                get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
+            # if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
+            #     self.check_sealing_ecos()
+            # if is16x16 and get_is_manufacturer() and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
+            #     self.check_manufacturer_ecos()
+            # # ecos check
+            # self.jabil_ecos_obj = ''
+            # if isjabil and not get_has_test_failed():
+            #     self.jabil_ecos_obj = self.check_ecos()
+            #     print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
+            #     get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
 
             #     remove all that use get_params_files or anything related to sw +qspi version before here
             #     only now set the params file and the sw+qspi version

@@ -610,14 +610,6 @@ class firstPrep(allInitDefinitions):
                 need_to_burn_sw = False
                 partial_burn = False
 
-                st_ver = sw.st_check()
-                get_file_debugger().debug(f"st_ver:{st_ver}")
-                print(f"st_ver:{st_ver}")
-                if not st_ver[0]:
-                    need_to_burn_st = True
-                get_file_debugger().debug(f"need_to_burn_st:{need_to_burn_st}")
-                print(f"need_to_burn_st:{need_to_burn_st}")
-
                 partition_name = ''
                 if source_version_is_fota:
                     sw.create_ssh_conn()
@@ -635,13 +627,24 @@ class firstPrep(allInitDefinitions):
                 if not qspi_ver:
                     need_to_burn_qspi = True
 
+                st_ver = sw.st_check()
+                get_file_debugger().debug(f"st_ver:{st_ver}")
+                print(f"st_ver:{st_ver}")
+                if not st_ver[0]:
+                    need_to_burn_st = True
+                get_file_debugger().debug(f"need_to_burn_st:{need_to_burn_st}")
+                print(f"need_to_burn_st:{need_to_burn_st}")
+
                 if get_params_file()['terminal_versions']['sw']['version'] != self.previous_sw_version:
                     need_to_burn_sw = True
 
                 get_file_debugger().debug(f"need_to_burn_qspi:{need_to_burn_qspi}")
                 print(f"need_to_burn_qspi:{need_to_burn_qspi}")
+                get_file_debugger().debug(f"need_to_burn_st:{need_to_burn_st}")
+                print(f"need_to_burn_st:{need_to_burn_st}")
                 get_file_debugger().debug(f"need_to_burn_sw:{need_to_burn_sw}")
                 print(f"need_to_burn_sw:{need_to_burn_sw}")
+                pdb.set_trace()
 
                 download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
                 get_file_debugger().debug(f"download_sw_file_folder_path:{download_sw_file_folder_path}")
@@ -744,13 +747,14 @@ class firstPrep(allInitDefinitions):
                             st_burn_end_time = self.end_time
                             st_burn_test_duration = self.test_duration
                         if need_to_burn_qspi:
-                            if self.previous_sw_versionprevious_sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                            pdb.set_trace()
+                            if self.previous_sw_version < get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_qspi()
                                 get_file_debugger().debug(f"qspi_upgrad")
                                 print(f"qspi_upgrad")
                             elif self.previous_sw_version > get_params_file()['terminal_versions']['sw']['version']:
                                 self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
-                                get_file_debugger().debug(f"qspi_downgrad")
+                                get_file_debugger().debug(f"qspi_downgrade")
                                 print(f"qspi_downgrad")
                             get_file_debugger().debug(f"self.qspi_burn_status2:{self.qspi_burn_status}")
                             print(f"self.qspi_burn_status2:{self.qspi_burn_status}")
@@ -771,7 +775,6 @@ class firstPrep(allInitDefinitions):
                             download_sw_open_folder = Path(download_sw_file, file_name.removesuffix('.zip') + "_package")
                             # sw.ssh_transfer_files_and_subdir(download_sw_open_folder, Path("/mnt"))
                             file_names = s3.get_file_names(download_sw_open_folder)
-                            # pdb.set_trace()
                             for file in file_names:
                                 sw.run_scp_command(Path(download_sw_open_folder,file), "/mnt")
                                 time.sleep(0.5)
@@ -783,10 +786,12 @@ class firstPrep(allInitDefinitions):
                             turn_ps_on(0)
                             time.sleep(2)
                             turn_ps_on()
+                            print('check')
                             from Drivers.test import CheckSwHwPicRegs
                             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                             reset_check_ping_ext_count()
                             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                            pdb.set_trace()
                     elif "set-b\n" in partition_name[1]:
                         self.status.append(
                             "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")

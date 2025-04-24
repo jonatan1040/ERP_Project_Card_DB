@@ -275,7 +275,7 @@ class qspi_burnning():
         from Drivers.test import CheckSwHwPicRegs
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
-        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class(False)
         sw.create_ssh_conn()
         time.sleep(0.5)
         sw.conn_to_host()
@@ -292,11 +292,15 @@ class qspi_burnning():
             print(f'get_qspi_version_from_compare_qspi_files_the number of files in ls /dev/mtd* bigger then 3')
             get_file_debugger().debug("get_qspi_version_from_compare_qspi_files_the number of files in ls /dev/mtd* bigger then 3")
         status, output, error = sw.run_ssh_command("dd if=/dev/mtd0 of=/root/terminal_qspi.bin bs=1M")
+        print("status:", status)
+        print("output:", output)
+        print("error:", error)
         terminal_qspi_file_path = pathlib.Path(self.base_dir,qspi_dir_path.parent, "terminal_qspi")
         if terminal_qspi_file_path.exists():
             shutil.rmtree(terminal_qspi_file_path)
         # Recreate the directory
         terminal_qspi_file_path.mkdir(parents=True, exist_ok=True)
+
         sw.download_file_from_terminal2("/root/terminal_qspi.bin", terminal_qspi_file_path, min_size=33000000, timeout=30, interval=2)
         sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.dtb'),"/mnt")
         sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.md5'),"/mnt")
@@ -392,15 +396,12 @@ class qspi_burnning():
             sw.conn_via_scp_to_host()
             time.sleep(0.5)
             sw.ssh_mount()
-            pdb.set_trace()
             qspi_dir_path = s3.extract_qspi_to_folder(download_sw_file_folder_path)
             get_file_debugger().debug(f"burn_qspi_qspi_dir_path:{qspi_dir_path}")
             print(f"burn_qspi_qspi_dir_path:{qspi_dir_path}")
-            pdb.set_trace()
             terminal_applications_dir_path = s3.upload_download_terminal_applications_files()
             get_file_debugger().debug(f"burn_qspi_terminal_applications_dir_path:{terminal_applications_dir_path}")
             print(f"burn_qspi_terminal_applications_dir_path:{terminal_applications_dir_path}")
-            pdb.set_trace()
             sw.run_scp_command(pathlib.Path(self.base_dir, terminal_applications_dir_path) / 'hsmtd.elf',
                                '/root')  # Copy hsmtd.elf to terminal root directory
             sw.run_scp_command(qspi_dir_path, '/root')  # Copy the appropriate qspi.bin file to root directory
@@ -424,6 +425,7 @@ class qspi_burnning():
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+            pdb.set_trace()
             if addr and rtt != '':
                 return [True, True, "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
             else:
