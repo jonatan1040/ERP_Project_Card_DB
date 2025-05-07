@@ -425,7 +425,7 @@ class qspi_burnning():
             CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-            pdb.set_trace()
+            # pdb.set_trace()
             if addr and rtt != '':
                 return [True, True, "qspi burnning process finished successfully"]  # [qspi burn_status,ping,message]
             else:
@@ -444,18 +444,18 @@ class qspi_burnning():
         sw.ssh_mount()
         from Tests.commFunctions import get_s3_connection
         s3 = get_s3_connection()
-        pdb.set_trace()
+        # pdb.set_trace()
         download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
         get_file_debugger().debug(f"burn_revert_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
         print(f"burn_revert_qspi_download_sw_file_folder_path:{download_sw_file_folder_path}")
         get_file_debugger().debug(f"burn_revert_qspi_download_sw_file_name:{download_sw_file_name}")
         print(f"burn_revert_qspi_download_sw_file_name:{download_sw_file_name}")
-        pdb.set_trace()
+        # pdb.set_trace()
         sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'qspi.bin',
                            '/root')  # Copy the appropriate qspi.bin file to root directory
         sw.run_scp_command(pathlib.Path(download_sw_file_folder_path) / 'hsmtd.elf',
                            '/root')  # Copy hsmtd.elf to terminal root directory
-        pdb.set_trace()
+        # pdb.set_trace()
         sw.run_ssh_command('chmod a+x hsmtd.elf')
         sw.run_ssh_command('./hsmtd.elf -m 10 -f qspi.bin')
         sw.run_ssh_command('/usr/sbin/parted /dev/mmcblk0 rm 1')

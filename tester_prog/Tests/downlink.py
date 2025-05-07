@@ -318,7 +318,6 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
-                # pdb.set_trace()
                 # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"

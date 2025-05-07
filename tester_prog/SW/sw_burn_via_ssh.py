@@ -935,45 +935,69 @@ class SwViaSsh:
             get_file_debugger().debug(f"st Updates were fail")
             return [False, 'st Updates were fail']
 
-    # def burn_st2(self):
-    #     kill_process_command = "pids=$(ps | grep 'opt' | grep -v 'grep' | awk '{print $1}'); for pid in $pids; do kill -9 $pid; done"
-    #     update_main_app_command = './stm_soft_control.elf -t /dev/ttyUL1 -u -f /root/st.bin'
-    #     update_boot_command = './stm_soft_control.elf -t /dev/ttyUL1 --boot_update -f /root/st_boot.bin'
-    #
-    #     download_st_path =
-    #     local_directory = Path(
-    #         get_base_dir().as_posix() + fr"{download_st_path.name}")
-    #     remote_directory = Path("/")
-    #
-    #     # Step 2: Copy files to /root/ directory on the remote terminal and verify
-    #     self.ssh_transfer_files_and_subdir(local_directory, remote_directory)
-    #
-    #     # Step 3: Give execute permission to stm_soft_control.elf
-    #     chmod_command = f"chmod a+x /root/stm_soft_control.elf"
-    #     mount_command = "mount /dev/mmcblk0p1 /mnt"
-    #     return_code, stdout, stderr = self.run_ssh_command(chmod_command)
-    #     print("Chmod command executed. Output:", stdout, stderr)
-    #
-    #     # Step 4: Kill processes and update ST main app
-    #     return_code, stdout, stderr = self.run_ssh_command(kill_process_command)
-    #     print("Kill process command executed for main app update. Output:", stdout, stderr)
-    #
-    #     # Main app update
-    #     return_code, stdout_main, stderr_main = self.run_ssh_command(update_main_app_command)
-    #     print("Main app update executed. Output:", stdout_main, stderr_main)
-    #     time.sleep(5)  # Delay between the updates
-    #
-    #     # Boot update
-    #     return_code, stdout_boot, stderr_boot = self.run_ssh_command(update_boot_command)
-    #     print("Boot update executed. Output:", stdout_boot, stderr_boot)
-    #
-    #     # Step 6: Check if both updates were successful
-    #     if "success" in stdout_main.lower() and "success" in stdout_boot.lower():
-    #         print("Both Main app and Boot updates succeeded.")
-    #         return 0  # Success
-    #     else:
-    #         print("Either Main app or Boot update failed.")
-    #         return 1  # Failure
+    def burn_st2(self):
+        kill_process_command = "pids=$(ps | grep 'opt' | grep -v 'grep' | awk '{print $1}'); for pid in $pids; do kill -9 $pid; done"
+        update_main_app_command = './stm_soft_control.elf -t /dev/ttyUL1 -u -f /root/st.bin'
+        update_boot_command = './stm_soft_control.elf -t /dev/ttyUL1 --boot_update -f /root/st_boot.bin'
+        from Tests.commFunctions import get_s3_connection
+        s3 = get_s3_connection()
+        self.create_ssh_conn()
+        self.conn_to_host()
+        self.conn_via_scp_to_host()
+        self.ssh_mount()
+        stm_soft_control_folder_path = s3.upload_download_stm_soft_control_files()
+        stm_soft_control_folder_path = pathlib.Path(self.base_dir, stm_soft_control_folder_path)
+        get_file_debugger().debug(f"burn_st_stm_soft_control_folder_path:{stm_soft_control_folder_path}")
+        print(f"burn_st_stm_soft_control_folder_path:{stm_soft_control_folder_path}")
+        download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
+        get_file_debugger().debug(f"burn_st_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        print(f"burn_st_download_sw_file_folder_path:{download_sw_file_folder_path}")
+        get_file_debugger().debug(f"burn_st_download_sw_file_name:{download_sw_file_name}")
+        print(f"burn_st_download_sw_file_name:{download_sw_file_name}")
+        file_names = s3.get_file_names(stm_soft_control_folder_path)
+        get_file_debugger().debug(f"burn_st_file_names:{file_names}")
+        print(f"burn_st_file_names:{file_names}")
+
+        # Step 2: Copy files to /root/ directory on the remote terminal and verify
+        for file_name in file_names:
+            self.run_scp_command(pathlib.Path(stm_soft_control_folder_path, file_name), '/root')
+            time.sleep(0.5)
+        self.run_scp_command(
+            pathlib.Path(download_sw_file_folder_path, download_sw_file_name.removesuffix('.zip') + "_package",
+                         "st.bin").as_posix(), '/root')
+        time.sleep(0.5)
+        self.run_scp_command(
+            pathlib.Path(download_sw_file_folder_path, download_sw_file_name.removesuffix('.zip') + "_package",
+                         "st_boot.bin").as_posix(), '/root')
+        self.ssh_sync()
+        self.ssh_umount()
+
+        # Step 3: Give execute permission to stm_soft_control.elf
+        chmod_command = f"chmod a+x /root/stm_soft_control.elf"
+        mount_command = "mount /dev/mmcblk0p1 /mnt"
+        return_code, stdout, stderr = self.run_ssh_command(chmod_command)
+        print("Chmod command executed. Output:", stdout, stderr)
+
+        # Step 4: Kill processes and update ST main app
+        return_code, stdout, stderr = self.run_ssh_command(kill_process_command)
+        print("Kill process command executed for main app update. Output:", stdout, stderr)
+
+        # Main app update
+        return_code, stdout_main, stderr_main = self.run_ssh_command(update_main_app_command)
+        print("Main app update executed. Output:", stdout_main, stderr_main)
+        time.sleep(5)  # Delay between the updates
+
+        # Boot update
+        return_code, stdout_boot, stderr_boot = self.run_ssh_command(update_boot_command)
+        print("Boot update executed. Output:", stdout_boot, stderr_boot)
+
+        # Step 6: Check if both updates were successful
+        if "success" in stdout_main.lower() and "success" in stdout_boot.lower():
+            print("Both Main app and Boot updates succeeded.")
+            return 0  # Success
+        else:
+            print("Either Main app or Boot update failed.")
+            return 1  # Failure
 
 
 
