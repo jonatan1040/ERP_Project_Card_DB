@@ -892,7 +892,7 @@ def relay_change_power_supply_to_dc():
     # debug_to_file.debug(f"Relay is on dc power_supply")
 
 
-def checkWifi(rcvD):
+def checkWifi():
     global unitSerialnum
     wifi_times_trying = 0
     uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
@@ -1014,9 +1014,40 @@ def check_process_exists(host, process_name, type):
         # debug_to_file.debug(f'process_name found: {process_name}')
         return True
     else:
-        print(f"process_name found: {process_name}")
+        print(f"process_name not found: {process_name}")
         # debug_to_file.debug(f'process_name not found: {process_name}')
         return False
+
+
+def get_terminal_process_list():
+    host = get_params_file()["ips"]["unit_ip"]
+    password = "qwerty"
+    print(f'type:{type}')
+    print(f'password:{password}')
+    print(f'host:{host}')
+
+    from SW.sw_burn_via_ssh import SwViaSsh
+    sw = SwViaSsh()
+
+    previous_host = sw.get_host()
+    previous_password = sw.get_password()
+    sw.change_host(host)
+    sw.change_password(password)
+
+    sw.create_ssh_conn()
+    time.sleep(0.5)
+    sw.conn_to_host()
+    grep_command = f"ps \n"
+    print(f"grep_command: {grep_command}")
+    # debug_to_file.debug(f'grep_command: {grep_command}')
+    message = sw.run_ssh_command(grep_command)[1]
+    print(f"message: {message}")
+    debug_to_file.debug(f'message: {message}')
+    sw.ssh_sync()
+    sw.ssh_umount()
+    sw.close_ssh_conn()
+    sw.change_host(previous_host)
+    sw.change_password(previous_password)
 
 
 def ping_once(source_ip, target_ip):
@@ -1291,6 +1322,8 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     ping_time_diff = time_diff_full.total_seconds()
     print(f'ping_time_diff: {ping_time_diff}')
     debug_to_file.debug(f'ping_time_diff: {ping_time_diff}')
+    if type == 'terminal':
+        get_terminal_process_list()
     # pdb.set_trace()
     if check_process_running:
         if type == 'terminal':

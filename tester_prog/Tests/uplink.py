@@ -478,7 +478,6 @@ class up_link(allInitDefinitions):
                 # pdb.set_trace()
                 # self.mtd2_burn(-get_rx_freq_offset())
                 self.create_uplink_ku(freq_tx,term_tx)
-                # pdb.set_trace()
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
                     print(f"---UPLINK IS NOT ESTABLISHED---"
