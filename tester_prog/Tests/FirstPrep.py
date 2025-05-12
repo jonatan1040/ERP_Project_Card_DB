@@ -488,7 +488,9 @@ class firstPrep(allInitDefinitions):
                         # get_file_debugger().debug(f"st_ver:{st_ver}")
                         # print(f"st_ver:{st_ver}")
                     if need_to_burn_qspi:
+                        # pdb.set_trace()
                         if self.previous_sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                            # pdb.set_trace()
                             self.qspi_burn_status = qspi_burnning.burn_qspi()
                             get_file_debugger().debug(f"qspi_upgrad")
                             print(f"qspi_upgrad")
@@ -530,11 +532,13 @@ class firstPrep(allInitDefinitions):
                         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
                         reset_check_ping_ext_count()
                         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
-                        if self.st_burn_status != 0:
-                            print(f'sleep50')
-                            get_file_debugger().debug(f'sleep50')
-                            time.sleep(50)
-                            [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+                        print(f'self.st_burn_status8:{self.st_burn_status}')
+                        get_file_debugger().debug(f'self.st_burn_status8:{self.st_burn_status}')
+                        # if self.st_burn_status != 0:
+                        print(f'sleep50')
+                        get_file_debugger().debug(f'sleep50')
+                        time.sleep(50)
+                        [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 elif "set-b\n" in partition_name[1]:
                     self.status.append(
                         "something went wrong on terminal SW boot, it means that the main version partition is not functioning. Need to be checked")
@@ -655,6 +659,7 @@ class firstPrep(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.sw_version_burned_dict)
 
+        # pdb.set_trace()
         # changing mtd0 file
         from mtd_burn.upload_download_mtd_to_mongo import MongoConn_mtd
         mtd_to_burn = "0"
@@ -756,6 +761,7 @@ class firstPrep(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        # pdb.set_trace()
 
         if addr and rtt != '':
             # if get_is_16x16():
@@ -1233,5 +1239,4 @@ class firstPrep(allInitDefinitions):
             else:
                 self.firstPrepLabl.config(bg="pale green")
                 self.firstPrepStatus.set("Pass")
-        pdb.set_trace()
         return self.sw_version_burned
