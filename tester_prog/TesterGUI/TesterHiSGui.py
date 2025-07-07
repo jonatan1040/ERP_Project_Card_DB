@@ -25,6 +25,18 @@ import pdb
 from Drivers.Terminal.terminalStrucks import icd_strucks
 from Drivers.camera.camera import camera
 import time
+import os
+import sys
+
+
+def resource_path(relative_path):
+    """ Get absolute path to resource (for dev and PyInstaller .exe) """
+    try:
+        base_path = sys._MEIPASS
+    except AttributeError:
+        base_path = os.path.abspath(".")
+
+    return os.path.join(base_path, relative_path)
 
 
 class HiSkyTGui():
@@ -79,7 +91,7 @@ class HiSkyTGui():
 
     def create_widgets(self):
         # Change the main window icon
-        self.win.iconbitmap(pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'hisky2.ico').as_posix())
+        self.win.iconbitmap(resource_path("images/hisky2.ico"))
         style = ttk.Style()
         style.configure("BW.TFrame", background=self.colors[9], font=("Helvetica", 12))
         self.prodtabRowI = 1
@@ -858,7 +870,7 @@ class HiSkyTGui():
         s.configure('my.TButton', font=('Helvetica', 14))
         # ---------------------- start the test btn ---------------------
         playImg = tk.PhotoImage(
-            file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'play2image.png').as_posix())
+            file=resource_path("images/play2image.png"))
         tImg1 = playImg.subsample(2, 2)
         self.prodtabRowI += 1
         self.start_test = ttk.Button(self.prodTab, text="Start the test !",
@@ -872,7 +884,7 @@ class HiSkyTGui():
 
         # ---------------------- stop the test btn ---------------------
         stopImg = tk.PhotoImage(
-            file=pathlib.Path(BASE_DIR, 'tester_prog', 'TesterGUI', 'images', 'stop1image.png').as_posix())
+            file=resource_path("images/stop1image.png"))
         tImg2 = stopImg.subsample(2, 2)
         self.stop_test = ttk.Button(self.prodTab, text="Stop the test !",
                                     image=tImg2,
@@ -990,67 +1002,68 @@ class HiSkyTGui():
                         self.ismanufacturer.set(1)
                         set_is_manufacturer(1)
                         self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
-                if "Radion assembled" == doc['Notes']:
-                    if res[0]['type'] == "production":
-                        if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                            print(
-                                f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0")
-                            tk.messagebox.showwarning(
-                                title="Automation",
-                                message=f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0"
-                            )
-                            turn_ps_on(0)
-                            self.win.destroy()
-                            exit(1)
+                # pdb.set_trace()
+                # if "Radion assembled" == doc['Notes']:
+                #     # if res[0]['type'] == "production":
+                #     #     if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
+                #     print(
+                #         f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0")
+                #     tk.messagebox.showwarning(
+                #         title="Automation",
+                #         message=f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0"
+                #     )
+                #     turn_ps_on(0)
+                #     self.win.destroy()
+                #     exit(1)
                         # else:
                         #     doc['Catalog_number']
                         # self.create_popup(True)
                         # static_or_dynamic = self.stOrDy.get()
                         # product_type = self.product_type.get()
                         # hw_version_cmbx = self.hw_version.get()
-                    else:
-                        print(
-                            f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug")
-                        tk.messagebox.showwarning(
-                            title="Automation",
-                            message=f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug"
-                        )
-                        turn_ps_on(0)
-                        self.win.destroy()
-                        exit(1)
+                    # else:
+                    #     print(
+                    #         f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug")
+                    #     tk.messagebox.showwarning(
+                    #         title="Automation",
+                    #         message=f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug"
+                    #     )
+                    #     turn_ps_on(0)
+                    #     self.win.destroy()
+                    #     exit(1)
 
-                elif "Radion assembled" != doc['Notes']:
-                    # if res[0]['type'] == "production":
-                    #     setup the params config without popup
-                    if res[0]['type'] == "debug":
-                        # if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                        # self.is16x16.set(1)
-                        # self.ismanufacturer.set(0)
-                        # self.issau.set(0)
-                        # self.create_popup(True)
-                        # static_or_dynamic = self.stOrDy.get()
-                        # product_type = self.product_type.get()
-                        # hw_version_cmbx = self.hw_version.get()
-                        if res[0]["tester_config"]["terminal_config_pop_up"] == 0:
-                            print(
-                                f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production")
-                            tk.messagebox.showwarning(
-                                title="Automation",
-                                message=f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production"
-                            )
-                            turn_ps_on(0)
-                            self.win.destroy()
-                            exit(1)
-                    else:
-                        print(
-                            f"the doc was not radion assembled so it can not in production mode, only debug")
-                        tk.messagebox.showwarning(
-                            title="Automation",
-                            message=f"the doc was not radion assembled so it can not in production mode, only debug"
-                        )
-                        turn_ps_on(0)
-                        self.win.destroy()
-                        exit(1)
+                # elif "Radion assembled" != doc['Notes']:
+                #     # if res[0]['type'] == "production":
+                #     #     setup the params config without popup
+                #     if res[0]['type'] == "debug":
+                #         # if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
+                #         # self.is16x16.set(1)
+                #         # self.ismanufacturer.set(0)
+                #         # self.issau.set(0)
+                #         # self.create_popup(True)
+                #         # static_or_dynamic = self.stOrDy.get()
+                #         # product_type = self.product_type.get()
+                #         # hw_version_cmbx = self.hw_version.get()
+                #         if res[0]["tester_config"]["terminal_config_pop_up"] == 0:
+                #             print(
+                #                 f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production")
+                #             tk.messagebox.showwarning(
+                #                 title="Automation",
+                #                 message=f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production"
+                #             )
+                #             turn_ps_on(0)
+                #             self.win.destroy()
+                #             exit(1)
+                #     else:
+                #         print(
+                #             f"the doc was not radion assembled so it can not run in production mode, only debug")
+                #         tk.messagebox.showwarning(
+                #             title="Automation",
+                #             message=f"the doc was not radion assembled so it can not run in production mode, only debug"
+                #         )
+                #         turn_ps_on(0)
+                #         self.win.destroy()
+                #         exit(1)
 
             # static_or_dynamic = self.stOrDy.get()
             # product_type = self.product_type.get()
