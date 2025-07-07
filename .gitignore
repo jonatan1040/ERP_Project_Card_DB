@@ -36,9 +36,7 @@ ExcelFiles/
 Excel/
 /mtd_burn/
 TEMPerX/
-/tester_prog/TesterGUI/dist/
-/tester_prog/TesterGUI/build/
-/tester_prog/TesterGUI/ExAbilities/
+
 
 
 =======
@@ -91,6 +89,9 @@ tester_prog/docs
 tester_prog/bbdevice
 tester_prog/build
 tester_prog/examples
+tester_prog/TesterGUI/dist/
+tester_prog/TesterGUI/build/
+tester_prog/TesterGUI/ExAbilities/
 # PyBuilder
 .pybuilder/
 target/
