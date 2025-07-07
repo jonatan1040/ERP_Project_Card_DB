@@ -156,8 +156,9 @@ class tcxo_cal(allInitDefinitions):
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                     # tkinter.messagebox.showwarning(title="Automation Warning",
                     #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
-                    self.status.append(f'sa result is under -80,sa result is:{sa_results[1]}')
-
+                    self.status.append(f'sa result is under {get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]},sa result is:{sa_results[1]}')
+                    print(f'sa result is under {get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]},sa result is:{sa_results[1]}')
+                    get_file_debugger().debug(f'sa result is under {get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]},sa result is:{sa_results[1]}')
                 print(f"sa_results[0]: {sa_results[0]}")
                 get_file_debugger().debug(f"sa_results[0]: {sa_results[0]}")
                 print(f"sa_results: {sa_results}")
@@ -256,7 +257,6 @@ class tcxo_cal(allInitDefinitions):
             # play_text('t c x o Test fail')
             get_file_debugger().debug(f"tcxo Test pass")
         self.create_test_duration()
-
         self.tcxo_cal_dict['end_date'] = self.end_time
         self.tcxo_cal_dict['duration'] = self.test_duration
         self.tcxo_cal_dict['clkDac val'] = float(self.val2Dac)

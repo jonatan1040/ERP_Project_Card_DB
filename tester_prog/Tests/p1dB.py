@@ -85,6 +85,7 @@ class p1db(allInitDefinitions):
         self.rftemp_max = self.parameters["tests"][4]["p1db"]["rftemp_max"]
         self.rftemp_min = self.parameters["tests"][4]["p1db"]["rftemp_min"]
         self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
         im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
@@ -349,9 +350,9 @@ class p1db(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
 
-    def create_test_duration(self):
+    def create_test_duration(self, init_time):
         self.end_time = datetime.now()
-        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
@@ -719,7 +720,8 @@ class p1db(allInitDefinitions):
         freq_id = id_general
         for freq_i in self.freq_s:
             freq_id = round(freq_id + 0.1, 1)
-            self.create_test_duration()
+            self.create_test_duration(self.init_time)
+            self.p1db_pwr_results_dict['start_date'] = self.init_time
             self.p1db_pwr_results_dict['end_date'] = self.end_time
             self.p1db_pwr_results_dict['duration'] = self.test_duration
             self.p1db_pwr_results_dict['_id'] = freq_id
@@ -735,8 +737,8 @@ class p1db(allInitDefinitions):
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.p1db_pwr_results_dict)
 
-        self.create_test_duration()
-
+        self.create_test_duration(self.init_time_from_test_start)
+        self.p1db_dict['start_date'] = self.init_time_from_test_start
         self.p1db_dict['end_date'] = self.end_time
         self.p1db_dict['duration'] = self.test_duration
         self.p1db_dict['p1db_freqs'] = self.p1db_freqs

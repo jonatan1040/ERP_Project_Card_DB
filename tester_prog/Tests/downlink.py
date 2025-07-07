@@ -64,7 +64,8 @@ class down_link(allInitDefinitions):
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "date": datetime.now(),
+            "start_date": self.init_time,
+            "end_date": '',
             "duration": '',
             "status": "null",
             "EbNo": [],
@@ -84,6 +85,7 @@ class down_link(allInitDefinitions):
         hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+        self.init_time = datetime.now()
 
     def modem_config(self):
         get_file_debugger().debug(f"modem_config")
@@ -357,6 +359,8 @@ class down_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic2["HW_att_calculated"].append(self.hub_att_calculated)
             self.full_link_DL_toTerminal_dynamic2["details"].append(self.downlink_status)
             self.full_link_DL_toTerminal_dynamic2["status"] = stat[i]
+            self.full_link_DL_toTerminal_dynamic2["start_date"] = self.init_time
+            self.full_link_DL_toTerminal_dynamic2["end_date"] = self.end_time
             self.full_link_DL_toTerminal_dynamic2["duration"] = self.test_duration
             self.full_link_DL_toTerminal_dynamic[f"{freq}"] = self.full_link_DL_toTerminal_dynamic2
 

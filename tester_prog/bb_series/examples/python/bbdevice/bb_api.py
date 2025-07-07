@@ -7,9 +7,38 @@ from ctypes import *
 import numpy
 import pathlib
 from Tests.commFunctions import get_base_dir
+import sys
+from ctypes import CDLL
 
 
-bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll').as_posix())
+def resource_path(relative_path: str) -> pathlib.Path:
+    """
+    Get the absolute path to a resource (DLL or data file).
+    Works both when running from source and from PyInstaller .exe.
+    """
+    try:
+        # When running from PyInstaller
+        base_path = pathlib.Path(sys._MEIPASS)
+    except AttributeError:
+        # When running from source
+        from Tests.commFunctions import get_base_dir  # or define it here
+        base_path = pathlib.Path(get_base_dir())
+
+    return base_path / pathlib.Path(relative_path)
+
+# Pass the path using forward slashes (or single backslashes)
+dll_path = resource_path("bb_series/lib/win/x64/bb_api.dll")
+
+# Optional: check existence before loading
+if not dll_path.exists():
+    raise FileNotFoundError(f"DLL not found at: {dll_path}")
+
+# Load the DLL
+bblib = CDLL(dll_path.as_posix())
+
+
+
+# bblib = CDLL(pathlib.Path(get_base_dir(),r'tester_prog\\bb_series\\lib\\win\\x64\\bb_api.dll').as_posix())
 # D:\PycharmProjects\mvp\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll
 # bblib = CDLL(r'C:\Users\labuser.HISKYSAT\PycharmProjects\pythonProject\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')
 # bblib = CDLL(r'C:\Users\3265883\Desktop\jonatan\latest_project\ERP_Project_Card_DB\tester_prog\bb_series\lib\win\x64\bb_api.dll')

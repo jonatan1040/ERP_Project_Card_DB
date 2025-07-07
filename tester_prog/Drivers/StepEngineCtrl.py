@@ -399,7 +399,7 @@ def main():
     # my_eng.rotate_absolute("0")
     # my_eng.rotate_absolute("20")
     # my_eng.get_location()
-    pdb.set_trace()
+    # pdb.set_trace()
     # my_eng.rotate_absolute("0")
     # pdb.set_trace()
     # my_eng.rotate_absolute("0")

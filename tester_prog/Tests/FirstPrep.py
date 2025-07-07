@@ -60,12 +60,16 @@ class firstPrep(allInitDefinitions):
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         self.serial_number = get_serial_number()
         self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
         im.logger.log(logging.INFO, f"first prep Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
         self.burn_status = False
         self.md5_check = True
         self.test_wifi = False
+        self.previous_st_version = ''
+        self.st_version_burned = ''
+
         super().__init__()
 
         self.led_read_dict = {
@@ -115,9 +119,12 @@ class firstPrep(allInitDefinitions):
         self.ping_stat_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "start_date": self.init_time,
-            "end_date": '',
-            "duration": '',
+            "wifi_start_date": self.init_time,
+            "wifi_end_date": '',
+            "wifi_duration": '',
+            "eth_start_date": self.init_time,
+            "eth_end_date": '',
+            "eth_duration": '',
             "_id": get_id_for_db_doc(),
             "status": '',
             "pingWifiStatus_msec": '',
@@ -203,11 +210,21 @@ class firstPrep(allInitDefinitions):
             print(f"self.rcvD.all_strck.MAX2112RegMsg['data']:{self.rcvD.all_strck.MAX2112RegMsg['data']}")
             print(f"self.cpld_reg_val:{self.cpld_reg_val}")
 
-    def create_test_duration(self):
-        self.end_time = datetime.now()
-        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+    def create_test_duration(self, init_time):
+        if init_time.tzinfo:
+            self.end_time = datetime.now(init_time.tzinfo)
+        else:
+            self.end_time = datetime.now()
+
+        # Calculate elapsed time
+        elapsed = self.end_time - init_time
+        total_seconds = int(elapsed.total_seconds())
+
+        hours, remainder = divmod(total_seconds, 3600)
         minutes, seconds = divmod(remainder, 60)
-        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
+        # Format as HH:MM:SS
+        self.test_duration = f"{hours:02}:{minutes:02}:{seconds:02}"
 
     def activate(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
                  stOrDy, last_id_in_col, firstPrepLbl, hw_version):
@@ -226,7 +243,6 @@ class firstPrep(allInitDefinitions):
             if led_state != "off" or led_state != "inconsistent or intermittent" or led_state != "always on":
                 led_res = 'pass'
                 im.logger.log(logging.INFO, f"led is: {led_state}, test pass")
-
             else:
                 led_res = 'fail'
                 self.status.append(f'led is: {led_state}')
@@ -260,8 +276,7 @@ class firstPrep(allInitDefinitions):
             get_file_debugger().debug(f'led_state: {led_state}')
 
             # save to db
-            self.create_test_duration()
-
+            self.create_test_duration(self.init_time)
             self.led_read_dict['end_date'] = self.end_time
             self.led_read_dict['duration'] = self.test_duration
             self.led_read_dict['status'] = led_res
@@ -272,6 +287,7 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(self.led_read_dict)
 
         # ping to terminal eth
+        ping_eth_init_time = datetime.now()
         ping_eth = CheckPingAllAngles(get_params_file()["ips"]["unit_ip"], 5)  # returns -1 if no ping
         if ping_eth != -1:
             round_ping_eth = round(ping_eth * 1000, 5)
@@ -283,12 +299,19 @@ class firstPrep(allInitDefinitions):
             print("ping to eth failed")
             im.logger.log(logging.INFO, "ping to eth failed")
             get_file_debugger().debug(f"ping to eth failed")
+        self.create_test_duration(ping_eth_init_time)
+        ping_eth_duration = self.test_duration
+        ping_eth_end_time = self.end_time
+        self.init_time = datetime.now()
 
         # burnning qspi/st/sw
+        qspi_burn_init_time = "0"
         qspi_burn_end_time = "0"
         qspi_burn_test_duration = "0"
+        st_burn_init_time = "0"
         st_burn_end_time = "0"
         st_burn_test_duration = "0"
+        sw_burn_init_time = "0"
         sw_burn_end_time = "0"
         sw_burn_test_duration = "0"
 
@@ -338,13 +361,16 @@ class firstPrep(allInitDefinitions):
                          {'KERNEL_RECOVERY_start': 0x00A50000, 'KERNEL_RECOVERY_finish': 0x003E0000},
                          {'DTS_RECOVERY_start': 0x00E30000, 'DTS_RECOVERY_finish': 0x00010000}]
 
+        need_to_burn_st = False
+        need_to_burn_qspi = False
+        need_to_burn_sw = False
+        partial_burn = False
+        qspi_ver = False
+        self.previous_st_version = [False,None,None,None]
+        self.st_version_burned = [False,None,None,None]
+
         from Tests.commFunctions import get_is_sau
         if not get_is_sau():
-            need_to_burn_st = False
-            need_to_burn_qspi = False
-            need_to_burn_sw = False
-            partial_burn = False
-
             partition_name = ''
             if source_version_is_fota:
                 sw.create_ssh_conn()
@@ -362,10 +388,10 @@ class firstPrep(allInitDefinitions):
             if not qspi_ver:
                 need_to_burn_qspi = True
 
-            st_ver = sw.st_check()
-            get_file_debugger().debug(f"st_ver:{st_ver}")
-            print(f"st_ver:{st_ver}")
-            if not st_ver[0]:
+            self.previous_st_version = sw.st_check()
+            get_file_debugger().debug(f"self.previous_st_version:{self.previous_st_version}")
+            print(f"self.previous_st_version:{self.previous_st_version}")
+            if not self.previous_st_version[0]:
                 need_to_burn_st = True
             get_file_debugger().debug(f"need_to_burn_st:{need_to_burn_st}")
             print(f"need_to_burn_st:{need_to_burn_st}")
@@ -379,7 +405,7 @@ class firstPrep(allInitDefinitions):
             print(f"need_to_burn_st:{need_to_burn_st}")
             get_file_debugger().debug(f"need_to_burn_sw:{need_to_burn_sw}")
             print(f"need_to_burn_sw:{need_to_burn_sw}")
-
+            # pdb.set_trace()
             download_sw_file_folder_path, download_sw_file_name = s3.upload_download_package_to_s3()
             get_file_debugger().debug(f"download_sw_file_folder_path:{download_sw_file_folder_path}")
             print(f"download_sw_file_folder_path:{download_sw_file_folder_path}")
@@ -397,21 +423,35 @@ class firstPrep(allInitDefinitions):
                     get_file_debugger().debug(f"sw_zip_path.as_posix()2:{sw_zip_path.as_posix()}")
                     print(f"sw_zip_path.as_posix()2:{sw_zip_path.as_posix()}")
                     self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
-                    self.create_test_duration()
+                    self.create_test_duration(self.init_time)
                     sw_burn_end_time = self.end_time
                     sw_burn_test_duration = self.test_duration
+                    sw_burn_init_time = self.init_time
+                    self.init_time = datetime.now()
             elif not source_version_is_fota and destination_version_is_fota:
                 if need_to_burn_st:
                     # self.st_burn_status = sw.burn_st(self.rcvD)
                     self.st_burn_status = sw.burn_st2()
-                    self.create_test_duration()
+                    self.create_test_duration(self.init_time)
                     st_burn_end_time = self.end_time
                     st_burn_test_duration = self.test_duration
-                # if need_to_burn_qspi:
-                #     self.qspi_burn_status = qspi_burnning.burn_qspi()
-                #     self.create_test_duration()
-                #     qspi_burn_end_time = self.end_time
-                #     qspi_burn_test_duration = self.test_duration
+                    st_burn_init_time = self.init_time
+                    self.init_time = datetime.now()
+                if need_to_burn_qspi:
+                    if self.previous_sw_version < get_params_file()['terminal_versions']['sw']['version']:
+                        # pdb.set_trace()
+                        self.qspi_burn_status = qspi_burnning.burn_qspi()
+                        get_file_debugger().debug(f"qspi_upgrad")
+                        print(f"qspi_upgrad")
+                    elif self.previous_sw_version > get_params_file()['terminal_versions']['sw']['version']:
+                        self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
+                        get_file_debugger().debug(f"qspi_downgrade")
+                        print(f"qspi_downgrad")
+                    self.create_test_duration(self.init_time)
+                    qspi_burn_end_time = self.end_time
+                    qspi_burn_test_duration = self.test_duration
+                    qspi_burn_init_time = self.init_time
+                    self.init_time = datetime.now()
                     # partial_burn = True
                 if check_swu_mode():
                     partial_burn = True
@@ -423,9 +463,11 @@ class firstPrep(allInitDefinitions):
                 print(f"need_to_burn_qspi2:{need_to_burn_qspi}")
                 if need_to_burn_sw or need_to_burn_qspi:
                     self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
-                    self.create_test_duration()
+                    self.create_test_duration(self.init_time)
                     sw_burn_end_time = self.end_time
                     sw_burn_test_duration = self.test_duration
+                    sw_burn_init_time = self.init_time
+                    self.init_time = datetime.now()
             elif source_version_is_fota and destination_version_is_fota:
                 if "recovery\n" in partition_name[1]:
                     get_file_debugger().debug(f"need_to_burn_st3:{need_to_burn_st}")
@@ -437,9 +479,11 @@ class firstPrep(allInitDefinitions):
                         self.st_burn_status = sw.burn_st2()
                         get_file_debugger().debug(f"self.st_burn_status:{self.st_burn_status}")
                         print(f"self.st_burn_status:{self.st_burn_status}")
-                        self.create_test_duration()
+                        self.create_test_duration(self.init_time)
                         st_burn_end_time = self.end_time
                         st_burn_test_duration = self.test_duration
+                        st_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                     if need_to_burn_qspi:
                         get_file_debugger().debug(f"self.sw_version4:{self.previous_sw_version}")
                         print(f"self.previous_sw_version4:{self.previous_sw_version}")
@@ -451,9 +495,11 @@ class firstPrep(allInitDefinitions):
                             self.qspi_burn_status = qspi_burnning.burn_revert_qspi()
                         get_file_debugger().debug(f"self.qspi_burn_status:{self.qspi_burn_status}")
                         print(f"self.qspi_burn_status:{self.qspi_burn_status}")
-                        self.create_test_duration()
+                        self.create_test_duration(self.init_time)
                         qspi_burn_end_time = self.end_time
                         qspi_burn_test_duration = self.test_duration
+                        qspi_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                         # partial_burn = True
                     if check_swu_mode():
                         partial_burn = True
@@ -467,9 +513,11 @@ class firstPrep(allInitDefinitions):
                         self.sw_burn_status = burn_version.burn_sw_version(partial_burn, sw_zip_path.as_posix())
                         get_file_debugger().debug(f"self.sw_burn_status:{self.sw_burn_status}")
                         print(f"self.sw_burn_status:{self.sw_burn_status}")
-                        self.create_test_duration()
+                        self.create_test_duration(self.init_time)
                         sw_burn_end_time = self.end_time
                         sw_burn_test_duration = self.test_duration
+                        sw_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                 elif "set-a\n" in partition_name[1]:
                     get_file_debugger().debug(f"need_to_burn_st5:{need_to_burn_st}")
                     print(f"need_to_burn_st5:{need_to_burn_st}")
@@ -480,13 +528,11 @@ class firstPrep(allInitDefinitions):
                         # self.st_burn_status = sw.burn_st(self.rcvD)
                         get_file_debugger().debug(f"self.st_burn_status2:{self.st_burn_status}")
                         print(f"self.st_burn_status2:{self.st_burn_status}")
-                        self.create_test_duration()
+                        self.create_test_duration(self.init_time)
                         st_burn_end_time = self.end_time
                         st_burn_test_duration = self.test_duration
-                        # pdb.set_trace()
-                        # st_ver = sw.st_check()
-                        # get_file_debugger().debug(f"st_ver:{st_ver}")
-                        # print(f"st_ver:{st_ver}")
+                        st_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                     if need_to_burn_qspi:
                         # pdb.set_trace()
                         if self.previous_sw_version < get_params_file()['terminal_versions']['sw']['version']:
@@ -500,9 +546,11 @@ class firstPrep(allInitDefinitions):
                             print(f"qspi_downgrad")
                         get_file_debugger().debug(f"self.qspi_burn_status2:{self.qspi_burn_status}")
                         print(f"self.qspi_burn_status2:{self.qspi_burn_status}")
-                        self.create_test_duration()
+                        self.create_test_duration(self.init_time)
                         qspi_burn_end_time = self.end_time
                         qspi_burn_test_duration = self.test_duration
+                        qspi_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                     if need_to_burn_sw or need_to_burn_qspi:
                         sw.create_ssh_conn()
                         sw.conn_to_host()
@@ -538,6 +586,11 @@ class firstPrep(allInitDefinitions):
                         print(f'sleep50')
                         get_file_debugger().debug(f'sleep50')
                         time.sleep(50)
+                        self.create_test_duration(self.init_time)
+                        sw_burn_end_time = self.end_time
+                        sw_burn_test_duration = self.test_duration
+                        sw_burn_init_time = self.init_time
+                        self.init_time = datetime.now()
                         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
                 elif "set-b\n" in partition_name[1]:
                     self.status.append(
@@ -548,6 +601,7 @@ class firstPrep(allInitDefinitions):
             print('burn sau is not yet acceptebale')
             self.status.append("burn sau is not yet acceptebale")
 
+
         qspi_status = 'fail'
         # qspi_version_burned = 'old_unknown_qspi_version'
         # if source_version_is_fota:
@@ -555,7 +609,8 @@ class firstPrep(allInitDefinitions):
         get_file_debugger().debug(f'check22')
         # [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
         # pdb.set_trace()
-        qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
+        if need_to_burn_qspi:
+            qspi_ver = qspi_burnning.get_qspi_version_from_compare_qspi_files(addresses)
         if qspi_ver:
             qspi_status = 'pass'
         # else:
@@ -576,57 +631,83 @@ class firstPrep(allInitDefinitions):
             get_file_debugger().debug(
                 f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
             im.logger.log(logging.INFO,
-                          f"st version not match to db,qspi_version_burned is: {qspi_ver}")
+                          f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
             self.status.append(
                 f"qspi version not match to db,qspi_version_burned is: {qspi_ver}")
 
         # save to db
-        self.create_test_duration()
+        if qspi_burn_init_time == '0':
+            self.create_test_duration(self.init_time)
+            qspi_burn_end_time = self.end_time
+            qspi_burn_test_duration = self.test_duration
+            qspi_burn_init_time = self.init_time
+        # else:
+        #     self.create_test_duration(qspi_burn_init_time)
+        #     qspi_burn_end_time = self.end_time
+        #     qspi_burn_test_duration = self.test_duration
+        self.qspi_version_burned_dict["start_date"] = qspi_burn_init_time
         self.qspi_version_burned_dict['end_date'] = qspi_burn_end_time
         self.qspi_version_burned_dict['duration'] = qspi_burn_test_duration
         self.qspi_version_burned_dict['qspi_version_burned'] = qspi_ver
         self.qspi_version_burned_dict['status'] = qspi_status
         self.qspi_version_burned_dict['details'] = self.status
+        self.init_time = datetime.now()
 
         col_name = self.collection_names[44]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.qspi_version_burned_dict)
 
-        st_ver = sw.st_check()
+        # if need_to_burn_st:
+        self.st_version_burned = sw.st_check()
+        print(f"self.st_version_burned: {self.st_version_burned}")
+        get_file_debugger().debug(f"self.st_version_burned: {self.st_version_burned}")
         st_status = 'fail'
-        if st_ver[0]:
+        if self.st_version_burned[0]:
             print(
-                f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             get_file_debugger().debug(
-                f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             im.logger.log(logging.INFO,
-                          f"st version match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                          f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             st_status = 'pass'
         else:
             print(
-                f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             get_file_debugger().debug(
-                f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             im.logger.log(logging.INFO,
-                          f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                          f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
             self.status.append(
-                f"st version not match to db,terminal st main_app is: {st_ver[1]}, bootloader is: {st_ver[2]}, db st main_app is: {st_ver[3]['main_app_version']} and st bootloader is: {st_ver[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
 
         # save to db
-        self.create_test_duration()
+        if st_burn_init_time == '0':
+            self.create_test_duration(self.init_time)
+            st_burn_end_time = self.end_time
+            st_burn_test_duration = self.test_duration
+            st_burn_init_time = self.init_time
+        # else:
+        #     self.create_test_duration(st_burn_init_time)
+            # st_burn_end_time = self.end_time
+            # st_burn_test_duration = self.test_duration
+        self.st_version_burned_dict["start_date"] = st_burn_init_time
         self.st_version_burned_dict['end_date'] = st_burn_end_time
         self.st_version_burned_dict['duration'] = st_burn_test_duration
-        self.st_version_burned_dict['previous_st_version'] = st_ver[3]
-        self.st_version_burned_dict['st_version_burned'] = st_ver[3]
+        self.st_version_burned_dict['previous_st_version'] = self.previous_st_version[3]
+        self.st_version_burned_dict['st_version_burned'] = self.st_version_burned[3]
         self.st_version_burned_dict['status'] = st_status
         self.st_version_burned_dict['details'] = self.status
+        self.init_time = datetime.now()
 
         col_name = self.collection_names[41]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.st_version_burned_dict)
 
         self.rcvD.disconnect_reconnect()
-        self.sw_version_burned = self.rcvD.get_ver("0")
+        if need_to_burn_sw:
+            self.sw_version_burned = self.rcvD.get_ver("0")
+        else:
+            self.sw_version_burned = self.previous_sw_version
         sw_status = 'fail'
         if get_params_file()['terminal_versions']['sw']['version'] != self.sw_version_burned:
             self.status.append(
@@ -648,12 +729,22 @@ class firstPrep(allInitDefinitions):
         set_sw_version(self.sw_version_burned)
 
         # save to db
-        self.create_test_duration()
+        if sw_burn_init_time == '0':
+            self.create_test_duration(self.init_time)
+            sw_burn_end_time = self.end_time
+            sw_burn_test_duration = self.test_duration
+            sw_burn_init_time = self.init_time
+        # else:
+        #     self.create_test_duration(sw_burn_init_time)
+        #     sw_burn_end_time = self.end_time
+        #     sw_burn_test_duration = self.test_duration
+        self.sw_version_burned_dict["start_date"] = sw_burn_init_time
         self.sw_version_burned_dict['end_date'] = sw_burn_end_time
         self.sw_version_burned_dict['duration'] = sw_burn_test_duration
         self.sw_version_burned_dict['previous_sw_version'] = self.previous_sw_version
         self.sw_version_burned_dict['sw_version_burned'] = self.sw_version_burned
         self.sw_version_burned_dict['status'] = sw_status
+        self.init_time = datetime.now()
 
         col_name = self.collection_names[32]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -838,8 +929,9 @@ class firstPrep(allInitDefinitions):
                     get_file_debugger().debug(f"ping to wifi pass in:{round_ping_wifi}")
                     im.logger.log(logging.INFO, f"ping to wifi pass in: {round_ping_wifi}")
 
-                # disconnect from wifi
-                myWifi.disconnect_interface()
+                if myWifi is not None:
+                    # disconnect from wifi
+                    myWifi.disconnect_interface()
 
                 if ping_wifi != -1:
                     print("Terminal wifi network connected")
@@ -849,15 +941,18 @@ class firstPrep(allInitDefinitions):
                 if round_ping_eth == -1 or round_ping_wifi == -1:
                     status = "Fail"
 
-            # save to db
-            self.create_test_duration()
-
-            self.ping_stat_dict['end_date'] = self.end_time
-            self.ping_stat_dict['duration'] = self.test_duration
+            self.create_test_duration(self.init_time)
+            self.ping_stat_dict["wifi_start_date"] = self.init_time
+            self.ping_stat_dict['wifi_end_date'] = self.end_time
+            self.ping_stat_dict['wifi_duration'] = self.test_duration
+            self.ping_stat_dict["eth_start_date"] = ping_eth_init_time
+            self.ping_stat_dict['eth_end_date'] = ping_eth_end_time
+            self.ping_stat_dict['eth_duration'] = ping_eth_duration
             self.ping_stat_dict['status'] = status
             self.ping_stat_dict['details'] = self.status
             self.ping_stat_dict['pingEthStatus_msec'] = round_ping_eth
             self.ping_stat_dict['pingWifiStatus_msec'] = round_ping_wifi
+            self.init_time = datetime.now()
 
             col_name = self.collection_names[6]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -891,13 +986,14 @@ class firstPrep(allInitDefinitions):
                     f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
 
             # save to db
-            self.create_test_duration()
-
+            self.create_test_duration(self.init_time)
+            self.ambient_temp_dict["start_date"] = self.init_time
             self.ambient_temp_dict['end_date'] = self.end_time
             self.ambient_temp_dict['duration'] = self.test_duration
             self.ambient_temp_dict['status'] = status
             self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
             self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
+            self.init_time = datetime.now()
 
             col_name = self.collection_names[0]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -947,15 +1043,17 @@ class firstPrep(allInitDefinitions):
                 print(f"awake mode test result is: {status}")
                 im.logger.log(logging.INFO, f"awake mode test result is: {status}")
                 get_file_debugger().debug(f"awake mode test result is: {status}")
-                # save to db
-                self.create_test_duration()
 
+                # save to db
+                self.create_test_duration(self.init_time)
+                self.awake["start_date"] = self.init_time
                 self.awake['end_date'] = self.end_time
                 self.awake['duration'] = self.test_duration
                 self.awake['status'] = status
                 self.awake['details'] = self.status
                 self.awake['awake_off_current'] = [channel1_off_currents, channel2_off_currents]
                 self.awake['awake_on_current'] = [channel1_on_currents, channel2_on_currents]
+                self.init_time = datetime.now()
 
                 col_name = self.collection_names[42]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -1068,14 +1166,15 @@ class firstPrep(allInitDefinitions):
             print(f"self.rx_stOdy_Adr1, {self.rx_stOdy_Adr1}")
             print(f"len(self.status) {len(self.status)}")
 
-            self.create_test_duration()
-
-            self.pic_read_dict['end_time'] = self.end_time
-            self.pic_read_dict['test_duration'] = self.test_duration
+            self.create_test_duration(self.init_time)
+            self.pic_read_dict["start_date"] = self.init_time
+            self.pic_read_dict['end_date'] = self.end_time
+            self.pic_read_dict['duration'] = self.test_duration
             self.pic_read_dict['tx_version_sw'] = self.tx_unitVer_Adr0
             self.pic_read_dict['tx_version_hw'] = self.tx_stOdy_Adr1
             self.pic_read_dict['rx_version_sw'] = self.rx_unitVer_Adr0
             self.pic_read_dict['rx_version_hw'] = self.rx_stOdy_Adr1
+            self.init_time = datetime.now()
 
             # saving to db
             col_name = self.collection_names[5]
@@ -1099,10 +1198,11 @@ class firstPrep(allInitDefinitions):
                 del self.cpld_dict['cpld_reg']
 
             # save to db
-            self.create_test_duration()
-
-            self.cpld_dict['end_time'] = self.end_time
-            self.cpld_dict['test_duration'] = self.test_duration
+            self.create_test_duration(self.init_time)
+            self.cpld_dict["start_date"] = self.init_time
+            self.cpld_dict['end_date'] = self.end_time
+            self.cpld_dict['duration'] = self.test_duration
+            self.init_time = datetime.now()
 
             col_name = self.collection_names[36]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -1187,12 +1287,13 @@ class firstPrep(allInitDefinitions):
             self.status_dict["status"] = "Pass"
             # play_text('first prep Test pass')
 
-        self.create_test_duration()
-
+        self.create_test_duration(self.init_time_from_test_start)
         self.status_dict['end_date'] = self.end_time
         self.status_dict['duration'] = self.test_duration
         # self.status_dict['status'] = self.firstPrepStatus.get()
         self.status_dict['details'] = self.status
+
+        self.init_time = datetime.now()
 
         col_name = self.collection_names[8]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
@@ -1217,7 +1318,7 @@ class firstPrep(allInitDefinitions):
             newvalues["$set"]['firstprep_test_result']['awake'] = self.awake
         mycol.update_one(myquery, newvalues)
 
-        self.create_test_duration()
+        self.create_test_duration(self.init_time_from_test_start)
         get_file_debugger().debug(f"first prep ended at {self.end_time}")
         print(f"first prep test duration: {self.test_duration}")
         get_file_debugger().debug(f"first prep test duration: {self.test_duration}")

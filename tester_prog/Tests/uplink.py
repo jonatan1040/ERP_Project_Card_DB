@@ -182,6 +182,7 @@ class up_link(allInitDefinitions):
         hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+        self.init_time = datetime.now()
 
     def create_uplink_ku(self,freq_tx,term_tx):
         print(f"create_uplink_ku")
@@ -512,7 +513,7 @@ class up_link(allInitDefinitions):
                 stat.append("Pass")
 
             self.create_test_duration()
-
+            self.up_link_UL_toHub_dynamic2['start_date'] = self.init_time
             self.up_link_UL_toHub_dynamic2['end_date'] = self.end_time
             self.up_link_UL_toHub_dynamic2['duration'] = self.test_duration
             self.up_link_UL_toHub_dynamic2["status"] = stat[index]

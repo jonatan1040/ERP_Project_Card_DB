@@ -264,7 +264,9 @@ class qspi_burnning():
                 file_extension = file.suffix.lstrip('.')  # File extension without the dot
                 zynq_file_names.append(f"{file_name}.{file_extension}")
         sw.run_scp_command(pathlib.Path(self.base_dir,default_zynq_files_download_local_folder_path,zynq_file_names[0]),"/mnt")
+        time.sleep(1)
         sw.run_scp_command(pathlib.Path(self.base_dir, default_zynq_files_download_local_folder_path,zynq_file_names[1]),"/mnt")
+        time.sleep(1)
         sw.ssh_sync()
         sw.close_ssh_conn()
         sw.close_scp_conn()
@@ -300,10 +302,12 @@ class qspi_burnning():
             shutil.rmtree(terminal_qspi_file_path)
         # Recreate the directory
         terminal_qspi_file_path.mkdir(parents=True, exist_ok=True)
-
         sw.download_file_from_terminal2("/root/terminal_qspi.bin", terminal_qspi_file_path, min_size=33000000, timeout=30, interval=2)
+        time.sleep(1)
         sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.dtb'),"/mnt")
+        time.sleep(1)
         sw.run_scp_command(pathlib.Path(temp_path,'zynq-zed.md5'),"/mnt")
+        time.sleep(1)
         sw.ssh_sync()
         sw.ssh_umount()
         sw.close_scp_conn()

@@ -1,6 +1,6 @@
 from Drivers.gps_raspberry.gps_generator import ping_with_elevated_privileges, wait_for_reachable
 from Tests.commFunctions import *
-from datetime import  datetime
+from datetime import datetime
 import TesterGUI.init_gui as im
 from Tests.all_init import *
 import time
@@ -183,7 +183,6 @@ class gpsfix(allInitDefinitions):
 
         # save to db
         self.create_test_duration()
-
         self.gps_status_dict['end_date'] = self.end_time
         self.gps_status_dict['duration'] = self.test_duration
         self.gps_status_dict['details'] = self.status

@@ -18,7 +18,7 @@ class DigAtt64:
                                                     message="RUDAT digital attenuator is disconnected. please connect and press yes.")
             # get_file_debugger().debug(f"RUDAT digital attenuator is disconnected. please connect and press yes. ")
             if ans:
-                self.__init__()
+                self.reconnect()
         sn = self.read_sn()
 
     def reconnect(self):
@@ -31,9 +31,9 @@ class DigAtt64:
             print("RUDAT digital attenuator is disconnected. please reconnect and press yes.")
             im.logger.log(logging.INFO, "RUDAT digital attenuator is disconnected. please reconnect and press yes.")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",
-                                                    message="RUDAT digital attenuator is disconnected. please connect and press yes.")
+                                                    message="RUDAT digital attenuator is disconnected. please reconnect and press yes.")
             if ans:
-                self.__init__()
+                self.reconnect()
 
     def read_sn(self):
         s1 = self.U1.ReadSN()

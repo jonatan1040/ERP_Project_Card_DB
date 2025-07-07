@@ -64,6 +64,7 @@ class eirp_tx(allInitDefinitions):
         self.mytestercard = get_testercard()
         self.bb60c = bb60c_scpi2('Eirp_test_')
         self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
         im.logger.log(logging.INFO, f"eirp Test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
@@ -93,7 +94,7 @@ class eirp_tx(allInitDefinitions):
             "_id": self.id_general,
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "start_date": self.init_time,
+            "start_date": self.init_time_from_test_start,
             "end_date": '',
             "duration": '',
             "uut_freq_MHz": self.freq_s,
@@ -104,9 +105,9 @@ class eirp_tx(allInitDefinitions):
 
         super().__init__()
 
-    def create_test_duration(self):
+    def create_test_duration(self,init_time):
         self.end_time = datetime.now()
-        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
@@ -799,7 +800,8 @@ class eirp_tx(allInitDefinitions):
             self.status.append(f'3tx check did not pass at test eirp, tx is off')
             get_file_debugger().debug(f"3tx check did not pass at test eirp, tx is off")
 
-        self.create_test_duration()
+        self.create_test_duration(self.init_time)
+        self.init_time = datetime.now()
         self.eirp_dict_dynamic_shift["end_date"] = self.end_time
         self.eirp_dict_dynamic_shift["duration"] = self.test_duration
         self.eirp_dict_dynamic_shift["delta_between_boresight_vershift_0"] = self.angle_x
@@ -832,8 +834,7 @@ class eirp_tx(allInitDefinitions):
                 # pdb.set_trace()
                 self.eirp_tx('x', '')
                 # pdb.set_trace()
-                self.create_test_duration()
-
+                self.create_test_duration(self.init_time)
                 self.eirp_dict_dynamic_shift["versift_tested"] = "-10"
                 self.eirp_dict_dynamic_shift["band-width"] = 0
                 self.eirp_dict_dynamic_shift["main_to_left_lobe_pout"] = float(0)
@@ -883,14 +884,12 @@ class eirp_tx(allInitDefinitions):
 
         if len(self.tx_check_arr) == 0:
             # save to db
-            self.eirp_tx_general_dict["duration"] = self.test_duration
             self.eirp_tx_general_dict["tpc_val"] = self.tpc_val
             # self.eirp_tx_general_dict["status"] = self.eirptxStatus.get()
             self.eirp_tx_general_dict["details"] = self.status
-
-        self.create_test_duration()
-        self.eirp_tx_general_dict["end_date"] = self.end_time
-        self.eirp_tx_general_dict["duration"] = self.test_duration
+            self.create_test_duration(self.init_time_from_test_start)
+            self.eirp_tx_general_dict["end_date"] = self.end_time
+            self.eirp_tx_general_dict["duration"] = self.test_duration
 
         col_name = self.collection_names[22]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

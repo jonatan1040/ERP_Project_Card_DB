@@ -55,7 +55,8 @@ class catalina(allInitDefinitions):
             "_id": get_id_for_db_doc(),
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "date": datetime.now(),
+            "start_date": self.init_time,
+            "end_date": '',
             "duration": '',
             "status": "null",
             "running_packets": [],
@@ -146,6 +147,7 @@ class catalina(allInitDefinitions):
         self.catalina_dict["details"] = self.catalina_status
         self.catalina_dict["status"] = self.catalinaStatus.get()
         self.catalina_dict["duration"] = self.test_duration
+        self.catalina_dict["end_date"] = self.end_time
 
         col_name = self.collection_names[40]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

@@ -32,16 +32,20 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.product_type = product_type
         self.hw_version = hw_version
         self.mac_address = 0
+        self.init_time = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
+        im.logger.log(logging.INFO, f"logs_macs_and_burnning Test Started at {self.init_time}! ")
 
         self.logs_macs_and_burnning_dict = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            'date': datetime.now(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
             "_id": id_general,
-            "start_time": datetime.now(),
             "status": '',  # pass / fail
             "details": self.status,  # reasons of fail
-            "end_time": datetime.now()
         }
 
     def burn_mac_address_to_mtds(self,mac_address):
@@ -245,6 +249,12 @@ class logs_macs_and_burnning(allInitDefinitions):
         print(f'time_diff_arr:{time_diff_arr}')
         return count
 
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
     def activate_logs_macs_and_burnning(self):
         im.logger.log(logging.INFO, f"logs macs and burnning Test Started at {datetime.now()}! ")
         print('logs_macs_and_burnning')
@@ -391,8 +401,10 @@ class logs_macs_and_burnning(allInitDefinitions):
             self.logs_macs_and_burnning_dict["status"] = 'Fail'
             set_has_test_failed(True)
 
-        self.logs_macs_and_burnning_dict["end_time"] = datetime.now()
-
+        self.create_test_duration()
+        self.logs_macs_and_burnning_dict["start_date"] = self.init_time
+        self.logs_macs_and_burnning_dict["end_date"] = self.end_time
+        self.logs_macs_and_burnning_dict["duration"] = self.test_duration
         col_name = self.collection_names[37]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.logs_macs_and_burnning_dict)

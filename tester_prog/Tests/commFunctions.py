@@ -897,32 +897,40 @@ def checkWifi():
     wifi_times_trying = 0
     uut_ip = get_params_file()["ips"]["unit_wifi_ip"]
     try:
-        a = CheckPingAllAngles(uut_ip, 3)
+        myWifi = Wifi_Connection()
+        myWifi.select_interface()
+        net = myWifi.connect_to_network(unitSerialnum, "admin123")
+        print(f"net:{net}")
+        a = CheckPingAllAngles(uut_ip, 10)
         if a == -1:
-            # print("Could not ping to terminal wifi")
-#             # debug_to_file.debug("Could not ping to terminal wifi")
+            print("Could not ping to terminal wifi")
+            debug_to_file.debug("Could not ping to terminal wifi136")
             # im.logger.log(logging.INFO, "Could not ping to terminal wifi")
-            myWifi = Wifi_Connection()
-            myWifi.select_interface()
-            net = myWifi.connect_to_network(unitSerialnum, "admin123")
-            print(f"net:{net}")
             # get_file_debugger().debug(f"net:{net}")
-            # debug_to_file.debug(f"net:{net}")
+            debug_to_file.debug(f"net:{net}")
+            debug_to_file.debug(f"wifi_times_trying:{wifi_times_trying}")
             while net is None or a == -1 and wifi_times_trying < 5:
                 net = myWifi.connect_to_network(unitSerialnum, "admin123")
-                a = CheckPingAllAngles(uut_ip, 3)
+                print(f"net_inside:{net}")
+                debug_to_file.debug(f"net_inside:{net}")
+                a = CheckPingAllAngles(uut_ip, 10)
                 print(f"ping to wifi is222: {a}")
-                # debug_to_file.debug(f"ping to wifi is222: {a}")
+                debug_to_file.debug(f"ping to wifi is222: {a}")
                 wifi_times_trying = wifi_times_trying + 1
+                debug_to_file.debug(f"wifi_times_trying2:{wifi_times_trying}")
             if net is not None:
                 return [1, myWifi]
+            else:
+                return [0, None]
         else:
             print("Ping to terminal wifi is ok")
-            # debug_to_file.debug("Ping to terminal wifi is ok")
+            debug_to_file.debug("Ping to terminal wifi is ok")
+            return [1, myWifi]
             # im.logger.log(logging.INFO, "Ping to terminal wifi is ok")
     except OSError:
         print(f"OSError: [WinError 10055] ping was error, trying ping again ...")
         # debug_to_file.debug(f"OSError: [WinError 10055] ping was error, trying ping again ...")
+        return [0, None]
 
 
 # def DigAtt_putMax():
@@ -1021,7 +1029,9 @@ def check_process_exists(host, process_name, type):
 
 def get_terminal_process_list():
     host = get_params_file()["ips"]["unit_ip"]
-    password = "qwerty"
+    password = 'qwerty'
+    if get_is_sau():
+        password = 'root'
     print(f'type:{type}')
     print(f'password:{password}')
     print(f'host:{host}')
@@ -1043,6 +1053,40 @@ def get_terminal_process_list():
     message = sw.run_ssh_command(grep_command)[1]
     print(f"message: {message}")
     debug_to_file.debug(f'message: {message}')
+    sw.ssh_sync()
+    sw.ssh_umount()
+    sw.close_ssh_conn()
+    sw.change_host(previous_host)
+    sw.change_password(previous_password)
+
+
+def read_mtd_from_terminal():
+    host = get_params_file()["ips"]["unit_ip"]
+    password = 'qwerty'
+    if get_is_sau():
+        password = 'root'
+    print(f'type:{type}')
+    print(f'password:{password}')
+    print(f'host:{host}')
+
+    from SW.sw_burn_via_ssh import SwViaSsh
+    sw = SwViaSsh()
+
+    previous_host = sw.get_host()
+    previous_password = sw.get_password()
+    sw.change_host(host)
+    sw.change_password(password)
+
+    sw.create_ssh_conn()
+    time.sleep(0.5)
+    sw.conn_to_host()
+    for num in range(3):
+        grep_command = f"strings /dev/mtd{num} \n"
+        print(f"grep_command: {grep_command}")
+        debug_to_file.debug(f'grep_command: {grep_command}')
+        message = sw.run_ssh_command(grep_command)[1]
+        print(f"message: {message}")
+        debug_to_file.debug(f'message: {message}')
     sw.ssh_sync()
     sw.ssh_umount()
     sw.close_ssh_conn()
@@ -1324,6 +1368,7 @@ def check_ping_exist(host, check_process_running=True, type='terminal'):
     debug_to_file.debug(f'ping_time_diff: {ping_time_diff}')
     if type == 'terminal':
         get_terminal_process_list()
+        read_mtd_from_terminal()
     # pdb.set_trace()
     if check_process_running:
         if type == 'terminal':
@@ -1470,14 +1515,23 @@ def check_ping_exist3(host):
     return [addr, rtt]
 
 
+# def delete_arp_entry2(ip_address):
+#     try:
+#         administrator_name = get_administrator_name()
+#         print(f"Administrator Account Name: {administrator_name}")
+#         command = f'arp -d {ip_address}'
+#         elevated_command = f"runas /user:{administrator_name} \"{command}\""
+#         process = subprocess.Popen(elevated_command, shell=True)
+#         process.wait()
+#         print(f"ARP entry for {ip_address} deleted successfully.")
+#     except subprocess.CalledProcessError as e:
+#         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")
+
+
 def delete_arp_entry2(ip_address):
     try:
-        administrator_name = get_administrator_name()
-        print(f"Administrator Account Name: {administrator_name}")
         command = f'arp -d {ip_address}'
-        elevated_command = f"runas /user:{administrator_name} \"{command}\""
-        process = subprocess.Popen(elevated_command, shell=True)
-        process.wait()
+        subprocess.run(command, shell=True, check=True)
         print(f"ARP entry for {ip_address} deleted successfully.")
     except subprocess.CalledProcessError as e:
         print(f"Failed to delete ARP entry for {ip_address}. Error: {e}")

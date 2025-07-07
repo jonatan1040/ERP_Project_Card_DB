@@ -80,6 +80,14 @@ class CreateManufacturerEcos():
     def get_hisky_eco_from_db_2(self):
         return self.db.get_manufacturer_eco_from_db()
 
+    def parse_date(self,date_str):
+        for fmt in ("%d/%m/%Y %H:%M:%S", "%Y-%m-%d %H:%M:%S"):
+            try:
+                return datetime.strptime(date_str, fmt)
+            except ValueError:
+                continue
+        return None  # If date parsing fails
+
     def create_manufacturer_eco_and_compare_with_hisky(self,rma_status):
         print("check manufacturer and hisky ecos match")
         get_file_debugger().debug("check manufacturer and hisky ecos match")
@@ -96,10 +104,13 @@ class CreateManufacturerEcos():
 
         mycol = self.db.g.change_to_another_db_and_col('assembly', col_type)
         # manufacturer_data = mycol.find({"$or": [{"Device_serial_num": str(get_serial_number())},{"Device_serial_number": str(get_serial_number())}]}).sort("date", pymongo.DESCENDING).limit(1)
-        manufacturer_data = mycol.find({"Device_serial_number": str(get_serial_number())}).sort("date", pymongo.DESCENDING).limit(1)
-        manufacturer_data2 = {}
-        for doc in manufacturer_data:
-            manufacturer_data2 = doc
+        # manufacturer_data = mycol.find({"Device_serial_number": str(get_serial_number())}).sort("Date", pymongo.DESCENDING).limit(1)
+        manufacturer_data = list(mycol.find({"Device_serial_number": str(get_serial_number())}))
+        sorted_data = sorted(manufacturer_data, key=lambda x: self.parse_date(x['Date']), reverse=True)
+        manufacturer_data = sorted_data
+        manufacturer_data2 = manufacturer_data[0]
+        # for doc in manufacturer_data:
+        #     manufacturer_data2 = doc
         # pdb.set_trace()
         if manufacturer_data2 is not None:
             manufacturer_data = dict(manufacturer_data2)
