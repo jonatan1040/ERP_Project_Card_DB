@@ -92,6 +92,9 @@ tester_prog/examples
 tester_prog/TesterGUI/dist/
 tester_prog/TesterGUI/build/
 tester_prog/TesterGUI/ExAbilities/
+to_excel/build/
+to_excel/dist/
+
 # PyBuilder
 .pybuilder/
 target/
