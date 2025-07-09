@@ -22,8 +22,7 @@ def resource_path(relative_path: str) -> pathlib.Path:
     except AttributeError:
         # When running from source
         from Tests.commFunctions import get_base_dir  # or define it here
-        base_path = pathlib.Path(get_base_dir())
-
+        base_path = pathlib.Path(get_base_dir(),"tester_prog")
     return base_path / pathlib.Path(relative_path)
 
 # Pass the path using forward slashes (or single backslashes)
