@@ -26,9 +26,9 @@ class PowerSuplyGPD:
     def __init__(self):
         try:
             from Tests.commFunctions import get_params_file
-            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM7', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -258,15 +258,15 @@ def turn_ps_output_on():
     # my_ps.send_cmd("OUT1")
     my_ps.close()
     # pdb.set_trace()
-    # my_ps = PowerSuplyGPD()
-    # my_ps.send_cmd("TRACK2")
-    # my_ps.send_cmd("OUT1")
-    # my_ps.send_cmd(f"VSET1:28")
-    # time.sleep(3)
-    # my_ps.send_cmd('STATUS?')
-    # ans3 = my_ps.read_data()
-    # print(f'turn on {ans3}')
-    # my_ps.close()
+    my_ps = PowerSuplyGPD()
+    my_ps.send_cmd("TRACK2")
+    my_ps.send_cmd("OUT1")
+    my_ps.send_cmd(f"VSET1:28")
+    time.sleep(3)
+    my_ps.send_cmd('STATUS?')
+    ans3 = my_ps.read_data()
+    print(f'turn on {ans3}')
+    my_ps.close()
     # check_ping_exist('192.168.1.5')
 
 
