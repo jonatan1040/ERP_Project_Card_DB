@@ -664,21 +664,21 @@ class firstPrep(allInitDefinitions):
         st_status = 'fail'
         if self.st_version_burned[0]:
             print(
-                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             get_file_debugger().debug(
-                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             im.logger.log(logging.INFO,
-                          f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                          f"st version match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             st_status = 'pass'
         else:
             print(
-                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             get_file_debugger().debug(
-                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             im.logger.log(logging.INFO,
-                          f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                          f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
             self.status.append(
-                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {self.st_version_burned[3]['main_app_version']} and st bootloader is: {self.st_version_burned[3]['bootloader_version']}")
+                f"st version not match to db,terminal st main_app is: {self.st_version_burned[1]}, bootloader is: {self.st_version_burned[2]}, db st main_app is: {get_params_file()['terminal_versions']['st']['main_app_version']} and st bootloader is: {get_params_file()['terminal_versions']['st']['bootloader_version']}")
 
         # save to db
         if st_burn_init_time == '0':

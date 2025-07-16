@@ -107,15 +107,6 @@ class HiSkyTGui():
         self.upper_frame = ttk.Frame(self.main_frame)
         self.upper_frame.pack(fill="both", expand=True)
 
-        # self.checkbox_frame2 = ttk.Frame(self.checkbox_frame)
-        # self.checkbox_frame2.pack(fside="right", ill="both", expand=True)
-
-        # self.checkbox_frame3 = ttk.Frame(self.checkbox_frame)
-        # self.checkbox_frame3.pack(side="left", fill="both", expand=True)
-        #
-        # self.checkbox_frame4 = ttk.Frame(self.checkbox_frame)
-        # self.checkbox_frame4.pack(side="left", fill="both", expand=True)
-
         self.lower_frame = ttk.Frame(self.main_frame)
         self.lower_frame.pack(fill="both", expand=True)
 
@@ -130,15 +121,6 @@ class HiSkyTGui():
         # Add widgets to frame1
         self.prodTab = tk.Label(self.frame1, text="")
         self.prodTab.pack()
-
-        # self.prodTab2 = tk.Label(self.checkbox_frame2, text="")
-        # self.prodTab2.pack()
-
-        # self.prodTab3 = tk.Label(self.checkbox_frame3, text="")
-        # self.prodTab3.pack()
-        #
-        # self.prodTab4 = tk.Label(self.checkbox_frame4, text="")
-        # self.prodTab4.pack()
 
         self.test_type()
         self.create_test_chbxs()
@@ -322,10 +304,6 @@ class HiSkyTGui():
         self.checkbox_frame1 = ttk.Frame(self.checkbox_frame)
         self.checkbox_frame1.pack(side="left", fill="both", expand=True)
 
-        # Add widgets to frame1
-        # self.prodTab1 = tk.Label(self.checkbox_frame1, text="")
-        # self.prodTab1.pack()
-
         # -------- checkboxes of all tests to choose from:
         # ------------Choose all ---------
         self.Choose_all = tk.IntVar()
@@ -340,7 +318,6 @@ class HiSkyTGui():
         self.isjabilcheck = tk.Checkbutton(self.checkbox_frame1, text="Jabil Location"
                                            , variable=self.isjabil)
         self.isjabilcheck.deselect()
-        # self.isjabilcheck.select()
         self.isjabilcheck.configure(state='disabled')
         self.isjabilcheck.grid(column=2, row=0, sticky=tk.W)
         # ------------is sau checkbox ---------
@@ -348,30 +325,22 @@ class HiSkyTGui():
         self.issaucheck = tk.Checkbutton(self.checkbox_frame1, text="is SAU"
                                          , variable=self.issau)
         self.issaucheck.deselect()
-        # self.issaucheck.select()
         self.issaucheck.configure(state='disabled')
-        # self.issaucheck.grid(column=3, row=0, sticky=tk.W)
 
         # ------------is 16x16 checkbox ---------
         self.is16x16 = tk.IntVar()
         self.is16x16check = tk.Checkbutton(self.checkbox_frame1, text="is 16x16"
                                            , variable=self.is16x16)
         self.is16x16check.deselect()
-        # self.is16x16check.select()
         self.is16x16check.configure(state='disabled')
-        # self.is16x16check.grid(column=4, row=0, sticky=tk.W)
 
         # ------------is manufacturercheck checkbox ---------
         self.ismanufacturer = tk.IntVar()
-        self.ismanufacturercheck = tk.Checkbutton(self.checkbox_frame1, text="is manufacturer"
-                                                  , variable=self.ismanufacturer)
+        self.ismanufacturercheck = tk.Checkbutton(self.checkbox_frame1, text="is manufacturer", variable=self.ismanufacturer)
         self.ismanufacturercheck.deselect()
-        # self.ismanufacturercheck.select()
         self.ismanufacturercheck.configure(state='disabled')
-        # self.ismanufacturercheck.grid(column=4, row=0, sticky=tk.W)
 
-        ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
-                                                                                  sticky=tk.W)
+        ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI, sticky=tk.W)
         tk.Label(self.prodTab, text="-------------Test Status: ----------").grid(column=2, row=self.prodtabRowI,
                                                                                  sticky=tk.W)
         # ------------Test 1 ---------
@@ -588,12 +557,6 @@ class HiSkyTGui():
         # self.console_frame.grid(column=1, row=0, sticky='WE', padx=10, pady=5)
         self.console = cu.ConsoleUi(self.console_frame)
 
-    # def updateTextArea(self, msg):
-    #     self.text_area.configure(state='normal')
-    #     self.text_area.insert(tk.INSERT, msg + '\n')
-    #     # Autoscroll to the bottom
-    #     self.text_area.yview(tk.END)
-
     def toggle_show_debugger(self):
         show_debugger = self.show_debugger.get()
         print(f'self.tester_names:{self.tester_names}')
@@ -628,7 +591,6 @@ class HiSkyTGui():
     def toggle_input_fields_chbxs(self):
         print(f'len(self.tester_selected):{len(self.tester_selected)}')
         if len(self.tester_selected) > 0:
-            # params = get_params_file()
             self.type_lbl.grid(column=0, row=4, sticky=tk.W)
             self.type_cmbx.grid(column=1, row=4, sticky=tk.W)
             self.type_cmbx.configure(state='disabled')
@@ -642,17 +604,6 @@ class HiSkyTGui():
             self.type_cmbx.set('')
             self.product_type_cmbx.set('')
             self.hw_version_cmbx.set('')
-            # if self.prodction_tester_doc['type'] == "production":
-            #     self.type_cmbx.set(get_params_file()['stORdy'])
-            #     self.product_type_cmbx.set(get_params_file()['product_type'])
-            #     self.hw_version_cmbx.set(get_params_file()['hardware_version'])
-            # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
-            # set_product_type(self.product_type_cmbx.get())
-            # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
-            # set_hw_version(self.hw_version_cmbx.get(), self.isjabil.get())
-            # print(f'self.type_cmbx.get():{self.type_cmbx.get()}')
-            # set_static_or_dynamic(self.type_cmbx.get())
-            # pdb.set_trace()
         else:
             self.type_cmbx.set('')
             self.product_type_cmbx.set('')
@@ -689,7 +640,6 @@ class HiSkyTGui():
                     print(i)
                     for k in self.all_params_docs:
                         if i == k['name']:
-                            # print(f'here', self.all_params_docs[0]['cells'][3]['testers_dbs'][0][k])
                             self.tester_db_name = k['name'] + '-' + k['location']
                             set_tester_db_name(self.tester_db_name)
             for k, v in enumerate(self.tester_selected[0]):
@@ -706,18 +656,6 @@ class HiSkyTGui():
                     if tests_config['type'] == "production":
                         print(f"tests_config['tester_config']:{tests_config['tester_config']}")
                         print(f"tests_config['tester_config']222:{tests_config}")
-                        # if tests_config['tester_config']['issau'] == 1:
-                        #     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
-                        #     self.issau.set(self.prodction_tester_doc["tester_config"]["issau"])
-                        # set_is_sau(self.prodction_tester_doc["tester_config"]["issau"])
-                        # if tests_config['tester_config']['is16x16'] == 1:
-                        #     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
-                        #     self.is16x16.set(self.prodction_tester_doc["tester_config"]["is16x16"])
-                        # set_is_16x16(self.prodction_tester_doc["tester_config"]["is16x16"])
-                        # if tests_config['tester_config']['ismanufacturer'] == 1:
-                        #     self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
-                        #     self.ismanufacturer.set(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
-                        # set_is_manufacturer(self.prodction_tester_doc["tester_config"]["ismanufacturer"])
                         set_params_file(tests_config)
                         for k, v in tests_config['tester_config'].items():
                             print(f'k:{k},v:{v}')
@@ -930,39 +868,21 @@ class HiSkyTGui():
                 doc1 = x
             doc = doc1
 
-            # product_type = None
-            # static_or_dynamic = None
-            # hw_version_cmbx = None
-            # sau = False
-            # size_16x16 = False
-            # manufacturer = False
             manufacturer_name = ''
             print(f'doc:{doc}')
-            print(
-                f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            # print(
+                # f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
             print(f'res[0]["type"]:{res[0]["type"]}')
             if not doc:
                 print(f'no doc')
-                if res[0]['type'] == "debug" and res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                    self.create_popup()
-                    # static_or_dynamic = self.stOrDy.get()
-                    # product_type = self.product_type.get()
-                    # hw_version_cmbx = self.hw_version.get()
-                    # if self.issau.get() == 1:
-                    #     sau = True
-                    # if self.is16x16.get() == 1:
-                    #     size_16x16 = True
-                    # if self.ismanufacturer.get() == 1:
-                    #     manufacturer = True
-                else:
-                    print(f"the doc was not found in assembly collection")
-                    tk.messagebox.showwarning(
-                        title="Automation",
-                        message=f"the doc was not found in assembly collection"
-                    )
-                    turn_ps_on(0)
-                    self.win.destroy()
-                    exit(1)
+                print(f"the doc was not found in assembly collection, before running tests create the doc in DB")
+                tk.messagebox.showwarning(
+                    title="Automation",
+                    message=f"the doc was not found in assembly collection, before running tests create the doc in DB"
+                )
+                turn_ps_on(0)
+                self.win.destroy()
+                exit(1)
             else:
                 catalog_number = doc['Catalog_number']
                 # Determine product_type and static_or_dynamic based on catalog_number
@@ -970,144 +890,33 @@ class HiSkyTGui():
                 if "DKA" in catalog_number:
                     set_product_type("ka")
                     set_static_or_dynamic("dynamic")
-                    # product_type = "ka"
-                    # static_or_dynamic = "dynamic"
                 elif "DKU" in catalog_number:
                     set_product_type("ku")
                     set_static_or_dynamic("dynamic")
-                    # product_type = "ku"
-                    # static_or_dynamic = "dynamic"
                 elif "FKU" in catalog_number:
                     set_product_type("ka")
                     set_static_or_dynamic("static")
-                    # product_type = "ku"
-                    # static_or_dynamic = "static"
                 elif "ELTD" in catalog_number:
                     set_product_type("ka")
                     set_static_or_dynamic("dynamic")
                 # Check for additional attributes
                 if "EL" in catalog_number:
-                    # sau = True
                     self.issau.set(1)
                     set_is_sau(1)
                     self.issaucheck.grid(column=3, row=0, sticky=tk.W)
                 if "16" in catalog_number:
-                    # size_16x16 = True
                     self.is16x16.set(1)
                     set_is_16x16(1)
                     self.is16x16check.grid(column=4, row=0, sticky=tk.W)
-                    if "Radion assembled" == doc['Notes']:
-                        # manufacturer = True
-                        manufacturer_name = doc['Notes']
+                    if "Radion assembled" == doc['Notes'] or "Hisky assembled" == doc['Notes']:
+                        manufacturer_name = doc['Notes'].replace("assembled", "")
+                        manufacturer_name = ' '.join(manufacturer_name.split())
+                        from Tests.commFunctions import set_manufacturer_name
+                        set_manufacturer_name(manufacturer_name)
                         self.ismanufacturer.set(1)
                         set_is_manufacturer(1)
+                        self.ismanufacturercheck.configure(state='normal')
                         self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
-                # pdb.set_trace()
-                # if "Radion assembled" == doc['Notes']:
-                #     # if res[0]['type'] == "production":
-                #     #     if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                #     print(
-                #         f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0")
-                #     tk.messagebox.showwarning(
-                #         title="Automation",
-                #         message=f"can not run doc with Radion assembled and type production with terminal_config_pop_up 1,change terminal_config_pop_up to 0"
-                #     )
-                #     turn_ps_on(0)
-                #     self.win.destroy()
-                #     exit(1)
-                        # else:
-                        #     doc['Catalog_number']
-                        # self.create_popup(True)
-                        # static_or_dynamic = self.stOrDy.get()
-                        # product_type = self.product_type.get()
-                        # hw_version_cmbx = self.hw_version.get()
-                    # else:
-                    #     print(
-                    #         f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug")
-                    #     tk.messagebox.showwarning(
-                    #         title="Automation",
-                    #         message=f"the doc was found in assembly collection and its Radion assembled, but the tester type is debug"
-                    #     )
-                    #     turn_ps_on(0)
-                    #     self.win.destroy()
-                    #     exit(1)
-
-                # elif "Radion assembled" != doc['Notes']:
-                #     # if res[0]['type'] == "production":
-                #     #     setup the params config without popup
-                #     if res[0]['type'] == "debug":
-                #         # if res[0]["tester_config"]["terminal_config_pop_up"] == 1:
-                #         # self.is16x16.set(1)
-                #         # self.ismanufacturer.set(0)
-                #         # self.issau.set(0)
-                #         # self.create_popup(True)
-                #         # static_or_dynamic = self.stOrDy.get()
-                #         # product_type = self.product_type.get()
-                #         # hw_version_cmbx = self.hw_version.get()
-                #         if res[0]["tester_config"]["terminal_config_pop_up"] == 0:
-                #             print(
-                #                 f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production")
-                #             tk.messagebox.showwarning(
-                #                 title="Automation",
-                #                 message=f"the doc was found in assembly collection,but the notes says it was assembeld by {doc['Notes']},did not got popup of configu because terminal_config_pop_up is 0 and tester should be production"
-                #             )
-                #             turn_ps_on(0)
-                #             self.win.destroy()
-                #             exit(1)
-                #     else:
-                #         print(
-                #             f"the doc was not radion assembled so it can not run in production mode, only debug")
-                #         tk.messagebox.showwarning(
-                #             title="Automation",
-                #             message=f"the doc was not radion assembled so it can not run in production mode, only debug"
-                #         )
-                #         turn_ps_on(0)
-                #         self.win.destroy()
-                #         exit(1)
-
-            # static_or_dynamic = self.stOrDy.get()
-            # product_type = self.product_type.get()
-            # hw_version_cmbx = self.hw_version.get()
-            # if product_type.lower() == 'ku':
-            #     self.product_type_cmbx.current(0)  # Ku, Ka
-            # else:
-            #     self.product_type_cmbx.current(1)
-            # if static_or_dynamic.lower() == 'dynamic':
-            #     self.type_cmbx.current(0)  # dynamic, static
-            # else:
-            #     self.type_cmbx.current(1)
-            # if hw_version_cmbx is None:
-            #     self.hw_version_cmbx.current(1)  # V1,V2
-            # elif hw_version_cmbx is not None and hw_version_cmbx.lower() == 'v1':
-            #     self.hw_version_cmbx.current(1)
-            # elif hw_version_cmbx is not None and hw_version_cmbx.lower() == 'v2':
-            #     self.hw_version_cmbx.current(0)
-            # if size_16x16:
-            #     self.is16x16.set(1)
-            # else:
-            #     self.is16x16.set(0)
-            # if sau:
-            #     self.issau.set(1)
-            # else:
-            #     self.issau.set(0)
-            # if manufacturer:
-            #     self.ismanufacturer.set(1)
-            # else:
-            #     self.ismanufacturer.set(0)
-
-            # print(f'self.product_type_cmbx.get():{self.product_type_cmbx.get()}')
-            # set_product_type(self.product_type_cmbx.get())
-            # print(f'self.hw_version_cmbx.get():{self.hw_version_cmbx.get()}')
-            # set_hw_version(self.hw_version_cmbx.get(), self.isjabil.get())
-            # print(f'self.type_cmbx.get():{self.type_cmbx.get()}')
-            # set_static_or_dynamic(self.type_cmbx.get())
-            # print(f'self.issau.get():{self.issau.get()}')
-            # set_is_sau(self.issau.get())
-            # print(f'self.is16x16.get():{self.is16x16.get()}')
-            # set_is_16x16(self.is16x16.get())
-            # print(f'self.ismanufacturer.get():{self.ismanufacturer.get()}')
-            # set_is_manufacturer(self.ismanufacturer.get())
-
         from Tests.commFunctions import get_is_16x16, get_is_sau, get_is_manufacturer
         for tests_config in get_all_params_doc():
             print(f"tests_config['name']2121:{tests_config['name']}")
@@ -1140,6 +949,12 @@ class HiSkyTGui():
                     # set_is_16x16(config[type]['tester_config']['is16x16'])
                     # set_is_manufacturer(config[type]['tester_config']['ismanufacturer'])
                     print(f'tests_config:{tests_config}')
+                    config[type] = {
+                    'name': tests_config['name'],
+                    'location': tests_config['location'],
+                    'type': tests_config['type'],
+                    **config[type]
+                    }
                     set_params_file(config[type])
                 else:
                     tk.messagebox.showwarning(
@@ -1178,7 +993,7 @@ class HiSkyTGui():
         print(f"get_product_type(): {get_product_type()}")
         print(f"get_hw_version(): {get_hw_version()}")
         print(f"get_static_or_dynamic(): {get_static_or_dynamic()}")
-
+        pdb.set_trace()
         if self.isjabil.get() and (product_type == "" or hw_version == "" or st_or_dy == ""):
             tk.messagebox.showwarning(
                 title="Automation",
@@ -1328,10 +1143,6 @@ class HiSkyTGui():
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
-        # if len(self.unitSnumber.get()) != 14 or len(self.unitSnumber.get()) != 4:
-        #     tkinter.messagebox.showwarning(title="Automation", message="unit SN in not long enough.")
-        #     return
-
         self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
@@ -1349,9 +1160,7 @@ class HiSkyTGui():
 
     def stop_test_click(self, tests_failed=[], tests_passed=[], the_title='Warning message',
                         the_message='Stop button was pressed - stop and close test runs'):
-        # im.logger.log(logging.INFO, the_message)
         print(f'stop_test_click message:{the_message}')
-        # get_file_debugger().debug(f'stop_test_click message:{the_message}')
         if len(tests_failed) > 0:
             the_message += '\nfailed tests:\n'
             for test in tests_failed:
@@ -1366,8 +1175,6 @@ class HiSkyTGui():
                 the_message += test + '\n'
             tkinter.messagebox.showinfo(title=the_title, message=the_message)
         turn_ps_on(0)
-        # time.sleep(2)
-        # turn_ps_on()
         self.win.destroy()
         exit(1)
 

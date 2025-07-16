@@ -31,35 +31,36 @@ class MongoEcos16x16():
         )
 
     def get_manufacturer_eco_from_db(self):
-        self.col_name = "manufacturer_ecos"
+        self.col_name = "ecos"
         self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(),self.col_name)
         return self.db_col.find({'Serial_Number': get_serial_number()}).sort("_id", pymongo.DESCENDING).limit(1)
 
     def save_ecos_to_db(self, final_dict):
-        if final_dict['Name'] == "hisky_eco":
-            try:
-                self.col_name = "hisky_ecos"
-                self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35], self.col_name)
-                self.db_col.insert_one(final_dict)
-            except Exception as e:
-                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
-                get_file_debugger().debug("Error could not upload the dict with hw&sw versions to mongo because:", e)
-        elif final_dict['Name'] == "manufacturer_eco":
-            try:
-                self.col_name = "manufacturer_ecos"
-                self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
-                self.db_col.insert_one(final_dict)
+        self.col_name = "ecos"
+        # if final_dict['Name'] == "hisky_eco":
+        #     try:
+        #         # self.col_name = "hisky_ecos"
+        #         self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35], self.col_name)
+        #         self.db_col.insert_one(final_dict)
+        #     except Exception as e:
+        #         print("Error could not upload the dict with hw&sw versions to mongo because:", e)
+        #         get_file_debugger().debug("Error could not upload the dict with hw&sw versions to mongo because:", e)
+        # elif final_dict['Name'] == "manufacturer_eco":
+        try:
+            # self.col_name = "manufacturer_ecos"
+            self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
+            self.db_col.insert_one(final_dict)
 
-                # add test results to general_tester_data
-                myquery = {"_id": get_id_for_db_doc()}
-                self.collection_names = get_db_collection_names()
-                self.col_name = self.collection_names[14]
-                self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
-                newvalues = {"$set": {'ecos_test_result': {'ecos_result': final_dict}}}
-                self.db_col.update_one(myquery, newvalues)
-            except Exception as e:
-                print("Error could not upload the dict with hw&sw versions to mongo because:", e)
-                get_file_debugger().debug("Error could not upload the dict with hw&sw versions to mongo because:", e)
+            # add test results to general_tester_data
+            myquery = {"_id": get_id_for_db_doc()}
+            self.collection_names = get_db_collection_names()
+            self.col_name = self.collection_names[14]
+            self.db_col = self.g.change_to_another_db_and_col(get_tester_db_name(), self.col_name)
+            newvalues = {"$set": {'ecos_test_result': {'ecos_result': final_dict}}}
+            self.db_col.update_one(myquery, newvalues)
+        except Exception as e:
+            print("Error could not upload the dict to mongo because:", e)
+            get_file_debugger().debug("Error could not upload the dict to mongo because:", e)
 
 
 class CreateManufacturerEcos():
@@ -128,7 +129,8 @@ class CreateManufacturerEcos():
             get_file_debugger().debug(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
 
             # for creating the ecos manufacturer Part_Number values needs to be the same as hisky Part_Number!!!
-            self.manufacturer_ecos_from_hisky_copy['Name'] = 'manufacturer_eco'
+            from Tests.commFunctions import get_manufacturer_name
+            self.manufacturer_ecos_from_hisky_copy['Name'] = f'{get_manufacturer_name}_eco'
             self.manufacturer_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.manufacturer_ecos_from_hisky_copy['Date'] = datetime.now()
             self.manufacturer_ecos_from_hisky_copy['rma_status'] = rma_status

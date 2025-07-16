@@ -871,9 +871,9 @@ class SwViaSsh:
         if version_info:
             if version_info['bootloader_version'] in bootloader_expected_outputs and version_info['main_app_version'] in main_app_expected_outputs:
                 print(f"st_check_st version is:{output}")
-                # get_file_debugger().debug(f"st_check_st version is:{output}")
+                get_file_debugger().debug(f"st_check_st version is:{output}")
                 print(f"st_check_version_info is:{version_info}")
-                # get_file_debugger().debug(f"st_check_version_info is:{version_info}")
+                get_file_debugger().debug(f"st_check_version_info is:{version_info}")
                 return [True, main_app_expected_outputs, bootloader_expected_outputs, version_info]
             else:
                 return [False, main_app_expected_outputs, bootloader_expected_outputs, version_info]

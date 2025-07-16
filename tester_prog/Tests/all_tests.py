@@ -516,6 +516,7 @@ class all_tests:
             #         get from mongo according to system
 
             if firstprep and not get_has_test_failed():
+                pdb.set_trace()
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:

@@ -74,6 +74,7 @@ mongo_uri_ = ''
 mongo_crad = ''
 real_test_status = {}
 s3_connection = None
+manufacturer_name = ''
 
 
 
@@ -88,8 +89,7 @@ def get_db_collection_names():
                         "gps_fix_status", "eirp_tx_general", "eirp_rx_general",  # 21-23
                         "Rx_Working_point_results", "rx_gain_nf_results", "eirp_rx_results_dict_y_axis",  # 24-26
                         "eirp_rx_results_dict_x_axis", "eirp_tx_main", "eirp_tx_shift", "voltage_sweep",  # 27-30
-                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters',
-                        # 31-34
+                        "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
                         'sealing_check', 'catalina_result', 'st_version_burned', 'awake', 'oscillation',  # 39-43
                         'qspi_version_burned'  # 44-44
@@ -175,6 +175,10 @@ def set_is_manufacturer(ismanufacturer):
     is_manufacturer = ismanufacturer
 
 
+def get_is_manufacturer():
+    return is_manufacturer
+
+
 def set_manufacturer_changed_flag():
     global manufacturer_changed_flag
     manufacturer_changed_flag = True
@@ -184,8 +188,13 @@ def get_manufacturer_changed_flag():
     return manufacturer_changed_flag
 
 
-def get_is_manufacturer():
-    return is_manufacturer
+def set_manufacturer_name(name):
+    global manufacturer_name
+    manufacturer_name = name
+
+
+def get_manufacturer_name():
+    return manufacturer_name
 
 
 def set_transmit_fsk(istransmit):
