@@ -182,7 +182,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         tpc_arr_from_p1db = get_arr_tpc_from_p1db()
         from Tests.commFunctions import get_is_sau
 
-        if get_product_type() == 'Ku':
+        if get_product_type().lower() == 'ku':
             if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
                 tpc_num_p1db = tpc_arr_from_p1db
             else:

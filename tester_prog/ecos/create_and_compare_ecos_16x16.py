@@ -130,7 +130,7 @@ class CreateManufacturerEcos():
 
             # for creating the ecos manufacturer Part_Number values needs to be the same as hisky Part_Number!!!
             from Tests.commFunctions import get_manufacturer_name
-            self.manufacturer_ecos_from_hisky_copy['Name'] = f'{get_manufacturer_name}_eco'
+            self.manufacturer_ecos_from_hisky_copy['Name'] = f'{get_manufacturer_name()}_eco'
             self.manufacturer_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.manufacturer_ecos_from_hisky_copy['Date'] = datetime.now()
             self.manufacturer_ecos_from_hisky_copy['rma_status'] = rma_status

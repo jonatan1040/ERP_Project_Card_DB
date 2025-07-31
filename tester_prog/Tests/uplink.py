@@ -215,6 +215,8 @@ class up_link(allInitDefinitions):
                 self.tx_check_arr.append('tx_is_off')
         self.rcvD.set_TPC(self.p1db_tpc_val_arr[1])
         if len(self.tx_check_arr) == 0:
+            print(f"freq_tx:{freq_tx},term_tx:{term_tx}")
+            get_file_debugger().debug(f"freq_tx:{freq_tx},term_tx:{term_tx}")
             for self.digital_att in range(60, -10, -10):
                 print(f"self.digital_att: {self.digital_att}")
                 get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
@@ -241,6 +243,8 @@ class up_link(allInitDefinitions):
                 get_file_debugger().debug(f"self.modemSync:{self.modemSync}")
                 get_file_debugger().debug(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
                 if self.modemSync == 1:
+                    print(f"freq_tx2:{freq_tx},term_tx2:{term_tx}")
+                    get_file_debugger().debug(f"freq_tx2:{freq_tx},term_tx2:{term_tx}")
                     outer_count = 0
                     while -0.25 > self.modemSnr or self.modemSnr > 0.25 and outer_count <= 50:
                         print(f"self.digital_att567: {self.digital_att}")
@@ -255,6 +259,16 @@ class up_link(allInitDefinitions):
                             time.sleep(5)
                             self.rcvDH.disconnect_reconnect()
                             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                            print(f"self.digital_att: {self.digital_att}")
+                            print(f"self.modemSnr2:{self.modemSnr}")
+                            print(f"self.modemEstFreq2:{self.modemEstFreq}")
+                            print(f"self.modemSync2:{self.modemSync}")
+                            print(f"self.modemEnN0Rem2:{self.modemEnN0Rem}")
+                            get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
+                            get_file_debugger().debug(f"self.modemSnr2:{self.modemSnr}")
+                            get_file_debugger().debug(f"self.modemEstFreq2:{self.modemEstFreq}")
+                            get_file_debugger().debug(f"self.modemSync2:{self.modemSync}")
+                            get_file_debugger().debug(f"self.modemEnN0Rem2:{self.modemEnN0Rem}")
                             # Check for -1 and break out if true
                             if self.get_hub_ebno_res == -1:
                                 self.uplink_status.append(f'no communication with hub 2, self.get_hub_ebno_res == -1')
@@ -262,7 +276,7 @@ class up_link(allInitDefinitions):
                             self.modemSnr = self.get_hub_ebno_res[1]
                         else:
                             break
-                        outer_count = + 1
+                        outer_count = outer_count + 1
                     print(f"self.modemSnr888: {self.modemSnr}")
                     get_file_debugger().debug(f"self.modemSnr888: {self.modemSnr}")
                 else:
@@ -286,7 +300,7 @@ class up_link(allInitDefinitions):
                         break
                     self.modemSnr = self.get_hub_ebno_res[1]
                     self.modemSnr_avg += self.get_hub_ebno_res[1]
-                    count += 1
+                    count = count + 1
                 self.modemSnr_avg = self.modemSnr_avg / (count + 1)
                 if self.modemSync == 1 and -0.5 < self.modemSnr_avg < 0.5:
                     self.digital_att = float(self.myAtt.get_att())
@@ -338,7 +352,7 @@ class up_link(allInitDefinitions):
             self.uplink_status.append(f'tx check did not pass at test uplink, tx is off')
             get_file_debugger().debug(f"tx check did not pass at test uplink, tx is off")
         # if self.modemSync == 0:
-        #     pdb.set_trace()
+        # pdb.set_trace()
 
     def mtd2_burn(self,rx_freq_offset):
         # change params in mtd2 file

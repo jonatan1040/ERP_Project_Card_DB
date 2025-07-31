@@ -915,7 +915,7 @@ class HiSkyTGui():
                         set_manufacturer_name(manufacturer_name)
                         self.ismanufacturer.set(1)
                         set_is_manufacturer(1)
-                        self.ismanufacturercheck.configure(state='normal')
+                        # self.ismanufacturercheck.configure(state='normal')
                         self.ismanufacturercheck.grid(column=5, row=0, sticky=tk.W)
         from Tests.commFunctions import get_is_16x16, get_is_sau, get_is_manufacturer
         for tests_config in get_all_params_doc():
@@ -993,7 +993,7 @@ class HiSkyTGui():
         print(f"get_product_type(): {get_product_type()}")
         print(f"get_hw_version(): {get_hw_version()}")
         print(f"get_static_or_dynamic(): {get_static_or_dynamic()}")
-        pdb.set_trace()
+
         if self.isjabil.get() and (product_type == "" or hw_version == "" or st_or_dy == ""):
             tk.messagebox.showwarning(
                 title="Automation",
