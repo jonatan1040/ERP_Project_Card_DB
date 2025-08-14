@@ -1,4 +1,6 @@
-from Tests.commFunctions import reset_tester_card
+import pdb
+
+from Tests.commFunctions import reset_tester_card, reset_hub_card, turn_ps_on, reset_check_ping_ext_count
 from Drivers.testerCard.lmx2592_PLL import *
 from Drivers.testerCard.admv1014_ka_rx_mix import *
 from Tests.commFunctions import get_params_file
@@ -269,22 +271,23 @@ def downconvert():
 
 if __name__ == '__main__':
     testCard = TestCard()
-    # testCard.turn_gps()
-    # upconvert()
-    # for EIRP p1db
+    reset_tester_card()
+    reset_hub_card()
+    turn_ps_on(0)
+    time.sleep(2)
+    turn_ps_on()
+    pdb.set_trace()
     # for uplink
     #########################
     # reset_hub_card()
     # reset_tester_card()
-    # testCard.turn_on_amp_to_sa()
-    # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3100 * 1e6)
+    # testCard.turn_off_amp_to_sa()
+    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
     #######################################################################################
-    # reset_tester_card()
-    # testCard = TestCard()
-    # reset_hub_card()
+    # testCard.turn_off_amp_to_sa()
     # time.sleep(10)
     # testCard.set_upConverterATT1(0)
     # time.sleep(0.5)

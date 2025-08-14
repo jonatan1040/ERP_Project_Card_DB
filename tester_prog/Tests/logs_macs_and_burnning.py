@@ -35,6 +35,8 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.init_time = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.rx_freq_offset = 0.0
+        self.tpc_num_p1db = []
         im.logger.log(logging.INFO, f"logs_macs_and_burnning Test Started at {self.init_time}! ")
 
         self.logs_macs_and_burnning_dict = {
@@ -44,6 +46,8 @@ class logs_macs_and_burnning(allInitDefinitions):
             "end_date": '',
             "duration": '',
             "_id": id_general,
+            "burnt_rx_freq_offset": self.rx_freq_offset,
+            "burnt_tpc_to_terminal": self.tpc_num_p1db,
             "status": '',  # pass / fail
             "details": self.status,  # reasons of fail
         }
@@ -184,11 +188,11 @@ class logs_macs_and_burnning(allInitDefinitions):
 
         if get_product_type().lower() == 'ku':
             if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
-                tpc_num_p1db = tpc_arr_from_p1db
+                self.tpc_num_p1db = tpc_arr_from_p1db
             else:
-                tpc_num_p1db = [10, 10, 10]
+                self.tpc_num_p1db = [10, 10, 10]
         else:
-            tpc_num_p1db = tpc_arr_from_p1db
+            self.tpc_num_p1db = tpc_arr_from_p1db
 
         # change mtd2
         # change params in mtd2 file
@@ -198,9 +202,10 @@ class logs_macs_and_burnning(allInitDefinitions):
         db3.upload_mtd_file_to_mongo()
         db3.download_mtd_file_to_mongo()
         if get_is_sau():
-            kwargs = {'rx_freq_offset': get_rx_freq_offset(), "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
+            self.rx_freq_offset = get_rx_freq_offset()
+            kwargs = {'rx_freq_offset': self.rx_freq_offset, "tpc_num_p1db": self.tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
         else:
-            kwargs = {'rx_freq_offset': 0.0, "tpc_num_p1db": tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
+            kwargs = {'rx_freq_offset': self.rx_freq_offset, "tpc_num_p1db": self.tpc_num_p1db} # 'rx_freq_offset':get_rx_freq_offset() or remove statment 'rx_freq_offset': 0.0
         db3.change_mtd2_file(**kwargs)
 
         # burn mtd2 file to terminal
@@ -405,6 +410,8 @@ class logs_macs_and_burnning(allInitDefinitions):
         self.logs_macs_and_burnning_dict["start_date"] = self.init_time
         self.logs_macs_and_burnning_dict["end_date"] = self.end_time
         self.logs_macs_and_burnning_dict["duration"] = self.test_duration
+        self.logs_macs_and_burnning_dict["burnt_rx_freq_offset"] = self.rx_freq_offset,
+        self.logs_macs_and_burnning_dict["burnt_tpc_to_terminal"] = self.tpc_num_p1db,
         col_name = self.collection_names[37]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         mycol.insert_one(self.logs_macs_and_burnning_dict)

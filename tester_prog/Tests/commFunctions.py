@@ -809,9 +809,9 @@ def reset_hub_card():
     ctrl_relay(chNum=1, openOclose=2)
     time.sleep(0.5)
     ctrl_relay(chNum=1, openOclose=1)
-    print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
+    # print(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
     # debug_to_file.debug(f'get_params_file()["ips"]["hub_ip"]:{get_params_file()["ips"]["hub_ip"]}')
-    [addr, rtt] = check_ping_exist(get_params_file()["ips"]["hub_ip"], True, 'any')
+    [addr, rtt] = check_ping_exist('192.168.1.35', True, 'any')
     print(f'reset to hub...')
     # debug_to_file.debug(f'reset to hub...')
     return [addr, rtt]

@@ -50,8 +50,9 @@ class Oscillation(allInitDefinitions):
         self.distance_between_peaks = self.parameters["tests"][13]["oscillation"]["distance_between_peaks"]
         self.tx_check_arr = []
         self.mytestercard = get_testercard()
+        self.whole_test_init_time = datetime.now()
         self.init_time = datetime.now()
-        im.logger.log(logging.INFO, f"oscillation test Started at {self.init_time}! ")
+        im.logger.log(logging.INFO, f"oscillation test Started at {self.whole_test_init_time}! ")
         self.end_time = 0
         self.test_duration = 0
         self.all_res = {}
@@ -61,7 +62,7 @@ class Oscillation(allInitDefinitions):
         self.oscillation = {
             "location": get_tester_db_name(),
             "SN": get_serial_number(),
-            "start_date": self.init_time,
+            "start_date": self.whole_test_init_time,
             "end_date": '',
             "duration": '',
             "_id": get_id_for_db_doc(),
@@ -104,9 +105,9 @@ class Oscillation(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["preIntrvl"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["preIntrvl"]
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["codeRate"]
 
-    def create_test_duration(self):
+    def create_test_duration(self,init_time):
         self.end_time = datetime.now()
-        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
@@ -341,11 +342,15 @@ class Oscillation(allInitDefinitions):
         # move the engine to the working point x,y
         print(f"self.working_point: {self.working_point}")
         get_file_debugger().debug(f"self.working_point: {self.working_point}")
+        self.init_time = datetime.now()
         self.my_eng.rotate_absolute(str(self.working_point[0]))
         self.my_eng.change_engine_type()
         self.my_eng.rotate_absolute(str(self.working_point[1]))
         self.my_eng.change_engine_type()
+        self.create_test_duration(self.init_time)
+        get_file_debugger().debug(f"self.test_duration: {self.test_duration}")
 
+        self.init_time = datetime.now()
         turn_ps_on(0)
         time.sleep(2)
         turn_ps_on()
@@ -353,14 +358,34 @@ class Oscillation(allInitDefinitions):
         CheckSwHwPicRegs = CheckSwHwPicRegs(self.rcvD)
         reset_check_ping_ext_count()
         [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
+        self.create_test_duration(self.init_time)
+        get_file_debugger().debug(f"self.test_duration1: {self.test_duration}")
 
         if addr and rtt != '':
+            self.init_time = datetime.now()
             self.modem_config()
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration2: {self.test_duration}")
+            self.init_time = datetime.now()
             self.rcvD.config_modem_tx()
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration3: {self.test_duration}")
+            self.init_time = datetime.now()
             self.rcvD.turn_tpc_calib(0)
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration4: {self.test_duration}")
+            self.init_time = datetime.now()
             self.rcvD.turn_lo_calib(0)
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration5: {self.test_duration}")
+            self.init_time = datetime.now()
             self.rcvD.dynamic_antenna()
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration6: {self.test_duration}")
+            self.init_time = datetime.now()
             self.rcvD.turn_rx_off()
+            self.create_test_duration(self.init_time)
+            get_file_debugger().debug(f"self.test_duration7: {self.test_duration}")
             self.id_oscillation_pwr_results = id_general
 
             # pdb.set_trace()
@@ -370,12 +395,22 @@ class Oscillation(allInitDefinitions):
             for freq_i in self.freq_s:
                 print(f'freq_i in loop is: {freq_i}')
                 get_file_debugger().debug(f"freq_i in loop is: {freq_i}")
+                self.init_time = datetime.now()
                 reset_tester_card()
+                self.create_test_duration(self.init_time)
+                get_file_debugger().debug(f"freq_i in loop is: {freq_i},self.test_duration: {self.test_duration}")
+                self.init_time = datetime.now()
                 self.mytestercard.recover_connection()
                 self.all_strck.Lmx2592FreqMsg["val"] = freq_i
                 self.rcvD.send_lmx2592()
+                self.create_test_duration(self.init_time)
+                get_file_debugger().debug(f"freq_i in loop is: {freq_i},self.test_duration1: {self.test_duration}")
+                self.init_time = datetime.now()
                 self.config_tester_card(freqFrom=freq_i, freqTo=3000)
+                self.create_test_duration(self.init_time)
+                get_file_debugger().debug(f"freq_i in loop is: {freq_i},self.test_duration2: {self.test_duration}")
 
+                self.init_time = datetime.now()
                 self.rcvD.set_TPC(self.ref_tpc)
                 if get_is_sau():
                     self.rcvD.change_tx_state(0)
@@ -393,6 +428,8 @@ class Oscillation(allInitDefinitions):
                         counter_bool = False
                         self.tx_check_arr.append('tx_is_off')
                 self.rcvD.set_TPC(self.ref_tpc)
+                self.create_test_duration(self.init_time)
+                get_file_debugger().debug(f"freq_i in loop is: {freq_i},self.test_duration3: {self.test_duration}")
 
                 self.bb60c.open_device()
                 self.all_original_res.setdefault(str(freq_i), {})
@@ -405,7 +442,10 @@ class Oscillation(allInitDefinitions):
                     else:
                         self.rcvD.set_TPC(self.measure_tpc)
                     self.rcvD.change_tx_state(1)
+                    self.init_time = datetime.now()
                     self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=freq_i, verShift=self.ver_shift[i],horShift=self.hor_shift[0])
+                    self.create_test_duration(self.init_time)
+                    get_file_debugger().debug(f"freq_i in loop is: {freq_i},tx,right,ver_shift is {self.ver_shift[i]}, hor_shift[0] is {self.hor_shift[0]}, self.test_duration1: {self.test_duration}")
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,self.vbw, self.sweep_time)
                     time.sleep(3)
@@ -712,7 +752,7 @@ class Oscillation(allInitDefinitions):
             print(f'oscillation Test pass')
             # play_text('oscillation Test pass')
 
-        self.create_test_duration()
+        self.create_test_duration(self.whole_test_init_time)
 
         self.oscillation['end_date'] = self.end_time
         self.oscillation['duration'] = self.test_duration

@@ -259,12 +259,12 @@ class up_link(allInitDefinitions):
                             time.sleep(5)
                             self.rcvDH.disconnect_reconnect()
                             self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
-                            print(f"self.digital_att: {self.digital_att}")
+                            print(f"self.digital_att2: {self.digital_att}")
                             print(f"self.modemSnr2:{self.modemSnr}")
                             print(f"self.modemEstFreq2:{self.modemEstFreq}")
                             print(f"self.modemSync2:{self.modemSync}")
                             print(f"self.modemEnN0Rem2:{self.modemEnN0Rem}")
-                            get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
+                            get_file_debugger().debug(f"self.digital_att2: {self.digital_att}")
                             get_file_debugger().debug(f"self.modemSnr2:{self.modemSnr}")
                             get_file_debugger().debug(f"self.modemEstFreq2:{self.modemEstFreq}")
                             get_file_debugger().debug(f"self.modemSync2:{self.modemSync}")
@@ -275,7 +275,21 @@ class up_link(allInitDefinitions):
                                 break
                             self.modemSnr = self.get_hub_ebno_res[1]
                         else:
-                            break
+                            self.digital_att -= abs(self.modemSnr)
+                            self.myAtt.set_attenuation(float(self.digital_att))
+                            time.sleep(5)
+                            self.rcvDH.disconnect_reconnect()
+                            self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
+                            print(f"self.digital_att3: {self.digital_att}")
+                            print(f"self.modemSnr3:{self.modemSnr}")
+                            print(f"self.modemEstFreq3:{self.modemEstFreq}")
+                            print(f"self.modemSync3:{self.modemSync}")
+                            print(f"self.modemEnN0Rem3:{self.modemEnN0Rem}")
+                            get_file_debugger().debug(f"self.digital_att3: {self.digital_att}")
+                            get_file_debugger().debug(f"self.modemSnr3:{self.modemSnr}")
+                            get_file_debugger().debug(f"self.modemEstFreq3:{self.modemEstFreq}")
+                            get_file_debugger().debug(f"self.modemSync3:{self.modemSync}")
+                            get_file_debugger().debug(f"self.modemEnN0Rem3:{self.modemEnN0Rem}")
                         outer_count = outer_count + 1
                     print(f"self.modemSnr888: {self.modemSnr}")
                     get_file_debugger().debug(f"self.modemSnr888: {self.modemSnr}")
@@ -291,6 +305,7 @@ class up_link(allInitDefinitions):
                     get_file_debugger().debug(f"self.digit_att2: {self.digital_att}")
                 count = 0
                 self.modemSnr_avg = 0
+                # pdb.set_trace()
                 while count < 8:
                     self.rcvDH.disconnect_reconnect()
                     self.get_hub_ebno_res = self.rcvDH.get_hub_ebno()
