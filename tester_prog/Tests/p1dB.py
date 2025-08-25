@@ -467,7 +467,7 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"tpc_arr: {tpc_arr}")
                     (p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr) = self.get_sa_and_temp_results(
                         tpc_arr,
-                        freq_i)
+                        freq_i) # p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
                     print(f'p1db_selected_tpc: {p1db_selected_tpc}')
                     get_file_debugger().debug(f"p1db_selected_tpc: {p1db_selected_tpc}")
                     print(f'raw_sa_res_arr: {raw_sa_res_arr}')

@@ -964,6 +964,7 @@ class HiSkyTGui():
                     turn_ps_on(0)
                     self.win.destroy()
                     exit(1)
+
         # create new debugger save into a file
         dt = datetime.now().strftime('%d-%m-%Y')
         dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
@@ -1146,6 +1147,10 @@ class HiSkyTGui():
         self.rcvD.connect2device()
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
+
+        self.type_cmbx.set(get_static_or_dynamic())
+        self.product_type_cmbx.set(get_product_type())
+        self.hw_version_cmbx.set(get_hw_version())
 
         from aws.uploading_downloading_from_aws_s3 import awsS3
         from Tests.commFunctions import set_s3_connection
