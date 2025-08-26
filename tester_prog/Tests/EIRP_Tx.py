@@ -110,6 +110,7 @@ class eirp_tx(allInitDefinitions):
             self.center = self.bb_device_zero_config['center']
             self.span = self.bb_device_zero_config['span']
             self.ref_level = self.bb_device_zero_config['ref_level']
+            self.ref_level_delta = self.bb_device_zero_config['ref_level_delta']
             self.rbw = self.bb_device_zero_config['rbw']
             self.vbw = self.bb_device_zero_config['vbw']
             self.sweep_time = self.bb_device_zero_config['sweep_time']
@@ -254,6 +255,9 @@ class eirp_tx(allInitDefinitions):
                         print("Read from sa...")
                         get_file_debugger().debug(f"Read from sa...")
                         result = self.bb60c.peak_search()
+                        self.bb60c.device_configure(self.center, self.span, result[1] + abs(self.ref_level_delta), self.rbw, self.vbw, self.sweep_time)
+                        time.sleep(0.1)
+                        result = self.bb60c.peak_search()
                         print(f'freq tested is: {freq_i}')
                         get_file_debugger().debug(f"freq tested is: {freq_i}")
                         print(f'freq tested is: {freq_i}')
@@ -279,7 +283,7 @@ class eirp_tx(allInitDefinitions):
                         print(f'eirp_result[1]2:{result[1]}')
                         get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
                         self.bb60c.plot(
-                            f'freq_i is {str(freq_i)},ref_lvl is {str(self.ref_level)},vershift is {str(self.vershift)} and ang is {str(ang)}')
+                            f'freq_i is {str(freq_i)},ref_lvl is {result[1] + abs(self.ref_level_delta)},vershift is {str(self.vershift)} and ang is {str(ang)}')
                         pwrList.append(result[1])
                         self.angle_x_arr.append(result[1])
                         print(f"result1: {result}")
@@ -337,6 +341,9 @@ class eirp_tx(allInitDefinitions):
                         print("Read from sa...")
                         get_file_debugger().debug(f"Read from sa...")
                         result = self.bb60c.peak_search()
+                        self.bb60c.device_configure(self.center, self.span, result[1] + abs(self.ref_level_delta),self.rbw, self.vbw, self.sweep_time)
+                        time.sleep(0.1)
+                        result = self.bb60c.peak_search()
                         print(f'eirp result:{result}')
                         get_file_debugger().debug(f"eirp result:{result}")
                         counter = 0
@@ -351,7 +358,7 @@ class eirp_tx(allInitDefinitions):
                         print(f'eirp_result[1]2:{result[1]}')
                         get_file_debugger().debug(f"eirp_result[1]2:{result[1]}")
                         self.bb60c.plot(
-                            f'freq_i is {freq_i},ref_lvl is {self.ref_level},vershift is {self.vershift} and ang is {ang}')
+                            f'freq_i is {freq_i},ref_lvl is {result[1] + abs(self.ref_level_delta)},vershift is {self.vershift} and ang is {ang}')
                         pwrList.append(result[1])
                         self.angle_y_arr.append(result[1])
                         print(f"result3: {result}")
@@ -548,6 +555,9 @@ class eirp_tx(allInitDefinitions):
                 self.my_eng.rotate_absolute(str(self.angle_y))
 
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+                result = self.bb60c.peak_search()
+                self.bb60c.device_configure(self.center, self.span, result[1] + abs(self.ref_level_delta), self.rbw,self.vbw, self.sweep_time)
+                time.sleep(0.1)
                 result = self.bb60c.peak_search()
                 counter = 0
                 while abs(result[1] - result[3]) > 2.5 and counter < 3:

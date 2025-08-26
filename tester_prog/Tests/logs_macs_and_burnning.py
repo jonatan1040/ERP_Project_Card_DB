@@ -201,7 +201,8 @@ class logs_macs_and_burnning(allInitDefinitions):
             self.mac_address = mac_serial_exist
             self.burn_mac_address_to_mtds(self.mac_address)
 
-        # add test results to general_tester_data
+        # add test results to general_tester_data29500000007931
+        
         myquery = {"_id": get_id_for_db_doc()}
         col_name = self.collection_names[14]
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)

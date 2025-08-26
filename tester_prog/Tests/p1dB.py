@@ -41,6 +41,7 @@ class p1db(allInitDefinitions):
         self.file_name = str(self.file_name).replace('{num}', '2')
         self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
                                  self.file_name + self.parameters['paths']['mtd2_extention'])
+        self.delta = self.parameters["tests"][4]["p1db"]["p1db_selected_slope"]
         self.p1db_freqs = []
         self.p1db_Rftemp = []
         self.prodType = get_product_type()
@@ -52,6 +53,7 @@ class p1db(allInitDefinitions):
         self.center = self.bb_device_configs['center']
         self.span = self.bb_device_configs['span']
         self.ref_level = self.bb_device_configs['ref_level']
+        self.ref_level_delta = self.bb_device_configs['ref_level_delta']
         self.rbw = self.bb_device_configs['rbw']
         self.vbw = self.bb_device_configs['vbw']
         self.sweep_time = self.bb_device_configs['sweep_time']
@@ -171,7 +173,7 @@ class p1db(allInitDefinitions):
             # sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
-            if stop < 10:
+            if stop < 15:
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
                 self.all_strck.PICReadWriteMsg["data"] = 0
@@ -184,6 +186,7 @@ class p1db(allInitDefinitions):
                     self.get_rf_temp = self.rcvD.get_PICReadWriteMsg()[3]
                     counter = counter+1
                     # get_file_debugger().debug(f"counter:{counter}")
+                    # get_file_debugger().debug(f"counter:{counter}")
                 get_file_debugger().debug(f"final counter LEIA :{counter}")
                 print(f"self.get_rf_temp is in {self.get_rf_temp}")
                 get_file_debugger().debug(f"self.get_rf_temp is in {self.get_rf_temp}")
@@ -193,6 +196,10 @@ class p1db(allInitDefinitions):
                     self.count_fails = self.count_fails + 1
                 ### BENNY 18.12.23 ###
                 rf_temp_arr.append(self.get_rf_temp)
+                sa_res = self.bb60c.peak_search()
+                self.bb60c.device_configure(self.center, self.span, sa_res[1] + abs(self.ref_level_delta), self.rbw,
+                                            self.vbw, self.sweep_time)
+                time.sleep(0.1)
                 sa_res = self.bb60c.peak_search()
                 print(f'sa_res max:{sa_res[1]}')
                 get_file_debugger().debug(f"sa_res max:{sa_res[1]}")
@@ -213,7 +220,7 @@ class p1db(allInitDefinitions):
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
                 get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
 
-                self.bb60c.plot(f'tpc is {val},freq is {freq}')
+                self.bb60c.plot(f'tpc is {val},freq is {freq},ref level is {sa_res[1] + abs(self.ref_level_delta)}')
                 if id > 0:
                     delta = (raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
@@ -222,8 +229,10 @@ class p1db(allInitDefinitions):
                         # self.count_fails = self.count_fails + 1
                         print(f'self.count_fails:{self.count_fails}')
                         get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
-                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id} is: {raw_sa_res_arr[id - 1]}')
-                    if abs(delta) >= 0.4:
+                        self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id-1} is: {raw_sa_res_arr[id - 1]}')
+                    if 0 > delta <= self.delta:
+                        print(f'self.delta:{self.delta}')
+                        get_file_debugger().debug(f"self.delta:{self.delta}")
                         stop = stop + 1
                         if p1db_selected_tpc is None:
                             p1db_selected_tpc = val
@@ -307,13 +316,15 @@ class p1db(allInitDefinitions):
         p1db_selected_tpc_inside = None
         for id, val in enumerate(sa_freq_arr):
             if id > 0:
-                delta = abs(sa_freq_arr[id] - sa_freq_arr[id - 1])
+                delta = (sa_freq_arr[id] - sa_freq_arr[id - 1])
                 pout_sa_inside.append(round(delta, 2))
                 pout_anoki_inside.append(0)
                 print(f'delta is:{delta}')
                 get_file_debugger().debug(f"delta is:{delta}")
                 get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
-                if delta >= 0.4:
+                if 0 > delta <= self.delta:
+                    print(f'self.delta2:{self.delta}')
+                    get_file_debugger().debug(f"self.delta2:{self.delta}")
                     if p1db_selected_tpc_inside is None:
                         p1db_selected_tpc_inside = id - 1
                         self.p1db_selected_tpc.append(id - 1)
@@ -414,7 +425,7 @@ class p1db(allInitDefinitions):
                         self.tx_check_arr.append('tx_is_off')
                 self.rcvD.set_TPC(self.tpc_val)
 
-                # pdb.set_trace()
+                #pdb.set_trace()
 
                 if len(self.tx_check_arr) == 0:
                     tpc_arr = []
@@ -523,6 +534,9 @@ class p1db(allInitDefinitions):
                         f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                     get_file_debugger().debug(
                         f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                    print(f"item: {item}")
+                    get_file_debugger().debug(f"item: {item}")
+                    # pdb.set_trace()
                     if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
                             item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit']:
                         get_file_debugger().debug(
@@ -536,6 +550,7 @@ class p1db(allInitDefinitions):
                         get_file_debugger().debug(
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                 for i, val in enumerate(self.p1db_selected_tpc):
+                    # pdb.set_trace()
                     if self.min_tpc <= val <= self.max_tpc:
                         get_file_debugger().debug(f"self.p1db_selected_tpc val:{self.p1db_selected_tpc}")
                     else:
@@ -556,6 +571,8 @@ class p1db(allInitDefinitions):
                         f'rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB')
                     get_file_debugger().debug(
                         f"rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB")
+                # pdb.set_trace()
+
                 mtd_to_burn = "2"
                 extention_type = self.parameters["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
@@ -576,8 +593,8 @@ class p1db(allInitDefinitions):
                 try:
                     saveMtdFile(file_location)
                     burn_mtd_file(str(int(mtd_to_burn) + 1), file_location, self.rcvD)
-                    print(f"rebooting terminal after mtd2 burn")
-                    get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+                    print('mtd2 was changed and burn to terminal')
+                    get_file_debugger().debug(f'mtd2 was changed and burn to terminal')
                 except:
                     self.count_fails = self.count_fails + 1
                     print(f'self.count_fails7:{self.count_fails}')
@@ -612,8 +629,12 @@ class p1db(allInitDefinitions):
         self.rcvD.change_tx_state(1)
         self.my_eng.close_engine()
         set_tpc_arr_from_p1db(self.p1db_selected_tpc)
+        print(f'self.count_fails11:{self.count_fails}')
+        get_file_debugger().debug(f"self.count_fails11:{self.count_fails}")
+        print(f'self.status11:{self.status}')
+        get_file_debugger().debug(f"self.status11:{self.status}")
 
-        if self.count_fails != 0:
+        if self.count_fails > 0:
             self.p1dbStat.set("Fail")
             self.p1dbLabel.config(bg="tomato")
             set_has_test_failed(True)

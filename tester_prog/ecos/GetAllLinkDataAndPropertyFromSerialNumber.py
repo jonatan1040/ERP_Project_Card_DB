@@ -7,11 +7,13 @@ import tkinter.messagebox
 class GetJabilXML:
     def __init__(self, serial_number):
         self.r = None
+        self.r1 = None
         self.SN = serial_number  # 29200100000100
 
     def get_data_from_serial_number(self):
-        service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
-        # service = r'http://itmarm0dev41/WSHiSky/HiSky.asmx/GetDataFromSerialNumber'
+        service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetDataFromSerialNumber' # production for eco
+        # service = r'http://itmarm0dev41/WSHiSky/HiSky.asmx/GetDataFromSerialNumber' # dev for eco
+        # service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetSerialNumberInfo' # production for rma
         payload = {'SerialNumber': {self.SN}}
         # POST with parameters
         self.r = requests.post(service, data=payload)
@@ -27,6 +29,23 @@ class GetJabilXML:
             # get_file_debugger().debug("Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil.")
             print(
                 f"Error getting Jabil XML from Jabil WebService. check you get a correct XML from Jabil. exception error is: {e}")
+
+    def get_rma_status_from_serial_number(self):
+        service = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetSerialNumberInfo' # production for rma
+        payload = {'SerialNumber': {self.SN}}
+        # POST with parameters
+        self.r1 = requests.post(service, data=payload)
+        # URL, Response and Status
+        res = self.r1.text
+        print(f'xmltodict.parse(res):{xmltodict.parse(res)}')
+        rma_status = xmltodict.parse(res)['DataTable']['diffgr:diffgram']['DocumentElement']['DTSerialNumberInfo']['RMA']
+        # get_file_debugger().debug("rma_status is :{rma_status}")
+        if rma_status == 'True':
+            rma_status = True
+        else:
+            rma_status = False
+        print(f"rma_status is :{rma_status}")
+        return rma_status
 
     def get_terminal_name_from_jabil_xml(self):
         import pdb
@@ -54,8 +73,11 @@ class GetJabilXML:
 
 
 if __name__ == "__main__":
-    jabil_init = GetJabilXML('29500000002805')
+    jabil_init = GetJabilXML('J343014597') # J343014597
     jabil_xml = jabil_init.get_data_from_serial_number()
+    jabil_name = jabil_init.get_terminal_name_from_jabil_xml()
+    jabil_xml1 = jabil_init.get_rma_status_from_serial_number()
     # terminal_name = jabil_init.get_terminal_name_from_jabil_xml()
-    print(jabil_xml)
-    # print(terminal_name)
+    print(f'jabil_name: {jabil_name}')
+    print(f'jabil_xml: {jabil_xml}')
+    # print(jabil_xml1)

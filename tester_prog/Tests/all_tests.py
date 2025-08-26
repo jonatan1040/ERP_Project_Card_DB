@@ -13,6 +13,8 @@ from Tests.commFunctions import unitSerialnum, get_db_collection_names, \
 from ecos.create_and_compare_ecos import CreateJabilEcos
 import copy
 
+from ecos.sealing_serial_check import checkSealingEcos
+
 
 class all_tests:
     def __init__(self, gui):
@@ -22,6 +24,7 @@ class all_tests:
         self.all_strck = gui.all_strck
         self.terminal_vs_tester_parmas_check = 'fail'
         self.ecos_check = ''
+        self.sealing_test_status = ''
         self.sw_terminal_version = 'no version found'
         self.master = gui.win
         self.gui = gui
@@ -40,6 +43,7 @@ class all_tests:
         self.init_time = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.rma_status = None
         self.mytestercard = get_testercard()
 
     def create_test_duration(self):
@@ -73,12 +77,28 @@ class all_tests:
             im.logger.log(logging.INFO, "checking system params vs db fail")
 
     # check jabil eco against hisky eco
+    def check_sealing_ecos(self):
+        im.logger.log(logging.INFO, "checking sealing test")
+        print(f'checking sealing test')
+        get_file_debugger().debug(f'checking sealing test')
+        sealing_ecos = checkSealingEcos()
+        self.sealing_result = sealing_ecos.get_sealing_test_result()
+        self.rma_status = self.sealing_result[1]
+        if self.sealing_result[0]:
+            self.sealing_test_status = 'pass'
+            im.logger.log(logging.INFO, f"sealing test result is: {self.sealing_test_status}")
+        else:
+            self.sealing_test_status = 'fail'
+            im.logger.log(logging.INFO, f"sealing test result is: {self.sealing_test_status}")
+
+    # check jabil eco against hisky eco
     def check_ecos(self):
         im.logger.log(logging.INFO, "checking ecos between jabil and hisky")
         jabilecos = CreateJabilEcos()
-        jabilecos_return = jabilecos.create_jabil_eco_and_compare_with_hisky()
+        jabilecos_return = jabilecos.create_jabil_eco_and_compare_with_hisky(self.rma_status)
+        print(f'jabilecos_return:{jabilecos_return}')
         if jabilecos_return is not None:
-            [pn_no_matches, rev_no_match] = jabilecos.create_jabil_eco_and_compare_with_hisky()
+            [pn_no_matches, rev_no_match] = jabilecos_return
         ecos_results = get_ecos_results()
         print(f'ecos_results:{ecos_results}')
         get_file_debugger().debug(f'ecos_results:{ecos_results}')
@@ -423,6 +443,8 @@ class all_tests:
 
         try:
             self.check_system_params()
+            if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
+                self.check_sealing_ecos()
             # ecos check
             self.jabil_ecos_obj = ''
             if isjabil and not get_has_test_failed():
@@ -447,7 +469,7 @@ class all_tests:
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
             if up_link and not get_has_test_failed():
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
-            if logs_macs_and_burnning:
+            if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
             if not firstprep and not imuGps and not TcxoCal and not EirpTx and not gps_fix_test \
@@ -467,6 +489,14 @@ class all_tests:
         print(f'self.jabil_ecos_obj2:{self.jabil_ecos_obj}')
         get_file_debugger().debug(f'self.jabil_ecos_obj2:{self.jabil_ecos_obj}')
 
+        if self.sealing_test_status == "fail":
+            self.tests_failed.append("sealing_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fsealing_check"] = "qF"
+        elif self.sealing_test_status == "pass":
+            self.tests_passed.append("sealing_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Msealing_check"] = "qP"
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
             if self.jabil_ecos_obj != '':
@@ -499,6 +529,14 @@ class all_tests:
             self.tests_passed.append("imu")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mimu"] = "qP"
+        if voltageSweepStatus.get().lower() == "fail":
+            self.tests_failed.append("voltage_sweep")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fvoltage_sweep"] = "qF"
+        elif voltageSweepStatus.get().lower() == "pass":
+            self.tests_passed.append("voltage_sweep")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mvoltage_sweep"] = "qP"
         if TcxoCalStatus.get().lower() == "fail":
             self.tests_failed.append("TcxoCal")
             if self.jabil_ecos_obj != '':
@@ -547,22 +585,14 @@ class all_tests:
             self.tests_passed.append("RxGainNF")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
-        if voltageSweepStatus.get().lower() == "fail":
-            self.tests_failed.append("voltage_sweep")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fgps"] = "qF"
-        elif voltageSweepStatus.get().lower() == "pass":
-            self.tests_passed.append("voltage_sweep")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mgps"] = "qP"
         if gpsfixStatus.get().lower() == "fail":
             self.tests_failed.append("gpsfix")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fvoltage_swep"] = "qF"
+                newvalues["tests_status"]["Fgps"] = "qF"
         elif gpsfixStatus.get().lower() == "pass":
             self.tests_passed.append("gpsfix")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mvoltage_swep"] = "qP"
+                newvalues["tests_status"]["Mgps"] = "qP"
         if down_linkStatus.get().lower() == "fail":
             self.tests_failed.append("down_link")
             if self.jabil_ecos_obj != '':
@@ -663,6 +693,11 @@ class all_tests:
                     f.write(k + '\n@\n' + v + '\n@\n')
             import shutil
             shutil.copy(filepath, final_path)
+            # Define the folder path
+            extra_path = pathlib.Path("C:/jabil_tester_reviews")
+            # Ensure the folder exists
+            extra_path.mkdir(parents=True, exist_ok=True)
+            shutil.copy(filepath, extra_path / pathlib.Path(filepath).name)
 
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':

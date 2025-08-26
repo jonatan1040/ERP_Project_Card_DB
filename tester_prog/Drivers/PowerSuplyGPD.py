@@ -26,9 +26,9 @@ class PowerSuplyGPD:
     def __init__(self):
         try:
             from Tests.commFunctions import get_params_file
-            self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
-            print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
+            self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -241,7 +241,7 @@ def turn_ps_output_on():
 
 if __name__ == "__main__":
     # import pdb
-    # gpd=PowerSuplyGPD()
+    gpd=PowerSuplyGPD()
     # pdb.set_trace()
     # voltages = []
     # currents = []
@@ -295,7 +295,7 @@ if __name__ == "__main__":
     # pdb.set_trace()
     # gpd.send_cmd(f"VSET1:15")
     # gpd.send_cmd(f"VSET2:15")
-    # gpd.send_cmd("OUT1")
+    gpd.send_cmd("OUT0")
     # gpd.send_cmd(f"VSET1:{12}")
     # gpd.send_cmd("VOUT1?")
     # ans = gpd.read_data()
@@ -314,7 +314,7 @@ if __name__ == "__main__":
     # sum_ch_i()
     # sum_ch_i_original()
     # check_status()
-    turn_ps_output_on()
+    # turn_ps_output_on()
     # from Tests.commFunctions import turn_ps_on
     # turn_ps_on(0)
     print("Done")

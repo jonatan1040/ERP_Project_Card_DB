@@ -4,7 +4,7 @@ print('''-------Service GetAllChildFromSerialNumber-----------------------------
 -''')
 print(end='\n')
 Service1 = r'http://itmarm0app01/WSHiSky/HiSky.asmx/GetAllChildFromSerialNumber'
-payload = {'SerialNumber':'22200000000001'}
+payload = {'SerialNumber':'J343014597'}
 # POST with parameters
 r = requests.post(Service1, data=payload)
 # URL, Response and Status

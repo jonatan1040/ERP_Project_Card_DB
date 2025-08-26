@@ -89,7 +89,7 @@ class TestCard:
     def __init__(self):
         try:
             self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
-            # self.ser = serial.Serial('COM4', 9600, timeout=1)
+            # self.ser = serial.Serial('COM7', 9600, timeout=1)
             # self.ser = serial.Serial('COM7', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
@@ -275,9 +275,10 @@ if __name__ == '__main__':
     # for uplink
     #########################
     # reset_hub_card()
-    # reset_tester_card()
+    reset_tester_card()
     # testCard.turn_on_amp_to_sa()
-    testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3000 * 1e6)
+    # testCard.config_ka_downconverter(rfFreq=29000 * 1e6, ifFreq=3000 * 1e6)
+    testCard.config_ku_downconverter(rfFreq=14500 * 1e6, ifFreq=3200 * 1e6)
     #########################
 
     # for downlink
