@@ -1148,8 +1148,8 @@ class HiSkyTGui():
         self.rcvDH.hub_connect_socket(get_params_file()["ips"]["hub_ip"], 8889)
         self.rcvDH.hub_send_receive_order()
 
-        self.type_cmbx.set(get_static_or_dynamic())
-        self.product_type_cmbx.set(get_product_type())
+        self.type_cmbx.set(get_static_or_dynamic()[0].upper() + get_static_or_dynamic()[1:])
+        self.product_type_cmbx.set(get_product_type()[0].upper() + get_product_type()[1:])
         self.hw_version_cmbx.set(get_hw_version())
 
         from aws.uploading_downloading_from_aws_s3 import awsS3

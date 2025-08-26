@@ -141,7 +141,7 @@ class tcxo_cal(allInitDefinitions):
                 self.bb60c.open_device()
                 time.sleep(0.5)
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-                time.sleep(0.5)
+                time.sleep(2.5)
                 print(f'self.tpc_val2:{self.tpc_val}')
                 get_file_debugger().debug(f"self.tpc_val2:{self.tpc_val}")
                 sa_results = self.bb60c.peak_search()
@@ -172,7 +172,8 @@ class tcxo_cal(allInitDefinitions):
                 #     self.rx_freq_offset = round(float(sa_results[0] - self.center), 2)
                 # elif self.center >= sa_results[0]:
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
-                # pdb.set_trace()
+               # print("Before break point Yevgeny")
+               # pdb.set_trace()
                 if get_is_sau():
                     set_rx_freq_offset(20000)
                 else:

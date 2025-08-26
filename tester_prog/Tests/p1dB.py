@@ -187,6 +187,7 @@ class p1db(allInitDefinitions):
             # sa_results[val] = sa_res
 
             im.logger.log(logging.INFO, f"tpc is {val} in freq {freq}")
+
             if stop < 15:
                 self.all_strck.PICReadWriteMsg["cmd"] = 1
                 self.all_strck.PICReadWriteMsg["addr"] = 8
@@ -235,6 +236,10 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"raw_sa_res_arr:{raw_sa_res_arr}")
 
                 self.bb60c.plot(f'tpc is {val},freq is {freq},ref level is {sa_res[1] + abs(self.ref_level_delta)}')
+                #get_file_debugger().debug(f"Before break point Yevgeny at {datetime.now()}!  id {id}")
+                #print(f"Before break point Yevgeny at {datetime.now()}!  id {id}")
+                #im.logger.log(logging.INFO, f"Before break point Yevgeny at {self.init_time}! id {id} ")
+                #pdb.set_trace()
                 if id > 0:
                     delta = (raw_sa_res_arr[id] - raw_sa_res_arr[id - 1])
                     print(f'delta:{delta}')
@@ -277,6 +282,8 @@ class p1db(allInitDefinitions):
                 print(f'delta2:{delta}')
                 get_file_debugger().debug(f"delta2:{delta}")
                 # raw_sa_res_arr.append(raw_sa_res_arr[id - 1] + delta)
+            # print(f"Before break point Yevgeny")
+
         # get_file_debugger().debug(f"sa_results:{sa_results}")
         self.bb60c.close_device()
 

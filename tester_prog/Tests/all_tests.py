@@ -71,8 +71,7 @@ class all_tests:
         print(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
         get_file_debugger().debug(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
         if get_product_type().lower() == get_params_file()['product_type'].lower() and get_hw_version().lower() == get_params_file()[
-            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16() == \
-                get_params_file()['tester_config']['is16x16']:
+            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16():
             self.terminal_vs_tester_parmas_check = 'pass'
             im.logger.log(logging.INFO, "checking system params vs db pass")
             get_file_debugger().debug(f"checking system params vs db pass")
