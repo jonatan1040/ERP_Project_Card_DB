@@ -30,7 +30,7 @@ def get_led_color():
             gray_frame = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
             average_brightness = np.mean(gray_frame)
             print(f"Frame {i + 1} - Average brightness: {average_brightness}")
-            get_file_debugger().debug(f"Frame {i + 1} - Average brightness: {average_brightness}")
+            # get_file_debugger().debug(f"Frame {i + 1} - Average brightness: {average_brightness}")
 
             # Determine LED state based on brightness
             if average_brightness > brightness_threshold:
@@ -175,5 +175,6 @@ def get_led_color():
 #             cap.release()
 #
 # Example call to the function
-dominant_color = get_led_color()
-print(f"The dominant color is: {dominant_color}")
+while True:
+    dominant_color = get_led_color()
+    print(f"The dominant color is: {dominant_color}")

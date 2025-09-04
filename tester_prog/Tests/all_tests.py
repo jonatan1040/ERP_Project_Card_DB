@@ -147,7 +147,10 @@ class all_tests:
             [pn_no_matches, rev_no_match] = jabilecos_return
         ecos_results = get_ecos_results()
         print(f'ecos_results:{ecos_results}')
+
+        #print(f'What the fuck!!!!!!!!!!!!!!!!')
         get_file_debugger().debug(f'ecos_results:{ecos_results}')
+
         if jabilecos_return is not None:
             if pn_no_matches or rev_no_match:
                 set_has_test_failed(True)

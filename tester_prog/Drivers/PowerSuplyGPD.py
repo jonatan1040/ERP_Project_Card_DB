@@ -28,7 +28,7 @@ class PowerSuplyGPD:
             from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['power_supply_gpd'], baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             print(f"get_params_file()['com_ports']['power_supply_gpd']:{get_params_file()['com_ports']['power_supply_gpd']}")
-            # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
+            # self.ser = serial.Serial('COM6', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
             # self.ser = serial.Serial('COM5', baudrate=9600, timeout=1) # get_params_file()['com_ports']['power_supply_gpd']
         except serial.serialutil.SerialException as exp:
             print(exp.args[0])
@@ -350,5 +350,5 @@ if __name__ == "__main__":
     # check_status()
     turn_ps_output_on()
     # from Tests.commFunctions import turn_ps_on
-    # turn_ps_on(0)
+    #turn_ps_on()
     print("Done")

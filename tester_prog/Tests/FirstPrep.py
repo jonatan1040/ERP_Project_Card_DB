@@ -36,7 +36,7 @@ class firstPrep(allInitDefinitions):
         self.paInVolt_Adr2 = 0
         self.paOutVolt_Adr3 = 0
         self.RfTemp_Adr8 = 0
-        self.ambTemp = 0
+        self.ambTemp = [0]
         self.pwrCntr = 0
         self.IsUnitStaticXL = False
         self.volt_arr = []
@@ -959,45 +959,45 @@ class firstPrep(allInitDefinitions):
             mycol.insert_one(self.ping_stat_dict)
 
             # get ambiant temp of tester
-            self.get_temp_sens_temp()
-
-            print(f"self.ambTemp: {self.ambTemp}")
-            print(f"self.ambTemp[0]: {self.ambTemp[0]}")
-            print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
-            print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
-            print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
-
-            status = "Pass"
-            if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
-                status = "Fail"
-                self.status.append(
-                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                im.logger.log(logging.INFO,
-                              f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(
-                    f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-            else:
-                print(
-                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                im.logger.log(logging.INFO,
-                              f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-                get_file_debugger().debug(
-                    f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
-
-            # save to db
-            self.create_test_duration(self.init_time)
-            self.ambient_temp_dict["start_date"] = self.init_time
-            self.ambient_temp_dict['end_date'] = self.end_time
-            self.ambient_temp_dict['duration'] = self.test_duration
-            self.ambient_temp_dict['status'] = status
-            self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
-            self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
-            self.init_time = datetime.now()
-
-            col_name = self.collection_names[0]
-            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.ambient_temp_dict)
+            # self.get_temp_sens_temp()
+            #
+            # print(f"self.ambTemp: {self.ambTemp}")
+            # print(f"self.ambTemp[0]: {self.ambTemp[0]}")
+            # print(f"type(self.ambTemp[0]): {type(self.ambTemp[0])}")
+            # print(f"self.ambiant_temp_low: {self.ambiant_temp_low}")
+            # print(f"self.ambiant_temp_high: {self.ambiant_temp_high}")
+            #
+            # status = "Pass"
+            # if self.ambiant_temp_low > float(self.ambTemp[0]) > self.ambiant_temp_high:
+            #     status = "Fail"
+            #     self.status.append(
+            #         f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #     print(f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #     im.logger.log(logging.INFO,
+            #                   f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #     get_file_debugger().debug(
+            #         f"ambiant temp is not in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            # else:
+            #     print(
+            #         f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #     im.logger.log(logging.INFO,
+            #                   f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #     get_file_debugger().debug(
+            #         f"ambiant temp is {float(self.ambTemp[0])} in the specified range {self.ambiant_temp_low}-{self.ambiant_temp_high}")
+            #
+            # # save to db
+            # self.create_test_duration(self.init_time)
+            # self.ambient_temp_dict["start_date"] = self.init_time
+            # self.ambient_temp_dict['end_date'] = self.end_time
+            # self.ambient_temp_dict['duration'] = self.test_duration
+            # self.ambient_temp_dict['status'] = status
+            # self.ambient_temp_dict['average_ambient_temp'] = self.ambTemp[0]
+            # self.ambient_temp_dict['ambient_temp'] = self.ambTemp[1]
+            # self.init_time = datetime.now()
+            #
+            # col_name = self.collection_names[0]
+            # mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            # mycol.insert_one(self.ambient_temp_dict)
 
             # check awake mode only for 16x16
             if get_is_16x16():

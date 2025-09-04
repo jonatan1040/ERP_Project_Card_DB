@@ -1788,6 +1788,8 @@ if __name__ == '__main__':
     # turn_ps_on()
     # check_ping_exist('192.168.1.5')
     pdb.set_trace()
+    relay_change_dc_to_power_supply()
+    relay_change_power_supply_to_dc
     reset_engine_motor()
     pdb.set_trace()
     reset_engine_arduino()
