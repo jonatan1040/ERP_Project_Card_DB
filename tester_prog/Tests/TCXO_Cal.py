@@ -1,4 +1,7 @@
 import pdb
+
+from scipy.signal import find_peaks
+
 from Drivers.Spectrum_bb60c import *
 from Tests.all_init import *
 from Tests.commFunctions import get_params_file, saveMtdFile, get_db_collection_names, get_db_col, get_tester_db_name, \
@@ -73,6 +76,79 @@ class tcxo_cal(allInitDefinitions):
         hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+
+    def elemenat_closer_lobs_peak(self,pout_peaks_indices,bb_freqs,pout_peak_values,bb_pout_array):
+        freq_values = []
+        for index, val in enumerate(pout_peaks_indices):
+            freq_values.append(bb_freqs[val])
+        # find if there are HZ points that are so close they are the same point+
+        get_file_debugger().debug(f"freq_values:{freq_values}")
+        get_file_debugger().debug(f"len(freq_values):{len(freq_values)}")
+        get_file_debugger().debug(f"pout_peak_values:{pout_peak_values}")
+        print(f"freq_values:{freq_values}")
+        print(f"len(freq_values):{len(freq_values)}")
+        print(f"pout_peak_values:{pout_peak_values}")
+        result_freq_groups = []  # To store groups of closer elements
+        result_group_indexes = []  # To store indexes of the closer elements
+        result_pout_peak_max = []  # To store the max pout_peak value for each group
+        temp_group = [freq_values[0]]  # Initialize with the first element
+        temp_index_group = [0]  # Initialize with the first index
+
+        for i in range(1, len(freq_values)):
+            # Check if the difference between consecutive elements is within the threshold AND their indexes are consecutive
+            if abs(freq_values[i] - freq_values[i - 1]) < self.distance_between_peaks and i == temp_index_group[-1] + 1:
+                # If close enough and consecutive, add to the current group
+                temp_group.append(freq_values[i])
+                temp_index_group.append(i)
+            else:
+                # If not close, save the current group and start a new one
+                result_freq_groups.append(temp_group)
+                result_group_indexes.append(temp_index_group)
+
+                # Find the maximum pout_peak value for the current group
+                max_pout_peak = max([pout_peak_values[idx] for idx in temp_index_group])
+                result_pout_peak_max.append(max_pout_peak)
+
+                # Start a new group with the current element
+                temp_group = [freq_values[i]]
+                temp_index_group = [i]
+
+        # Append the last group if it wasn't added
+        if temp_group:
+            result_freq_groups.append(temp_group)
+            result_group_indexes.append(temp_index_group)
+
+            # Find the maximum pout_peak value for the last group
+            max_pout_peak = max([pout_peak_values[idx] for idx in temp_index_group])
+            result_pout_peak_max.append(max_pout_peak)
+
+        # Initialize an empty array to store the indices
+        result_pout_peaks_indices = []
+        result_freq_values = []
+
+        # Loop through the grouped_max_pout_peak_values and find their indices in pout_peak_values
+        for value in result_pout_peak_max:
+            # Find the index of the current value in the pout_peak_values array
+            index = np.where(pout_peak_values == value)[0][0]
+            # Append the index to result_pout_peaks_indices
+            result_pout_peaks_indices.append(index)
+            result_freq_values.append(freq_values[index])
+
+        # Print the result
+        get_file_debugger().debug(f"freq_values: {freq_values}")
+        get_file_debugger().debug(f"pout_peak_values: {pout_peak_values}")
+        get_file_debugger().debug(f"result_pout_peaks_indices: {result_pout_peaks_indices}")
+        get_file_debugger().debug(f"result_pout_peak_max: {result_pout_peak_max}")
+        get_file_debugger().debug(f"result_freq_values: {result_freq_values}")
+        get_file_debugger().debug(f"result_freq_groups: {result_freq_groups}")
+        get_file_debugger().debug(f"result_group_indexes: {result_group_indexes}")
+        print(f"freq_values: {freq_values}")
+        print(f"pout_peak_values: {pout_peak_values}")
+        print(f"result_pout_peaks_indices: {result_pout_peaks_indices}")
+        print(f"result_pout_peak_max: {result_pout_peak_max}")
+        print(f"result_freq_values: {result_freq_values}")
+        print(f"result_freq_groups: {result_freq_groups}")
+        print(f"result_group_indexes: {result_group_indexes}")
 
     def config_uut(self):
         print('enter config uut')
@@ -152,7 +228,7 @@ class tcxo_cal(allInitDefinitions):
                 im.logger.log(logging.INFO, f"tcxo rx freq pout is {self.pout}")
                 get_file_debugger().debug(f"self.pout:{self.pout}")
                 self.bb60c.plot(f'TCXO pout for freq {str(self.unit_Freq)}')
-                self.bb60c.close_device()
+                # self.bb60c.close_device()
                 if sa_results[1] < get_params_file()["tests"][2]["tcxo_freq_cal"]["sa_min_limit"]:
                     # tkinter.messagebox.showwarning(title="Automation Warning",
                     #                                message=f"TCXO - sa result is under {get_params_file()['tests'][2]['tcxo_freq_cal']['sa_min_limit']} cretiria,sa result is:{sa_results[1]} please check system")
@@ -172,6 +248,44 @@ class tcxo_cal(allInitDefinitions):
                 #     self.rx_freq_offset = round(float(sa_results[0] - self.center), 2)
                 # elif self.center >= sa_results[0]:
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
+
+                # check for Spurious
+                self.rcvD.change_tx_state(0)
+                time.sleep(3)
+                noise_floor_sa_results = self.bb60c.peak_search()
+                noise_floor = noise_floor_sa_results[4]
+                self.bb60c.plot(f'TCXO noise_floor {noise_floor}')
+                print(f'max noise floor is:{noise_floor}')
+                get_file_debugger().debug(f"max noise floor is:{noise_floor}")
+                pdb.set_trace()
+                noise_floor_sa_results[4][noise_floor_sa_results[4] <= max(noise_floor) + 2] = min(noise_floor_sa_results[4])
+                bb_freqs = noise_floor_sa_results[5]
+                pout_peaks_indices2, _ = find_peaks(noise_floor_sa_results[4], height=max(noise_floor) + 2)
+                pout_peak_values2 = noise_floor_sa_results[4][pout_peaks_indices2]
+                pdb.set_trace()
+                if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
+                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
+                        self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, noise_floor_sa_results)
+                    print(f'freq_values:{freq_values}')
+                    get_file_debugger().debug(f"freq_values:{freq_values}")
+                    print(f'pout_peak_values:{pout_peak_values}')
+                    get_file_debugger().debug(f"pout_peak_values:{pout_peak_values}")
+                    print(f'result_pout_peaks_indices:{result_pout_peaks_indices}')
+                    get_file_debugger().debug(f"result_pout_peaks_indices:{result_pout_peaks_indices}")
+                    print(f'result_pout_peak_max:{result_pout_peak_max}')
+                    get_file_debugger().debug(f"result_pout_peak_max:{result_pout_peak_max}")
+                    print(f'result_freq_values:{result_freq_values}')
+                    get_file_debugger().debug(f"result_freq_values:{result_freq_values}")
+                    print(f'result_freq_groups:{result_freq_groups}')
+                    get_file_debugger().debug(f"result_freq_groups:{result_freq_groups}")
+                    print(f'result_group_indexes:{result_group_indexes}')
+                    get_file_debugger().debug(f"result_group_indexes:{result_group_indexes}")
+                    pdb.set_trace()
+                else:
+                    print(f'no Spurious found')
+                    get_file_debugger().debug(f"no Spurious found")
+                self.bb60c.close_device()
+
                # print("Before break point Yevgeny")
                # pdb.set_trace()
                 if get_is_sau():
