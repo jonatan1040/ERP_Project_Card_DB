@@ -72,6 +72,10 @@ class HiSkyTGui():
         self.tester_selected_name = ''
         self.all_strck = icd_strucks()
         self.prodction_tester_doc = ''
+        self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
 
     def get_tester_list_from_db(self):
         params_file_from_db = self.col_db.find({})
@@ -832,11 +836,45 @@ class HiSkyTGui():
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
 
+    def create_test_duration(self,init_time,file_logger,message):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+        print(f'{message} self.end_time:{self.end_time}')
+        file_logger.debug(f'{message} self.end_time:{self.end_time}')
+        print(f'{message} self.test_duration:{self.test_duration}')
+        file_logger.debug(f'{message} self.test_duration:{self.test_duration}')
+        return self.test_duration,self.end_time
+
     def start_test_click(self):
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
+        self.init_time = datetime.now()
         set_serial_number(self.unitSnumber.get())
         # set_serial_number('29500000003887')
+
+        # create new debugger save into a file
+        dt = datetime.now().strftime('%d-%m-%Y')
+        dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
+        filename = pathlib.Path(BASE_DIR, get_params_file()['paths']['debug_folder'])
+        filename = str(filename).replace('{sn}', get_serial_number())
+        filename = str(filename).replace('{dt}', dt)
+        filename = pathlib.Path(filename, "test_run_logs")
+        filename.mkdir(exist_ok=True, parents=True)
+        log_file = pathlib.Path(filename) / f'{get_serial_number()}_{dt2}_log_file'
+        logging.basicConfig(level=logging.DEBUG)
+        file_logger = logging.getLogger('file')
+        file_handler = logging.FileHandler(log_file)
+        file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s')
+        file_handler.setFormatter(file_formatter)
+        file_logger.setLevel(logging.DEBUG)
+        file_logger.addHandler(file_handler)
+        set_file_debugger(file_logger)
+
+        message = f'create debugger'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time,file_logger,message)
+        self.init_time = datetime.now()
 
         self.start_test.configure(state='disabled')
         self.create_db_doc_id()
@@ -846,6 +884,7 @@ class HiSkyTGui():
         self.testerNameEntry = ttk.Entry(width=self.entryLen,
                                          textvariable=self.testerName)
         print(f'self.testerName:{self.testerName}')
+
         if self.isjabil.get():
             print('GetParamsFromTerminal')
             GetParamsFromTerminal(self.testerName.get().lower().lower())
@@ -965,24 +1004,6 @@ class HiSkyTGui():
                     self.win.destroy()
                     exit(1)
 
-        # create new debugger save into a file
-        dt = datetime.now().strftime('%d-%m-%Y')
-        dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR, get_params_file()['paths']['debug_folder'])
-        filename = str(filename).replace('{sn}', get_serial_number())
-        filename = str(filename).replace('{dt}', dt)
-        filename = pathlib.Path(filename, "test_run_logs")
-        filename.mkdir(exist_ok=True, parents=True)
-        log_file = pathlib.Path(filename) / f'{get_serial_number()}_{dt2}_log_file'
-        logging.basicConfig(level=logging.DEBUG)
-        file_logger = logging.getLogger('file')
-        file_handler = logging.FileHandler(log_file)
-        file_formatter = logging.Formatter('%(asctime)s - %(levelname)s - %(filename)s:%(lineno)d - %(message)s')
-        file_handler.setFormatter(file_formatter)
-        file_logger.setLevel(logging.DEBUG)
-        file_logger.addHandler(file_handler)
-        set_file_debugger(file_logger)
-
         print(f"get_params_file(): {get_params_file()}")
         file_logger.debug(f"get_params_file(): {get_params_file()}")
         print(f"get_is_16x16():{get_is_16x16()}")
@@ -1004,6 +1025,10 @@ class HiSkyTGui():
             self.win.destroy()
             exit(1)
 
+        message = f'set tester config'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
+        self.init_time = datetime.now()
+
         ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
@@ -1015,9 +1040,12 @@ class HiSkyTGui():
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
         self.rcvDH = ReceiveHubData(self.all_strck)
         self.rcvC = ReceiveCatlainaData(self.all_strck)
-
         mytestercard = TestCard()
         set_testercard(mytestercard)
+
+        message = f'reboot engine+check terminal on and pings+connect terminal+hub+catalina+testercard'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
+        self.init_time = datetime.now()
 
         # remove hwVer from mtd0
         kwargs = {"remove_hwver": True}
@@ -1033,20 +1061,20 @@ class HiSkyTGui():
         file_location = pathlib.Path(download_file_path_object.parent, file_name + extention_type).as_posix()
         saveMtdFile(file_location)
 
-        from Tests.commFunctions import get_is_16x16
-        if get_is_16x16():
-            from SW.sw_burn_via_ssh import SwViaSsh
-            sw = SwViaSsh()
-            sw.create_ssh_conn()
-            sw.conn_to_host()
-            sw.ssh_mount()
-            # check if the file terminal configuration exist on terminal
-            is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
-            if is_file_exist:
-                sw.delete_file_from_device(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
-                sw.ssh_sync()
-            sw.ssh_umount()
-            sw.close_ssh_conn()
+        # from Tests.commFunctions import get_is_16x16
+        # if get_is_16x16():
+        #     from SW.sw_burn_via_ssh import SwViaSsh
+        #     sw = SwViaSsh()
+        #     sw.create_ssh_conn()
+        #     sw.conn_to_host()
+        #     sw.ssh_mount()
+        #     # check if the file terminal configuration exist on terminal
+        #     is_file_exist = sw.check_if_file_exist(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+        #     if is_file_exist:
+        #         sw.delete_file_from_device(f'/mnt/{get_serial_number()}_Terminal_Configuration.json')
+        #         sw.ssh_sync()
+        #     sw.ssh_umount()
+        #     sw.close_ssh_conn()
 
         # change params in mtd2 file
         mtd_to_burn = "2"
@@ -1109,6 +1137,10 @@ class HiSkyTGui():
         reset_check_ping_ext_count()
         CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
+        message = f'change mtd0+mtd2 with defults values + reboot terminal'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
+        self.init_time = datetime.now()
+
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
@@ -1158,6 +1190,15 @@ class HiSkyTGui():
         s3.connect_to_s3()
         set_s3_connection(s3)
         self.my_all_test = all_tests(self)
+
+        message = f'connect to aws+terminal+hub'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
+        self.init_time = datetime.now()
+
+        message = f'tester_hisgui finised'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time_from_test_start, file_logger, message)
+        self.init_time = datetime.now()
+
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
                                      args=guiInputs,
                                      daemon=True)
