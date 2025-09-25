@@ -74,9 +74,18 @@ class CreateJabilEcos():
         self.collection_names = get_db_collection_names()
         self.eco_terminal_rev = ''
         self.eco_terminal_part_number = ''
+        self.init_time = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def create_jabil_eco_and_compare_with_hisky(self,rma_status):
         print("check jabil and hisky ecos match")
@@ -103,6 +112,7 @@ class CreateJabilEcos():
             self.jabil_ecos_from_hisky_copy['Name'] = 'jabil_eco'
             self.jabil_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.jabil_ecos_from_hisky_copy['Date'] = datetime.now()
+            self.jabil_ecos_from_hisky_copy['start_date'] = self.init_time
             self.jabil_ecos_from_hisky_copy['rma_status'] = rma_status
 
             d = {}
@@ -252,6 +262,10 @@ class CreateJabilEcos():
             set_ecos_results(eco_results_for_jabil2)
             print(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
             get_file_debugger().debug(f"eco_results_for_jabil2:{eco_results_for_jabil2}")
+
+            self.create_test_duration()
+            self.jabil_ecos_from_hisky_copy['duration'] = self.test_duration
+            self.jabil_ecos_from_hisky_copy['end_date'] = self.end_time
 
             if not pn_no_matches and not rev_no_match:
                 self.jabil_ecos_from_hisky_copy.update({'Status': 'Pass'})

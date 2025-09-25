@@ -44,16 +44,22 @@ class all_tests:
         self.collection_names = get_db_collection_names()
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
         self.end_time = 0
         self.test_duration = 0
         self.rma_status = None
         self.mytestercard = get_testercard()
 
-    def create_test_duration(self):
+    def create_test_duration(self, init_time, message):
         self.end_time = datetime.now()
-        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+        print(f'{message} self.end_time:{self.end_time}')
+        get_file_debugger().debug(f'{message} self.end_time:{self.end_time}')
+        print(f'{message} self.test_duration:{self.test_duration}')
+        get_file_debugger().debug(f'{message} self.test_duration:{self.test_duration}')
+        return self.test_duration, self.end_time
 
     # check MES system params (from get params from db in testerhisgui file) with params from configuration file (get_params_file)
     def check_system_params(self):
@@ -80,6 +86,8 @@ class all_tests:
             self.terminal_vs_tester_parmas_check = 'fail'
             im.logger.log(logging.INFO, f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
             get_file_debugger().debug(f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+        message = f'check_system_params finish'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
 
     # check jabil eco against hisky eco
     def check_sealing_ecos(self):
@@ -95,6 +103,8 @@ class all_tests:
         else:
             self.sealing_test_status = 'fail'
             im.logger.log(logging.INFO, f"sealing test result is: {self.sealing_test_status}")
+        message = f'check_sealing_ecos finish'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
 
     # check manufacturer eco against hisky eco
     def check_manufacturer_ecos(self):
@@ -135,6 +145,9 @@ class all_tests:
                                    f"please contact hisky tester support\n"
                                    f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                    f"unattended, and cannot help with questions or requests.")
+
+        message = f'manufacturer_ecos finish'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
         return manufacturer_ecos
 
     # check jabil eco against hisky eco
@@ -178,6 +191,8 @@ class all_tests:
                                         f"please contact hisky tester support\n"
                                         f"\nPlease do not reply to this message via e - mail.This address is automated, "
                                         f"unattended, and cannot help with questions or requests.")
+        message = f'check_ecos finish'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
         return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
@@ -467,7 +482,16 @@ class all_tests:
                                          message="Couldn't connect to data base, check the internet connection.")
             exit(-1)
 
+        message = f'create doc in DB collection of general_tester_data'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
+        self.init_time = datetime.now()
+
         ipus_all(self.rcvC, self.all_strck)  # restart all equipment for tester
+
+        message = f'ipus_all'
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
+        self.init_time = datetime.now()
+
         self.mytestercard.recover_connection()
         print("Starting the test...")
         get_file_debugger().debug("SSL handshake failed, check internet connection !")
@@ -484,17 +508,20 @@ class all_tests:
         try:
             if isjabil:
                 self.check_system_params()
+                self.init_time = datetime.now()
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
+                self.init_time = datetime.now()
             if is16x16 and get_is_manufacturer() and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_manufacturer_ecos()
+                self.init_time = datetime.now()
             # ecos check
             self.jabil_ecos_obj = ''
             if isjabil and not get_has_test_failed():
                 self.jabil_ecos_obj = self.check_ecos()
                 print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
                 get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
-
+                self.init_time = datetime.now()
             #     remove all that use get_params_files or anything related to sw +qspi version before here
             #     only now set the params file and the sw+qspi version
             # set params file for the run
@@ -837,7 +864,8 @@ class all_tests:
                                             f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
                                             f"unattended, and cannot help with questions or requests.")
 
-        self.create_test_duration()
+        message = f'finish all_tests'
+        self.create_test_duration(self.init_time_from_test_start, message)
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])
         newvalues = {"$set": {"Test_Date_duration": f"{self.test_duration}"}}
         self.mycol.update_one(myquery, newvalues)

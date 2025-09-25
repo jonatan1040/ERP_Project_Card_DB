@@ -1122,56 +1122,58 @@ class TerminalDevice:
                           hex(self.all_strcks.PICReadWriteMsg["opcode"]).replace('0x', '').zfill(8))
         res = self.get_opcode('aa')
         print(f'get_PICReadWriteMsg:{res}')
-        res = struct.unpack(self.all_strcks.strFormats_for_read['PICReadWriteMsg'], res)
-        opcode = res[0],
-        cmd = res[1],
-        addr = res[2],
-        data = res[3]
+        if res != -1:
+            res = struct.unpack(self.all_strcks.strFormats_for_read['PICReadWriteMsg'], res)
+            opcode = res[0],
+            cmd = res[1],
+            addr = res[2],
+            data = res[3]
         print(f'get_PICReadWriteMsg2:{res}')
         return res
 
     def get_register_222(self):
         res = self.get_opcode('de')
         print(f'get_register_222:{res}')
-        res = struct.unpack(self.all_strcks.strFormats_for_read['batParamRep'], res)
-        print(f'get_register_2222:{res}')
-        opcode = res[0],
-        tempK = res[1],
-        voltage = res[2],
-        current = res[3],
-        avgCurrent = res[4],
-        remainingCapacity = res[5],
-        fullChargeCapacity = res[6],
-        runTimeToEmpty = res[7],
-        avgTimeToEmpty = res[8],
-        avgTimeToFull = res[9],
-        chargingCurrent = res[10],
-        chargingVoltage = res[11],
-        batteryStatus = res[12],
-        designCapacity = res[13],
-        cellVoltage3 = res[14],
-        cellVoltage2 = res[15],
-        cellVoltage1 = res[16],
-        digTemp = res[17]
-        res = [
-            opcode[0],
-            tempK[0],
-            voltage[0],
-            current[0],
-            avgCurrent[0],
-            remainingCapacity[0],
-            fullChargeCapacity[0],
-            runTimeToEmpty[0],
-            avgTimeToEmpty[0],
-            avgTimeToFull[0],
-            chargingCurrent[0],
-            chargingVoltage[0],
-            batteryStatus[0],
-            designCapacity[0],
-            cellVoltage3[0],
-            cellVoltage2[0],
-            cellVoltage1[0],
-            digTemp]
+        if res != -1:
+            res = struct.unpack(self.all_strcks.strFormats_for_read['batParamRep'], res)
+            print(f'get_register_2222:{res}')
+            opcode = res[0],
+            tempK = res[1],
+            voltage = res[2],
+            current = res[3],
+            avgCurrent = res[4],
+            remainingCapacity = res[5],
+            fullChargeCapacity = res[6],
+            runTimeToEmpty = res[7],
+            avgTimeToEmpty = res[8],
+            avgTimeToFull = res[9],
+            chargingCurrent = res[10],
+            chargingVoltage = res[11],
+            batteryStatus = res[12],
+            designCapacity = res[13],
+            cellVoltage3 = res[14],
+            cellVoltage2 = res[15],
+            cellVoltage1 = res[16],
+            digTemp = res[17]
+            res = [
+                opcode[0],
+                tempK[0],
+                voltage[0],
+                current[0],
+                avgCurrent[0],
+                remainingCapacity[0],
+                fullChargeCapacity[0],
+                runTimeToEmpty[0],
+                avgTimeToEmpty[0],
+                avgTimeToFull[0],
+                chargingCurrent[0],
+                chargingVoltage[0],
+                batteryStatus[0],
+                designCapacity[0],
+                cellVoltage3[0],
+                cellVoltage2[0],
+                cellVoltage1[0],
+                digTemp]
         print(f'res3:{res}')
         return res
 
@@ -1180,15 +1182,16 @@ class TerminalDevice:
         self.SendCommand("010000", 'a2')
         res = self.get_opcode('a2')
         print(f'get_cpld:{res}')
-        res = struct.unpack(self.all_strcks.strFormats_for_read["MAX2112RegMsg"], res)
-        opcode = res[0],
-        cmd = res[1],
-        addr = res[2],
-        data = res[3]
-        res = [opcode[0],
-               cmd[0],
-               addr[0],
-               data]
+        if res != -1:
+            res = struct.unpack(self.all_strcks.strFormats_for_read["MAX2112RegMsg"], res)
+            opcode = res[0],
+            cmd = res[1],
+            addr = res[2],
+            data = res[3]
+            res = [opcode[0],
+                   cmd[0],
+                   addr[0],
+                   data]
         print(f'get_cpld1:{res}')
         return res
 

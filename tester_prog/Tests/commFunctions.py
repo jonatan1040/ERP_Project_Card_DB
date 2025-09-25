@@ -638,7 +638,6 @@ def check_json_validity(file_path):
     try:
         with open(file_path, "r", encoding="utf-8") as file:
             content = file.read()
-
         if "MB msg: tpc json file valid" in content:
             return True
         elif "MB msg: tpc json file not valid" in content:
@@ -654,6 +653,14 @@ def check_json_validity(file_path):
 def check_tpc_valid_from_hsmodem_config_file(s3):
     hsmodem_config_file_path = create_hsmodem_config_file_from_terminal(s3)
     result = check_json_validity(hsmodem_config_file_path)
+    count = 0
+    print(f"result is: {result}")
+    while result is None and count < 10:
+        print(f"result is: {result}")
+        hsmodem_config_file_path = create_hsmodem_config_file_from_terminal(s3)
+        result = check_json_validity(hsmodem_config_file_path)
+        count = count + 1
+        print(f"count is: {count}")
     if result:
         print("tpc json file is valid.")
     elif not result:

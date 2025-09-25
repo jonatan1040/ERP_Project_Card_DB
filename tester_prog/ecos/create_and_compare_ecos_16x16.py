@@ -77,6 +77,9 @@ class CreateManufacturerEcos():
         self.collection_names = get_db_collection_names()
         self.eco_terminal_rev = ''
         self.eco_terminal_part_number = ''
+        self.init_time = datetime.now()
+        self.end_time = 0
+        self.test_duration = 0
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_manufacturer_eco_from_db()
@@ -88,6 +91,12 @@ class CreateManufacturerEcos():
             except ValueError:
                 continue
         return None  # If date parsing fails
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def create_manufacturer_eco_and_compare_with_hisky(self,rma_status):
         print("check manufacturer and hisky ecos match")
@@ -133,6 +142,7 @@ class CreateManufacturerEcos():
             self.manufacturer_ecos_from_hisky_copy['Name'] = f'{get_manufacturer_name()}_eco'
             self.manufacturer_ecos_from_hisky_copy['_id'] = get_id_for_db_doc()
             self.manufacturer_ecos_from_hisky_copy['Date'] = datetime.now()
+            self.manufacturer_ecos_from_hisky_copy['start_date'] = self.init_time
             self.manufacturer_ecos_from_hisky_copy['rma_status'] = rma_status
             # pdb.set_trace()
 
@@ -264,6 +274,11 @@ class CreateManufacturerEcos():
             set_16x16_ecos_results(self.manufacturer_ecos_from_hisky_copy)
             print(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
             get_file_debugger().debug(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
+
+            self.create_test_duration()
+            self.manufacturer_ecos_from_hisky_copy['duration'] = self.test_duration
+            self.manufacturer_ecos_from_hisky_copy['end_date'] = self.end_time
+
             if not pn_no_matches and not rev_no_match:
                 self.manufacturer_ecos_from_hisky_copy.update({'Status': 'Pass'})
                 self.db.save_ecos_to_db(self.manufacturer_ecos_from_hisky_copy)

@@ -423,19 +423,19 @@ class logs_macs_and_burnning(allInitDefinitions):
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
 
-        # from Tests.commFunctions import check_tpc_valid_from_hsmodem_config_file
-        # from Tests.commFunctions import get_s3_connection
-        # import tkinter.messagebox
-        # s3 = get_s3_connection()
-        # terminal_tpc_file_vaild_status = check_tpc_valid_from_hsmodem_config_file(s3)
-        # if not terminal_tpc_file_vaild_status or terminal_tpc_file_vaild_status is None:
-        #     print(f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
-        #     get_file_debugger().debug(f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
-        #     im.logger.log(logging.WARNING, "terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
-        #     tkinter.messagebox.showwarning(
-        #         title="Automation",
-        #         message=f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released"
-        #     )
+        from Tests.commFunctions import check_tpc_valid_from_hsmodem_config_file
+        from Tests.commFunctions import get_s3_connection
+        import tkinter.messagebox
+        s3 = get_s3_connection()
+        terminal_tpc_file_vaild_status = check_tpc_valid_from_hsmodem_config_file(s3)
+        if not terminal_tpc_file_vaild_status or terminal_tpc_file_vaild_status is None:
+            print(f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
+            get_file_debugger().debug(f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
+            im.logger.log(logging.WARNING, "terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released")
+            tkinter.messagebox.showwarning(
+                title="Automation",
+                message=f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released"
+            )
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.logs_macs_and_burnning_status.set("Pass")

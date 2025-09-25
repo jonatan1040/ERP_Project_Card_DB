@@ -48,6 +48,8 @@ class tcxo_cal(allInitDefinitions):
         self.rbw = self.parameters["tests"][2]["bb_device_configs"][0]['rbw']
         self.vbw = self.parameters["tests"][2]["bb_device_configs"][0]['vbw']
         self.sweep_time = self.parameters["tests"][2]["bb_device_configs"][0]['sweep_time']
+        self.distance_between_peaks = self.parameters["tests"][13]["oscillation"]["distance_between_peaks"]
+        self.diff_between_signal_to_first_side_lobs = self.parameters["tests"][2]["tcxo_freq_cal"]["diff_between_signal_to_first_side_lobs"]
         self.tx_check_arr = []
         self.start_time = 0
         self.bb60c = bb60c_scpi2('Tcxo_test_')
@@ -67,6 +69,8 @@ class tcxo_cal(allInitDefinitions):
             "rx_freq_offset": 0,
             "pout": 0,
             "tx_offset_invert": 0,
+            "fail_spurs": [],
+            "diff_between_signal_to_first_side_lobs": [],
             "status": '',
             "details": '',
         }
@@ -150,6 +154,8 @@ class tcxo_cal(allInitDefinitions):
         print(f"result_freq_groups: {result_freq_groups}")
         print(f"result_group_indexes: {result_group_indexes}")
 
+        return freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes
+
     def config_uut(self):
         print('enter config uut')
         get_file_debugger().debug(f"enter config uut")
@@ -171,6 +177,12 @@ class tcxo_cal(allInitDefinitions):
         self.all_strck.Lmx2592FreqMsg["val"] = self.unit_Freq
         self.rcvD.send_lmx2592()
         self.rcvD.signal_select()
+        self.rcvD.set_TPC(self.tpc_val, 'tcxo')
+        self.rcvD.change_tx_state(1)
+        time.sleep(3)
+        self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
+        noise_floor_sa_results = self.bb60c.peak_search()
+        noise_floor = noise_floor_sa_results[4]
         self.rcvD.set_TPC(20, 'tcxo')
         if get_is_sau():
             self.rcvD.change_tx_state(0)
@@ -188,6 +200,7 @@ class tcxo_cal(allInitDefinitions):
                 counter_bool = False
                 self.tx_check_arr.append('tx_is_off')
         self.rcvD.set_TPC(self.tpc_val, 'tcxo')
+        return noise_floor_sa_results
 
     def activate(self, id_general):
         get_file_debugger().debug(f"TCXO Test Started at {datetime.now()}! ")
@@ -209,12 +222,12 @@ class tcxo_cal(allInitDefinitions):
             # tx_check_current_options(self.rcvD, 'tcxo', self.iCD, 'tcxo')
             # pdb.set_trace()
 
-
-            self.config_uut()
+            self.bb60c.open_device()
+            noise_floor_sa_results = self.config_uut()
+            self.bb60c.plot(f'TCXO off,')
             if len(self.tx_check_arr) == 0:
                 print("configure bb60c sa...")
                 get_file_debugger().debug(f"configure bb60c sa...")
-                self.bb60c.open_device()
                 time.sleep(0.5)
                 self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
                 time.sleep(2.5)
@@ -250,44 +263,71 @@ class tcxo_cal(allInitDefinitions):
                 self.rx_freq_offset = round(float(self.center - (sa_results[0])), 2)
 
                 # check for Spurious
-                self.rcvD.change_tx_state(0)
-                time.sleep(3)
-                noise_floor_sa_results = self.bb60c.peak_search()
-                noise_floor = noise_floor_sa_results[4]
-                self.bb60c.plot(f'TCXO noise_floor {noise_floor}')
-                print(f'max noise floor is:{noise_floor}')
-                get_file_debugger().debug(f"max noise floor is:{noise_floor}")
-                pdb.set_trace()
-                noise_floor_sa_results[4][noise_floor_sa_results[4] <= max(noise_floor) + 2] = min(noise_floor_sa_results[4])
-                bb_freqs = noise_floor_sa_results[5]
-                pout_peaks_indices2, _ = find_peaks(noise_floor_sa_results[4], height=max(noise_floor) + 2)
-                pout_peak_values2 = noise_floor_sa_results[4][pout_peaks_indices2]
-                pdb.set_trace()
-                if len(pout_peaks_indices2) > 0 and len(pout_peak_values2) > 0:
-                    freq_values, pout_peak_values, result_pout_peaks_indices, result_pout_peak_max, result_freq_values, result_freq_groups, result_group_indexes = \
-                        self.elemenat_closer_lobs_peak(pout_peaks_indices2, bb_freqs, pout_peak_values2, noise_floor_sa_results)
-                    print(f'freq_values:{freq_values}')
-                    get_file_debugger().debug(f"freq_values:{freq_values}")
-                    print(f'pout_peak_values:{pout_peak_values}')
-                    get_file_debugger().debug(f"pout_peak_values:{pout_peak_values}")
-                    print(f'result_pout_peaks_indices:{result_pout_peaks_indices}')
-                    get_file_debugger().debug(f"result_pout_peaks_indices:{result_pout_peaks_indices}")
-                    print(f'result_pout_peak_max:{result_pout_peak_max}')
-                    get_file_debugger().debug(f"result_pout_peak_max:{result_pout_peak_max}")
-                    print(f'result_freq_values:{result_freq_values}')
-                    get_file_debugger().debug(f"result_freq_values:{result_freq_values}")
-                    print(f'result_freq_groups:{result_freq_groups}')
-                    get_file_debugger().debug(f"result_freq_groups:{result_freq_groups}")
-                    print(f'result_group_indexes:{result_group_indexes}')
-                    get_file_debugger().debug(f"result_group_indexes:{result_group_indexes}")
-                    pdb.set_trace()
+                sa_results[4][sa_results[4] <= max(noise_floor_sa_results[4]) + 2] = min(sa_results[4])
+                bb_freqs = sa_results[5]
+                pout_peaks_indices2, _ = find_peaks(sa_results[4], height=max(noise_floor_sa_results[4]) + 2)
+                pout_peak_values2 = sa_results[4][pout_peaks_indices2]
+
+                start_freq = self.center - 160e3
+                stop_freq = self.center + 186e3
+                import copy
+                bb_freqs2 = np.array(bb_freqs)
+                sa_results2 = copy.deepcopy(sa_results)
+                sa_results2[4] = np.array(sa_results[4])
+                freq_mask = (bb_freqs2 >= start_freq) & (bb_freqs2 <= stop_freq)
+                sa_results2[4][freq_mask] = np.min(sa_results2[4])
+
+                filename = self.bb60c.get_filename()
+                name = f'Spurious.png'
+                plt.plot(bb_freqs2, sa_results2[4])
+                name2 = pathlib.Path(filename, name).as_posix()
+                print(f'name2:{name2}')
+                # get_file_debugger().debug(f'name2:{name2}')
+                plt.savefig(name2)
+                plt.clf()
+
+                pout_peaks_indices3, _ = find_peaks(sa_results2[4], height=np.min(sa_results2[4]))
+                pout_peak_values3 = sa_results2[4][pout_peaks_indices3]
+
+                # save only max 2 points - highest Spurious
+                # do we want all Spurious valuse or just the bigest 2 (not by place _check they are the side lobs or something) just by their pout value)??????????????????
+                top2_idx = np.argsort(pout_peak_values3)[-2:]
+                pout_peaks_indices4 = pout_peaks_indices3[top2_idx]
+                pout_peak_values4 = pout_peak_values3[top2_idx]
+                print("Top 2 peak indices:", pout_peaks_indices4)
+                print("Top 2 peak values:", pout_peak_values4)
+
+                for index in pout_peaks_indices3:
+                    if self.pout - sa_results2[4][index] <= self.diff_between_signal_to_first_side_lobs:
+                        obj = {
+                            'pout': float(sa_results2[4][index]),
+                            'freq': float(bb_freqs2[index]),
+                            'index': int(index),
+                            'diff_pout_from_spur': float(self.pout - sa_results2[4][index])
+                        }
+                        self.tcxo_cal_dict['fail_spurs'].append(obj)
+                    obj2 = {
+                        'pout': float(sa_results2[4][index]),
+                        'freq': float(bb_freqs2[index]),
+                        'index': int(index),
+                        'diff_pout_from_spur': float(self.pout - sa_results2[4][index])
+                    }
+                    self.tcxo_cal_dict['diff_between_signal_to_first_side_lobs'].append(obj2)
+
+                # pout_peak_values3 or pout_peak_values4 ??????????????????
+                if len(self.tcxo_cal_dict['fail_spurs']) > 0:
+                    print(f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
+                    get_file_debugger().debug(f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
+                    tkinter.messagebox.showwarning(title="Automation Warning",
+                                                   message=f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
+                    im.logger.log(logging.INFO, f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
+                    self.status.append(
+                        f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
                 else:
                     print(f'no Spurious found')
                     get_file_debugger().debug(f"no Spurious found")
                 self.bb60c.close_device()
 
-               # print("Before break point Yevgeny")
-               # pdb.set_trace()
                 if get_is_sau():
                     set_rx_freq_offset(20000)
                 else:
@@ -401,7 +441,6 @@ class tcxo_cal(allInitDefinitions):
         im.logger.log(logging.INFO, f"tcxo test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"tcxo test duration: {self.test_duration}")
         get_file_debugger().debug(f"tcxo test finished at {datetime.now()} !")
-
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.TcxoCalStatus.set("Pass")
             self.tcxocalLbl.config(bg="pale green")

@@ -8,7 +8,7 @@ class SwVersionPicker:
         self.version_to_install = ''
 
     def pick_version_to_install(self):
-        string_to_search = get_product_type().lower() + '_' + get_static_or_dynamic().lower() + '_' + get_hw_version.lower() + '_' +
+        string_to_search = get_product_type().lower() + '_' + get_static_or_dynamic().lower() + '_' + get_hw_version.lower() + '_'
         if self.current_version_installed < '2.0.0':
             self.version_to_install = get_params_file()['swu']['before_fota_200']
             if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_hw_version.lower() == 'v2' and '16' not in get_16x16_ecos_results()['Part_Number'] and not get_is_sau():

@@ -82,9 +82,11 @@ class bb60c_scpi2():
         # get_file_debugger().debug(f'pout from sa:{self.trace_max}')
         print(f'len(self.trace_max):{len(self.trace_max)}')
         # get_file_debugger().debug(f'len(self.trace_max):{len(self.trace_max)}')
-        for i in range(len(self.trace_max)):
-            if self.trace_max[i] == max(self.trace_max):
-                self.max_trace_index = i
+        # for i in range(len(self.trace_max)):
+        #     if self.trace_max[i] == max(self.trace_max):
+        #         self.max_trace_index = i
+        import numpy as np
+        self.max_trace_index = np.argmax(self.trace_max)
         print(f'self.max_trace_index:{self.max_trace_index}')
         # get_file_debugger().debug(f'self.max_trace_index:{self.max_trace_index}')
         print(f'max(self.trace_max):{max(self.trace_max)}')
@@ -141,6 +143,9 @@ class bb60c_scpi2():
 
     def fullpreset(self):
         bb_api.bb_preset_full(self.handle)
+
+    def get_filename(self):
+        return self.filename
 
 
 if __name__ == "__main__":

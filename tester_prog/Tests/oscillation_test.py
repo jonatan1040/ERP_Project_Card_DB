@@ -448,28 +448,29 @@ class Oscillation(allInitDefinitions):
                     get_file_debugger().debug(f"freq_i in loop is: {freq_i},tx,right,ver_shift is {self.ver_shift[i]}, hor_shift[0] is {self.hor_shift[0]}, self.test_duration1: {self.test_duration}")
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw,self.vbw, self.sweep_time)
-                    time.sleep(3)
+                    # time.sleep(3)
                     # taking ref measure
-                    result = self.bb60c.peak_search()
-                    ref_level = result[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    # result = self.bb60c.peak_search()
+                    # ref_level = result[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
+                    # time.sleep(0.1)
                     # taking real measure
-                    time.sleep(1)
+                    # time.sleep(1)
                     result = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx off,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
                     self.rcvD.change_tx_state(2)
-                    time.sleep(1)
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
-                                                self.sweep_time)
-                    time.sleep(0.1)
+                    time.sleep(0.5)
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    # time.sleep(0.1)
                     # taking ref measure
-                    result2 = self.bb60c.peak_search()
-                    ref_level = result2[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
+                    # result2 = self.bb60c.peak_search()
+                    # ref_level = result2[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
+
                     result2 = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx on,{freq_i},right,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
@@ -509,28 +510,28 @@ class Oscillation(allInitDefinitions):
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                                                 self.sweep_time)
-                    time.sleep(3)
+                    # time.sleep(3)
                     # taking ref measure
-                    result = self.bb60c.peak_search()
-                    ref_level = result[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    # result = self.bb60c.peak_search()
+                    # ref_level = result[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
+                    # time.sleep(0.1)
                     # taking real measure
-                    time.sleep(1)
+                    # time.sleep(1)
                     result = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx off,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
                     self.rcvD.change_tx_state(2)
-                    time.sleep(1)
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
-                                                self.sweep_time)
-                    time.sleep(0.1)
+                    time.sleep(0.5)
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    # time.sleep(0.1)
                     # taking ref measure
-                    result2 = self.bb60c.peak_search()
-                    ref_level = result2[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
+                    # result2 = self.bb60c.peak_search()
+                    # ref_level = result2[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
                     result2 = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx on,{freq_i},right,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
@@ -568,28 +569,28 @@ class Oscillation(allInitDefinitions):
                                               horShift=self.hor_shift[0])
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw, self.sweep_time)
-                    time.sleep(3)
+                    # time.sleep(3)
                     # taking ref measure
-                    result = self.bb60c.peak_search()
-                    ref_level = result[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    # result = self.bb60c.peak_search()
+                    # ref_level = result[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
+                    # time.sleep(0.1)
                     # taking real measure
-                    time.sleep(1)
+                    # time.sleep(1)
                     result = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx off,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
                     self.rcvD.change_tx_state(2)
-                    time.sleep(1)
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
-                                                self.sweep_time)
-                    time.sleep(0.1)
+                    time.sleep(0.5)
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    # time.sleep(0.1)
                     # taking ref measure
-                    result2 = self.bb60c.peak_search()
-                    ref_level = result2[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
+                    # result2 = self.bb60c.peak_search()
+                    # ref_level = result2[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
                     result2 = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx on,{freq_i},left,verShift={self.ver_shift[i]},horShift={self.hor_shift[0]}')
@@ -627,28 +628,28 @@ class Oscillation(allInitDefinitions):
                     # taking 1st measure to calibrate the ref level
                     self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
                                                 self.sweep_time)
-                    time.sleep(3)
+                    # time.sleep(3)
                     # taking ref measure
-                    result = self.bb60c.peak_search()
-                    ref_level = result[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
-                    time.sleep(0.1)
+                    # result = self.bb60c.peak_search()
+                    # ref_level = result[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
+                    # time.sleep(0.1)
                     # taking real measure
-                    time.sleep(1)
+                    # time.sleep(1)
                     result = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx off,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')
                     self.rcvD.change_tx_state(2)
-                    time.sleep(1)
-                    self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
-                                                self.sweep_time)
-                    time.sleep(0.1)
+                    time.sleep(0.5)
+                    # self.bb60c.device_configure(self.center, self.span, self.ref_level, self.rbw, self.vbw,
+                    #                             self.sweep_time)
+                    # time.sleep(0.1)
                     # taking ref measure
-                    result2 = self.bb60c.peak_search()
-                    ref_level = result2[1] + abs(self.ref_level_delta)
-                    self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
-                                                self.vbw, self.sweep_time)
+                    # result2 = self.bb60c.peak_search()
+                    # ref_level = result2[1] + abs(self.ref_level_delta)
+                    # self.bb60c.device_configure(self.center, self.span, ref_level, self.rbw,
+                    #                             self.vbw, self.sweep_time)
                     result2 = self.bb60c.peak_search()
                     self.bb60c.plot(
                         f'tx on,{freq_i},left,verShift={self.ver_shift[0]},horShift={self.hor_shift[i]}')

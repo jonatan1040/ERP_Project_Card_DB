@@ -117,6 +117,7 @@ class down_link(allInitDefinitions):
 
     def config_hub(self):
         ConfigHubRxFreq(self.rcvC, self.all_strck, self.hub_rx)
+        time.sleep(0.5)
         ConfigHubTxFreq(self.rcvC, self.all_strck, self.hub_tx)
         self.all_strck.setTxGainMsg["txGain"] = float(80.0)
         ConfigHubTxAtt(self.rcvC, self.all_strck, float(80))
@@ -182,6 +183,7 @@ class down_link(allInitDefinitions):
         self.config_terminal(freq)
         time.sleep(1)
         self.config_tester_card_downlink(freq)  # updownconverter emulator
+
         for self.hub_att in range(60, -10, -10):
             print(f"hub att is: {self.hub_att}")
             get_file_debugger().debug(f"hub att is: {self.hub_att}")
@@ -320,7 +322,7 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
-                # pdb.set_trace()
+                #pdb.set_trace()
                 # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"
