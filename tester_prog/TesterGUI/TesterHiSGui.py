@@ -125,11 +125,12 @@ class HiSkyTGui():
         # Add widgets to frame1
         self.prodTab = tk.Label(self.frame1, text="")
         self.prodTab.pack()
-
         self.test_type()
         self.create_test_chbxs()
         self.activate_buttons()
         self.allprintedTextToClient()
+        import TesterGUI.init_gui as im
+        im.logger.log(logging.INFO, f'System Tester Version Is: EXE Version 1.0.0')
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -210,6 +211,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('2950000000577')
+        print(f'System Tester Version Is: EXE Version 1.0.0')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -871,6 +873,8 @@ class HiSkyTGui():
         file_logger.setLevel(logging.DEBUG)
         file_logger.addHandler(file_handler)
         set_file_debugger(file_logger)
+        file_logger.debug(f'System Tester Version Is: EXE Version 1.0.0')
+
 
         message = f'create debugger'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time,file_logger,message)
