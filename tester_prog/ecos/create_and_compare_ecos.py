@@ -24,8 +24,8 @@ class MongoEcos():
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
         self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35],self.col_name)
-        return self.db_col.find_one(
-            {"Part_Number":get_eco_part_number(),"Rev":get_eco_rev()}
+        return self.db_col.find(
+            {"Part_Number":get_eco_part_number(),"Rev":get_eco_rev(),"Enabled": True}
         )
 
     def get_jabil_eco_from_db(self):
