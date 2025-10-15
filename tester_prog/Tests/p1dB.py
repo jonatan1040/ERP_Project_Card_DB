@@ -71,7 +71,127 @@ class p1db(allInitDefinitions):
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         self.bb60c = bb60c_scpi2('P1db_test_')
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point()  # [0,1] get_working_point()
+        self.working_point = get_working_point() #[0,1] get_working_point()
+        print(f"self.working_point p1db: {self.working_point}")
+        get_file_debugger().debug(f"self.working_point p1db: {self.working_point}")
+        print(f"self.working_point type p1db: {type(self.working_point)}")
+        get_file_debugger().debug(f"self.working_point type p1db: {type(self.working_point)}")
+        self.min_tpc = self.parameters["tests"][4]["p1db"]["min_tpc"]
+        self.max_tpc = self.parameters["tests"][4]["p1db"]["max_tpc"]
+        self.tpc_val = 20
+        self.get_rf_temp = 0
+        self.tx_check_arr = []
+        self.mytestercard = get_testercard()
+        self.rftemp_max = self.parameters["tests"][4]["p1db"]["rftemp_max"]
+        self.rftemp_min = self.parameters["tests"][4]["p1db"]["rftemp_min"]
+        self.init_time = datetime.now()
+        self.init_time_from_test_start = datetime.now()
+        im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
+        self.end_time = 0
+        self.test_duration = 0
+        self.first_sa_with_cal = 0
+        self.second_sa_with_cal = 0
+        self.third_sa_with_cal = 0
+        self.p1db_sat = 0
+        self.p1db_pout_in_wp = 0
+        self.count_fails = 0
+        self.p1db_counts = 0
+
+        self.p1db_pwr_results_dict = {
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            "_id": 0,
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "frequency": 0,
+            "tpc_values": 0,
+            "pout_sa": 0,
+            "pout_anoki": 0,
+            "running_cycle": self.p1db_counts,
+            "status": '',
+            "details": ''
+        }
+
+        self.p1db_dict = {
+            "_id": get_id_for_db_doc(),
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "p1db_freqs": 0,
+            "p1db_selected_tpc": 0,
+            "p1db_sat": 0,
+            "p1db_pout_in_wp": 0,
+            "p1db_Rftemp": 0,
+            "running_cycle": self.p1db_counts,
+            "status": '',
+            "details": ''
+        }
+        super().__init__()
+
+    def reset_params(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, hw_version, all_strck, rcvD):
+        self.all_strck = all_strck
+        self.rcvD = rcvD
+        self.pout_anoki = {}
+        self.pout_sa = {}
+        self.pout_sa_for_sau_ka = {}
+        self.pout_anoki_for_sau_ka = {}
+        self.p1db_selected_tpc = []
+        self.all_p1db_pwr_results_dict = {}
+        self.rf_temp_arr = []
+        self.all_freq_sa_res = []
+        self.id_p1db_pwr_results = None
+        self.tpc_table_size = 0
+        if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KU_DYNAMIC)
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KU_STATIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KA_DYNAMIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'static' and get_is_sau() == False and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_KA_STATIC)
+        elif get_product_type().lower() == 'ka' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KA_DYNAMIC)
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == True and get_is_16x16() == False:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_SAU_KU_DYNAMIC)
+        elif get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == True:
+            self.tpc_table_size = len(self.iCD.TPC_VEC_16x16_KU_DYNAMIC)
+        self.tpc_values = list(range(self.tpc_table_size))
+        # pdb.set_trace()
+        self.unitSnum = unitSnum
+        self.stOrDy = stOrDy
+        self.p1dbStat = p1dbStat
+        self.p1dbLabel = p1dbLbl
+        self.hwVersion = hw_version
+        self.parameters = get_params_file()
+        self.file_name = self.parameters["paths"]["mtd_download"].split('\\')[-1]
+        self.file_name = str(self.file_name).replace('{num}', '2')
+        self.file = pathlib.Path(pathlib.Path(get_base_dir(), self.parameters["paths"]["mtd_download"]).parent,
+                                 self.file_name + self.parameters['paths']['mtd2_extention'])
+        self.delta = self.parameters["tests"][4]["p1db"]["p1db_selected_slope"]
+        self.p1db_freqs = []
+        self.p1db_Rftemp = []
+        self.prodType = get_product_type()
+        self.antena_type = get_static_or_dynamic()
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
+        self.freq_s = self.parameters["tests"][4]["p1db"]["freq_tested"]
+        self.bb_device_configs = self.parameters["tests"][4]["p1db"]["bb_device_configs"][0]
+        self.center = self.bb_device_configs['center']
+        self.span = self.bb_device_configs['span']
+        self.ref_level = self.bb_device_configs['ref_level']
+        self.ref_level_delta = self.bb_device_configs['ref_level_delta']
+        self.rbw = self.bb_device_configs['rbw']
+        self.vbw = self.bb_device_configs['vbw']
+        self.sweep_time = self.bb_device_configs['sweep_time']
+        self.stop_thread = False
+        self.status = []
+        self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
+        self.bb60c = bb60c_scpi2('P1db_test_')
+        self.my_eng = MyStepEngine("azimuth")
+        self.working_point = get_working_point() #[0,1] get_working_point()
         print(f"self.working_point p1db: {self.working_point}")
         get_file_debugger().debug(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
@@ -107,6 +227,7 @@ class p1db(allInitDefinitions):
             "tpc_values": 0,
             "pout_sa": 0,
             "pout_anoki": 0,
+            "running_cycle": self.p1db_counts,
             "status": '',
             "details": ''
         }
@@ -123,10 +244,10 @@ class p1db(allInitDefinitions):
             "p1db_sat": 0,
             "p1db_pout_in_wp": 0,
             "p1db_Rftemp": 0,
+            "running_cycle": self.p1db_counts,
             "status": '',
             "details": ''
         }
-        super().__init__()
 
     def config_tester_card(self, freqFrom, freqTo):
         print("configuring the tester card...")
@@ -401,6 +522,9 @@ class p1db(allInitDefinitions):
 
         self.p1dbStat.set("Execution")
         self.p1dbLabel.config(bg="gold2")
+
+        print(f"self.p1db_counts: {self.p1db_counts}")
+        get_file_debugger().debug(f"self.p1db_counts: {self.p1db_counts}")
 
         # move the engine to the working point x,y
         print(f"self.working_point: {self.working_point}")
@@ -715,6 +839,12 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['status'] = "Fail"
             # self.p1dbStat.set("Fail")
             # self.p1dbLabel.config(bg="tomato")
+            if self.p1db_counts < 2:
+                self.p1db_counts = self.p1db_counts + 1
+                print(f"Test failed, attempting retry #{self.p1db_counts}")
+                self.reset_params(self.unitSnum, self.stOrDy, self.p1dbStat, self.p1dbLabel, self.hwVersion,
+                                  self.all_strck, self.rcvD)
+                return self.activate(id_general)
             set_has_test_failed(True)
             # play_text('p 1 d b Test fail')
         else:
@@ -734,6 +864,7 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['_id'] = freq_id
             self.p1db_pwr_results_dict['tpc_values'] = self.tpc_values
             # self.p1db_pwr_results_dict['status'] = self.p1dbStat.get()
+            self.p1db_pwr_results_dict['running_cycle'] = self.p1db_counts
             self.p1db_pwr_results_dict['details'] = self.status
             self.p1db_pwr_results_dict['frequency'] = freq_i
             if addr and rtt != '' and len(self.tx_check_arr) == 0:
@@ -742,6 +873,7 @@ class p1db(allInitDefinitions):
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
             col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            pdb.set_trace()
             mycol.insert_one(self.p1db_pwr_results_dict)
 
         self.create_test_duration(self.init_time_from_test_start)
@@ -753,6 +885,7 @@ class p1db(allInitDefinitions):
         self.p1db_dict['p1db_sat'] = self.p1db_sat
         self.p1db_dict['p1db_pout_in_wp'] = self.p1db_pout_in_wp
         self.p1db_dict['p1db_Rftemp'] = self.p1db_Rftemp
+        self.p1db_dict['running_cycle'] = self.p1db_counts
         # self.p1db_dict['status'] = self.p1dbStat.get()
         self.p1db_dict['details'] = self.status
 

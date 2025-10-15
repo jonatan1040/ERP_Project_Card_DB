@@ -1058,13 +1058,13 @@ class firstPrep(allInitDefinitions):
                 mycol.insert_one(self.awake)
                 self.rcvD.disconnect_reconnect()
 
-            # getting tx pic regs 0
+            # getting tx pic regs 0 sw
             self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 0
             self.all_strck.PICReadWriteMsg["data"] = 0
             self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
 
-            # getting tx pic regs 1
+            # getting tx pic regs 1 hw
             self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 1
             self.all_strck.PICReadWriteMsg["data"] = 0
@@ -1109,13 +1109,13 @@ class firstPrep(allInitDefinitions):
             print(f"self.tx_stOdy_Adr1, {self.tx_stOdy_Adr1}")
 
             if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'static' or get_product_type().lower() == 'ka' and not get_is_sau() or get_is_16x16():
-                # getting rx pic regs 0
+                # getting rx pic regs 0 sw
                 self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 0
                 self.all_strck.PICReadWriteMsg["data"] = 0
                 self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
 
-                # getting rx pic regs 1
+                # getting rx pic regs 1 hw
                 self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 1
                 self.all_strck.PICReadWriteMsg["data"] = 0

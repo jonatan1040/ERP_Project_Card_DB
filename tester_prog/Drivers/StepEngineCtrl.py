@@ -7,10 +7,11 @@ import tkinter.messagebox
 
 class MyStepEngine():
     def __init__(self, engine_type):
+        self.engine_type = engine_type
         try:
             from Tests.commFunctions import get_params_file,get_file_debugger
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM4', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial('COM5', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=9600, timeout=None) # get_params_file()['com_ports']['step_engine']
             # get_file_debugger().debug(f"self.ser:{self.ser}")
         except:
@@ -41,6 +42,15 @@ class MyStepEngine():
             from Tests.commFunctions import get_params_file
             self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0)
             # get_file_debugger().debug(f"self.ser reconnect:{self.ser}")
+            self.read_from_engine = threading.Thread(target=self.thread_func)
+            self.read_from_engine.start()
+            self.engineType = self.engine_type
+            self.stop_threads = False
+            self.data_from_serial = ""
+            self.location = 500
+            self.finish_flag = False  # for all kinds of rotate
+            self.home_flag = False
+            self.location_flag = False
         except:
             print("turn engine ON... and press yes")
             ans = tkinter.messagebox.askretrycancel(title="Automation warning",

@@ -307,5 +307,5 @@ if __name__ == '__main__':
     # testCard.set_upConverterATT2(5)
 
     # print(testCard.read_tmp101())
-    print("Done !")
+    # print("Done !")
 

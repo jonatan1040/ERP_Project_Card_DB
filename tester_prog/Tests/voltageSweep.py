@@ -288,11 +288,11 @@ class VoltageSweepTest(allInitDefinitions):
                 count_passes += 1
             else:
                 if not addr and rtt == '':
-                    self.status.append('no ping was found afte tx on')
+                    self.status.append('no ping was found after tx on in dc supply mode')
                 elif self.tx_unitVer_Adr0 != self.parameters["pic_regs_info"]['tx_sw_ver']:
-                    self.status.append('tx pic reg 0 (tx_sw_ver) is not match or could not be read')
+                    self.status.append(f"tx pic reg sw 0 {self.tx_unitVer_Adr0} is not match to db,db pic reg sw 0 is {self.parameters['pic_regs_info']['tx_sw_ver']} in dc supply mode")
                 elif sa_res[1] < self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]:
-                    self.status.append(f'sa_res is: {sa_res[1]} which is bigger then {self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]}')
+                    self.status.append(f'sa_res is: {sa_res[1]} which is bigger then {self.parameters["tests"][10]["voltage_sweep"]["min_tx_on"]} in dc supply mode')
 
             relay_change_dc_to_power_supply()
             self.voltage_sweep_dict['12_volts_signal_pout'] = float(sa_res[1])
