@@ -318,8 +318,8 @@ class tcxo_cal(allInitDefinitions):
                 if len(self.tcxo_cal_dict['fail_spurs']) > 0:
                     print(f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
                     get_file_debugger().debug(f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
-                    tkinter.messagebox.showwarning(title="Automation Warning",
-                                                   message=f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
+                    # tkinter.messagebox.showwarning(title="Automation Warning",
+                    #                                message=f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
                     im.logger.log(logging.INFO, f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
                     self.status.append(
                         f"{len(pout_peak_values3)} Spurious found. {self.tcxo_cal_dict['fail_spurs']}")
