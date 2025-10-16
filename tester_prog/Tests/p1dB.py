@@ -96,6 +96,8 @@ class p1db(allInitDefinitions):
         self.p1db_pout_in_wp = 0
         self.count_fails = 0
         self.p1db_counts = 0
+        self.sat_result_close_to_limit = False
+        self.pout_in_wp_result_close_to_limit = False
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -215,6 +217,8 @@ class p1db(allInitDefinitions):
         self.p1db_sat = 0
         self.p1db_pout_in_wp = 0
         self.count_fails = 0
+        self.sat_result_close_to_limit = False
+        self.pout_in_wp_result_close_to_limit = False
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -707,6 +711,18 @@ class p1db(allInitDefinitions):
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                         get_file_debugger().debug(
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                    if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] - 0.2:
+                        self.status.append(
+                            f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                        print(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                        get_file_debugger().debug(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                        self.pout_in_wp_result_close_to_limit = True
+                    if item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
+                        self.status.append(
+                            f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                        print(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                        get_file_debugger().debug(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                        self.sat_result_close_to_limit = True
                 if len(self.p1db_selected_tpc) > 0:
                     for i, val in enumerate(self.p1db_selected_tpc):
                         if self.min_tpc <= val <= self.max_tpc:
@@ -845,6 +861,11 @@ class p1db(allInitDefinitions):
                 self.reset_params(self.unitSnum, self.stOrDy, self.p1dbStat, self.p1dbLabel, self.hwVersion,
                                   self.all_strck, self.rcvD)
                 return self.activate(id_general)
+            elif self.p1db_counts == 2 and (self.sat_result_close_to_limit or self.pout_in_wp_result_close_to_limit):
+                print(f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
+                get_file_debugger().debug(f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
+                tkinter.messagebox.showwarning(title="Automation warning",
+                                               message=f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
             set_has_test_failed(True)
             # play_text('p 1 d b Test fail')
         else:
