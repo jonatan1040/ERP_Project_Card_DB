@@ -22,7 +22,6 @@ class MongoEcos16x16():
         # self.tester_params = get_params_file()
         self.collection_names = get_db_collection_names()
         self.g = mongo_db(self.collection_names[35],self.collection_names[34])
-        self.hisky_eco = None
 
     def get_hisky_eco_from_db(self,part_number,rev):
         self.col_name = "hisky_ecos"
@@ -79,6 +78,7 @@ class CreateManufacturerEcos():
         self.init_time = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.hisky_eco = None
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_manufacturer_eco_from_db()
@@ -101,6 +101,7 @@ class CreateManufacturerEcos():
         print("check manufacturer and hisky ecos match")
         get_file_debugger().debug("check manufacturer and hisky ecos match")
         im.logger.log(logging.INFO, "check manufacturer and hisky ecos match")
+        self.hisky_eco = None
 
         mycol = self.db.g.change_to_another_db_and_col('assembly', 'general_data')
         doc = mycol.find({'Device_serial_number': str(get_serial_number())}).sort("Date", -1).limit(1)
@@ -130,7 +131,6 @@ class CreateManufacturerEcos():
         get_file_debugger().debug(f"manufacturer data:{manufacturer_data}")
 
         self.hisky_eco = self.db.get_hisky_eco_from_db(manufacturer_data["Device_catalog_number"],manufacturer_data["Device_revision"])
-        pdb.set_trace()
         if self.hisky_eco is not None:
             self.manufacturer_ecos_from_hisky_copy = self.hisky_eco.copy()
             print(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
