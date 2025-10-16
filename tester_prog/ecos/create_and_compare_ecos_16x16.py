@@ -26,9 +26,7 @@ class MongoEcos16x16():
     def get_hisky_eco_from_db(self,part_number,rev):
         self.col_name = "hisky_ecos"
         self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35],self.col_name)
-        return self.db_col.find(
-            {"Part_Number":part_number,"Rev":rev, "Enabled": True}
-        )
+        return self.db_col.find_one({"Part_Number":part_number,"Rev":rev, "Enabled": True})
 
     def get_manufacturer_eco_from_db(self):
         self.col_name = "ecos"
@@ -131,7 +129,7 @@ class CreateManufacturerEcos():
         get_file_debugger().debug(f"manufacturer data:{manufacturer_data}")
 
         self.hisky_eco = self.db.get_hisky_eco_from_db(manufacturer_data["Device_catalog_number"],manufacturer_data["Device_revision"])
-        # pdb.set_trace()
+        pdb.set_trace()
         if self.hisky_eco is not None:
             self.manufacturer_ecos_from_hisky_copy = self.hisky_eco.copy()
             print(f"self.manufacturer_ecos_from_hisky_copy:{self.manufacturer_ecos_from_hisky_copy}")
