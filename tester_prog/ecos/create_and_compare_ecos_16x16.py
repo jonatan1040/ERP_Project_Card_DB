@@ -22,6 +22,7 @@ class MongoEcos16x16():
         # self.tester_params = get_params_file()
         self.collection_names = get_db_collection_names()
         self.g = mongo_db(self.collection_names[35],self.collection_names[34])
+        self.hisky_eco = None
 
     def get_hisky_eco_from_db(self,part_number,rev):
         self.col_name = "hisky_ecos"
