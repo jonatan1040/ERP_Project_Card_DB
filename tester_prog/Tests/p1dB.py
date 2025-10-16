@@ -894,7 +894,6 @@ class p1db(allInitDefinitions):
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
             col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            pdb.set_trace()
             mycol.insert_one(self.p1db_pwr_results_dict)
 
         self.create_test_duration(self.init_time_from_test_start)
