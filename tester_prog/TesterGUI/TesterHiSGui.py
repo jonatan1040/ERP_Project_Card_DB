@@ -342,11 +342,13 @@ class HiSkyTGui():
 
         # ------------is manufacturercheck checkbox ---------
         self.ismanufacturer = tk.IntVar()
-        self.ismanufacturercheck = tk.Checkbutton(self.checkbox_frame1, text="is manufacturer", variable=self.ismanufacturer)
+        self.ismanufacturercheck = tk.Checkbutton(self.checkbox_frame1, text="is manufacturer",
+                                                  variable=self.ismanufacturer)
         self.ismanufacturercheck.deselect()
         self.ismanufacturercheck.configure(state='disabled')
 
-        ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+        ttk.Label(self.prodTab, text="-------------General: --------------").grid(column=1, row=self.prodtabRowI,
+                                                                                  sticky=tk.W)
         tk.Label(self.prodTab, text="-------------Test Status: ----------").grid(column=2, row=self.prodtabRowI,
                                                                                  sticky=tk.W)
         # ------------Test 1 ---------
@@ -838,7 +840,7 @@ class HiSkyTGui():
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
 
-    def create_test_duration(self,init_time,file_logger,message):
+    def create_test_duration(self, init_time, file_logger, message):
         self.end_time = datetime.now()
         hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
         minutes, seconds = divmod(remainder, 60)
@@ -847,7 +849,7 @@ class HiSkyTGui():
         file_logger.debug(f'{message} self.end_time:{self.end_time}')
         print(f'{message} self.test_duration:{self.test_duration}')
         file_logger.debug(f'{message} self.test_duration:{self.test_duration}')
-        return self.test_duration,self.end_time
+        return self.test_duration, self.end_time
 
     def start_test_click(self):
         # everything that has .get() is if the checkbox/input field was checked or not,
@@ -875,9 +877,8 @@ class HiSkyTGui():
         set_file_debugger(file_logger)
         file_logger.debug(f'System Tester Version Is: EXE Version 1.0.0')
 
-
         message = f'create debugger'
-        self.test_duration, self.end_time = self.create_test_duration(self.init_time,file_logger,message)
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
         self.init_time = datetime.now()
 
         self.start_test.configure(state='disabled')
@@ -914,7 +915,7 @@ class HiSkyTGui():
             manufacturer_name = ''
             print(f'doc:{doc}')
             # print(
-                # f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
+            # f'res[0]["tester_config"]["terminal_config_pop_up"]:{res[0]["tester_config"]["terminal_config_pop_up"]}')
             print(f'res[0]["type"]:{res[0]["type"]}')
             if not doc:
                 print(f'no doc')
@@ -993,10 +994,10 @@ class HiSkyTGui():
                     # set_is_manufacturer(config[type]['tester_config']['ismanufacturer'])
                     print(f'tests_config:{tests_config}')
                     config[type] = {
-                    'name': tests_config['name'],
-                    'location': tests_config['location'],
-                    'type': tests_config['type'],
-                    **config[type]
+                        'name': tests_config['name'],
+                        'location': tests_config['location'],
+                        'type': tests_config['type'],
+                        **config[type]
                     }
                     set_params_file(config[type])
                 else:
@@ -1200,7 +1201,8 @@ class HiSkyTGui():
         self.init_time = datetime.now()
 
         message = f'tester_hisgui finised'
-        self.test_duration, self.end_time = self.create_test_duration(self.init_time_from_test_start, file_logger, message)
+        self.test_duration, self.end_time = self.create_test_duration(self.init_time_from_test_start, file_logger,
+                                                                      message)
         self.init_time = datetime.now()
 
         self.sTT = thread_with_trace(target=self.my_all_test.activateAll,
@@ -1233,10 +1235,19 @@ class HiSkyTGui():
 # Start GUI
 # ======================
 
-# create gui base dir
+import sys
 import pathlib
 
-BASE_DIR = pathlib.Path(__file__).resolve().parent.parent.parent
+
+def get_base_dir():
+    if getattr(sys, 'frozen', False):  # Running as EXE
+        return pathlib.Path(sys.executable).parent
+    else:  # Running from source (PyCharm, etc.)
+        return pathlib.Path(__file__).resolve().parent.parent.parent
+
+
+BASE_DIR = get_base_dir()
+
 # create an instance of the class
 if __name__ == '__main__':
     Tgui = HiSkyTGui()
