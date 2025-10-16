@@ -711,18 +711,18 @@ class p1db(allInitDefinitions):
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                         get_file_debugger().debug(
                             f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
-                    if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] - 0.2:
-                        self.status.append(
-                            f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                        print(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                        get_file_debugger().debug(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                        self.pout_in_wp_result_close_to_limit = True
-                    if item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
-                        self.status.append(
-                            f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                        print(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                        get_file_debugger().debug(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                        self.sat_result_close_to_limit = True
+                        if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] - 0.2:
+                            self.status.append(
+                                f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            print(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            get_file_debugger().debug(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            self.pout_in_wp_result_close_to_limit = True
+                        if item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
+                            self.status.append(
+                                f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            print(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            get_file_debugger().debug(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            self.sat_result_close_to_limit = True
                 if len(self.p1db_selected_tpc) > 0:
                     for i, val in enumerate(self.p1db_selected_tpc):
                         if self.min_tpc <= val <= self.max_tpc:
@@ -855,9 +855,16 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['status'] = "Fail"
             # self.p1dbStat.set("Fail")
             # self.p1dbLabel.config(bg="tomato")
+            get_file_debugger().debug(f"self.sat_result_close_to_limit {self.sat_result_close_to_limit}")
+            print(f"self.sat_result_close_to_limit: {self.sat_result_close_to_limit}")
+            get_file_debugger().debug(f"self.pout_in_wp_result_close_to_limit {self.pout_in_wp_result_close_to_limit}")
+            print(f"self.pout_in_wp_result_close_to_limit {self.pout_in_wp_result_close_to_limit}")
+            get_file_debugger().debug(f"self.p1db_counts2 {self.p1db_counts}")
+            print(f"self.p1db_counts2 {self.p1db_counts}")
             if self.p1db_counts < 2:
                 self.p1db_counts = self.p1db_counts + 1
                 print(f"Test failed, attempting retry #{self.p1db_counts}")
+                get_file_debugger().debug(f"Test failed, attempting retry #{self.p1db_counts}")
                 self.reset_params(self.unitSnum, self.stOrDy, self.p1dbStat, self.p1dbLabel, self.hwVersion,
                                   self.all_strck, self.rcvD)
                 return self.activate(id_general)
