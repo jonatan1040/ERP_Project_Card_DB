@@ -24,7 +24,7 @@ class MongoEcos():
     def get_hisky_eco_from_db(self):
         self.col_name = "hisky_ecos"
         self.db_col = self.g.change_to_another_db_and_col(self.collection_names[35],self.col_name)
-        return self.db_col.find(
+        return self.db_col.find_one(
             {"Part_Number":get_eco_part_number(),"Rev":get_eco_rev(),"Enabled": True}
         )
 
@@ -77,6 +77,7 @@ class CreateJabilEcos():
         self.init_time = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.hisky_eco = None
 
     def get_hisky_eco_from_db_2(self):
         return self.db.get_jabil_eco_from_db()
@@ -91,7 +92,7 @@ class CreateJabilEcos():
         print("check jabil and hisky ecos match")
         get_file_debugger().debug("check jabil and hisky ecos match")
         im.logger.log(logging.INFO, "check jabil and hisky ecos match")
-
+        self.hisky_eco = None
         # change xml format to ordered dict
         jabil_xml = xmltodict.parse(self.jabilXML)
         # jabil_xml = xmltodict.parse(xml_content)
