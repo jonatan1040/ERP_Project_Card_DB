@@ -861,7 +861,7 @@ class HiSkyTGui():
         # create new debugger save into a file
         dt = datetime.now().strftime('%d-%m-%Y')
         dt2 = datetime.now().strftime('%d-%m-%Y,%H-%M-%S')
-        filename = pathlib.Path(BASE_DIR, get_params_file()['paths']['debug_folder'])
+        filename = pathlib.Path(get_params_file()['paths']['base_dir'], get_params_file()['paths']['debug_folder'])
         filename = str(filename).replace('{sn}', get_serial_number())
         filename = str(filename).replace('{dt}', dt)
         filename = pathlib.Path(filename, "test_run_logs")
@@ -1037,9 +1037,7 @@ class HiSkyTGui():
         ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
-        print(f'BASE DIR:{BASE_DIR}')
-        file_logger.debug(f'BASE DIR:{BASE_DIR}')
-        set_base_dir(BASE_DIR)
+        set_base_dir(get_params_file()['paths']['base_dir'])
         check_ping_exist(get_params_file()['ips']['unit_ip'])
         # create communication object with terminal,hub and catalina
         self.rcvD = TerminalDevice(self.all_strck, get_params_file()["ips"]["unit_ip"], 8889)
@@ -1234,23 +1232,10 @@ class HiSkyTGui():
 # ======================
 # Start GUI
 # ======================
-
-import sys
-import pathlib
-
-
-def get_base_dir():
-    if getattr(sys, 'frozen', False):  # Running as EXE
-        return pathlib.Path(sys.executable).parent
-    else:  # Running from source (PyCharm, etc.)
-        return pathlib.Path(__file__).resolve().parent.parent.parent
-
-
-BASE_DIR = get_base_dir()
-
 # create an instance of the class
 if __name__ == '__main__':
     Tgui = HiSkyTGui()
 
     # use instance variable to call mainloop via win
     Tgui.win.mainloop()
+

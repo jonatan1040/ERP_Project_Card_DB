@@ -517,7 +517,7 @@ class all_tests:
                 self.init_time = datetime.now()
             # ecos check
             self.jabil_ecos_obj = ''
-            if isjabil and not get_has_test_failed():
+            if isjabil and get_serial_number() not in get_params_file()["golden_units"] and not get_has_test_failed():
                 self.jabil_ecos_obj = self.check_ecos()
                 print(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
                 get_file_debugger().debug(f'self.jabil_ecos_obj:{self.jabil_ecos_obj}')
