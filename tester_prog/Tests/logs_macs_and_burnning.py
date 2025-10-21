@@ -423,6 +423,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         newvalues = {"$set": {'logs_macs_and_burnning_dict_test_result': {'logs_macs_and_burnning_dict_result': self.logs_macs_and_burnning_dict}}}
         mycol.update_one(myquery, newvalues)
 
+        # check terminal tpc file is vaild from hsmodem log file
         from Tests.commFunctions import check_tpc_valid_from_hsmodem_config_file
         from Tests.commFunctions import get_s3_connection
         import tkinter.messagebox
@@ -436,6 +437,41 @@ class logs_macs_and_burnning(allInitDefinitions):
                 title="Automation",
                 message=f"terminal tpc file is not vaild or not found in hsmodem log file,Terminal Can not be Released"
             )
+
+        # check HsModem system pass or not via ssh
+        sw = SwViaSsh()
+        sw.create_ssh_conn()
+        time.sleep(0.5)
+        sw.conn_to_host()
+        time.sleep(0.5)
+        sw.conn_via_scp_to_host()
+        time.sleep(0.5)
+        sw.ssh_mount()
+        system_status = sw.run_ssh_command("cat /sys/hsmisc/*")
+        sw.ssh_sync()
+        sw.ssh_umount()
+        sw.close_scp_conn()
+        sw.close_ssh_conn()
+        print(f"HsModem system_status:{system_status}")
+        get_file_debugger().debug(f"HsModem system_status: {system_status}")
+        pdb.set_trace()
+        if "pass" in system_status.lower().split():
+            print("HsModem System Pass")
+            get_file_debugger().debug(
+                f"HsModem System Pass")
+            im.logger.log(logging.WARNING,
+                          "HsModem System Pass")
+        else:
+            print("HsModem System Not Pass")
+            get_file_debugger().debug(
+                f"HsModem System Not Pass")
+            im.logger.log(logging.WARNING,
+                          "HsModem System Not Pass")
+            tkinter.messagebox.showwarning(
+                title="Automation",
+                message=f"HsModem System Not Pass"
+            )
+
 
         if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.logs_macs_and_burnning_status.set("Pass")
