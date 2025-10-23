@@ -458,7 +458,7 @@ class logs_macs_and_burnning(allInitDefinitions):
             print("HsModem System Pass")
             get_file_debugger().debug(
                 f"HsModem System Pass")
-            im.logger.log(logging.WARNING,
+            im.logger.log(logging.INFO,
                           "HsModem System Pass")
         else:
             print("HsModem System Not Pass")
