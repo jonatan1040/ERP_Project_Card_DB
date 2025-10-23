@@ -455,7 +455,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         print(f"HsModem system_status:{system_status}")
         get_file_debugger().debug(f"HsModem system_status: {system_status}")
         pdb.set_trace()
-        if "pass" in system_status.lower().split():
+        if "pass" in system_status[1].lower().split()[2]:
             print("HsModem System Pass")
             get_file_debugger().debug(
                 f"HsModem System Pass")

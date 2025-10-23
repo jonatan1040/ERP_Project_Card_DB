@@ -175,6 +175,6 @@ def get_led_color():
 #             cap.release()
 #
 # Example call to the function
-while True:
-    dominant_color = get_led_color()
-    print(f"The dominant color is: {dominant_color}")
+# while True:
+#     dominant_color = get_led_color()
+#     print(f"The dominant color is: {dominant_color}")
