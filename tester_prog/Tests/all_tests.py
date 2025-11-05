@@ -636,6 +636,14 @@ class all_tests:
             self.tests_passed.append("sealing_check")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Msealing_check"] = "qP"
+        if self._16x16ecos_check.lower() == "fail":
+            self.tests_failed.append("manufacturer_ecos_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fecos_check"] = "qF"
+        elif self._16x16ecos_check.lower() == "pass":
+            self.tests_passed.append("manufacturer_ecos_check")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mecos_check"] = "qP"
         if self.ecos_check.lower() == "fail":
             self.tests_failed.append("ecos_check")
             if self.jabil_ecos_obj != '':

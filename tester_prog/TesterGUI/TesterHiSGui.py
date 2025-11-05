@@ -852,6 +852,9 @@ class HiSkyTGui():
         return self.test_duration, self.end_time
 
     def start_test_click(self):
+        from Tests.commFunctions import turn_all_light_indecatore_off
+        if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
+            turn_all_light_indecatore_off()
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         self.init_time = datetime.now()

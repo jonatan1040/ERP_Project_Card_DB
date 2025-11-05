@@ -910,6 +910,28 @@ def relay_change_power_supply_to_dc():
     # debug_to_file.debug(f"Relay is on dc power_supply")
 
 
+def turn_all_light_indecatore_off():
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.11')  # ///////// SHUTS LIGHT OFF GREEN
+    print(f"turn_all_light_indecatore_off turn off")
+    # debug_to_file.debug(f"turn_all_light_indecatore_off turn off")
+    ctrl_relay(chNum=2, openOclose=2, ip='192.168.1.11')  # /////////// SHUTS LIGHT OFF RED
+    print(f"turn_all_light_indecatore_off turn off")
+    # debug_to_file.debug(f"turn_all_light_indecatore_off turn off")
+    ctrl_relay(chNum=1, openOclose=2, ip='192.168.1.10')  # /////////// SHUTS LIGHT OFF YELLOW
+    print(f"turn_all_light_indecatore_off turn off")
+    # debug_to_file.debug(f"turn_all_light_indecatore_off turn off")
+
+
+def turn_light_indecatore(chNum, openOclose,ip):
+    ctrl_relay(chNum=chNum, openOclose=openOclose, ip=ip)  # ///////// SHUTS TERMINAL OFF
+    if openOclose == 1:
+        print(f"turn_light_indecatore turn on")
+        # debug_to_file.debug(f"turn_light_indecatore turn on")
+    elif openOclose == 2:
+        print(f"turn_light_indecatore turn off")
+        # debug_to_file.debug(f"turn_light_indecatore turn off")
+
+
 def checkWifi():
     global unitSerialnum
     wifi_times_trying = 0
