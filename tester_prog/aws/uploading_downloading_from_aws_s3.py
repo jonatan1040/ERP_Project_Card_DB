@@ -17,7 +17,7 @@ class awsS3():
 
     def connect_to_s3(self):
         try:
-            self.s3 = boto3.client('s3', region_name='eu-north-1')
+            self.s3 = boto3.client('s3', region_name='eu-north-1',verify=False)
             print("Connected to AWS S3 successfully!")
         except (NoCredentialsError, PartialCredentialsError) as e:
             print(f"Error connecting to AWS S3: {e}")

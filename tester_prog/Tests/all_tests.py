@@ -777,14 +777,23 @@ class all_tests:
         newvalues = {"$set": newvalues}
         self.mycol.update_one(myquery, newvalues)
 
+        if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
+            from Tests.commFunctions import turn_light_indecatore
+            turn_light_indecatore(1, 2, '192.168.1.10')
         if len(self.tests_failed) > 0:
             self.general_result = "Fail"
             passFailGen.set("Fail")
             generalResLbl.config(bg="tomato")
+            if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
+                from Tests.commFunctions import turn_light_indecatore
+                turn_light_indecatore(2, 1, '192.168.1.11')
         else:
             self.general_result = "Pass"
             passFailGen.set("Pass")
             generalResLbl.config(bg="pale green")
+            if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
+                from Tests.commFunctions import turn_light_indecatore
+                turn_light_indecatore(1, 1, '192.168.1.11')
 
         # updating general_data_diction in general_tester_data col in db
         self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[14])

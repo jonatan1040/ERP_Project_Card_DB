@@ -923,7 +923,7 @@ def turn_all_light_indecatore_off():
 
 
 def turn_light_indecatore(chNum, openOclose,ip):
-    ctrl_relay(chNum=chNum, openOclose=openOclose, ip=ip)  # ///////// SHUTS TERMINAL OFF
+    ctrl_relay(chNum=chNum, openOclose=openOclose, ip=ip)
     if openOclose == 1:
         print(f"turn_light_indecatore turn on")
         # debug_to_file.debug(f"turn_light_indecatore turn on")

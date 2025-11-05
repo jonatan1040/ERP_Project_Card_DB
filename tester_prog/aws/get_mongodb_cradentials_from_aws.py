@@ -4,7 +4,7 @@ import boto3
 class GetMongoCredentialsFromAws:
     def __init__(self):
         # Initialize the SSM client
-        self.ssm_client = boto3.client('ssm', region_name='us-east-1')  # Replace 'us-east-1' with your region if different
+        self.ssm_client = boto3.client('ssm', region_name='us-east-1',verify=False)  # Replace 'us-east-1' with your region if different
 
     def get_mongo_credentials(self):
         try:

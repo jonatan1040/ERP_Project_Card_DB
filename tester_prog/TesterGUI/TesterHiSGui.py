@@ -130,7 +130,7 @@ class HiSkyTGui():
         self.activate_buttons()
         self.allprintedTextToClient()
         import TesterGUI.init_gui as im
-        im.logger.log(logging.INFO, f'System Tester Version Is: EXE Version 1.0.0')
+        im.logger.log(logging.INFO, f'System Tester Version Is: EXE Version 1.1.1')
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -211,7 +211,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('2950000000577')
-        print(f'System Tester Version Is: EXE Version 1.0.0')
+        print(f'System Tester Version Is: EXE Version 1.1.1')
 
         def validate_input(event):
             input_text = textbox.get()
@@ -852,9 +852,10 @@ class HiSkyTGui():
         return self.test_duration, self.end_time
 
     def start_test_click(self):
-        from Tests.commFunctions import turn_all_light_indecatore_off
+        from Tests.commFunctions import turn_all_light_indecatore_off,turn_light_indecatore
         if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
             turn_all_light_indecatore_off()
+            turn_light_indecatore(1, 1, '192.168.1.10')
         # everything that has .get() is if the checkbox/input field was checked or not,
         # all others are the text labels of the field
         self.init_time = datetime.now()
@@ -878,7 +879,7 @@ class HiSkyTGui():
         file_logger.setLevel(logging.DEBUG)
         file_logger.addHandler(file_handler)
         set_file_debugger(file_logger)
-        file_logger.debug(f'System Tester Version Is: EXE Version 1.0.0')
+        file_logger.debug(f'System Tester Version Is: EXE Version 1.1.1')
 
         message = f'create debugger'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
