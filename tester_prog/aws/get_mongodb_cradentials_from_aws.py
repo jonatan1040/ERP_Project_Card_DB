@@ -1,10 +1,26 @@
 import boto3
+from botocore.exceptions import SSLError, ClientError
 
 
 class GetMongoCredentialsFromAws:
     def __init__(self):
-        # Initialize the SSM client
-        self.ssm_client = boto3.client('ssm', region_name='us-east-1',verify=False)  # Replace 'us-east-1' with your region if different
+        try:
+            # Try with SSL verification enabled
+            self.ssm_client = boto3.client('ssm', region_name='us-east-1', verify=True)
+            # Test connection (lightweight call)
+            self.ssm_client.get_parameter(Name='nonexistent', WithDecryption=False)
+        except SSLError:
+            print("SSL verification failed, retrying with verify=False...")
+            self.ssm_client = boto3.client('ssm', region_name='us-east-1', verify=False)
+        except ClientError as e:
+            # ParameterNotFound raises a ClientError — check its code instead
+            if e.response['Error']['Code'] != 'ParameterNotFound':
+                raise
+            # otherwise, connection works fine
+        except Exception as e:
+            print(f"Unexpected error while initializing SSM client: {e}")
+            raise
+
 
     def get_mongo_credentials(self):
         try:

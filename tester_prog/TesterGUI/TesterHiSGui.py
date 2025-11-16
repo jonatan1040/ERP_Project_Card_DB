@@ -76,6 +76,8 @@ class HiSkyTGui():
         self.init_time_from_test_start = datetime.now()
         self.end_time = 0
         self.test_duration = 0
+        self.is_p1db_active = False
+        self.is_downlink_active = False
 
     def get_tester_list_from_db(self):
         params_file_from_db = self.col_db.find({})
@@ -635,65 +637,73 @@ class HiSkyTGui():
                           'down_link': self.down_link,
                           'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
         print(f"self.var_holder4444:{self.var_holder}")
-        for k, v in self.var_holder.items():
-            print(f'k:{k},v:{v}')
-            print(f"self.var_holder[f'tester_name_var_key']111:{v.get()}")
-            if v.get() == 1:
-                self.tester_selected.append({k: v})
-                print(f'self.tester_selected{self.tester_selected}')
-        if len(self.tester_selected) == 1:
-            print(f'self.tester_selected2:{self.tester_selected}')
-            for item in self.tester_selected:
-                for i in item:
-                    print(i)
-                    for k in self.all_params_docs:
-                        if i == k['name']:
-                            self.tester_db_name = k['name'] + '-' + k['location']
-                            set_tester_db_name(self.tester_db_name)
-            for k, v in enumerate(self.tester_selected[0]):
-                self.tester_selected_name = v
-                print(f'vvvvv:{v}')
-            set_tester_selected_name(self.tester_selected_name)
-            set_all_params_doc(self.all_params_docs)
-            for tests_config in self.all_params_docs:
-                print(f"tests_config['name']:{tests_config['name']}")
-                print(f"tests_config['type']:{tests_config['type']}")
-                if tests_config['name'] == self.tester_selected_name:
-                    self.prodction_tester_doc = tests_config
-                    self.isjabil.set(self.prodction_tester_doc["tester_config"]["isjabil"])
-                    if tests_config['type'] == "production":
-                        print(f"tests_config['tester_config']:{tests_config['tester_config']}")
-                        print(f"tests_config['tester_config']222:{tests_config}")
-                        set_params_file(tests_config)
-                        for k, v in tests_config['tester_config'].items():
-                            print(f'k:{k},v:{v}')
-                            for k1, v1 in real_tests_var.items():
-                                if k == k1:
-                                    print(f'k1:{k1},v1:{v1}')
-                                    real_tests_var[k1].set(v)
-                    set_tester_type(True)
-                    if change_tester_can_run():
-                        self.start_test.configure(state='active')  # Enable the button.
-            print(f'real_tests_var:{real_tests_var}')
-            self.toggle_input_fields_chbxs()
-        else:
+        if not self.is_p1db_active or not self.is_downlink_active:
             for k, v in self.var_holder.items():
-                self.var_holder[f'{k}'].set(0)
-                print(f"jo self.var_holder[f'{k}']: {self.var_holder[f'{k}']}")
-            self.Choose_all.set(0)
-            self.select_all_tests()
-            self.issaucheck.grid_remove()
-            self.is16x16check.grid_remove()
-            self.ismanufacturercheck.grid_remove()
-            self.tester_selected = []
-            self.toggle_input_fields_chbxs()
-            set_tester_type(False)
-            if not change_tester_can_run():
-                self.start_test.configure(state='disabled')  # Enable the button.
-            tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
-            set_params_file({})
-            return
-        # print(f'params file is:{get_params_file()}')
+                print(f'k:{k},v:{v}')
+                print(f"self.var_holder[f'tester_name_var_key']111:{v.get()}")
+                if v.get() == 1:
+                    self.tester_selected.append({k: v})
+                    print(f'self.tester_selected{self.tester_selected}')
+            if len(self.tester_selected) == 1:
+                print(f'self.tester_selected2:{self.tester_selected}')
+                for item in self.tester_selected:
+                    for i in item:
+                        print(i)
+                        for k in self.all_params_docs:
+                            if i == k['name']:
+                                self.tester_db_name = k['name'] + '-' + k['location']
+                                set_tester_db_name(self.tester_db_name)
+                for k, v in enumerate(self.tester_selected[0]):
+                    self.tester_selected_name = v
+                    print(f'vvvvv:{v}')
+                set_tester_selected_name(self.tester_selected_name)
+                set_all_params_doc(self.all_params_docs)
+                for tests_config in self.all_params_docs:
+                    print(f"tests_config['name']:{tests_config['name']}")
+                    print(f"tests_config['type']:{tests_config['type']}")
+                    if tests_config['name'] == self.tester_selected_name:
+                        self.prodction_tester_doc = tests_config
+                        self.isjabil.set(self.prodction_tester_doc["tester_config"]["isjabil"])
+                        if tests_config['type'] == "production":
+                            print(f"tests_config['tester_config']:{tests_config['tester_config']}")
+                            print(f"tests_config['tester_config']222:{tests_config}")
+                            set_params_file(tests_config)
+                            for k, v in tests_config['tester_config'].items():
+                                print(f'k:{k},v:{v}')
+                                for k1, v1 in real_tests_var.items():
+                                    if k == k1:
+                                        print(f'k1:{k1},v1:{v1}')
+                                        real_tests_var[k1].set(v)
+                        set_tester_type(True)
+                        if change_tester_can_run():
+                            self.start_test.configure(state='active')  # Enable the button.
+                print(f'real_tests_var:{real_tests_var}')
+                self.toggle_input_fields_chbxs()
+            else:
+                for k, v in self.var_holder.items():
+                    self.var_holder[f'{k}'].set(0)
+                    print(f"jo self.var_holder[f'{k}']: {self.var_holder[f'{k}']}")
+                self.Choose_all.set(0)
+                self.select_all_tests()
+                self.issaucheck.grid_remove()
+                self.is16x16check.grid_remove()
+                self.ismanufacturercheck.grid_remove()
+                self.tester_selected = []
+                self.toggle_input_fields_chbxs()
+                set_tester_type(False)
+                if not change_tester_can_run():
+                    self.start_test.configure(state='disabled')  # Enable the button.
+                tkinter.messagebox.showwarning(title="Automation", message="choose only one tester name")
+                set_params_file({})
+                return
+            # print(f'params file is:{get_params_file()}')
+        else:
+            if self.is_p1db_active:
+                self.p1dB.set(1)
+            if self.is_downlink_active:
+                self.down_link.set(1)
+
+
 
     def create_popup(self, doc=False):
         # Popup window setup
@@ -839,6 +849,79 @@ class HiSkyTGui():
         self.stop_test.grid(column=2, row=self.prodtabRowI, ipady=5, ipadx=5,
                             padx=5, pady=5, sticky=tk.W)
         self.stop_test.image = tImg2
+
+        # ---------------------- P1dB button (below start) ---------------------
+        self.prodtabRowI += 1
+        self.p1db_flag = tk.BooleanVar(value=False)
+        self.p1db_button = ttk.Checkbutton(
+            self.prodTab,
+            text="P1dB Test",
+            style='my.TButton',
+            variable=self.p1db_flag,
+            command=self.p1db_toggle
+        )
+        self.p1db_button.grid(column=1, row=self.prodtabRowI, ipady=5, ipadx=5, padx=5, pady=5, sticky=tk.W)
+
+        # ---------------------- Downlink button (below stop) ---------------------
+        self.downlink_flag = tk.BooleanVar(value=False)
+        self.downlink_button = ttk.Checkbutton(
+            self.prodTab,
+            text="Downlink Test",
+            style='my.TButton',
+            variable=self.downlink_flag,
+            command=self.downlink_toggle
+        )
+        self.downlink_button.grid(column=2, row=self.prodtabRowI, ipady=5, ipadx=5, padx=5, pady=5, sticky=tk.W)
+
+    def p1db_toggle(self):
+        state = self.p1db_flag.get()
+        print(f"P1dB Button is {'ON' if state else 'OFF'}")
+        print(f"P1dB Button is {state}")
+        self.is_p1db_active = state
+        # if get_params_file() != {}:
+        #     if self.is_downlink_active:
+        #         self.down_link.set(1)
+        #     else:
+        #         self.down_link.set(0)
+        #     self.firstprep.set(0)
+        #     self.imuGps.set(0)
+        #     self.TcxoCal.set(0)
+        #     self.EirpTx.set(0)
+        #     self.oscillation.set(0)
+        #     self.TxCal.set(0)
+        #     self.EirpRx.set(0)
+        #     self.p1dB.set(1)
+        #     self.RxGainNF.set(0)
+        #     self.gps_fix.set(0)
+        #     self.voltage_sweep.set(0)
+        #     self.catalina.set(0)
+        #     self.up_link.set(0)
+        #     self.logs_and_burnning.set(0)
+
+    def downlink_toggle(self):
+        state = self.downlink_flag.get()
+        print(f"Downlink Button is {'ON' if state else 'OFF'}")
+        print(f"Downlink Button is {state}")
+        self.is_downlink_active = state
+        # if get_params_file() != {}:
+        #     if self.is_p1db_active:
+        #         self.p1dB.set(1)
+        #     else:
+        #         self.p1dB.set(0)
+        #     self.firstprep.set(0)
+        #     self.imuGps.set(0)
+        #     self.TcxoCal.set(0)
+        #     self.EirpTx.set(0)
+        #     self.oscillation.set(0)
+        #     self.TxCal.set(0)
+        #     self.EirpRx.set(0)
+        #     self.RxGainNF.set(0)
+        #     self.gps_fix.set(0)
+        #     self.voltage_sweep.set(0)
+        #     self.catalina.set(0)
+        #     self.down_link.set(1)
+        #     self.up_link.set(0)
+        #     self.logs_and_burnning.set(0)
 
     def create_test_duration(self, init_time, file_logger, message):
         self.end_time = datetime.now()

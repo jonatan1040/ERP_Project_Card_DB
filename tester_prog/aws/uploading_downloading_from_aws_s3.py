@@ -8,19 +8,43 @@ import requests
 from botocore.exceptions import NoCredentialsError, PartialCredentialsError
 from pathlib import Path
 from Tests.commFunctions import get_base_dir, get_is_sau, get_is_16x16, set_is_16x16, get_params_file
+import boto3
+from botocore.exceptions import SSLError, NoCredentialsError, PartialCredentialsError, ClientError
+from Tests.commFunctions import get_base_dir
 
 
-class awsS3():
+class awsS3:
     def __init__(self):
         self.s3 = None
-        self.base_dir = get_base_dir() # fr'C:\Users\jonatanm\PycharmProjects\pythonProject\ERP_Project_Card_DB'
+        self.base_dir = get_base_dir()  # e.g. 'C:\\Users\\jonatanm\\PycharmProjects\\pythonProject\\ERP_Project_Card_DB'
 
     def connect_to_s3(self):
         try:
-            self.s3 = boto3.client('s3', region_name='eu-north-1',verify=False)
-            print("Connected to AWS S3 successfully!")
+            # Try secure connection first
+            self.s3 = boto3.client('s3', region_name='eu-north-1', verify=True)
+            # Test connection (lightweight call)
+            self.s3.list_buckets()
+            print("Connected to AWS S3 successfully with SSL verification!")
+        except SSLError:
+            print("SSL verification failed, retrying with verify=False...")
+            # Retry without SSL verification
+            self.s3 = boto3.client('s3', region_name='eu-north-1', verify=False)
+            try:
+                self.s3.list_buckets()
+                print("Connected to AWS S3 successfully (without SSL verification).")
+            except Exception as e:
+                print(f"Failed to connect to AWS S3 even with verify=False: {e}")
+                raise
         except (NoCredentialsError, PartialCredentialsError) as e:
-            print(f"Error connecting to AWS S3: {e}")
+            print(f"Error connecting to AWS S3 (credentials issue): {e}")
+            raise
+        except ClientError as e:
+            print(f"AWS ClientError: {e}")
+            raise
+        except Exception as e:
+            print(f"Unexpected error while connecting to AWS S3: {e}")
+            raise
+
 
     def create_bucket(self, bucket_name, region="eu-north-1"):
         try:
