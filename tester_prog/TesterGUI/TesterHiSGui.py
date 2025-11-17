@@ -1397,7 +1397,7 @@ class HiSkyTGui():
                      self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
-                     self.ismanufacturer.get(),self.aws_connection_message  # 59-60
+                     self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active  # 59-62
                      ]
 
         # add test results to general_tester_data

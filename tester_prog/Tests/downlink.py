@@ -7,7 +7,7 @@ from datetime import datetime
 
 
 class down_link(allInitDefinitions):
-    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD,rcvDH,rcvC):
+    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD, rcvDH, rcvC, is_downlink_active):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH

@@ -11,7 +11,7 @@ import time
 
 
 class p1db(allInitDefinitions):
-    def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version, all_strck, rcvD):
+    def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version, all_strck, rcvD, is_p1db_active):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
@@ -71,7 +71,10 @@ class p1db(allInitDefinitions):
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         self.bb60c = bb60c_scpi2('P1db_test_')
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point() #[0,1] get_working_point()
+        if is_p1db_active:
+            self.working_point = [0,0]
+        else:
+            self.working_point = get_working_point() #[0,1] get_working_point()
         print(f"self.working_point p1db: {self.working_point}")
         get_file_debugger().debug(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")

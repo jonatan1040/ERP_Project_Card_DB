@@ -256,10 +256,10 @@ class all_tests:
                               self.rcvD)
         self.os.activate(self.last_id_in_col)
 
-    def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version):
+    def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version, is_p1db_active, is_downlink_active):
         import Tests.p1dB as p1d
         self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version, self.all_strck,
-                           self.rcvD)
+                           self.rcvD, is_p1db_active)
         self.p1.activate(self.last_id_in_col)
 
     def tx_cal_verification(self, TxCalStatus, txCalLbl, product_type):
@@ -301,10 +301,10 @@ class all_tests:
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
-    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version):
+    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active):
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
-                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active)
         self.downLink.activate_down_link()
 
     def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
@@ -454,6 +454,8 @@ class all_tests:
         catalinaLbl = guiInputs[54]
         is16x16 = guiInputs[55]
         aws_connection_message = guiInputs[60]
+        is_p1db_active = guiInputs[61]
+        is_downlink_active = guiInputs[62]
 
         try:
             self.write_general_data_db(aws_connection_message)
@@ -574,7 +576,7 @@ class all_tests:
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     oscillationStatus = get_real_test_status()["oscillationStatus"]
             if p1dB and not get_has_test_failed():
-                self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version)
+                self.p1db(p1dBStatus, p1dbLbl, product_type, hw_version, is_p1db_active)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     p1dBStatus = get_real_test_status()["p1dBStatus"]
             if TxCal and not get_has_test_failed():
@@ -597,7 +599,7 @@ class all_tests:
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     gpsfixStatus = get_real_test_status()["gpsfixStatus"]
             if down_link and not get_has_test_failed():
-                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version)
+                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
             if catalina and not get_has_test_failed():
