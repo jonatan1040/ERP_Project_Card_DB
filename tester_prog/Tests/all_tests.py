@@ -345,8 +345,7 @@ class all_tests:
         get_file_debugger().debug(f"get_hw_version:{get_hw_version()}")
         print(f"get_params_file:{get_params_file()}")
         get_file_debugger().debug(f"get_params_file:{get_params_file()}")
-        print(f'self.aws_connection_message6:{self.aws_connection_message}')
-
+        print(f'self.aws_connection_message6:{aws_connection_message}')
 
         def replace_dots_with_underscores(obj):
             new_obj = copy.deepcopy(obj)

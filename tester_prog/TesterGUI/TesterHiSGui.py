@@ -135,7 +135,7 @@ class HiSkyTGui():
         self.activate_buttons()
         self.allprintedTextToClient()
         import TesterGUI.init_gui as im
-        im.logger.log(logging.INFO, f'System Tester Version Is: EXE Version 1.1.1')
+        im.logger.log(logging.INFO, f'System Tester Version Is: EXE Version 1.2.2')
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -216,7 +216,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('2950000000577')
-        print(f'System Tester Version Is: EXE Version 1.1.1')
+        print(f'System Tester Version Is: EXE Version 1.2.2')
 
         def validate_input(event):
             input_text = textbox.get()
