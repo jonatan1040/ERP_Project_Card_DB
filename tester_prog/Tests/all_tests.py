@@ -256,7 +256,7 @@ class all_tests:
                               self.rcvD)
         self.os.activate(self.last_id_in_col)
 
-    def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version, is_p1db_active, is_downlink_active):
+    def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version, is_p1db_active):
         import Tests.p1dB as p1d
         self.p1 = p1d.p1db(self.unitSnum, self.stOrDy, p1dBStatus, p1dbLbl, product_type, hw_version, self.all_strck,
                            self.rcvD, is_p1db_active)
@@ -345,6 +345,8 @@ class all_tests:
         get_file_debugger().debug(f"get_hw_version:{get_hw_version()}")
         print(f"get_params_file:{get_params_file()}")
         get_file_debugger().debug(f"get_params_file:{get_params_file()}")
+        print(f'self.aws_connection_message6:{self.aws_connection_message}')
+
 
         def replace_dots_with_underscores(obj):
             new_obj = copy.deepcopy(obj)
@@ -456,7 +458,7 @@ class all_tests:
         aws_connection_message = guiInputs[60]
         is_p1db_active = guiInputs[61]
         is_downlink_active = guiInputs[62]
-
+        print(f'self.aws_connection_message5:{aws_connection_message}')
         try:
             self.write_general_data_db(aws_connection_message)
 

@@ -50,6 +50,7 @@ class HiSkyTGui():
         aws_mongo_crad = GetMongoCredentialsFromAws()
         mongo_uri, mongo_password, aws_connection_message = aws_mongo_crad.get_mongo_credentials()
         self.aws_connection_message = aws_connection_message
+        print(f'self.aws_connection_message4:{self.aws_connection_message}')
         set_mongo_crad(mongo_uri, mongo_password)
         self.collection_names = get_db_collection_names()
         self.db_col = mongo_db(self.collection_names[35], self.collection_names[34])

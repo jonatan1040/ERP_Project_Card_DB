@@ -101,6 +101,7 @@ class p1db(allInitDefinitions):
         self.p1db_counts = 0
         self.sat_result_close_to_limit = False
         self.pout_in_wp_result_close_to_limit = False
+        self.is_p1db_active = is_p1db_active
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -136,7 +137,7 @@ class p1db(allInitDefinitions):
         }
         super().__init__()
 
-    def reset_params(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, hw_version, all_strck, rcvD):
+    def reset_params(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, hw_version, all_strck, rcvD, is_p1db_active):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
@@ -196,7 +197,10 @@ class p1db(allInitDefinitions):
         self.tpc_slope = self.parameters["tests"][4]["p1db"]["tpc_slope"]
         self.bb60c = bb60c_scpi2('P1db_test_')
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = get_working_point() #[0,1] get_working_point()
+        if is_p1db_active:
+            self.working_point = [0, 0]
+        else:
+            self.working_point = get_working_point()  # [0,1] get_working_point()
         print(f"self.working_point p1db: {self.working_point}")
         get_file_debugger().debug(f"self.working_point p1db: {self.working_point}")
         print(f"self.working_point type p1db: {type(self.working_point)}")
@@ -222,6 +226,7 @@ class p1db(allInitDefinitions):
         self.count_fails = 0
         self.sat_result_close_to_limit = False
         self.pout_in_wp_result_close_to_limit = False
+        self.is_p1db_active = is_p1db_active
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -869,7 +874,7 @@ class p1db(allInitDefinitions):
                 print(f"Test failed, attempting retry #{self.p1db_counts}")
                 get_file_debugger().debug(f"Test failed, attempting retry #{self.p1db_counts}")
                 self.reset_params(self.unitSnum, self.stOrDy, self.p1dbStat, self.p1dbLabel, self.hwVersion,
-                                  self.all_strck, self.rcvD)
+                                  self.all_strck, self.rcvD, self.is_p1db_active)
                 return self.activate(id_general)
             elif self.p1db_counts == 2 and (self.sat_result_close_to_limit or self.pout_in_wp_result_close_to_limit):
                 print(f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
