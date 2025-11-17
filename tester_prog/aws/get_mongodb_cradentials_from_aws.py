@@ -4,14 +4,17 @@ from botocore.exceptions import SSLError, ClientError
 
 class GetMongoCredentialsFromAws:
     def __init__(self):
+        self.aws_connection_message = ''
         try:
             # Try with SSL verification enabled
             self.ssm_client = boto3.client('ssm', region_name='us-east-1', verify=True)
             # Test connection (lightweight call)
             self.ssm_client.get_parameter(Name='nonexistent', WithDecryption=False)
+            self.aws_connection_message = "AWS SSM client initialized and connect with SSL verification."
         except SSLError:
             print("SSL verification failed, retrying with verify=False...")
             self.ssm_client = boto3.client('ssm', region_name='us-east-1', verify=False)
+            self.aws_connection_message = "AWS SSM client initialized without SSL verification."
         except ClientError as e:
             # ParameterNotFound raises a ClientError — check its code instead
             if e.response['Error']['Code'] != 'ParameterNotFound':
@@ -42,7 +45,7 @@ class GetMongoCredentialsFromAws:
             # print(f"Mongo Password: {mongo_password}")
             # print(f"Mongo mongo_uri_template: {mongo_uri_template}")
             # print(f"Mongo mongo_uri: {mongo_uri}")
-            return mongo_uri, mongo_password  # Return as a tuple
+            return mongo_uri, mongo_password,self.aws_connection_message  # Return as a tuple
 
         except self.ssm_client.exceptions.ParameterNotFound as e:
             print(f"Parameter not found: {e}")

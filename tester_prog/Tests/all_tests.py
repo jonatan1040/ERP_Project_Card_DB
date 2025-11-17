@@ -328,7 +328,7 @@ class all_tests:
                                                               self.rcvD, self.rcvDH, self.rcvC, p1dBStatus)
         self.logsMacsAndBurnning.activate_logs_macs_and_burnning()
 
-    def write_general_data_db(self):
+    def write_general_data_db(self,aws_connection_message):
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         get_file_debugger().debug(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         print(f"get_ecos_results:{get_ecos_results()}")
@@ -372,6 +372,7 @@ class all_tests:
             "Product_type": get_product_type(),
             "Tester_params": updated_doc,
             "Test_Date_start": f'{self.init_time}',
+            "aws_connection_message": aws_connection_message,
             "Test_Date_end": "",
             "Test_Date_duration": "",
             "Tests_failed": [],
@@ -452,9 +453,10 @@ class all_tests:
         catalinaStatus = guiInputs[53]
         catalinaLbl = guiInputs[54]
         is16x16 = guiInputs[55]
+        aws_connection_message = guiInputs[60]
 
         try:
-            self.write_general_data_db()
+            self.write_general_data_db(aws_connection_message)
 
             jabil_system_tester_review = {
                 "_id": self.last_id_in_col,
