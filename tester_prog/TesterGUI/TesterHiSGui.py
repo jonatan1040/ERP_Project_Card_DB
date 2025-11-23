@@ -356,6 +356,21 @@ class HiSkyTGui():
                                                                                   sticky=tk.W)
         tk.Label(self.prodTab, text="-------------Test Status: ----------").grid(column=2, row=self.prodtabRowI,
                                                                                  sticky=tk.W)
+
+        # ------------Test Gps fix ---------
+        self.prodtabRowI += 1
+        self.gps_fix = tk.IntVar()
+        TestGpscheck = tk.Checkbutton(self.prodTab, text="Gps fix"
+                                      , variable=self.gps_fix)
+        TestGpscheck.deselect()
+        TestGpscheck.configure(state='disabled')
+        TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.gpsfixStatus = tk.StringVar()
+        self.gpsFixLbl = tk.Label(self.prodTab, textvariable=self.gpsfixStatus)
+        self.gpsFixLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.gpsfixStatus.set('N/A')
+
         # ------------Test 1 ---------
         self.prodtabRowI += 1
         self.firstprep = tk.IntVar()
@@ -483,19 +498,6 @@ class HiSkyTGui():
         self.rxGainNFLbl = tk.Label(self.prodTab, textvariable=self.RxGainNFStatus)
         self.rxGainNFLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.RxGainNFStatus.set('N/A')
-        # ------------Test Gps fix ---------
-        self.prodtabRowI += 1
-        self.gps_fix = tk.IntVar()
-        TestGpscheck = tk.Checkbutton(self.prodTab, text="Gps fix"
-                                      , variable=self.gps_fix)
-        TestGpscheck.deselect()
-        TestGpscheck.configure(state='disabled')
-        TestGpscheck.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
-
-        self.gpsfixStatus = tk.StringVar()
-        self.gpsFixLbl = tk.Label(self.prodTab, textvariable=self.gpsfixStatus)
-        self.gpsFixLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
-        self.gpsfixStatus.set('N/A')
 
         # ------------Test Down link ---------------------------------------------
         self.prodtabRowI += 1

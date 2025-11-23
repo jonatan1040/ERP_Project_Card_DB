@@ -160,7 +160,7 @@ class ReceiveCatlainaData:
     def __init__(self,all_strck):
         from Tests.commFunctions import get_params_file
         self.sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)  # For UDP
-        self.udp_host = get_params_file()["ips"]["hub_ip"]
+        self.udp_host = "192.168.1.35"
         self.udp_port = 8888  # specified port to connect
         self.myB = BufBuilder("setRxFreqMsg", all_strck.setRxFreqMsg)
         self.Buf = self.myB.build_buffer()
@@ -189,15 +189,18 @@ if __name__ == "__main__":
     from Drivers.Terminal.terminalStrucks import icd_strucks
     from Tests.commFunctions import ConfigHubTxAtt
     all_strck = icd_strucks()
-    rcvDH = ReceiveHubData(all_strck,'192.168.1.35')
-    # rcvC = ReceiveCatlainaData(all_strck)
-    rcvDH.hub_connect_socket('192.168.1.35',8889)  # catlina
-    rcvDH.hub_send_receive_order()  # arm
+    # rcvDH = ReceiveHubData(all_strck,'192.168.1.35')
+    rcvC = ReceiveCatlainaData(all_strck)
+    import pdb
+    pdb.set_trace()
+    # rcvC.send_the_message("setRxFreqMsg", all_strck.setRxFreqMsg)
+    # rcvDH.hub_connect_socket('192.168.1.35',8889)  # catlina
+    # rcvDH.hub_send_receive_order()  # arm
     # rcvC.catalina_connect_socket('192.168.1.35',8888)
     # rcvC.catalina_send_receive_order()
     # all_strck.setTxGainMsg["txGain"] = float(50)
     # rcvC.send_the_message("setTxGainMsg", all_strck.setTxGainMsg)
-    from Tests.commFunctions import *
+    # from Tests.commFunctions import *
     # ConfigHubTxAtt(rcvC, all_strck, float(30))
     # sm = Send_Data()
     # ConfigHubTxFreq(sm,all_strck)
@@ -215,21 +218,21 @@ if __name__ == "__main__":
     #         "rfBandWith": 15000000,
     #         "txFreq": 3000000000
     #     })
-    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    all_strck.modemConfigMsg_v2["symRate"] = 40
-    all_strck.modemConfigMsg_v2["spreadFact"] = 16
-    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-    all_strck.modemConfigMsg_v2["codeRate"] = 0
-    all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
-    rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
+    # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg_v2["symRate"] = 40
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 16
+    # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    # all_strck.modemConfigMsg_v2["codeRate"] = 0
+    # all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG_TX
+    # rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
 
-    all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
-    all_strck.modemConfigMsg_v2["symRate"] = 40
-    all_strck.modemConfigMsg_v2["spreadFact"] = 16
-    all_strck.modemConfigMsg_v2["preIntrvl"] = 50
-    all_strck.modemConfigMsg_v2["codeRate"] = 0
-    all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
-    rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
+    # all_strck.modemConfigMsg_v2["modType"] = all_strck.iCD.MOD_BPSK
+    # all_strck.modemConfigMsg_v2["symRate"] = 40
+    # all_strck.modemConfigMsg_v2["spreadFact"] = 16
+    # all_strck.modemConfigMsg_v2["preIntrvl"] = 50
+    # all_strck.modemConfigMsg_v2["codeRate"] = 0
+    # all_strck.modemConfigMsg_v2["opcode"] = all_strck.iCD.IOT_MODEM_CONFIG
+    # rcvDH.send_the_message("modemConfigMsg_v2", all_strck.modemConfigMsg_v2)
     # print('stop')
     # rcvDH.get_hub_ebno()
     # rcvDH.get_hub_data_packets_status()

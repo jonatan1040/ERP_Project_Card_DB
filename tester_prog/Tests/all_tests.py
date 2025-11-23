@@ -297,7 +297,6 @@ class all_tests:
 
     def gpsfix_test(self, gpsfixStatus, gpsFixLbl, product_type):
         import Tests.Gps_fix as gpfix
-
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
@@ -549,6 +548,11 @@ class all_tests:
             #
             #         get from mongo according to system
 
+            if gps_fix_test and not get_has_test_failed():
+                self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
+                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+                    gpsfixStatus = get_real_test_status()["gpsfixStatus"]
+
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
                                 self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
@@ -595,10 +599,6 @@ class all_tests:
                 self.rx_gain_nf(RxGainNFStatus, rxGainNFLbl, product_type)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
-            if gps_fix_test and not get_has_test_failed():
-                self.gpsfix_test(gpsfixStatus, gpsFixLbl, product_type)
-                if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-                    gpsfixStatus = get_real_test_status()["gpsfixStatus"]
             if down_link and not get_has_test_failed():
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
@@ -665,6 +665,14 @@ class all_tests:
         #     self.tests_passed.append("terminal_vs_tester_parmas_check")
         #     if self.jabil_ecos_obj != '':
         #         newvalues["tests_status"]["Mterminal_vs_tester_parmas_check"] = "qP"
+        if gpsfixStatus.get().lower() == "fail":
+            self.tests_failed.append("gpsfix")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fgps"] = "qF"
+        elif gpsfixStatus.get().lower() == "pass":
+            self.tests_passed.append("gpsfix")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Mgps"] = "qP"
         if firstprepStatus.get().lower() == "fail":
             self.tests_failed.append("firstprep")
             if self.jabil_ecos_obj != '':
@@ -745,14 +753,6 @@ class all_tests:
             self.tests_passed.append("RxGainNF")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mrx_gain_an_nf"] = "qP"
-        if gpsfixStatus.get().lower() == "fail":
-            self.tests_failed.append("gpsfix")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fgps"] = "qF"
-        elif gpsfixStatus.get().lower() == "pass":
-            self.tests_passed.append("gpsfix")
-            if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Mgps"] = "qP"
         if down_linkStatus.get().lower() == "fail":
             self.tests_failed.append("down_link")
             if self.jabil_ecos_obj != '':

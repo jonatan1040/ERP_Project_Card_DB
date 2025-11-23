@@ -1,9 +1,8 @@
 import pdb
+import time
 
-from Tests.commFunctions import reset_tester_card, reset_hub_card, turn_ps_on, reset_check_ping_ext_count
-from Drivers.testerCard.lmx2592_PLL import *
-from Drivers.testerCard.admv1014_ka_rx_mix import *
-from Tests.commFunctions import get_params_file
+from admv1014_ka_rx_mix import admv1014
+from lmx2592_PLL import lmx2592_string_to_send
 
 
 class chip:
@@ -87,228 +86,172 @@ def substring_after(s, delim):
     return s.partition(delim)[2]
 
 
-class TestCard:
-    def __init__(self):
-        try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
-            # self.ser = serial.Serial('COM7', 9600, timeout=1)
-            # self.ser = serial.Serial('COM4', 9600, timeout=1)
-            if not self.ser.isOpen():
-                self.ser.open()
-        except serial.serialutil.SerialException as exp1:
-            print(f"Couldn't connect to com port, check if taken : {str(exp1)}")
-            time.sleep(2)
-            self.recover_connection()
-        time.sleep(2)
-        self.chip_enable()
+def chip_enable(ser):
+    ser.write(chip.LMX2592upConv_dis.encode())
+    time.sleep(0.1)
+    ser.write(chip.LMX2592upConv_en.encode())
+    ser.write(chip.mixDwn_ku_dis.encode())
+    time.sleep(0.1)
+    ser.write(chip.mixDwn_ku_en.encode())
 
-    def recover_connection(self):
-        try:
-            if not self.ser.isOpen():
-                self.ser.open()
-            self.chip_enable()
-        except serial.serialutil.SerialException as exp1:
-            print(f"Couldn't connect to com port, check if taken : {str(exp1)}")
-            print('COM10 is vacant:', self.ser.isOpen())
-            return exit(-1)
-        except AttributeError:
-            print(f"Attribute error: {AttributeError.args}")
-            exit(-1)
 
-    def chip_enable(self):
-        self.ser.write(chip.LMX2592upConv_dis.encode())
+def turn_on_amp_to_sa(ser):
+    ser.write(chip.SA_Amp_On.encode())
+    time.sleep(0.4)
+
+
+def turn_off_amp_to_sa(ser):
+    ser.write(chip.SA_Amp_Bypss.encode())
+    time.sleep(0.4)
+
+
+def reset_downConverterMIXER_ADMV1014(ser):
+    ser.write(chip.ADMV1014mixerRST_en.encode())
+    time.sleep(1)
+    ser.write(chip.ADMV1014mixerRST_dis.encode())
+
+
+def init_ka_downConverterMIXER_ADMV1014(ser):
+    for x in admv1014.reset:
+        ser.write((chip.ADMV1014mixer_cs + x).encode())
         time.sleep(0.1)
-        self.ser.write(chip.LMX2592upConv_en.encode())
-        self.ser.write(chip.mixDwn_ku_dis.encode())
+    for x in admv1014.start_up:
+        ser.write((chip.ADMV1014mixer_cs + x).encode())
         time.sleep(0.1)
-        self.ser.write(chip.mixDwn_ku_en.encode())
-
-    def turn_on_amp_to_sa(self):
-        self.ser.write(chip.SA_Amp_On.encode())
-        time.sleep(0.4)
-
-    def turn_off_amp_to_sa(self):
-        self.ser.write(chip.SA_Amp_Bypss.encode())
-        time.sleep(0.4)
-
-    def reset_downConverterMIXER_ADMV1014(self):
-        self.ser.write(chip.ADMV1014mixerRST_en.encode())
-        time.sleep(1)
-        self.ser.write(chip.ADMV1014mixerRST_dis.encode())
-
-    def init_ka_downConverterMIXER_ADMV1014(self):
-        for x in admv1014.reset:
-            self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            time.sleep(0.1)
-        for x in admv1014.start_up:
-            self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            time.sleep(0.1)
-        for x in admv1014.init_reg_lo_5400_to_7000_mhz:
-            self.ser.write((chip.ADMV1014mixer_cs + x).encode())
-            time.sleep(0.1)
-
-    def init_downConverterPLL(self, freqHz=5950 * 1e6, port=0x00): # Supports 3550 - 9800MHz
-        lmx2592_regs = lmx2592_string_to_send(freqHz, port)
-        for x in lmx2592_regs:
-            self.ser.write((chip.LMX2592downConv_cs + x).encode())
-            time.sleep(0.05)
-
-    def config_ka_downconverter(self, rfFreq=29000*1e6, ifFreq=3200*1e6):
-        self.reset_downConverterMIXER_ADMV1014()
-        self.init_ka_downConverterMIXER_ADMV1014()
-        self.ser.write(chip.LMX2592downConv_en.encode())
-        self.ser.write(chip.mixDwn_Band_Sel_ka.encode())
-        self.init_downConverterPLL((rfFreq - ifFreq) / 4, 0x40)
-        time.sleep(0.5)
-
-    def config_ku_downconverter(self, rfFreq=14000*1e6, ifFreq=3200*1e6):
-        # self.ser.write(chip.LMX2592upConv_dis.encode())
-        time.sleep(0.2)
-        self.ser.write(chip.LMX2592downConv_en.encode())
-        self.ser.write(chip.mixDwn_Band_Sel_ku.encode())
-        self.init_downConverterPLL((rfFreq - ifFreq ) / 2, 0x80) # only in dynamic ku and in tcxo for all type of systems
-
-    def init_upConverterMIXER_ADRF6780(self, band='ku'):
-        self.ser.write(chip.ADRF6780_rst_en.encode())
-        self.ser.write(chip.ADRF6780_rst_dis.encode())
-        if (band == 'ku'):
-            for x in chip.adrf6780_init_Ku:
-                self.ser.write((chip.ADRF6780_cs + x).encode())
-        if (band == 'ka'):
-            for x in chip.adrf6780_init_Ka:
-                self.ser.write((chip.ADRF6780_cs + x).encode())
-
-    def init_upConverterPLL(self, freqHz=6900 * 1e6,port=0x00): # Supports 3550 - 9800MHz
-        lmx2592_regs = lmx2592_string_to_send(freqHz, port)
-        for x in lmx2592_regs:
-            self.ser.write((chip.LMX2592upConv_cs + x).encode())
-            time.sleep(0.05)
-
-    def config_upconverter(self, rfFreq=19000*1e6, ifFreq=1521*1e6):
-        self.ser.write(chip.LMX2592upConv_en.encode())
-        if (rfFreq > 15000 * 1e6):  # Ka
-            self.init_upConverterMIXER_ADRF6780(band='ka')  # LO x2 applied
-            pll_freq = (rfFreq - ifFreq) / 2
-        if (rfFreq < 15000 * 1e6):  # Ku
-            self.init_upConverterMIXER_ADRF6780(band='ku')  # LO x1 applied
-            pll_freq = rfFreq - ifFreq
-        port = 0x80
-        self.init_upConverterPLL(pll_freq, port)
-
-    def set_upConverterATT1(self, att_dB): # max 31.5dB resolution 0.5dB
-        att_word_float  = float(att_dB) / 0.5
-        att_word_str    = str(hex(int(att_word_float)))
-        att_6bit        = att_word_str[2:]
-        while len(att_6bit) < 6:
-            att_6bit = '0' + att_6bit
-        self.ser.write((chip.ADRF5720_ATT1_cs + att_6bit).encode())
+    for x in admv1014.init_reg_lo_5400_to_7000_mhz:
+        ser.write((chip.ADMV1014mixer_cs + x).encode())
         time.sleep(0.1)
-        self.ser.write((chip.ADRF5720_ATT1_cs + att_6bit).encode())
 
-    def set_upConverterATT2(self, att_dB): # max 31.5dB resolution 0.5dB
-        att_word_float  = float(att_dB) / 0.5
-        att_word_str    = str(hex(int(att_word_float)))
-        att_6bit        = att_word_str[2:]
-        while len(att_6bit) < 6:
-            att_6bit = '0' + att_6bit
-        self.ser.write((chip.ADRF5720_ATT2_cs + att_6bit).encode())
+
+def init_downConverterPLL(ser, freqHz=5950 * 1e6, port=0x00):  # Supports 3550 - 9800MHz
+    lmx2592_regs = lmx2592_string_to_send(freqHz, port)
+    for x in lmx2592_regs:
+        ser.write((chip.LMX2592downConv_cs + x).encode())
+        time.sleep(0.05)
+
+
+def config_ka_downconverter(ser, rfFreq=29000 * 1e6, ifFreq=3200 * 1e6):
+    reset_downConverterMIXER_ADMV1014()
+    init_ka_downConverterMIXER_ADMV1014()
+    ser.write(chip.LMX2592downConv_en.encode())
+    ser.write(chip.mixDwn_Band_Sel_ka.encode())
+    init_downConverterPLL(ser,(rfFreq - ifFreq) / 4, 0x40)
+    time.sleep(0.5)
+
+
+def config_ku_downconverter(ser, rfFreq=14000 * 1e6, ifFreq=3200 * 1e6):
+    # ser.write(chip.LMX2592upConv_dis.encode())
+    time.sleep(0.2)
+    ser.write(chip.LMX2592downConv_en.encode())
+    ser.write(chip.mixDwn_Band_Sel_ku.encode())
+    init_downConverterPLL((rfFreq - ifFreq) / 2, 0x80)  # only in dynamic ku and in tcxo for all type of systems
+
+
+def init_upConverterMIXER_ADRF6780(ser, band='ku'):
+    ser.write(chip.ADRF6780_rst_en.encode())
+    ser.write(chip.ADRF6780_rst_dis.encode())
+    if (band == 'ku'):
+        for x in chip.adrf6780_init_Ku:
+            ser.write((chip.ADRF6780_cs + x).encode())
+    if (band == 'ka'):
+        for x in chip.adrf6780_init_Ka:
+            ser.write((chip.ADRF6780_cs + x).encode())
+
+
+def init_upConverterPLL(ser, freqHz=6900 * 1e6, port=0x00):  # Supports 3550 - 9800MHz
+    lmx2592_regs = lmx2592_string_to_send(freqHz, port)
+    for x in lmx2592_regs:
+        ser.write((chip.LMX2592upConv_cs + x).encode())
+        time.sleep(0.05)
+
+
+def config_upconverter(ser, rfFreq=19000 * 1e6, ifFreq=1521 * 1e6):
+    ser.write(chip.LMX2592upConv_en.encode())
+    if (rfFreq > 15000 * 1e6):  # Ka
+        init_upConverterMIXER_ADRF6780(ser, band='ka')  # LO x2 applied
+        pll_freq = (rfFreq - ifFreq) / 2
+    if (rfFreq < 15000 * 1e6):  # Ku
+        init_upConverterMIXER_ADRF6780(ser, band='ku')  # LO x1 applied
+        pll_freq = rfFreq - ifFreq
+    port = 0x80
+    init_upConverterPLL(ser,pll_freq, port)
+
+
+def set_upConverterATT1(ser, att_dB):  # max 31.5dB resolution 0.5dB
+    att_word_float = float(att_dB) / 0.5
+    att_word_str = str(hex(int(att_word_float)))
+    att_6bit = att_word_str[2:]
+    while len(att_6bit) < 6:
+        att_6bit = '0' + att_6bit
+    ser.write((chip.ADRF5720_ATT1_cs + att_6bit).encode())
+    time.sleep(0.1)
+    ser.write((chip.ADRF5720_ATT1_cs + att_6bit).encode())
+
+
+def set_upConverterATT2(ser, att_dB):  # max 31.5dB resolution 0.5dB
+    att_word_float = float(att_dB) / 0.5
+    att_word_str = str(hex(int(att_word_float)))
+    att_6bit = att_word_str[2:]
+    while len(att_6bit) < 6:
+        att_6bit = '0' + att_6bit
+    ser.write((chip.ADRF5720_ATT2_cs + att_6bit).encode())
+    time.sleep(0.1)
+    ser.write((chip.ADRF5720_ATT2_cs + att_6bit).encode())
+
+
+def turn_gps(ser, status=1):
+    if status == 1:
+        ser.write(chip.GPS_Amp_On.encode())
+    elif status == 0:
+        ser.write(chip.GPS_Amp_Bypss.encode())
+
+
+def read_tmp101(ser):
+    # TMP101 addresses : 0x48 (ADD0 0), 0x49(ADD0 Float), 0x4A (ADD0 1)
+    # 1001000b = 0x48 I2C 7bit address of TMP101
+
+    TMP_ADDRESS_1 = 0x48
+    TMP_ADDRESS_2 = 0x4A
+
+    ser.write(str(0x00).encode())
+    ser.write(str(0x91).encode())
+
+    tempArr = []
+
+    for i in range(50):
+        ser.write(str(0x00).encode())
+        ser.write(str(0x91).encode())
+
+        while ser.inWaiting() == 0:
+            pass
+
+        arduinoString = ser.readline().decode("utf-8")
+        if 'x1' in arduinoString:
+            tempArr.append(substring_after(arduinoString, 'x1: ').replace('\r\n', ""))
+        # print(arduinoString)
+
         time.sleep(0.1)
-        self.ser.write((chip.ADRF5720_ATT2_cs + att_6bit).encode())
 
-    def turn_gps(self, status=1):
-        if status == 1:
-            self.ser.write(chip.GPS_Amp_On.encode())
-        elif status == 0:
-            self.ser.write(chip.GPS_Amp_Bypss.encode())
+    sumTemps = 0
+    for i in range(len(tempArr)):
+        sumTemps += float(tempArr[i])
 
-    def read_tmp101(self):
-        # TMP101 addresses : 0x48 (ADD0 0), 0x49(ADD0 Float), 0x4A (ADD0 1)
-        # 1001000b = 0x48 I2C 7bit address of TMP101
-
-        TMP_ADDRESS_1 = 0x48
-        TMP_ADDRESS_2 = 0x4A
-
-        self.ser.write(str(0x00).encode())
-        self.ser.write(str(0x91).encode())
-
-        tempArr = []
-
-        for i in range(50):
-            self.ser.write(str(0x00).encode())
-            self.ser.write(str(0x91).encode())
-
-            while self.ser.inWaiting() == 0:
-                pass
-
-            arduinoString = self.ser.readline().decode("utf-8")
-            if 'x1' in arduinoString:
-                tempArr.append(substring_after(arduinoString, 'x1: ').replace('\r\n', ""))
-            # print(arduinoString)
-
-            time.sleep(0.1)
-
-        sumTemps = 0
-        for i in range(len(tempArr)):
-            sumTemps += float(tempArr[i])
-
-        print(tempArr)
-        return sumTemps / len(tempArr)
+    print(tempArr)
+    return sumTemps / len(tempArr)
 
 
-def upconvert(att1=0, att2=0, rfFreq=11000 * 1e6, ifFreq=1370 * 1e6):
-    testCard.set_upConverterATT1(att1)
+def upconvert(ser, att1=0, att2=0, rfFreq=14000 * 1e6, ifFreq=3100 * 1e6):
+    set_upConverterATT1(ser, att1)
     print(f'att1 is: {att1}')
     time.sleep(0.5)
-    testCard.set_upConverterATT2(att2)
+    set_upConverterATT2(ser, att2)
     print(f'att2 is: {att2}')
     time.sleep(0.5)
-    testCard.config_upconverter(rfFreq=rfFreq, ifFreq=ifFreq)
+    config_upconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
     print(f'rfFreq is: {rfFreq}')
     print(f'ifFreq is: {ifFreq}')
 
 
-def downconvert(rfFreq=11000 * 1e6, ifFreq=1370 * 1e6):
-    testCard.config_ku_downconverter(rfFreq=rfFreq, ifFreq=ifFreq)
+def downconvert(ser, rfFreq=14000 * 1e6, ifFreq=3100 * 1e6):
+    config_ku_downconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
     time.sleep(3)
-
-
-if __name__ == '__main__':
-    testCard = TestCard()
-    reset_tester_card()
-    # reset_hub_card()
-    # pdb.set_trace()
-    # turn_ps_on(0)
-    time.sleep(5)
-    # turn_ps_on()
-    # for uplink
-    #########################
-    # reset_hub_card()
-    # reset_tester_card()
-    testCard.turn_on_amp_to_sa()
-    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
-    #########################
-
-    # for downlink
-    #######################################################################################
-    # testCard.turn_off_amp_to_sa()
-    # time.sleep(10)
-    # testCard.set_upConverterATT1(0)
-    # time.sleep(0.5)
-    # testCard.set_upConverterATT2(0)
-    # time.sleep(0.5)
-    # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370*1e6)
-    ########################################################################################
-    # time.sleep(3)
-    # testCard.config_upconverter
-    # testCard.config_ka_downconverter(rfFreq=29000*1e6, ifFreq=3100*1e6)
-    # time.sleep(3)
-    # upconvert(10, 0)
-    # testCard.config_upconverter(rfFreq=19000 * 1e6, ifFreq=1370 * 1e6)
-    # downconvert()
-    # testCard.set_upConverterATT1(30)
-    # time.sleep(0.5)
-    # testCard.set_upConverterATT2(5)
-
-    # print(testCard.read_tmp101())
-    # print("Done !")
-
