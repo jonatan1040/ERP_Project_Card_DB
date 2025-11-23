@@ -5,7 +5,8 @@
  *  Author: orenw
  *
 '''
-import time, serial
+import time, serial,pdb
+from logger import log
 
 
 class ref_osc:
@@ -51,16 +52,16 @@ class pll:
 
 def check_pfd_input_freq_valid():
     if (ref_osc.doubler < 1 or ref_osc.doubler > 2):
-        print('error !!! reference oscillator doubler setting beyond boundaries')
+        log('error !!! reference oscillator doubler setting beyond boundaries')
         return -1
     if (ref_osc.pre_div < 1 or ref_osc.pre_div > 128):
-        print('error !!! reference oscillator pre divider setting beyond boundaries')
+        log('error !!! reference oscillator pre divider setting beyond boundaries')
         return -1
     if (ref_osc.mult < 1 or ref_osc.mult > 6):
-        print('error !!! reference oscillator multiplier setting beyond boundaries')
+        log('error !!! reference oscillator multiplier setting beyond boundaries')
         return -1
     if (ref_osc.post_div < 1 or ref_osc.post_div > 128):
-        print('error !!! reference oscillator post divider setting beyond boundaries')
+        log('error !!! reference oscillator post divider setting beyond boundaries')
         return -1
 
     doubler_input_hz = ref_osc.input_freq_hz  # input[5*1e6 ÷ 200*1e6]
@@ -74,37 +75,37 @@ def check_pfd_input_freq_valid():
     ref_osc.pfd_input_hz = post_div_output_hz  # input[0.25*1e6 ÷ 400*1e6]
 
     if (ref_osc.input_freq_hz < 5 * 1e6 or ref_osc.input_freq_hz > 1400 * 1e6):
-        print(str(ref_osc.input_freq_hz) + ' reference oscillator frequency beyond boundaries 5 ÷ 1400MHz')
+        log(str(ref_osc.input_freq_hz) + ' reference oscillator frequency beyond boundaries 5 ÷ 1400MHz')
         return -1
     if (ref_osc.doubler != 1 and (doubler_input_hz < 5 * 1e6 or doubler_input_hz > 200 * 1e6)):
-        print('error !!! ' + str(doubler_input_hz) + ' doubler input frequency beyond bounaries 5 ÷ 200MHz')
+        log('error !!! ' + str(doubler_input_hz) + ' doubler input frequency beyond bounaries 5 ÷ 200MHz')
         return -1
     if (ref_osc.doubler != 1 and (doubler_output_hz < 10 * 1e6 or doubler_output_hz > 400 * 1e6)):
-        print(str('error !!! ' + doubler_output_hz) + ' doubler output frequency beyond bounaries 10 ÷ 400MHz')
+        log(str('error !!! ' + doubler_output_hz) + ' doubler output frequency beyond bounaries 10 ÷ 400MHz')
         return -1
     if (ref_osc.pre_div != 1 and (pre_div_input_hz < 10 * 1e6 or pre_div_input_hz > 1400 * 1e6)):
-        print('error !!! ' + str(pre_div_input_hz) + ' pre-divider input frequency beyond bounaries 10 ÷ 1400MHz')
+        log('error !!! ' + str(pre_div_input_hz) + ' pre-divider input frequency beyond bounaries 10 ÷ 1400MHz')
         return -1
     if (ref_osc.pre_div != 1 and (pre_div_output_hz < 5 * 1e6 or pre_div_output_hz > 700 * 1e6)):
-        print('error !!! ' + str(pre_div_output_hz) + ' pre-divider output frequency beyond bounaries 5 ÷ 700MHz')
+        log('error !!! ' + str(pre_div_output_hz) + ' pre-divider output frequency beyond bounaries 5 ÷ 700MHz')
         return -1
     if (ref_osc.mult != 1 and (mult_input_hz < 40 * 1e6 or mult_input_hz > 70 * 1e6)):
-        print('error !!! ' + str(mult_input_hz) + ' multiplier input frequency beyond bounaries 40 ÷ 70MHz')
+        log('error !!! ' + str(mult_input_hz) + ' multiplier input frequency beyond bounaries 40 ÷ 70MHz')
         return -1
     if (ref_osc.mult != 1 and (mult_output_hz < 180 * 1e6 or mult_output_hz > 250 * 1e6)):
-        print('error !!! ' + str(mult_output_hz) + ' multiplier output frequency beyond bounaries 180 ÷ 250MHz')
+        log('error !!! ' + str(mult_output_hz) + ' multiplier output frequency beyond bounaries 180 ÷ 250MHz')
         return -1
     if (ref_osc.post_div != 1 and (post_div_input_hz < 5 * 1e6 or post_div_input_hz > 250 * 1e6)):
-        print('error !!! ' + str(post_div_input_hz) + ' post_div input frequency beyond bounaries 5 ÷ 250MHz')
+        log('error !!! ' + str(post_div_input_hz) + ' post_div input frequency beyond bounaries 5 ÷ 250MHz')
         return -1
     if (ref_osc.post_div != 1 and (post_div_output_hz < 0.25 * 1e6 or post_div_output_hz > 125 * 1e6)):
-        print('error !!! ' + str(post_div_output_hz) + ' post_div output frequency beyond bounaries 0.25 ÷ 125MHz')
+        log('error !!! ' + str(post_div_output_hz) + ' post_div output frequency beyond bounaries 0.25 ÷ 125MHz')
         return -1
     if (ref_osc.pfd_input_hz < 0.25 * 1e6 or ref_osc.pfd_input_hz > 400 * 1e6):
-        print('error !!! ' + str(ref_osc.pfd_input_hz) + ' pfd input frequency beyond bounaries 0.25 ÷ 400MHz')
+        log('error !!! ' + str(ref_osc.pfd_input_hz) + ' pfd input frequency beyond bounaries 0.25 ÷ 400MHz')
         return -1
     else:
-        print('pfd input freq is correct and equals: ' + str(ref_osc.pfd_input_hz) + ' Hz')
+        log('pfd input freq is correct and equals: ' + str(ref_osc.pfd_input_hz) + ' Hz')
 
 
 def lmx2592_calc_freq(rfFreq):
@@ -115,9 +116,9 @@ def lmx2592_calc_freq(rfFreq):
     # 2. Set the new PLL numerator (R45 and R44) and denominator (R41 and R40)
     # 3. Frequency calibrate (write R0[3] = 1)
     if (rfFreq == 0 or rfFreq > pll.max_freq_hz or rfFreq < vco.min_freq_hz):
-        print('error !!! ' + str(rfFreq) + ' is not supported')
+        log('error !!! ' + str(rfFreq) + ' is not supported')
         return -1
-    print('pfd input freq : ' + str(ref_osc.pfd_input_hz) + ' Hz')
+    log('pfd input freq : ' + str(ref_osc.pfd_input_hz) + ' Hz')
     if (rfFreq >= vco.min_freq_hz and rfFreq <= vco.max_freq_hz):
         vco_doubler = 1  # x1 or x2
         PLL_N_PREscaler = 2  # 2 or 4
@@ -145,12 +146,12 @@ def lmx2592_calc_freq(rfFreq):
         fden_msb_val = 0
         fden_lsb_val = Fden
         #
-    print('integer divider : ' + str(int_Ndiv_val) + ' [dec] ,reg0x26_bits[1:12] : ' + str(hex(int_Ndiv_val)))
-    print('numerator       : ' + str(Fnum) + ' [dec] ,' + str(hex(Fnum)) + ' [hex] ,reg 0x2c fnum_msb : ' + str(
+    log('integer divider : ' + str(int_Ndiv_val) + ' [dec] ,reg0x26_bits[1:12] : ' + str(hex(int_Ndiv_val)))
+    log('numerator       : ' + str(Fnum) + ' [dec] ,' + str(hex(Fnum)) + ' [hex] ,reg 0x2c fnum_msb : ' + str(
         hex(fnum_msb_val)) + ',reg 0x2d fnum_lsb : ' + hex(fnum_lsb_val))
-    print('denumerator     : ' + str(Fden) + ' [dec] ,' + str(hex(Fden)) + ' [hex] ,reg 0x28 fden_msb : ' + str(
+    log('denumerator     : ' + str(Fden) + ' [dec] ,' + str(hex(Fden)) + ' [hex] ,reg 0x28 fden_msb : ' + str(
         hex(fden_msb_val)) + ',reg 0x29 fden_lsb : ' + hex(fden_lsb_val))
-    print('Actual frequency to lock is : ' + str(ref_osc.pfd_input_hz * PLL_N_PREscaler * (int_Ndiv_val + Fnum / Fden)))
+    log('Actual frequency to lock is : ' + str(ref_osc.pfd_input_hz * PLL_N_PREscaler * (int_Ndiv_val + Fnum / Fden)))
     return int_Ndiv_val, fnum_msb_val, fnum_lsb_val, fden_msb_val, fden_lsb_val, vco_doubler, PLL_N_PREscaler
 
 
@@ -158,7 +159,7 @@ def lmx2592_set_Ndiv(ndiv):
     for i in range(len(pll.lmx_init[0])):
         if (pll.lmx_init[0][i] == pll.ndiv_reg):
             pll.lmx_init[1][i] = (pll.lmx_init[1][i] & 0xe001) + ndiv << 1
-            print('Ndiv of ' + str(ndiv) + ' was updated in reg ' + str(hex(pll.lmx_init[0][i])) + ' to : ' + str(
+            log('Ndiv of ' + str(ndiv) + ' was updated in reg ' + str(hex(pll.lmx_init[0][i])) + ' to : ' + str(
                 hex(pll.lmx_init[1][i])))
 
 

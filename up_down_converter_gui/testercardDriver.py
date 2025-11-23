@@ -3,7 +3,7 @@ import time
 
 from admv1014_ka_rx_mix import admv1014
 from lmx2592_PLL import lmx2592_string_to_send
-
+from logger import log
 
 class chip:
     LMX2592downConv_en = 'ff250001'  # Dwn_PLL_CE - DIG37
@@ -131,8 +131,8 @@ def init_downConverterPLL(ser, freqHz=5950 * 1e6, port=0x00):  # Supports 3550 -
 
 
 def config_ka_downconverter(ser, rfFreq=29000 * 1e6, ifFreq=3200 * 1e6):
-    reset_downConverterMIXER_ADMV1014()
-    init_ka_downConverterMIXER_ADMV1014()
+    reset_downConverterMIXER_ADMV1014(ser)
+    init_ka_downConverterMIXER_ADMV1014(ser)
     ser.write(chip.LMX2592downConv_en.encode())
     ser.write(chip.mixDwn_Band_Sel_ka.encode())
     init_downConverterPLL(ser,(rfFreq - ifFreq) / 4, 0x40)
@@ -144,7 +144,7 @@ def config_ku_downconverter(ser, rfFreq=14000 * 1e6, ifFreq=3200 * 1e6):
     time.sleep(0.2)
     ser.write(chip.LMX2592downConv_en.encode())
     ser.write(chip.mixDwn_Band_Sel_ku.encode())
-    init_downConverterPLL((rfFreq - ifFreq) / 2, 0x80)  # only in dynamic ku and in tcxo for all type of systems
+    init_downConverterPLL(ser,(rfFreq - ifFreq) / 2, 0x80)  # only in dynamic ku and in tcxo for all type of systems
 
 
 def init_upConverterMIXER_ADRF6780(ser, band='ku'):
@@ -236,22 +236,27 @@ def read_tmp101(ser):
     for i in range(len(tempArr)):
         sumTemps += float(tempArr[i])
 
-    print(tempArr)
+    log(tempArr)
     return sumTemps / len(tempArr)
 
 
 def upconvert(ser, att1=0, att2=0, rfFreq=14000 * 1e6, ifFreq=3100 * 1e6):
+    turn_off_amp_to_sa(ser)
+    log(f"Starting Upconvert: RF={rfFreq}, IF={ifFreq}, ATT1={att1}, ATT2={att2}")
+
     set_upConverterATT1(ser, att1)
-    print(f'att1 is: {att1}')
     time.sleep(0.5)
     set_upConverterATT2(ser, att2)
-    print(f'att2 is: {att2}')
     time.sleep(0.5)
     config_upconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
-    print(f'rfFreq is: {rfFreq}')
-    print(f'ifFreq is: {ifFreq}')
+    log('DONE Configuration')
 
 
-def downconvert(ser, rfFreq=14000 * 1e6, ifFreq=3100 * 1e6):
-    config_ku_downconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
-    time.sleep(3)
+def downconvert(ser,band, rfFreq=14000 * 1e6, ifFreq=3100 * 1e6):
+    log(f"Starting Downconvert: Band={band}, RF={rfFreq}, IF={ifFreq}")
+    turn_off_amp_to_sa(ser)
+    if band.lower() == 'ku':
+        config_ku_downconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
+    elif band.lower() == 'ka':
+        config_ka_downconverter(ser, rfFreq=rfFreq, ifFreq=ifFreq)
+    log('DONE Configuration')
