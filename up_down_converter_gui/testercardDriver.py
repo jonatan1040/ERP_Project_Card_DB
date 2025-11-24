@@ -245,7 +245,7 @@ def upconvert(ser, att1=0, att2=0, rfFreq=14000e6, ifFreq=3100e6):
         # example hardware operations
         print(f"Upconvert: att1={att1}, att2={att2}, rf={rfFreq}, if={ifFreq}")
         time.sleep(1)
-        log(f"Upconvert done: att1={att1}, att2={att2}")
+        log(f"Upconvert done: att1={att1}, att2={att2}, rf={rfFreq}, if={ifFreq}")
     except Exception as e:
         log(f"Upconvert error: {e}")
 
@@ -254,7 +254,7 @@ def downconvert(ser, band="KA", rfFreq=14000e6, ifFreq=3100e6):
     try:
         print(f"Downconvert: band={band}, rf={rfFreq}, if={ifFreq}")
         time.sleep(1)
-        log(f"Downconvert done: band={band}")
+        log(f"Downconvert done: band={band}, rf={rfFreq}, if={ifFreq}")
     except Exception as e:
         log(f"Downconvert error: {e}")
 
