@@ -1,209 +1,227 @@
-import time
+# up_down_converter_gui.py
 import tkinter as tk
-from tkinter import ttk, messagebox
-import serial
-import serial.tools.list_ports
-
-from testercardDriver import upconvert, downconvert
-from logger import log, set_widget
+from tkinter import ttk
+from logger import add_text_widget_handler, log
+import testercardDriver as driver
 
 
-def show_param_dialog(default_rf_mhz, default_if_mhz,
-                      default_att1, default_att2,
-                      on_testercard_set_callback, on_connect_callback=None):
+class App:
+    def __init__(self, root):
+        self.root = root
+        self.root.title("Up/Down Converter")
+        self.testercard_ser = None
 
-    def safe_float(value, fallback):
-        try:
-            return float(value)
-        except Exception:
-            return float(fallback)
+        self.mode = tk.StringVar(value="upconvert")
+        self.band = tk.StringVar(value="KA")
 
-    root = tk.Tk()
-    root.title("Up/Down Converter Control")
-    root.resizable(False, False)
+        root.columnconfigure(1, weight=1)
 
-    frm = ttk.Frame(root, padding=12)
-    frm.grid(row=0, column=0)
+        left = ttk.Frame(root, padding=10)
+        left.grid(row=0, column=0, sticky="nw")
 
-    # ----------------- INPUT FIELDS ------------------
-    ttk.Label(frm, text="rfFreq (MHz):").grid(row=0, column=0, sticky="e", pady=4)
-    ent_rf = ttk.Entry(frm, width=20)
-    ent_rf.grid(row=0, column=1, pady=4)
-    ent_rf.insert(0, str(default_rf_mhz))
+        # -----------------------------------
+        # RF FREQ
+        # -----------------------------------
+        ttk.Label(left, text="RF Freq (MHz):").grid(row=0, column=0, sticky="w")
+        self.rf_entry = ttk.Entry(left, width=15)
+        self.rf_entry.insert(0, "11000")
+        self.rf_entry.grid(row=0, column=1, pady=3, sticky="w")
 
-    ttk.Label(frm, text="ifFreq (MHz):").grid(row=1, column=0, sticky="e", pady=4)
-    ent_if = ttk.Entry(frm, width=20)
-    ent_if.grid(row=1, column=1, pady=4)
-    ent_if.insert(0, str(default_if_mhz))
+        # -----------------------------------
+        # IF FREQ
+        # -----------------------------------
+        ttk.Label(left, text="IF Freq (MHz):").grid(row=1, column=0, sticky="w")
+        self.if_entry = ttk.Entry(left, width=15)
+        self.if_entry.insert(0, "1370")
+        self.if_entry.grid(row=1, column=1, pady=3, sticky="w")
 
-    att1_lbl = ttk.Label(frm, text="Upconverter Att1 (dB):")
-    att1_lbl.grid(row=2, column=0, sticky="e", pady=4)
-    ent_att1 = ttk.Entry(frm, width=20)
-    ent_att1.grid(row=2, column=1, pady=4)
-    ent_att1.insert(0, str(default_att1))
+        # -----------------------------------
+        # ATT1
+        # -----------------------------------
+        self.att1_lbl = ttk.Label(left, text="Att1 (dB):")
+        self.att1_lbl.grid(row=2, column=0, sticky="w")
+        self.att1_entry = ttk.Entry(left, width=10)
+        self.att1_entry.insert(0, "10")
+        self.att1_entry.grid(row=2, column=1, sticky="w")
 
-    att2_lbl = ttk.Label(frm, text="Upconverter Att2 (dB):")
-    att2_lbl.grid(row=3, column=0, sticky="e", pady=4)
-    ent_att2 = ttk.Entry(frm, width=20)
-    ent_att2.grid(row=3, column=1, pady=4)
-    ent_att2.insert(0, str(default_att2))
+        # -----------------------------------
+        # ATT2
+        # -----------------------------------
+        self.att2_lbl = ttk.Label(left, text="Att2 (dB):")
+        self.att2_lbl.grid(row=3, column=0, sticky="w")
+        self.att2_entry = ttk.Entry(left, width=10)
+        self.att2_entry.insert(0, "20")
+        self.att2_entry.grid(row=3, column=1, sticky="w")
 
-    # KA / KU buttons for downconvert
-    band_choice = tk.StringVar(value="KA")
-    band_frame = ttk.Frame(frm)
-    ka_btn = ttk.Button(band_frame, text="KA", command=lambda: select_band("KA"))
-    ku_btn = ttk.Button(band_frame, text="KU", command=lambda: select_band("KU"))
-    ka_btn.grid(row=0, column=0, padx=6)
-    ku_btn.grid(row=0, column=1, padx=6)
-    band_frame.grid_remove()
+        # -----------------------------------
+        # MODE BUTTONS
+        # -----------------------------------
+        mode_frame = ttk.Frame(left)
+        mode_frame.grid(row=4, column=0, columnspan=2, pady=8, sticky="w")
 
-    def select_band(band):
-        band_choice.set(band)
-        ka_btn.state(["pressed"] if band=="KA" else ["!pressed"])
-        ku_btn.state(["pressed"] if band=="KU" else ["!pressed"])
+        self.btn_up = ttk.Button(mode_frame, text="Upconvert",
+                                 command=lambda: self.set_mode("upconvert"))
+        self.btn_up.grid(row=0, column=0, padx=5)
 
-    select_band("KA")  # default
+        self.btn_down = ttk.Button(mode_frame, text="Downconvert",
+                                   command=lambda: self.set_mode("downconvert"))
+        self.btn_down.grid(row=0, column=1, padx=5)
 
-    # Toggle Upconvert / Downconvert
-    convert_choice = tk.StringVar(value="upconvert")
+        # -----------------------------------
+        # BAND BUTTONS (DOWNCONVERT ONLY)
+        # -----------------------------------
+        self.band_frame = ttk.Frame(left)
 
-    def enable_att_fields():
-        att1_lbl.grid()
-        ent_att1.grid()
-        att2_lbl.grid()
-        ent_att2.grid()
+        ttk.Label(self.band_frame).grid(row=0, column=0, padx=(0, 5))
 
-    def disable_att_fields():
-        att1_lbl.grid_remove()
-        ent_att1.grid_remove()
-        att2_lbl.grid_remove()
-        ent_att2.grid_remove()
+        self.btn_ka = ttk.Button(self.band_frame, text="KA",
+                                 command=lambda: self.set_band("KA"))
+        self.btn_ka.grid(row=0, column=1, padx=5)
 
-    def set_up():
-        convert_choice.set("upconvert")
-        up_btn.state(["pressed"])
-        down_btn.state(["!pressed"])
-        band_frame.grid_remove()
-        enable_att_fields()
+        self.btn_ku = ttk.Button(self.band_frame, text="KU",
+                                 command=lambda: self.set_band("KU"))
+        self.btn_ku.grid(row=0, column=2, padx=5)
 
-    def set_down():
-        convert_choice.set("downconvert")
-        down_btn.state(["pressed"])
-        up_btn.state(["!pressed"])
-        disable_att_fields()
-        band_frame.grid(row=2, column=0, columnspan=2, pady=4)
+        # KA is selected by default visually
+        self.btn_ka.state(["pressed"])
 
-    toggle_frame = ttk.Frame(frm)
-    toggle_frame.grid(row=4, column=0, columnspan=2, pady=5)
-    up_btn = ttk.Button(toggle_frame, text="Upconvert", command=set_up)
-    down_btn = ttk.Button(toggle_frame, text="Downconvert", command=set_down)
-    up_btn.grid(row=0, column=0, padx=6)
-    down_btn.grid(row=0, column=1, padx=6)
-    set_up()  # default
+        # -----------------------------------
+        # CONNECT + SET
+        # -----------------------------------
+        action_row = ttk.Frame(left)
+        action_row.grid(row=5, column=0, columnspan=2, pady=10)
 
-    # ---------------- STATUS ----------------
-    status_lbl = ttk.Label(frm, text="Testercard: Not connected")
-    status_lbl.grid(row=5, column=0, columnspan=2, pady=(6, 0))
-    def update_status(msg):
-        status_lbl.config(text=f"Testercard: {msg}")
-        root.update_idletasks()
+        self.btn_connect = ttk.Button(action_row, text="Connect", command=self.connect_btn)
+        self.btn_connect.grid(row=0, column=0, padx=5)
 
-    testercard_status = "Not connected"
-    root.tester_ser = None
+        self.btn_set = ttk.Button(action_row, text="Set", command=self.on_set)
+        self.btn_set.grid(row=0, column=1, padx=5)
 
-    def find_tester_com():
-        for port in serial.tools.list_ports.comports():
-            if "Arduino Mega 2560" in (port.description or ""):
-                return port.device
-        return None
+        # STATUS LABEL
+        self.status_lbl = ttk.Label(left, text="Testercard: Not Connected")
+        self.status_lbl.grid(row=6, column=0, columnspan=2, pady=(5, 0), sticky="w")
 
-    # ---------------- LOG WINDOW ----------------
-    txt_log = tk.Text(frm, width=50, height=25)
-    txt_log.grid(row=0, column=2, rowspan=6, padx=(10,0))
-    set_widget(txt_log)
+        # -----------------------------------
+        # LOG WINDOW
+        # -----------------------------------
+        log_frame = ttk.LabelFrame(root, text="Log")
+        log_frame.grid(row=0, column=1, sticky="nsew", padx=10, pady=10)
+        root.rowconfigure(0, weight=1)
+        log_frame.rowconfigure(0, weight=1)
 
-    # ---------------- SET BUTTON ----------------
-    def on_set():
-        nonlocal testercard_status
-        rf_mhz = safe_float(ent_rf.get(), default_rf_mhz)
-        if_mhz = safe_float(ent_if.get(), default_if_mhz)
-        rf_hz = rf_mhz * 1e6
-        if_hz = if_mhz * 1e6
-        att1 = safe_float(ent_att1.get(), default_att1)
-        att2 = safe_float(ent_att2.get(), default_att2)
+        self.log_text = tk.Text(log_frame, width=60, height=22, state="disabled")
+        self.log_text.grid(row=0, column=0, sticky="nsew")
 
-        if testercard_status != "Connected":
-            log("Skipping convert → Testercard not connected")
+        add_text_widget_handler(self.log_text)
+
+        # Default mode setup
+        self.set_mode("upconvert")
+
+    # ============================================================
+    # MODE HANDLER
+    # ============================================================
+    def set_mode(self, mode):
+        self.mode.set(mode)
+
+        if mode == "upconvert":
+            self.btn_up.state(["pressed"])
+            self.btn_down.state(["!pressed"])
+        else:
+            self.btn_down.state(["pressed"])
+            self.btn_up.state(["!pressed"])
+
+        ROW_ATT1 = 2
+        ROW_ATT2 = 3
+        ROW_BAND = 2
+
+        if mode == "upconvert":
+            self.att1_lbl.grid(row=ROW_ATT1, column=0, sticky="w")
+            self.att1_entry.grid(row=ROW_ATT1, column=1, sticky="w")
+
+            self.att2_lbl.grid(row=ROW_ATT2, column=0, sticky="w")
+            self.att2_entry.grid(row=ROW_ATT2, column=1, sticky="w")
+
+            self.band_frame.grid_remove()
+
+        else:
+            self.att1_lbl.grid_remove()
+            self.att1_entry.grid_remove()
+            self.att2_lbl.grid_remove()
+            self.att2_entry.grid_remove()
+
+            self.band_frame.grid(row=ROW_BAND, column=0, columnspan=2, sticky="w")
+
+    # ============================================================
+    # BAND HANDLER (NEW + FIXED)
+    # ============================================================
+    def set_band(self, band):
+        self.band.set(band)
+
+        if band == "KA":
+            self.btn_ka.state(["pressed"])
+            self.btn_ku.state(["!pressed"])
+        else:
+            self.btn_ku.state(["pressed"])
+            self.btn_ka.state(["!pressed"])
+
+        log(f"Band selected: {band}")
+
+    # ============================================================
+    # CONNECTION
+    # ============================================================
+    def connect_btn(self):
+        if self.testercard_ser:
+            log("Already connected – skipping reconnect")
+            return
+
+        log("Searching for Testercard...")
+        port = driver.find_testercard_port()
+        if not port:
+            self.status_lbl.config(text="Testercard: Not Connected")
+            return
+
+        log(f"Connecting to {port}...")
+        self.testercard_ser = driver.connect_testercard(port)
+
+        if self.testercard_ser:
+            self.status_lbl.config(text="Testercard: Connected")
+            log("Connected successfully")
+        else:
+            self.status_lbl.config(text="Testercard: Not Connected")
+
+    # ============================================================
+    # SEND COMMAND
+    # ============================================================
+    def on_set(self):
+        if not self.testercard_ser:
+            log("ERROR: Testercard not connected")
             return
 
         try:
-            if convert_choice.get() == "upconvert":
-                upconvert(root.tester_ser, att1=att1, att2=att2, rfFreq=rf_hz, ifFreq=if_hz)
-            else:
-                downconvert(root.tester_ser, band=band_choice.get(), rfFreq=rf_hz, ifFreq=if_hz)
-        except Exception as e:
-            messagebox.showerror("Convert error", str(e))
-
-    # ---------------- CONNECT/DISCONNECT ----------------
-    def disconnect_tester():
-        nonlocal testercard_status
-        update_status("Disconnecting...")
-        try:
-            if root.tester_ser and getattr(root.tester_ser, "is_open", False):
-                root.tester_ser.close()
+            rf = float(self.rf_entry.get()) * 1e6
+            ifreq = float(self.if_entry.get()) * 1e6
         except:
-            pass
-        root.tester_ser = None
-        testercard_status = "Not connected"
-        update_status(testercard_status)
-
-    def connect_tester():
-        nonlocal testercard_status
-        if root.tester_ser and getattr(root.tester_ser, "is_open", False):
-            update_status("Already connected")
+            log("ERROR: Invalid RF/IF values")
             return
 
-        update_status("Connecting...")
-        com = find_tester_com()
-        if com is None:
-            testercard_status = "Failed to connect"
-            update_status(testercard_status)
-            messagebox.showwarning("Device not found", "Could not find 'Arduino Mega 2560'.")
-            return
-        try:
-            root.tester_ser = serial.Serial(com, 9600, timeout=1)
-            time.sleep(0.15)
-            testercard_status = "Connected"
-            update_status(testercard_status)
-            log("Testercard connected")
-        except Exception as e:
-            testercard_status = "Failed to connect"
-            update_status(testercard_status)
-            messagebox.showerror("Serial Error", f"Could not open {com}:\n{e}")
+        if self.mode.get() == "upconvert":
+            try:
+                att1 = float(self.att1_entry.get())
+                att2 = float(self.att2_entry.get())
+            except:
+                log("ERROR: Invalid ATT values")
+                return
 
-    # ---------------- EXIT ----------------
-    def exit_gui():
-        disconnect_tester()
-        root.after(300, root.destroy)
+            driver.upconvert(self.testercard_ser, att1, att2, rf, ifreq)
 
-    root.protocol("WM_DELETE_WINDOW", exit_gui)
-
-    # ---------------- BUTTONS ----------------
-    bframe = ttk.Frame(frm)
-    bframe.grid(row=6, column=0, columnspan=2, pady=10)
-    ttk.Button(bframe, text="Set", command=on_set).pack(side="left", padx=5)
-    ttk.Button(bframe, text="Connect", command=connect_tester).pack(side="left", padx=5)
-    ttk.Button(bframe, text="Exit", command=exit_gui).pack(side="left", padx=5)
-
-    root.mainloop()
+        else:
+            driver.downconvert(self.testercard_ser, self.band.get(), rf, ifreq)
 
 
+# ============================================================
+# MAIN
+# ============================================================
 if __name__ == "__main__":
-    def tester_handler(rf_hz, if_hz, att1, att2):
-        log(f"Testercard SET → RF:{rf_hz}, IF:{if_hz}, Att1:{att1}, Att2:{att2}")
-
-    show_param_dialog(
-        11000, 1370,
-        20, 30,
-        tester_handler
-    )
+    root = tk.Tk()
+    App(root)
+    root.mainloop()
