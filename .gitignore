@@ -94,6 +94,8 @@ tester_prog/TesterGUI/build/
 tester_prog/TesterGUI/ExAbilities/
 to_excel/build/
 to_excel/dist/
+up_down_converter_gui/dist/
+up_down_converter_gui/build/
 
 # PyBuilder
 .pybuilder/
