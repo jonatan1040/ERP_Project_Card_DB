@@ -1062,13 +1062,21 @@ class firstPrep(allInitDefinitions):
             self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 0
             self.all_strck.PICReadWriteMsg["data"] = 0
-            self.tx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+            msg = self.rcvD.get_PICReadWriteMsg()
+            if msg == -1:
+                self.tx_unitVer_Adr0 = -1
+            else:
+                self.tx_unitVer_Adr0 = msg[3]
 
             # getting tx pic regs 1 hw
             self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 1
             self.all_strck.PICReadWriteMsg["data"] = 0
-            self.tx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+            msg = self.rcvD.get_PICReadWriteMsg()
+            if msg == -1:
+                self.tx_stOdy_Adr1 = -1
+            else:
+                self.tx_stOdy_Adr1 = msg[3]
 
             pic_regs_from_params = self.parameters["pic_regs_info"]
 
@@ -1113,13 +1121,21 @@ class firstPrep(allInitDefinitions):
                 self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 0
                 self.all_strck.PICReadWriteMsg["data"] = 0
-                self.rx_unitVer_Adr0 = self.rcvD.get_PICReadWriteMsg()[3]
+                msg = self.rcvD.get_PICReadWriteMsg()
+                if msg == -1:
+                    self.rx_unitVer_Adr0 = -1
+                else:
+                    self.rx_unitVer_Adr0 = msg[3]
 
                 # getting rx pic regs 1 hw
                 self.all_strck.PICReadWriteMsg["cmd"] = 3
                 self.all_strck.PICReadWriteMsg["addr"] = 1
                 self.all_strck.PICReadWriteMsg["data"] = 0
-                self.rx_stOdy_Adr1 = self.rcvD.get_PICReadWriteMsg()[3]
+                msg = self.rcvD.get_PICReadWriteMsg()
+                if msg == -1:
+                    self.rx_stOdy_Adr1 = -1
+                else:
+                    self.rx_stOdy_Adr1 = msg[3]
 
                 # check rx sw version match
                 if pic_regs_from_params['rx_sw_ver'] != self.rx_unitVer_Adr0:
@@ -1181,7 +1197,11 @@ class firstPrep(allInitDefinitions):
 
             # check cpld version
             if get_static_or_dynamic().lower() == 'dynamic':
-                self.cpld_reg_val = self.rcvD.get_cpld()[3]
+                msg = self.rcvD.get_cpld()
+                if msg == -1:
+                    self.cpld_reg_val = -1
+                else:
+                    self.cpld_reg_val = msg[3]
                 print(f'self.cpld_reg_val:{self.cpld_reg_val}')
                 if self.cpld_reg_val != 128:
                     self.status.append(f"MAX2112 Register value is: {self.cpld_reg_val}, should be 80")
@@ -1210,9 +1230,17 @@ class firstPrep(allInitDefinitions):
             self.all_strck.PICReadWriteMsg["cmd"] = 1
             self.all_strck.PICReadWriteMsg["addr"] = 8
             self.all_strck.PICReadWriteMsg["data"] = 0
-            self.RfTemp_Adr8 = self.rcvD.get_PICReadWriteMsg()[3]
+            msg = self.rcvD.get_PICReadWriteMsg()
+            if msg == -1:
+                self.RfTemp_Adr8 = -1
+            else:
+                self.RfTemp_Adr8 = msg[3]
             print(f"self.RfTemp_Adr8: {self.RfTemp_Adr8}")
-            self.digTemp = self.rcvD.get_register_222()[17]
+            msg = self.rcvD.get_register_222()
+            if msg == -1:
+                self.digTemp = -1
+            else:
+                self.digTemp = msg[17]
             print(f"self.digTemp: {self.digTemp}")
 
             # change params in mtd2 file

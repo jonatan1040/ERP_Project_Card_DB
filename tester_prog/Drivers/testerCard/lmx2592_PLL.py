@@ -195,7 +195,6 @@ def lmx2592_set_ouput_port(port):
 
 def lmx2592_string_to_send(rfFreqHz, port):
     check_pfd_input_freq_valid()
-    pdb.set_trace()
     [int_Ndiv_val, fnum_msb_val, fnum_lsb_val, fden_msb_val, fden_lsb_val, vco_doubler,
      PLL_N_PREscaler] = lmx2592_calc_freq(rfFreqHz)
     lmx2592_set_vco_doubler(vco_doubler)

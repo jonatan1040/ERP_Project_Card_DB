@@ -5,8 +5,9 @@
 # the IQ data stream. DECIMATION must be a power of two.
 # You should see samples rates of 40 MS/sec / DECIMATION
 
-from bbdevice.bb_api import *
 import datetime
+
+from bb_series.examples.python.bbdevice.bb_api import *
 
 SAMPLES_PER_CAPTURE = 262144
 NUM_CAPTURES = 1000
@@ -18,9 +19,9 @@ def stream_iq():
     handle = bb_open_device()["handle"]
 
     # Configure device
-    bb_configure_ref_level(handle, -30.0)
+    bb_configure_ref_level(handle, -20.0)
     bb_configure_gain_atten(handle, BB_AUTO_GAIN, BB_AUTO_ATTEN)
-    bb_configure_IQ_center(handle, 1.0e9)
+    bb_configure_IQ_center(handle, 3.1e9)
     bb_configure_IQ(handle, DECIMATION, BANDWIDTH)
 
     # Initialize
@@ -40,6 +41,7 @@ def stream_iq():
 
     # Close device
     bb_close_device(handle)
+    print(f'iq array is: {iq}')
 
 
 if __name__ == "__main__":

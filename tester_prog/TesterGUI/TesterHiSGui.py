@@ -60,7 +60,7 @@ class HiSkyTGui():
         self.tester_params = []
         self.var_holder = {}
         self.win = tk.Tk()
-        self.win.title("Tester hiSky GUI Version 1.2.5")
+        self.win.title("Tester hiSky GUI Version 1.2.6")
         self.colors = ["white", "Blue", "Gold", "Red", "peachpuff3", "magenta",  # 0-5
                        "misty rose", "salmom", "wheet1", "gray77", "pale green", "gold2", "orange2", "light grey",
                        "#add8e6"]  # 6-14
@@ -135,7 +135,7 @@ class HiSkyTGui():
         self.activate_buttons()
         self.allprintedTextToClient()
         import TesterGUI.init_gui as im
-        im.logger.log(logging.INFO, f'System Tester Version Is: 1.2.5')
+        im.logger.log(logging.INFO, f'System Tester Version Is: 1.2.6')
 
     def pCombxChng(self, event):
         print(self.product_type.get())
@@ -216,7 +216,7 @@ class HiSkyTGui():
         self.serialNumEntry.grid(column=1, row=0)
 
         # self.unitSnumber.set('2950000000577')
-        print(f'System Tester Version Is: 1.2.5')
+        print(f'System Tester Version Is: 1.2.6')
 
         def validate_input(event):
             input_text = textbox.get()
