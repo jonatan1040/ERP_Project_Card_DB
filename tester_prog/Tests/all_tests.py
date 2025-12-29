@@ -612,6 +612,7 @@ class all_tests:
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, evm, evmStatus, evmLbl)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
+                    evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
@@ -620,10 +621,6 @@ class all_tests:
                 self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     up_linkStatus = get_real_test_status()["up_linkStatus"]
-            # if evm and not get_has_test_failed():
-            #     self.evm(evmStatus, evmLbl, down_link, up_link)
-            #     if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            #         evmStatus = get_real_test_status()["evmStatus"]
             if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
@@ -774,6 +771,14 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
+        if evmStatus.get().lower() == "fail":
+            self.tests_failed.append("downlink_evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fevm"] = "qF"
+        elif evmStatus.get().lower() == "pass":
+            self.tests_passed.append("evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["evm"] = "qP"
         if up_linkStatus.get().lower() == "fail":
             self.tests_failed.append("up_link")
             if self.jabil_ecos_obj != '':
@@ -782,14 +787,6 @@ class all_tests:
             self.tests_passed.append("up_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mup_link"] = "qP"
-        # if evmStatus.get().lower() == "fail":
-        #     self.tests_failed.append("evm")
-        #     if self.jabil_ecos_obj != '':
-        #         newvalues["tests_status"]["Fevm"] = "qF"
-        # elif evmStatus.get().lower() == "pass":
-        #     self.tests_passed.append("evm")
-        #     if self.jabil_ecos_obj != '':
-        #         newvalues["tests_status"]["evm"] = "qP"
         if logs_macs_and_burnning_status.get().lower() == "fail":
             self.tests_failed.append("logs_macs_and_burnning")
             if self.jabil_ecos_obj != '':

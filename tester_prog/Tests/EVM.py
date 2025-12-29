@@ -185,6 +185,7 @@ class EVM(allInitDefinitions):
         self.test_duration = 0
         self.full_link_DL_toTerminal_dynamic = {}
         self.evm_status = []
+        self.evm_stat = ''
 
         self.evm_test_results_obj = {
             "_id": self.id_general,
@@ -280,18 +281,21 @@ class EVM(allInitDefinitions):
                 ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.hub_att))
                 self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
                 self.destract_terminal_ebno_res()
-            if self.parameters["tests"][14]["down_link"]["freq_tx_tested"][0] >= self.modemSnr >=:
+            if self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"] >= self.modemSnr >= self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"]:
                 self.evm_test_results_obj["status"] = 'Pass'
                 get_file_debugger().debug(f"evm Test pass for {self.freq}")
+                self.evm_stat = 'pass'
             else:
                 set_has_test_failed(True)
-                self.evm_status.append(f'')
+                self.evm_status.append(f'downlink evm test has failed because downlink evm Snr is {self.modemSnr} and not in range {self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"]}-{self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"]}')
                 self.evm_test_results_obj["status"] = 'Fail'
                 get_file_debugger().debug(f"evm Test fail for {self.freq}")
+                self.evm_stat = 'fail'
         else:
             self.evm_status.append(f'the terminal is not in sync although all downlink configuration applaid, modemSync should be 1 but its:{self.modemSync} and modemSnr should be around 0.5 but its:{self.modemSnr}')
             self.evm_test_results_obj["status"] = 'Fail'
             get_file_debugger().debug(f"evm Test fail for {self.freq}")
+            self.evm_stat = 'fail'
 
         self.create_test_duration()
         self.evm_test_results_obj["max_modemSnr"].append(self.modemSnr)
@@ -302,41 +306,31 @@ class EVM(allInitDefinitions):
         self.evm_test_results_obj["end_date"] = self.end_time
         self.evm_test_results_obj["duration"] = self.test_duration
         self.evm_test_results_obj["details"] = self.evm_status
+        self.evm_test_results_obj["status"] = self.evm_stat
 
-        col_name = self.collection_names[45]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.evm_test_results_obj.copy())
-
-        # add test results to general_tester_data
-        myquery = {"_id": self.id_general}
-        col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {f'downlink_results.{self.freq}': self.evm_test_results_obj}}
-        mycol.update_one(myquery, newvalues)
-
-        get_file_debugger().debug(f"down Link ended at {self.end_time}")
-        print(f"down Link test duration: {self.test_duration}")
-        get_file_debugger().debug(f"down Link test duration: {self.test_duration}")
+        get_file_debugger().debug(f"downlink evm for {self.freq} ended at {self.end_time}")
+        print(f"downlink evm for {self.freq} test duration: {self.test_duration}")
+        get_file_debugger().debug(f"downlink evm for {self.freq} test duration: {self.test_duration}")
         # self.rcvD.disconnect()
-        # play_text('down Link Test finished')
-        print(f"down link test finished at {datetime.now()} !")
-        im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
-        im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")
-        get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
+        # play_text('evm Test finished')
+        print(f"downlink evm for {self.freq} test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"downlink evm for {self.freq} test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"downlink evm for {self.freq} test duration: {self.test_duration}")
+        get_file_debugger().debug(f"downlink evm for {self.freq} test finished at {datetime.now()} !")
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            self.down_linkStatus.set("Pass")
-            self.downLinkLabl.config(bg="pale green")
+            self.evmStatus.set("Pass")
+            self.evmLbl.config(bg="pale green")
             set_has_test_failed(False)
-            set_real_test_status('down_linkStatus', self.down_linkStatus)
+            set_real_test_status('downlink_evmStatus', self.evmStatus)
         else:
-            if "fail" in [s.lower() for s in stat]:
-                self.down_linkStatus.set("Fail")
-                self.downLinkLabl.config(bg="tomato")
+            if self.evm_stat == "fail" or self.evm_stat == '':
+                self.evmStatus.set("Fail")
+                self.evmLbl.config(bg="tomato")
             else:
-                self.down_linkStatus.set("Pass")
-                self.downLinkLabl.config(bg="pale green")
-        return
+                self.evmStatus.set("Pass")
+                self.evmLbl.config(bg="pale green")
+        return self.evm_test_results_obj.copy()
 
 
 # -------------------------
