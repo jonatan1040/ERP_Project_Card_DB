@@ -7,7 +7,7 @@ from datetime import datetime
 
 
 class down_link(allInitDefinitions):
-    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD, rcvDH, rcvC, is_downlink_active):
+    def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD, rcvDH, rcvC, is_downlink_active, evm, evmStatus, evmLbl):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -58,6 +58,11 @@ class down_link(allInitDefinitions):
         print(f"start time:{datetime.now().strftime('%d-%m-%Y,%H-%M-%S')}")
         self.full_link_DL_toTerminal_dynamic = {}
         self.downlink_doc_reset()
+        self.downlink_att_selected = {}
+        self.evm = evm
+        self.evmStatus = evmStatus
+        self.evmLbl = evmLbl
+        self.evm_test_results = {}
 
     def downlink_doc_reset(self):
         self.full_link_DL_toTerminal_dynamic2 = {
@@ -247,6 +252,12 @@ class down_link(allInitDefinitions):
                     get_file_debugger().debug(f"------------DOWNLINK ESTABLISHED--------------- "
                                                 f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg}, hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     self.downlink_pass = True
+                    pdb.set_trace()
+                    if self.evm == 1:
+                        import Tests.EVM as evm_test
+                        self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.evm, self.evmStatus, self.evmLbl, self.hub_att)
+                        self.evm_test_res = self.evm_test.activate_evm_test()
+                        self.evm_test_results[freq] = self.evm_test_res
                 print('break')
                 break
         print(f"hub att5: {self.hub_att}")
@@ -322,7 +333,6 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
-                #pdb.set_trace()
                 # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"
@@ -366,6 +376,7 @@ class down_link(allInitDefinitions):
             self.full_link_DL_toTerminal_dynamic2["end_date"] = self.end_time
             self.full_link_DL_toTerminal_dynamic2["duration"] = self.test_duration
             self.full_link_DL_toTerminal_dynamic[f"{freq}"] = self.full_link_DL_toTerminal_dynamic2
+            self.downlink_att_selected[str(freq)] = self.hub_att
 
         if "fail" in [s.lower() for s in stat]:
             # self.down_linkStatus.set("Fail")

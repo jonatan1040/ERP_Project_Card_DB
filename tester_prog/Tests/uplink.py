@@ -69,6 +69,7 @@ class up_link(allInitDefinitions):
         self.myAtt = DigAtt64()
         self.up_link_UL_toHub_dynamic = {}
         self.uplink_doc_reset()
+        self.uplink_att_selected = {}
 
     def uplink_doc_reset(self):
         self.up_link_UL_toHub_dynamic2 = {
@@ -580,6 +581,8 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic2["selected_tpc"] = (self.p1db_tpc_val_arr[1])
             self.up_link_UL_toHub_dynamic2["details"].append(self.uplink_status)
             self.up_link_UL_toHub_dynamic[f"{freq_tx}"] = self.up_link_UL_toHub_dynamic2
+            self.uplink_att_selected[str(freq_tx)] = self.digital_att
+
 
         if "fail" in [s.lower() for s in stat]:
             # self.up_linkStatus.set("Fail")

@@ -90,9 +90,9 @@ def substring_after(s, delim):
 class TestCard:
     def __init__(self):
         try:
-            self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['hub_test_card'], 9600, timeout=1) #get_params_file()['com_ports']['hub_test_card']
             # self.ser = serial.Serial('COM7', 9600, timeout=1)
-            # self.ser = serial.Serial('COM4', 9600, timeout=1)
+            self.ser = serial.Serial('COM4', 9600, timeout=1)
             if not self.ser.isOpen():
                 self.ser.open()
         except serial.serialutil.SerialException as exp1:
@@ -179,7 +179,6 @@ class TestCard:
                 self.ser.write((chip.ADRF6780_cs + x).encode())
 
     def init_upConverterPLL(self, freqHz=6900 * 1e6,port=0x00): # Supports 3550 - 9800MHz
-        pdb.set_trace()
         lmx2592_regs = lmx2592_string_to_send(freqHz, port)
         for x in lmx2592_regs:
             self.ser.write((chip.LMX2592upConv_cs + x).encode())
@@ -194,7 +193,6 @@ class TestCard:
             self.init_upConverterMIXER_ADRF6780(band='ku')  # LO x1 applied
             pll_freq = rfFreq - ifFreq
         port = 0x80
-        pdb.set_trace()
         self.init_upConverterPLL(pll_freq, port)
 
     def set_upConverterATT1(self, att_dB): # max 31.5dB resolution 0.5dB
@@ -288,7 +286,7 @@ if __name__ == '__main__':
     # reset_hub_card()
     # reset_tester_card()
     # testCard.turn_on_amp_to_sa()
-    testCard.config_ku_downconverter(rfFreq=14000 * 1e6, ifFreq=3100 * 1e6)
+    testCard.config_ku_downconverter(rfFreq=14010 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
@@ -314,4 +312,3 @@ if __name__ == '__main__':
 
     # print(testCard.read_tmp101())
     # print("Done !")
-

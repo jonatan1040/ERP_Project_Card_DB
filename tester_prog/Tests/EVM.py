@@ -1,10 +1,15 @@
 # -*- coding: utf-8 -*-
 import datetime
+
 from bb_series.examples.python.bbdevice.bb_api import *
 from scipy.signal import get_window, lfilter
 import matplotlib.pyplot as plt
 import seaborn as sns; sns.set()
 import numpy as np
+
+from Tests.commFunctions import *
+from Tests.all_init import *
+import TesterGUI.init_gui as im
 
 # -------------------------
 # User settings
@@ -154,6 +159,188 @@ def stream_iq_and_compute_evm():
     bb_close_device(handle)
     print("BB60C closed.")
 
+
+class EVM(allInitDefinitions):
+    def __init__(self, rcvDH, rcvC, rcvD, freq, all_strck, evm, evmStatus, evmLbl, downlink_selected_att):
+        self.init_time = datetime.now()
+        im.logger.log(logging.INFO, f"EVM Test Started at {self.init_time}! ")
+        self.evmStatus = evmStatus
+        self.evmLbl = evmLbl
+        self.downlink_selected_att = downlink_selected_att
+        self.rcvDH = rcvDH
+        self.rcvC = rcvC
+        self.all_strck = all_strck
+        self.rcvD = rcvD
+        self.freq = freq
+        self.collection_names = get_db_collection_names()
+        self.db_col = get_db_col()
+        self.parameters = get_params_file()
+        self.modemSnr = -1
+        self.modemEstFreq = 0
+        self.modemSync = 0
+        self.modemEnN0Rem = 0
+        self.get_terminal_ebno_res = 0
+        self.id_general = get_id_for_db_doc()
+        self.end_time = 0
+        self.test_duration = 0
+        self.full_link_DL_toTerminal_dynamic = {}
+        self.evm_status = []
+
+        self.evm_test_results_obj = {
+            "_id": self.id_general,
+            "location": get_tester_db_name(),
+            "SN": get_serial_number(),
+            "start_date": self.init_time,
+            "end_date": '',
+            "duration": '',
+            "status": "null",
+            "max_modemSnr": self.modemSnr,
+            "pre_max_modemSnr": self.pre_modemSnr,
+            "downlink_att": self.downlink_selected_att,
+            "max_modemSnr_att": self.hub_att,
+            'details': []
+        }
+
+    def destract_terminal_ebno_res(self):
+        if self.get_terminal_ebno_res == -1:
+            self.modemSnr = None
+            self.modemEstFreq = None
+            self.modemSync = None
+            self.modemEnN0Rem = None
+            print(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+            get_file_debugger().debug(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+        else:
+            self.modemSnr = self.get_terminal_ebno_res[1]
+            self.modemEstFreq = self.get_terminal_ebno_res[2]
+            self.modemSync = self.get_terminal_ebno_res[3]
+            self.modemEnN0Rem = self.get_terminal_ebno_res[4]
+            print(f"self.modemSnr:{self.modemSnr}")
+            print(f"self.modemEstFreq:{self.modemEstFreq}")
+            print(f"self.modemSync:{self.modemSync}")
+            print(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
+            get_file_debugger().debug(f"self.modemSnr:{self.modemSnr},"
+            f"self.modemEstFreq:{self.modemEstFreq}, "
+            f"self.modemSync:{self.modemSync}, "
+            f"self.modemEnN0Rem:{self.modemEnN0Rem}, ")
+
+    def destract_terminal_ebno_res(self):
+        if self.get_terminal_ebno_res == -1:
+            self.modemSnr = None
+            self.modemEstFreq = None
+            self.modemSync = None
+            self.modemEnN0Rem = None
+            print(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+            get_file_debugger().debug(f"self.get_terminal_ebno_res == -1:{self.get_terminal_ebno_res}")
+        else:
+            self.modemSnr = self.get_terminal_ebno_res[1]
+            self.modemEstFreq = self.get_terminal_ebno_res[2]
+            self.modemSync = self.get_terminal_ebno_res[3]
+            self.modemEnN0Rem = self.get_terminal_ebno_res[4]
+            print(f"self.modemSnr:{self.modemSnr}")
+            print(f"self.modemEstFreq:{self.modemEstFreq}")
+            print(f"self.modemSync:{self.modemSync}")
+            print(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
+            get_file_debugger().debug(f"self.modemSnr:{self.modemSnr},"
+            f"self.modemEstFreq:{self.modemEstFreq}, "
+            f"self.modemSync:{self.modemSync}, "
+            f"self.modemEnN0Rem:{self.modemEnN0Rem}, ")
+
+    def create_test_duration(self):
+        self.end_time = datetime.now()
+        hours, remainder = divmod((self.end_time - self.init_time).total_seconds(), 3600)
+        minutes, seconds = divmod(remainder, 60)
+        self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
+        self.init_time = datetime.now()
+
+    def activate_evm_test(self):
+        get_file_debugger().debug(f"EVM Test Started at {datetime.now()}! ")
+        print(f"EVM Test Started at {datetime.now()}! ")
+        im.logger.log(logging.INFO, f"EVM Test Started at {datetime.now()}! ")
+
+        # play_text('up link Test Started')
+
+        self.evmStatus.set("Execution")
+        self.evmLbl.config(bg="gold2")
+
+        self.rcvDH.disconnect_reconnect()
+        ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.downlink_selected_att))
+        self.rcvD.disconnect_reconnect()
+        self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
+        self.destract_terminal_ebno_res()
+        if self.modemSync == 1 and -0.5 < self.modemSnr < 0.5:
+            self.pre_modemSnr = self.modemSnr
+            self.rcvD.disconnect_reconnect()
+            self.hub_att = self.downlink_selected_att - 5
+            ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.hub_att))
+            self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
+            self.destract_terminal_ebno_res()
+            while abs(self.modemSnr) > abs(self.pre_modemSnr) and self.hub_att != float(0):
+                self.pre_modemSnr = self.modemSnr
+                self.hub_att = self.hub_att - 0.25
+                ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.hub_att))
+                self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
+                self.destract_terminal_ebno_res()
+            if self.parameters["tests"][14]["down_link"]["freq_tx_tested"][0] >= self.modemSnr >=:
+                self.evm_test_results_obj["status"] = 'Pass'
+                get_file_debugger().debug(f"evm Test pass for {self.freq}")
+            else:
+                set_has_test_failed(True)
+                self.evm_status.append(f'')
+                self.evm_test_results_obj["status"] = 'Fail'
+                get_file_debugger().debug(f"evm Test fail for {self.freq}")
+        else:
+            self.evm_status.append(f'the terminal is not in sync although all downlink configuration applaid, modemSync should be 1 but its:{self.modemSync} and modemSnr should be around 0.5 but its:{self.modemSnr}')
+            self.evm_test_results_obj["status"] = 'Fail'
+            get_file_debugger().debug(f"evm Test fail for {self.freq}")
+
+        self.create_test_duration()
+        self.evm_test_results_obj["max_modemSnr"].append(self.modemSnr)
+        self.evm_test_results_obj["pre_max_modemSnr"].append(self.pre_modemSnr)
+        self.evm_test_results_obj["downlink_att"].append(self.downlink_selected_att)
+        self.evm_test_results_obj["max_modemSnr_att"].append(self.hub_att)
+        self.evm_test_results_obj["start_date"] = self.init_time
+        self.evm_test_results_obj["end_date"] = self.end_time
+        self.evm_test_results_obj["duration"] = self.test_duration
+        self.evm_test_results_obj["details"] = self.evm_status
+
+        col_name = self.collection_names[45]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        mycol.insert_one(self.evm_test_results_obj.copy())
+
+        # add test results to general_tester_data
+        myquery = {"_id": self.id_general}
+        col_name = self.collection_names[14]
+        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+        newvalues = {"$set": {f'downlink_results.{self.freq}': self.evm_test_results_obj}}
+        mycol.update_one(myquery, newvalues)
+
+        get_file_debugger().debug(f"down Link ended at {self.end_time}")
+        print(f"down Link test duration: {self.test_duration}")
+        get_file_debugger().debug(f"down Link test duration: {self.test_duration}")
+        # self.rcvD.disconnect()
+        # play_text('down Link Test finished')
+        print(f"down link test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"down link test finished at {datetime.now()} !")
+        im.logger.log(logging.INFO, f"down Link test duration: {self.test_duration}")
+        get_file_debugger().debug(f"down link test finished at {datetime.now()} !")
+
+        if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+            self.down_linkStatus.set("Pass")
+            self.downLinkLabl.config(bg="pale green")
+            set_has_test_failed(False)
+            set_real_test_status('down_linkStatus', self.down_linkStatus)
+        else:
+            if "fail" in [s.lower() for s in stat]:
+                self.down_linkStatus.set("Fail")
+                self.downLinkLabl.config(bg="tomato")
+            else:
+                self.down_linkStatus.set("Pass")
+                self.downLinkLabl.config(bg="pale green")
+        return
+
+
 # -------------------------
 if __name__ == "__main__":
-    stream_iq_and_compute_evm()
+    evm = EVM()
+    evm.activate_evm_test()
+    # stream_iq_and_compute_evm()

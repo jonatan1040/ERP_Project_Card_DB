@@ -541,6 +541,20 @@ class HiSkyTGui():
         self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.up_linkStatus.set('N/A')
 
+        # ------------Test EVM ---------------------------------------------
+        self.prodtabRowI += 1
+        self.evm = tk.IntVar()
+        evm = tk.Checkbutton(self.prodTab, text="EVM"
+                                 , variable=self.evm)
+        evm.deselect()
+        evm.configure(state='disabled')
+        evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.evmStatus = tk.StringVar()
+        self.evmLbl = tk.Label(self.prodTab, textvariable=self.evmStatus)
+        self.evmLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.evmStatus.set('N/A')
+
         # --------------Test logs_and_burnning---------------------------------------------------
         self.prodtabRowI += 1
         self.logs_and_burnning = tk.IntVar()
@@ -640,7 +654,7 @@ class HiSkyTGui():
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
                           'down_link': self.down_link,
-                          'up_link': self.up_link, 'logs_and_burnning': self.logs_and_burnning}
+                          'up_link': self.up_link, 'evm': self.evm,'logs_and_burnning': self.logs_and_burnning}
         # print(f"self.var_holder4444:{self.var_holder}")
         if not self.is_p1db_active and not self.is_downlink_active:
             for k, v in self.var_holder.items():
@@ -676,10 +690,10 @@ class HiSkyTGui():
                             print(f"tests_config in if:{tests_config}")
                             set_params_file(tests_config)
                             for k, v in tests_config['tester_config'].items():
-                                # print(f'k:{k},v:{v}')
+                                print(f'k:{k},v:{v}')
                                 for k1, v1 in real_tests_var.items():
                                     if k == k1:
-                                        # print(f'k1:{k1},v1:{v1}')
+                                        print(f'k1:{k1},v1:{v1}')
                                         real_tests_var[k1].set(v)
                         set_tester_type(True)
                         if change_tester_can_run():
@@ -779,6 +793,7 @@ class HiSkyTGui():
             self.catalina.set(0)
             # self.down_link.set(0)
             self.up_link.set(0)
+            self.evm.set(0)
             self.logs_and_burnning.set(0)
             if self.is_p1db_active:
                 self.p1dB.set(1)
@@ -895,6 +910,7 @@ class HiSkyTGui():
             self.catalina.set(1)
             self.down_link.set(1)
             self.up_link.set(1)
+            self.evm.set(1)
             self.logs_and_burnning.set(1)
         else:
             self.firstprep.set(0)
@@ -911,6 +927,7 @@ class HiSkyTGui():
             self.catalina.set(0)
             self.down_link.set(0)
             self.up_link.set(0)
+            self.evm.set(0)
             self.logs_and_burnning.set(0)
 
     def activate_buttons(self):
@@ -992,6 +1009,7 @@ class HiSkyTGui():
                     self.catalina.set(0)
                     # self.down_link.set(1)
                     self.up_link.set(0)
+                    self.evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1008,6 +1026,7 @@ class HiSkyTGui():
                 self.catalina.set(0)
                 # self.down_link.set(0)
                 self.up_link.set(0)
+                self.evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_p1db_active:
             self.p1dB.set(1)
@@ -1048,6 +1067,7 @@ class HiSkyTGui():
                     self.catalina.set(0)
                     # self.down_link.set(1)
                     self.up_link.set(0)
+                    self.evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1064,6 +1084,7 @@ class HiSkyTGui():
                 self.catalina.set(0)
                 # self.down_link.set(1)
                 self.up_link.set(0)
+                self.evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_downlink_active:
             self.down_link.set(1)
@@ -1389,18 +1410,18 @@ class HiSkyTGui():
                      self.testType.get(), self.testerName.get().lower(), product_type.lower(), st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
+                     self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.down_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
                      self.testType, self.testerName, self.unitSnumber, product_type.lower(),  # 25-28
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,
-                     # 42-46
-                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
-                     self.logs_and_burnning_lbl,  # 47-50
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,# 42-46
+                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
-                     self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active  # 59-62
+                     self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active,  # 59-62
+                     self.evm.get(), self.evmStatus, self.evmLbl  # 63-65
                      ]
 
         # add test results to general_tester_data

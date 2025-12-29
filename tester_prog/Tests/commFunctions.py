@@ -92,7 +92,7 @@ def get_db_collection_names():
                         "mac_addresses", "sw_version_burned", "jabil_system_tester_review", 'system_parameters', # 31-34
                         'testers_config', 'rx_communication', 'logs_macs_and_burnning_dict', 'led_scanner',  # 35-38
                         'sealing_check', 'catalina_result', 'st_version_burned', 'awake', 'oscillation',  # 39-43
-                        'qspi_version_burned'  # 44-44
+                        'qspi_version_burned','downlink_evm'  # 44-45
                         ]
     return collection_names
 
