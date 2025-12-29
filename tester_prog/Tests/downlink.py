@@ -8,7 +8,7 @@ from datetime import datetime
 
 class down_link(allInitDefinitions):
     def __init__(self, stOrDy, down_linkStatus, downLinkLbl, product_type, hw_version, all_strck, rcvD, rcvDH, rcvC,
-                 is_downlink_active, evm, evmStatus, evmLbl):
+                 is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl):
         self.exit_downlink_or_evm = False
         self.stat = {}
         self.all_strck = all_strck
@@ -62,9 +62,9 @@ class down_link(allInitDefinitions):
         self.full_link_DL_toTerminal_dynamic = {}
         self.downlink_doc_reset()
         self.downlink_att_selected = {}
-        self.evm = evm
-        self.evmStatus = evmStatus
-        self.evmLbl = evmLbl
+        self.downlink_evm = downlink_evm
+        self.downlink_evmStatus = downlink_evmStatus
+        self.downlink_evmLbl = downlink_evmLbl
         self.evm_test_results = {}
 
     def downlink_doc_reset(self):
@@ -269,10 +269,10 @@ class down_link(allInitDefinitions):
                                               f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg}, hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     self.downlink_pass = True
                     pdb.set_trace()
-                    if self.evm == 1:
+                    if self.downlink_evm == 1:
                         import Tests.EVM as evm_test
-                        self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.evm,
-                                                     self.evmStatus, self.evmLbl, self.hub_att)
+                        self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
+                                                     self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
                         self.evm_test_res = self.evm_test.activate_evm_test()
                         self.evm_test_results[freq] = self.evm_test_res
                 print('break')

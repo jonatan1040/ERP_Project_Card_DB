@@ -300,16 +300,11 @@ class all_tests:
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
-    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active ,evm, evmStatus, evmLbl):
+    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active ,downlink_evm, evmStatus, evmLbl):
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
-                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, evm, evmStatus, evmLbl)
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, downlink_evm, evmStatus, evmLbl)
         self.downLink.activate_down_link()
-
-    # def evm(self,evmStatus, evmLbl, down_link, up_link):
-    #     import Tests.EVM as evm_test
-    #     self.evm_test = evm_test.EVM(evmStatus, evmLbl, down_link, up_link)
-    #     self.evm_test.activate_evm_test()
 
     def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
         import Tests.catalina as dL
@@ -461,9 +456,9 @@ class all_tests:
         aws_connection_message = guiInputs[60]
         is_p1db_active = guiInputs[61]
         is_downlink_active = guiInputs[62]
-        evm = guiInputs[62]
-        evmStatus = guiInputs[62]
-        evmLbl = guiInputs[62]
+        downlink_evm = guiInputs[62]
+        downlink_evmStatus = guiInputs[62]
+        downlink_evmLbl = guiInputs[62]
 
         print(f'self.aws_connection_message5:{aws_connection_message}')
         try:
@@ -517,7 +512,6 @@ class all_tests:
                                     f"tester name {testerNameVar.get()}, "
                                     f"product type {product_typeVar} product {self.stOrDy}, "
                                     f"HW version {hw_version}")
-
         try:
             if isjabil:
                 self.check_system_params()
@@ -609,7 +603,7 @@ class all_tests:
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if down_link and not get_has_test_failed():
-                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, evm, evmStatus, evmLbl)
+                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
                     evmStatus = get_real_test_status()["downlink_evmStatus"]
@@ -771,11 +765,11 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
-        if evmStatus.get().lower() == "fail":
+        if downlink_evmStatus.get().lower() == "fail":
             self.tests_failed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Fevm"] = "qF"
-        elif evmStatus.get().lower() == "pass":
+        elif downlink_evmStatus.get().lower() == "pass":
             self.tests_passed.append("evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["evm"] = "qP"

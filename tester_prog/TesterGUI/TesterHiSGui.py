@@ -543,9 +543,9 @@ class HiSkyTGui():
 
         # ------------Test EVM ---------------------------------------------
         self.prodtabRowI += 1
-        self.evm = tk.IntVar()
-        evm = tk.Checkbutton(self.prodTab, text="EVM"
-                                 , variable=self.evm)
+        self.downlink_evm = tk.IntVar()
+        evm = tk.Checkbutton(self.prodTab, text="downlink evm"
+                                 , variable=self.downlink_evm)
         evm.deselect()
         evm.configure(state='disabled')
         evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
@@ -654,7 +654,7 @@ class HiSkyTGui():
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
                           'down_link': self.down_link,
-                          'up_link': self.up_link, 'evm': self.evm,'logs_and_burnning': self.logs_and_burnning}
+                          'up_link': self.up_link, 'downlink_evm': self.downlink_evm,'logs_and_burnning': self.logs_and_burnning}
         # print(f"self.var_holder4444:{self.var_holder}")
         if not self.is_p1db_active and not self.is_downlink_active:
             for k, v in self.var_holder.items():
@@ -793,7 +793,7 @@ class HiSkyTGui():
             self.catalina.set(0)
             # self.down_link.set(0)
             self.up_link.set(0)
-            self.evm.set(0)
+            self.downlink_evm.set(0)
             self.logs_and_burnning.set(0)
             if self.is_p1db_active:
                 self.p1dB.set(1)
@@ -809,8 +809,6 @@ class HiSkyTGui():
         #         self.p1dB.set(1)
         #     if self.is_downlink_active:
         #         self.down_link.set(1)
-
-
 
     def create_popup(self, doc=False):
         # Popup window setup
@@ -910,7 +908,7 @@ class HiSkyTGui():
             self.catalina.set(1)
             self.down_link.set(1)
             self.up_link.set(1)
-            self.evm.set(1)
+            self.downlink_evm.set(1)
             self.logs_and_burnning.set(1)
         else:
             self.firstprep.set(0)
@@ -927,7 +925,7 @@ class HiSkyTGui():
             self.catalina.set(0)
             self.down_link.set(0)
             self.up_link.set(0)
-            self.evm.set(0)
+            self.downlink_evm.set(0)
             self.logs_and_burnning.set(0)
 
     def activate_buttons(self):
@@ -1009,7 +1007,7 @@ class HiSkyTGui():
                     self.catalina.set(0)
                     # self.down_link.set(1)
                     self.up_link.set(0)
-                    self.evm.set(0)
+                    self.downlink_evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1026,7 +1024,7 @@ class HiSkyTGui():
                 self.catalina.set(0)
                 # self.down_link.set(0)
                 self.up_link.set(0)
-                self.evm.set(0)
+                self.downlink_evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_p1db_active:
             self.p1dB.set(1)
@@ -1067,7 +1065,7 @@ class HiSkyTGui():
                     self.catalina.set(0)
                     # self.down_link.set(1)
                     self.up_link.set(0)
-                    self.evm.set(0)
+                    self.downlink_evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1084,7 +1082,7 @@ class HiSkyTGui():
                 self.catalina.set(0)
                 # self.down_link.set(1)
                 self.up_link.set(0)
-                self.evm.set(0)
+                self.downlink_evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_downlink_active:
             self.down_link.set(1)
@@ -1403,13 +1401,11 @@ class HiSkyTGui():
         message = f'change mtd0+mtd2 with defults values + reboot terminal'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
         self.init_time = datetime.now()
-
         guiInputs = [self.firstprep.get(), self.imuGps.get(), self.TcxoCal.get(),  # 0-2
                      self.EirpTx.get(), self.p1dB.get(), self.TxCal.get(), self.EirpRx.get(),  # 3-6
                      self.RxGainNF.get(), self.down_link.get(), self.gps_fix.get(),  # 7-9
                      self.testType.get(), self.testerName.get().lower(), product_type.lower(), st_or_dy,  # 10-13
                      self.firstprepStatus, self.imuGpsStatus, self.TcxoCalStatus, self.EirpTxtatus,  # 14-17
-                     self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.p1dBStatus, self.TxCalStatus, self.EirpRxStatus, self.RxGainNFStatus,  # 18-21
                      self.down_linkStatus, self.gpsfixStatus, self.passFailGen,  # 22-24
                      self.testType, self.testerName, self.unitSnumber, product_type.lower(),  # 25-28
@@ -1421,7 +1417,7 @@ class HiSkyTGui():
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
                      self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active,  # 59-62
-                     self.evm.get(), self.evmStatus, self.evmLbl  # 63-65
+                     self.downlink_evm.get(), self.evmStatus, self.evmLbl  # 63-65
                      ]
 
         # add test results to general_tester_data
@@ -1435,7 +1431,7 @@ class HiSkyTGui():
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
                                                'Catalina': self.catalina.get(),
-                                               'down_link': self.down_link.get(), 'up_link': self.up_link.get(),
+                                               'down_link': self.down_link.get(),'downlink_evm': self.downlink_evm.get(), 'up_link': self.up_link.get(),
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
