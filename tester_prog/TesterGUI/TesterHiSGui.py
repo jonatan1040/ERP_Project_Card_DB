@@ -513,6 +513,20 @@ class HiSkyTGui():
         self.downLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.down_linkStatus.set('N/A')
 
+        # ------------Test downlink EVM ---------------------------------------------
+        self.prodtabRowI += 1
+        self.downlink_evm = tk.IntVar()
+        downlink_evm = tk.Checkbutton(self.prodTab, text="downlink evm"
+                                 , variable=self.downlink_evm)
+        downlink_evm.deselect()
+        downlink_evm.configure(state='disabled')
+        downlink_evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.downlink_evmStatus = tk.StringVar()
+        self.downlink_evmLbl = tk.Label(self.prodTab, textvariable=self.downlink_evmStatus)
+        self.downlink_evmLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.downlink_evmStatus.set('N/A')
+
         # ------------Test Catalina ---------------------------------------------
         self.prodtabRowI += 1
         self.catalina = tk.IntVar()
@@ -540,20 +554,6 @@ class HiSkyTGui():
         self.upLinkLbl = tk.Label(self.prodTab, textvariable=self.up_linkStatus)
         self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.up_linkStatus.set('N/A')
-
-        # ------------Test EVM ---------------------------------------------
-        self.prodtabRowI += 1
-        self.downlink_evm = tk.IntVar()
-        evm = tk.Checkbutton(self.prodTab, text="downlink evm"
-                                 , variable=self.downlink_evm)
-        evm.deselect()
-        evm.configure(state='disabled')
-        evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
-
-        self.evmStatus = tk.StringVar()
-        self.evmLbl = tk.Label(self.prodTab, textvariable=self.evmStatus)
-        self.evmLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
-        self.evmStatus.set('N/A')
 
         # --------------Test logs_and_burnning---------------------------------------------------
         self.prodtabRowI += 1
@@ -1417,7 +1417,7 @@ class HiSkyTGui():
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
                      self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active,  # 59-62
-                     self.downlink_evm.get(), self.evmStatus, self.evmLbl  # 63-65
+                     self.downlink_evm.get(), self.downlink_evmStatus, self.downlink_evmLbl  # 63-65
                      ]
 
         # add test results to general_tester_data

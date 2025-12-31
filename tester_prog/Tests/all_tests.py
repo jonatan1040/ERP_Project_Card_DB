@@ -456,9 +456,9 @@ class all_tests:
         aws_connection_message = guiInputs[60]
         is_p1db_active = guiInputs[61]
         is_downlink_active = guiInputs[62]
-        downlink_evm = guiInputs[62]
-        downlink_evmStatus = guiInputs[62]
-        downlink_evmLbl = guiInputs[62]
+        downlink_evm = guiInputs[63]
+        downlink_evmStatus = guiInputs[64]
+        downlink_evmLbl = guiInputs[65]
 
         print(f'self.aws_connection_message5:{aws_connection_message}')
         try:
@@ -603,10 +603,12 @@ class all_tests:
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if down_link and not get_has_test_failed():
+                # pdb.set_trace()
                 self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl)
+                # pdb.set_trace()
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
-                    evmStatus = get_real_test_status()["downlink_evmStatus"]
+                    downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
@@ -768,11 +770,11 @@ class all_tests:
         if downlink_evmStatus.get().lower() == "fail":
             self.tests_failed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["Fevm"] = "qF"
+                newvalues["tests_status"]["Fdownlink_evm"] = "qF"
         elif downlink_evmStatus.get().lower() == "pass":
-            self.tests_passed.append("evm")
+            self.tests_passed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
-                newvalues["tests_status"]["evm"] = "qP"
+                newvalues["tests_status"]["Mdownlink_evm"] = "qP"
         if up_linkStatus.get().lower() == "fail":
             self.tests_failed.append("up_link")
             if self.jabil_ecos_obj != '':

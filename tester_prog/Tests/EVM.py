@@ -6,6 +6,7 @@ from scipy.signal import get_window, lfilter
 import matplotlib.pyplot as plt
 import seaborn as sns; sns.set()
 import numpy as np
+import math
 
 from Tests.commFunctions import *
 from Tests.all_init import *
@@ -162,8 +163,8 @@ def stream_iq_and_compute_evm():
 
 class EVM(allInitDefinitions):
     def __init__(self, rcvDH, rcvC, rcvD, freq, all_strck, evm, evmStatus, evmLbl, downlink_selected_att):
+        self.modemSnr_arr = {}
         self.init_time = datetime.now()
-        im.logger.log(logging.INFO, f"EVM Test Started at {self.init_time}! ")
         self.evmStatus = evmStatus
         self.evmLbl = evmLbl
         self.downlink_selected_att = downlink_selected_att
@@ -186,6 +187,10 @@ class EVM(allInitDefinitions):
         self.full_link_DL_toTerminal_dynamic = {}
         self.evm_status = []
         self.evm_stat = ''
+        self.pre_modemSnr = 0
+        self.hub_att = 0
+        self.max_modemSnr = 0
+        self.avg_modemSnr = []
 
         self.evm_test_results_obj = {
             "_id": self.id_general,
@@ -253,10 +258,16 @@ class EVM(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
         self.init_time = datetime.now()
 
+    def closest_quarter(self,value: float) -> float:
+        return math.copysign(
+            math.floor(abs(value) * 4 + 0.5) / 4,
+            value
+        )
+
     def activate_evm_test(self):
-        get_file_debugger().debug(f"EVM Test Started at {datetime.now()}! ")
-        print(f"EVM Test Started at {datetime.now()}! ")
-        im.logger.log(logging.INFO, f"EVM Test Started at {datetime.now()}! ")
+        get_file_debugger().debug(f"downlink evm Test Started at {datetime.now()}! for freq: {self.freq}")
+        print(f"downlink evm Test Started at {datetime.now()}! for freq: {self.freq}")
+        im.logger.log(logging.INFO, f"downlink evm Test Started at {datetime.now()}! for freq: {self.freq}")
 
         # play_text('up link Test Started')
 
@@ -264,37 +275,81 @@ class EVM(allInitDefinitions):
         self.evmLbl.config(bg="gold2")
 
         self.rcvDH.disconnect_reconnect()
+        self.downlink_selected_att = self.closest_quarter(self.downlink_selected_att)
         ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.downlink_selected_att))
+        get_file_debugger().debug(f"downlink_evm self.downlink_selected_att is {self.downlink_selected_att}")
+        print(f"downlink_evm self.downlink_selected_att is {self.downlink_selected_att}")
         self.rcvD.disconnect_reconnect()
         self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
         self.destract_terminal_ebno_res()
+        get_file_debugger().debug(f"downlink_evm self.modemSync is {self.modemSync} and self.modemSnr is: {self.modemSnr}")
+        print(f"downlink_evm self.modemSync is {self.modemSync} and self.modemSnr is: {self.modemSnr}")
         if self.modemSync == 1 and -0.5 < self.modemSnr < 0.5:
             self.pre_modemSnr = self.modemSnr
             self.rcvD.disconnect_reconnect()
             self.hub_att = self.downlink_selected_att - 5
+            get_file_debugger().debug(f"downlink_evm self.modemSync is {self.modemSync},self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+            print(f"downlink_evm self.modemSync is {self.modemSync} and self.modemSnr is: {self.modemSnr}")
             ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.hub_att))
+            self.rcvD.disconnect_reconnect()
             self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
             self.destract_terminal_ebno_res()
-            while abs(self.modemSnr) > abs(self.pre_modemSnr) and self.hub_att != float(0):
+            get_file_debugger().debug(f"downlink_evm2 self.modemSync is {self.modemSync},self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+            print(f"downlink_evm2 self.modemSync is {self.modemSync},self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+            self.modemSnr_arr[self.hub_att] = self.modemSnr
+            while self.hub_att != float(0):
+                # self.avg_modemSnr = []
                 self.pre_modemSnr = self.modemSnr
                 self.hub_att = self.hub_att - 0.25
+                get_file_debugger().debug(f"downlink_evm3 self.hub_att is {self.hub_att}")
+                print(f"downlink_evm3 self.hub_att is {self.hub_att}")
                 ConfigHubTxAtt(self.rcvC, self.all_strck, float(self.hub_att))
+                self.rcvD.disconnect_reconnect()
                 self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
                 self.destract_terminal_ebno_res()
-            if self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"] >= self.modemSnr >= self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"]:
+                # for i in range(5):
+                #     self.rcvD.disconnect_reconnect()
+                #     self.get_terminal_ebno_res = self.rcvD.get_terminal_ebno()
+                #     self.destract_terminal_ebno_res()
+                #     self.avg_modemSnr.append(self.modemSnr)
+                # self.modemSnr = max(self.avg_modemSnr, key=abs)
+                get_file_debugger().debug(f"downlink_evm4 self.modemSync is {self.modemSync},self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+                print(f"downlink_evm4 self.modemSync is {self.modemSync},self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+                self.modemSnr_arr[self.hub_att] = self.modemSnr
+            self.hub_att = max(self.modemSnr_arr, key=self.modemSnr_arr.get)
+            self.max_modemSnr = self.modemSnr_arr[self.hub_att]
+            pdb.set_trace()
+            if self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"] >= abs(self.max_modemSnr) >= self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"]:
+                get_file_debugger().debug(
+                    f"downlink_evm5 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+                print(
+                    f"downlink_evm5 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
                 self.evm_test_results_obj["status"] = 'Pass'
-                get_file_debugger().debug(f"evm Test pass for {self.freq}")
+                get_file_debugger().debug(f"downlink evm Test pass for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
+                print(f"downlink evm Test pass for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
+                im.logger.log(logging.INFO,f"downlink evm Test pass for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
                 self.evm_stat = 'pass'
             else:
                 set_has_test_failed(True)
-                self.evm_status.append(f'downlink evm test has failed because downlink evm Snr is {self.modemSnr} and not in range {self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"]}-{self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"]}')
+                pdb.set_trace()
+                get_file_debugger().debug(f"downlink_evm6 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+                print(f"downlink_evm6 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+                self.evm_status.append(f'downlink evm test has failed because downlink evm Snr is {abs(self.max_modemSnr)} and not in range {str(self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"])}-{str(self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"])}')
                 self.evm_test_results_obj["status"] = 'Fail'
-                get_file_debugger().debug(f"evm Test fail for {self.freq}")
+                get_file_debugger().debug(f"downlink evm Test fail for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
+                print(f"downlink evm Test fail for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
+                im.logger.log(logging.INFO,f"downlink evm Test fail for {self.freq} with self.modemSnr: {abs(self.max_modemSnr)}")
                 self.evm_stat = 'fail'
         else:
+            get_file_debugger().debug(
+                f"downlink_evm7 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
+            print(
+                f"downlink_evm7 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
             self.evm_status.append(f'the terminal is not in sync although all downlink configuration applaid, modemSync should be 1 but its:{self.modemSync} and modemSnr should be around 0.5 but its:{self.modemSnr}')
             self.evm_test_results_obj["status"] = 'Fail'
-            get_file_debugger().debug(f"evm Test fail for {self.freq}")
+            get_file_debugger().debug(f"downlink evm Test fail for {self.freq}")
+            print(f"downlink evm Test fail for {self.freq}")
+            im.logger.log(logging.INFO,f"downlink evm Test fail for {self.freq}")
             self.evm_stat = 'fail'
 
         self.create_test_duration()
@@ -315,7 +370,6 @@ class EVM(allInitDefinitions):
         # play_text('evm Test finished')
         print(f"downlink evm for {self.freq} test finished at {datetime.now()} !")
         im.logger.log(logging.INFO, f"downlink evm for {self.freq} test finished at {datetime.now()} !")
-        im.logger.log(logging.INFO, f"downlink evm for {self.freq} test duration: {self.test_duration}")
         get_file_debugger().debug(f"downlink evm for {self.freq} test finished at {datetime.now()} !")
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:

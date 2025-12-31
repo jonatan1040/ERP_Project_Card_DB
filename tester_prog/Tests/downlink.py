@@ -268,18 +268,17 @@ class down_link(allInitDefinitions):
                     get_file_debugger().debug(f"------------DOWNLINK ESTABLISHED--------------- "
                                               f"modemSync is: {self.modemSync} , modemSnr  is: {self.modemSnr},modemSnr_avg is: {self.modemSnr_avg}, hub_att_calculated is: {self.hub_att_calculated},att is: {self.hub_att}, terminal freq offset is: {self.modemEstFreq}, self.totPacksT: {self.totPacksT}, self.crcT: {self.crcT}, self.dropedT: {self.dropedT}")
                     self.downlink_pass = True
-                    pdb.set_trace()
                     if self.downlink_evm == 1:
                         import Tests.EVM as evm_test
                         self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
                                                      self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
                         self.evm_test_res = self.evm_test.activate_evm_test()
                         self.evm_test_results[freq] = self.evm_test_res
+                        pdb.set_trace()
                 print('break')
                 break
         print(f"hub att5: {self.hub_att}")
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
-        # pdb.set_trace()
 
     def mtd2_burn_invert(self, invert, rx_freq_offset):
         # change params in mtd2 file
@@ -442,6 +441,7 @@ class down_link(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
         mycol.update_one(myquery, newvalues)
+        pdb.set_trace()
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")
