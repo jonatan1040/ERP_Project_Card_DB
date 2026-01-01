@@ -330,7 +330,9 @@ class down_link(allInitDefinitions):
         for i, freq in enumerate(self.freq_rx):
             self.downlink_pass = False
             self.exit_downlink_or_evm = False
-            if i == 0 or (i>0 and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]]['status'].lower() == "pass"):
+            if i != 0:
+                pdb.set_trace()
+            if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]]['status'].lower() == "pass"):
                 turn_gps_amulator_off()
                 self.mytestercard.turn_gps(0)
                 time.sleep(2)
@@ -370,7 +372,11 @@ class down_link(allInitDefinitions):
                 else:
                     self.downlink_status.append(f'could not ping to terminal in downlink test start')
             else:
-                if self.stat[self.freq_rx[i-1]].lower() == "fail" and self.evm_test_results[self.freq_rx[i-1]].lower() == "fail":
+                if not self.evm_test_results:
+                    self.downlink_status.append(f'for freq array index {i} downlink evm self.evm_test_results is {self.evm_test_results}')
+                elif not self.stat:
+                    self.downlink_status.append(f'for freq array index {i} downlink self.stat is {self.stat}')
+                elif self.stat[self.freq_rx[i-1]].lower() == "fail" and self.evm_test_results[self.freq_rx[i-1]].lower() == "fail":
                     self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink and downlink evm are fail')
                 elif self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]].lower() == "fail":
                     self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink evm is fail')
