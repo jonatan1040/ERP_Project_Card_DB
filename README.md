@@ -1,5 +1,6 @@
 exe version 1. fix:
 * if downlink and its evm for each frequency is not pass then the test finish
+* when download evm running for each freq of downlink
 
 exe version 1.2.6 fix:
 * fixed first prep crash on get_cpld and get_register_222 and get_PICReadWriteMsg functions"
