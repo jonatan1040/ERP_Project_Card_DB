@@ -273,8 +273,7 @@ class down_link(allInitDefinitions):
                         self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
                                                      self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
                         self.evm_test_res = self.evm_test.activate_evm_test()
-                        self.evm_test_results[freq] = self.evm_test_res
-                        pdb.set_trace()
+                        self.evm_test_results[f'{freq}'] = self.evm_test_res
                 print('break')
                 break
         print(f"hub att5: {self.hub_att}")
@@ -331,7 +330,7 @@ class down_link(allInitDefinitions):
         for i, freq in enumerate(self.freq_rx):
             self.downlink_pass = False
             self.exit_downlink_or_evm = False
-            if i == 0 or (i>0 and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]].lower() == "pass"):
+            if i == 0 or (i>0 and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]]['status'].lower() == "pass"):
                 turn_gps_amulator_off()
                 self.mytestercard.turn_gps(0)
                 time.sleep(2)
@@ -441,7 +440,6 @@ class down_link(allInitDefinitions):
         mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
         newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
         mycol.update_one(myquery, newvalues)
-        pdb.set_trace()
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")
