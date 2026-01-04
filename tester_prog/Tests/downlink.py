@@ -332,7 +332,7 @@ class down_link(allInitDefinitions):
             self.exit_downlink_or_evm = False
             if i != 0:
                 pdb.set_trace()
-            if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]]['status'].lower() == "pass"):
+            if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[str(self.freq_rx[i-1])]['status'].lower() == "pass"):
                 turn_gps_amulator_off()
                 self.mytestercard.turn_gps(0)
                 time.sleep(2)
@@ -435,17 +435,24 @@ class down_link(allInitDefinitions):
         newvalues = {"$set": {'downlink_results': self.full_link_DL_toTerminal_dynamic}}
         mycol.update_one(myquery, newvalues)
 
-        # add test results to downlink_evm for downlink evm
-        col_name = self.collection_names[45]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        mycol.insert_one(self.evm_test_results.copy())
+        if self.downlink_evm == 1:
+            # add test results to downlink_evm for downlink evm
+            col_name = self.collection_names[45]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.evm_test_results.copy())
 
-        # add test results to general_tester_data for downlink evm
-        myquery = {"_id": self.id_general}
-        col_name = self.collection_names[14]
-        mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-        newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
-        mycol.update_one(myquery, newvalues)
+            # add test results to general_tester_data for downlink evm
+            myquery = {"_id": self.id_general}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
+            mycol.update_one(myquery, newvalues)
+
+            download_evm_status_result = bool(self.evm_test_results) and all(v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
+            if download_evm_status_result:
+                self.downlink_evmLbl.config(bg="pale green")
+            else:
+                self.downlink_evmLbl.config(bg="tomato")
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")

@@ -380,16 +380,13 @@ class EVM(allInitDefinitions):
 
         if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
             self.evmStatus.set("Pass")
-            self.evmLbl.config(bg="pale green")
             set_has_test_failed(False)
             set_real_test_status('downlink_evmStatus', self.evmStatus)
         else:
             if self.evm_stat == "fail" or self.evm_stat == '':
                 self.evmStatus.set("Fail")
-                self.evmLbl.config(bg="tomato")
             else:
                 self.evmStatus.set("Pass")
-                self.evmLbl.config(bg="pale green")
         return self.evm_test_results_obj.copy()
 
 
