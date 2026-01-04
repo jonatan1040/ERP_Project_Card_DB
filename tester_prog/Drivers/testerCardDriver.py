@@ -286,7 +286,7 @@ if __name__ == '__main__':
     # reset_hub_card()
     # reset_tester_card()
     # testCard.turn_on_amp_to_sa()
-    testCard.config_ku_downconverter(rfFreq=14010 * 1e6, ifFreq=3100 * 1e6)
+    # testCard.config_ku_downconverter(rfFreq=14010 * 1e6, ifFreq=3100 * 1e6)
     #########################
 
     # for downlink
@@ -297,7 +297,7 @@ if __name__ == '__main__':
     # time.sleep(0.5)
     # testCard.set_upConverterATT2(0)
     # time.sleep(0.5)
-    # testCard.config_upconverter(rfFreq=11000 * 1e6, ifFreq=1370*1e6)
+    testCard.config_upconverter(rfFreq=10900 * 1e6, ifFreq=1370*1e6)
     ########################################################################################
     # time.sleep(3)
     # testCard.config_upconverter

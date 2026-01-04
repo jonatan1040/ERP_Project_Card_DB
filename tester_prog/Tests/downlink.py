@@ -330,8 +330,6 @@ class down_link(allInitDefinitions):
         for i, freq in enumerate(self.freq_rx):
             self.downlink_pass = False
             self.exit_downlink_or_evm = False
-            if i != 0:
-                pdb.set_trace()
             if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[str(self.freq_rx[i-1])]['status'].lower() == "pass"):
                 turn_gps_amulator_off()
                 self.mytestercard.turn_gps(0)
