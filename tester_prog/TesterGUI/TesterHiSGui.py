@@ -81,7 +81,6 @@ class HiSkyTGui():
         self.is_p1db_active = False
         self.is_downlink_active = False
 
-
     def get_tester_list_from_db(self):
         params_file_from_db = self.col_db.find({})
         for item in params_file_from_db:
@@ -517,7 +516,7 @@ class HiSkyTGui():
         self.prodtabRowI += 1
         self.downlink_evm = tk.IntVar()
         downlink_evm = tk.Checkbutton(self.prodTab, text="downlink evm"
-                                 , variable=self.downlink_evm)
+                                      , variable=self.downlink_evm)
         downlink_evm.deselect()
         downlink_evm.configure(state='disabled')
         downlink_evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
@@ -654,7 +653,8 @@ class HiSkyTGui():
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
                           'down_link': self.down_link,
-                          'up_link': self.up_link, 'downlink_evm': self.downlink_evm,'logs_and_burnning': self.logs_and_burnning}
+                          'up_link': self.up_link, 'downlink_evm': self.downlink_evm,
+                          'logs_and_burnning': self.logs_and_burnning}
         # print(f"self.var_holder4444:{self.var_holder}")
         if not self.is_p1db_active and not self.is_downlink_active:
             for k, v in self.var_holder.items():
@@ -750,11 +750,11 @@ class HiSkyTGui():
                             print(f"tests_config in else:{tests_config}")
                             set_params_file(tests_config)
                             # for k, v in tests_config['tester_config'].items():
-                                # print(f'k:{k},v:{v}')
-                                # for k1, v1 in real_tests_var.items():
-                                #     if k == k1:
-                                        # print(f'k1:{k1},v1:{v1}')
-                                        # real_tests_var[k1].set(v)
+                            # print(f'k:{k},v:{v}')
+                            # for k1, v1 in real_tests_var.items():
+                            #     if k == k1:
+                            # print(f'k1:{k1},v1:{v1}')
+                            # real_tests_var[k1].set(v)
                         set_tester_type(True)
                         if change_tester_can_run():
                             self.start_test.configure(state='active')  # Enable the button.
@@ -981,7 +981,6 @@ class HiSkyTGui():
         )
         self.downlink_button.grid(column=2, row=self.prodtabRowI, ipady=5, ipadx=5, padx=5, pady=5, sticky=tk.W)
 
-
     def p1db_toggle(self):
         state = self.p1db_flag.get()
         print(f"P1dB Button is {'ON' if state else 'OFF'}")
@@ -1093,7 +1092,6 @@ class HiSkyTGui():
         else:
             self.p1dB.set(0)
 
-
     def create_test_duration(self, init_time, file_logger, message):
         self.end_time = datetime.now()
         hours, remainder = divmod((self.end_time - init_time).total_seconds(), 3600)
@@ -1105,8 +1103,18 @@ class HiSkyTGui():
         file_logger.debug(f'{message} self.test_duration:{self.test_duration}')
         return self.test_duration, self.end_time
 
+    def show_non_blocking_popup(self):
+        popup = tk.Toplevel(self.win)
+        popup.title("Message")
+        popup.geometry("300x200")
+        ttk.Label(popup, text="This is a non-blocking popup").pack(pady=20)
+        ttk.Button(popup, text="Close", command=popup.destroy).pack(pady=10)
+        # keep popup on top but DO NOT block the rest of the window
+        popup.transient(self.win)
+        popup.grab_set()  # user must close popup first, but GUI stays alive
+
     def start_test_click(self):
-        from Tests.commFunctions import turn_all_light_indecatore_off,turn_light_indecatore
+        from Tests.commFunctions import turn_all_light_indecatore_off, turn_light_indecatore
         if get_params_file()['tests'][0]['firstPrep']['light_indecatore'] == 1:
             turn_all_light_indecatore_off()
             turn_light_indecatore(1, 1, '192.168.1.10')
@@ -1412,11 +1420,14 @@ class HiSkyTGui():
                      self.firstPrepLbl, self.imuGpsLbl, self.tcxoCalLbl, self.eirpTxLbl,  # 29-32
                      self.p1dbLbl, self.txCalLbl, self.eirpRxLbl, self.rxGainNFLbl, self.gpsFixLbl,  # 33-37
                      self.downLinkLbl, self.generalResLbl, self.voltageSweepLbl, self.voltageSweepStatus,  # 38-41
-                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,# 42-46
-                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,self.logs_and_burnning_lbl,  # 47-50
+                     self.voltage_sweep.get(), hw_version, self.isjabil.get(), self.up_linkStatus, self.upLinkLbl,
+                     # 42-46
+                     self.up_link.get(), self.logs_and_burnning.get(), self.logs_and_burnning_status,
+                     self.logs_and_burnning_lbl,  # 47-50
                      self.issau.get(), self.catalina.get(), self.catalinaStatus, self.catalinaLbl,  # 51-54
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
-                     self.ismanufacturer.get(),self.aws_connection_message, self.is_p1db_active, self.is_downlink_active,  # 59-62
+                     self.ismanufacturer.get(), self.aws_connection_message, self.is_p1db_active,
+                     self.is_downlink_active,  # 59-62
                      self.downlink_evm.get(), self.downlink_evmStatus, self.downlink_evmLbl  # 63-65
                      ]
 
@@ -1431,7 +1442,8 @@ class HiSkyTGui():
                                                'eirp_rx': self.EirpRx.get(), 'rx_gain_nf': self.RxGainNF.get(),
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
                                                'Catalina': self.catalina.get(),
-                                               'down_link': self.down_link.get(),'downlink_evm': self.downlink_evm.get(), 'up_link': self.up_link.get(),
+                                               'down_link': self.down_link.get(),
+                                               'downlink_evm': self.downlink_evm.get(), 'up_link': self.up_link.get(),
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
@@ -1474,13 +1486,14 @@ class HiSkyTGui():
             the_message += '\npassed tests:\n'
             for test in tests_passed:
                 the_message += test + '\n'
-            tkinter.messagebox.showinfo(title=the_title, message=the_message)
+            ttk.Button(self.win, text=the_message, command=self.show_non_blocking_popup).pack()
         else:
             the_message += '\npassed tests:\n'
             for test in tests_passed:
                 the_message += test + '\n'
-            tkinter.messagebox.showinfo(title=the_title, message=the_message)
+            ttk.Button(self.win, text=the_message, command=self.show_non_blocking_popup).pack()
         turn_ps_on(0)
+        pdb.set_trace()
         self.win.destroy()
         exit(1)
 
@@ -1494,4 +1507,3 @@ if __name__ == '__main__':
 
     # use instance variable to call mainloop via win
     Tgui.win.mainloop()
-
