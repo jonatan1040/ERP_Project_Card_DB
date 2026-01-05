@@ -1103,15 +1103,28 @@ class HiSkyTGui():
         file_logger.debug(f'{message} self.test_duration:{self.test_duration}')
         return self.test_duration, self.end_time
 
-    def show_non_blocking_popup(self):
+    def show_wait_popup(self, title, message):
         popup = tk.Toplevel(self.win)
-        popup.title("Message")
-        popup.geometry("300x200")
-        ttk.Label(popup, text="This is a non-blocking popup").pack(pady=20)
-        ttk.Button(popup, text="Close", command=popup.destroy).pack(pady=10)
-        # keep popup on top but DO NOT block the rest of the window
+        popup.title(title)
+        popup.geometry("300x300")
+
         popup.transient(self.win)
-        popup.grab_set()  # user must close popup first, but GUI stays alive
+        popup.lift()
+        popup.focus_force()
+
+        ttk.Label(
+            popup,
+            text=message,
+            wraplength=420,
+            justify="left"
+        ).pack(padx=20, pady=20, fill="both", expand=True)
+
+        ttk.Button(
+            popup,
+            text="OK",
+            command=popup.destroy
+        ).pack(pady=10)
+        self.win.wait_window(popup)
 
     def start_test_click(self):
         from Tests.commFunctions import turn_all_light_indecatore_off, turn_light_indecatore
@@ -1477,24 +1490,23 @@ class HiSkyTGui():
                                      daemon=True)
         self.sTT.start()
 
-    def stop_test_click(self, tests_failed=[], tests_passed=[], the_title='Warning message',
-                        the_message='Stop button was pressed - stop and close test runs'):
-        print(f'stop_test_click message:{the_message}')
-        if len(tests_failed) > 0:
-            the_message += '\nfailed tests:\n'
-            for test in tests_failed:
-                the_message += test + '\n'
-            the_message += '\npassed tests:\n'
-            for test in tests_passed:
-                the_message += test + '\n'
-            ttk.Button(self.win, text=the_message, command=self.show_non_blocking_popup).pack()
-        else:
-            the_message += '\npassed tests:\n'
-            for test in tests_passed:
-                the_message += test + '\n'
-            ttk.Button(self.win, text=the_message, command=self.show_non_blocking_popup).pack()
+    def stop_test_click(
+            self,
+            tests_failed=[],
+            tests_passed=[],
+            the_title='Warning message',
+            the_message='Stop button was pressed - stop and close test runs'
+    ):
+        if tests_failed:
+            the_message += '\n\nFailed tests:\n'
+            the_message += '\n'.join(tests_failed)
+
+        if tests_passed:
+            the_message += '\n\nPassed tests:\n'
+            the_message += '\n'.join(tests_passed)
+
+        self.show_wait_popup(the_title, the_message)
         turn_ps_on(0)
-        pdb.set_trace()
         self.win.destroy()
         exit(1)
 
