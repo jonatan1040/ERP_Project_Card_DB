@@ -1300,7 +1300,8 @@ class HiSkyTGui():
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
         self.init_time = datetime.now()
 
-        ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
+        if get_is_16x16():
+            ctrl_relay(chNum=1, openOclose=1, ip='192.168.1.50')
         turn_ps_on()
         time.sleep(2)
         set_base_dir(get_params_file()['paths']['base_dir'])
