@@ -447,10 +447,11 @@ class down_link(allInitDefinitions):
             mycol.update_one(myquery, newvalues)
 
             download_evm_status_result = bool(self.evm_test_results) and all(v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
-            if download_evm_status_result:
-                self.downlink_evmLbl.config(bg="pale green")
-            else:
-                self.downlink_evmLbl.config(bg="tomato")
+            if self.evm_test_results:
+                if download_evm_status_result:
+                    self.downlink_evmLbl.config(bg="pale green")
+                else:
+                    self.downlink_evmLbl.config(bg="tomato")
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
         print(f"down Link test duration: {self.test_duration}")
