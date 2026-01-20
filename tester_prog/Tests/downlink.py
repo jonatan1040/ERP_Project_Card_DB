@@ -273,7 +273,7 @@ class down_link(allInitDefinitions):
                         self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
                                                      self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
                         self.evm_test_res = self.evm_test.activate_evm_test()
-                        if self.evm_test_res.lower() == "fail":
+                        if self.evm_test_res["status"].lower() == "fail":
                             self.exit_downlink_or_evm = True
                         self.evm_test_results[f'{freq}'] = self.evm_test_res
                 print('break')
@@ -421,6 +421,12 @@ class down_link(allInitDefinitions):
         # self.down_linkStatus.set("Pass")
         # play_text('down Link Test Pass')
         # self.downLinkLabl.config(bg="pale green")
+
+        downlink_total_res = 'Pass' if self.stat and all(v.lower() == 'pass' for v in self.stat.values()) else 'Fail'
+        if downlink_total_res.lower() == 'pass':
+            self.full_link_DL_toTerminal_dynamic["status"] = 'pass'
+        else:
+            self.full_link_DL_toTerminal_dynamic["status"] = 'fail'
 
         # add test results to downlink for downlink
         col_name = self.collection_names[11]

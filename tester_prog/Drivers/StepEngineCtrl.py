@@ -10,8 +10,8 @@ class MyStepEngine():
         self.engine_type = engine_type
         try:
             from Tests.commFunctions import get_params_file,get_file_debugger
-            self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
-            # self.ser = serial.Serial('COM5', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
+            # self.ser = serial.Serial(get_params_file()['com_ports']['step_engine'], baudrate=9600, timeout=0) # get_params_file()['com_ports']['step_engine']
+            self.ser = serial.Serial('COM5', baudrate=9600,timeout=None)  # get_params_file()['com_ports']['step_engine']
             # self.ser = serial.Serial('COM3', baudrate=9600, timeout=None) # get_params_file()['com_ports']['step_engine']
             # get_file_debugger().debug(f"self.ser:{self.ser}")
         except:
@@ -419,7 +419,7 @@ def main():
     # # Engine_GoToHome()
     # # my_eng.rotate_absolute("50")
     # my_eng.change_engine_type()
-    # my_eng.rotate_absolute("-6")
+    my_eng.rotate_absolute("6")
     # from Tests.terminal_communication import TerminalDevice
     # rcvD = TerminalDevice()
     # rcvD.connect2device()

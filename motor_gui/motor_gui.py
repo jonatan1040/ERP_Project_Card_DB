@@ -1,0 +1,87 @@
+import serial, time, tkinter as tk
+from tkinter import messagebox
+
+PORT = "COM3"
+BAUD = 115200
+POLL_MS = 100
+
+class MotorGUI:
+    def __init__(self, root):
+        self.root = root
+        root.title("Motor Control")
+
+        try:
+            self.ser = serial.Serial(PORT, BAUD, timeout=0)
+            time.sleep(1)
+        except Exception as e:
+            messagebox.showerror("Serial Error", str(e))
+            root.destroy()
+            return
+
+        self.current = tk.StringVar(value="0.00")
+        self.target  = tk.StringVar(value="0")
+        self.status  = tk.StringVar(value="IDLE")
+
+        tk.Label(root, text="Current Angle").pack()
+        tk.Label(root, textvariable=self.current, font=("Arial", 16)).pack()
+
+        tk.Label(root, text="Target Angle").pack()
+        tk.Entry(root, textvariable=self.target).pack()
+
+        tk.Button(root, text="GOTO", command=self.goto).pack()
+        tk.Button(root, text="MOVE", command=self.move).pack()
+        tk.Button(root, text="HOME", command=lambda: self.send("HOME")).pack()
+        # tk.Button(root, text="STOP", bg="red", fg="white",command=lambda: self.send("STOP")).pack()
+
+        tk.Label(root, textvariable=self.status).pack()
+
+        root.protocol("WM_DELETE_WINDOW", self.close)
+
+        self.send("HOME")
+        self.poll()
+
+    def send(self, cmd):
+        try:
+            self.ser.write((cmd + "\n").encode())
+        except:
+            pass
+
+    def poll(self):
+        try:
+            while self.ser.in_waiting:
+                line = self.ser.readline().decode().strip()
+                self.parse(line)
+        except:
+            pass
+
+        self.send("STATUS")
+        self.root.after(POLL_MS, self.poll)
+
+    def parse(self, line):
+        if line.startswith("POS"):
+            self.current.set(line.split()[1])
+        elif line.startswith("STATUS"):
+            _, ang, state = line.split()
+            self.current.set(ang)
+            self.status.set(state)
+
+    def goto(self):
+        try:
+            self.send(f"GOTO {float(self.target.get()) % 360}")
+        except:
+            pass
+
+    def move(self):
+        try:
+            self.send(f"MOVE {float(self.target.get())}")
+        except:
+            pass
+
+    def close(self):
+        self.send("STOP")
+        self.ser.close()
+        self.root.destroy()
+
+root = tk.Tk()
+MotorGUI(root)
+root.mainloop()
