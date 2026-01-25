@@ -79,6 +79,13 @@ class MotorController:
 
 
 # ---------------- USAGE (same script) ----------------
+# 1.if motor when starting is not at 0 then move the motor manually to 0 and disconnect and reconnect the mini usb to teensy
+# 2.when motor start it first goes to 0 automatacly if not see step 1
+# 3.goto function is steps from 0 (0-360 degrees)
+# 4.move function is steps from current position (+/- 180 degrees)
+# 5.wait_until_idle function is to wait for motor rotation to end (instead of sending multipule goto/move it lets you know when rotation finish this is also needed for saving 0 position)
+# 6.get_position function give you the position the motor is currently is from 0
+
 if __name__ == "__main__":
     motor = MotorController()
 
