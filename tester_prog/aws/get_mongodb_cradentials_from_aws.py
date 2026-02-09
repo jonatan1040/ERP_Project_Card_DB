@@ -44,9 +44,9 @@ class GetMongoCredentialsFromAws:
             # Replace the placeholder with the actual password
             mongo_uri = mongo_uri_template.replace('${MONGO_DB_PASSWORD}', mongo_password)
 
-            # print(f"Mongo Password: {mongo_password}")
-            # print(f"Mongo mongo_uri_template: {mongo_uri_template}")
-            # print(f"Mongo mongo_uri: {mongo_uri}")
+            print(f"Mongo Password: {mongo_password}")
+            print(f"Mongo mongo_uri_template: {mongo_uri_template}")
+            print(f"Mongo mongo_uri: {mongo_uri}")
             print(f'self.aws_connection_message3:{self.aws_connection_message}')
             return mongo_uri, mongo_password,self.aws_connection_message  # Return as a tuple
 

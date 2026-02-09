@@ -92,6 +92,8 @@ tester_prog/examples
 tester_prog/TesterGUI/dist/
 tester_prog/TesterGUI/build/
 tester_prog/TesterGUI/ExAbilities/
+motor_gui/dist/
+motor_gui/build/
 to_excel/build/
 to_excel/dist/
 up_down_converter_gui/dist/
