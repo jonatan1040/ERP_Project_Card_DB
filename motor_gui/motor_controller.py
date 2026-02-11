@@ -1,36 +1,44 @@
 import serial
 import time
-import tkinter as tk
-from tkinter import messagebox
 
-POLL_INTERVAL = 0.15
+PORT = "COM3"
+BAUD = 115200
+POLL_INTERVAL = 0.1  # seconds
 
 
-# ================= MOTOR CONTROLLER =================
 class MotorController:
-    def __init__(self, port, baud=115200):
+    def __init__(self, port=PORT, baud=BAUD):
         self.ser = serial.Serial(port, baud, timeout=0)
         time.sleep(1)
 
         self.current_angle = 0.0
         self.state = "IDLE"
 
+        # Home on startup (same as GUI)
         self.send("HOME")
 
+    # ---------- low level ----------
     def send(self, cmd):
         self.ser.write((cmd + "\n").encode())
 
-    def _read(self):
+    def _read_once(self):
         while self.ser.in_waiting:
             line = self.ser.readline().decode(errors="ignore").strip()
-            if line.startswith("STATUS"):
-                try:
-                    _, ang, state = line.split()
-                    self.current_angle = float(ang)
-                    self.state = state
-                except:
-                    pass
+            self._parse(line)
 
+    def _parse(self, line):
+        # Expected:
+        # STATUS <angle> <STATE>
+        if not line.startswith("STATUS"):
+            return
+        try:
+            _, ang, state = line.split()
+            self.current_angle = float(ang)
+            self.state = state
+        except ValueError:
+            pass  # ignore partial / malformed lines
+
+    # ---------- public API ----------
     def goto(self, deg):
         self.send(f"GOTO {float(deg) % 360}")
 
@@ -43,9 +51,26 @@ class MotorController:
     def stop(self):
         self.send("STOP")
 
-    def poll(self):
-        self.send("STATUS")
-        self._read()
+    def get_position(self):
+        self._read_once()
+        return self.current_angle
+
+    def get_state(self):
+        self._read_once()
+        return self.state
+
+    def wait_until_idle(self, timeout=None):
+        start = time.time()
+        while True:
+            self.send("STATUS")
+            time.sleep(POLL_INTERVAL)
+            self._read_once()
+
+            if self.state in ("IDLE", "STOPPED"):
+                return True
+
+            if timeout and time.time() - start > timeout:
+                return False
 
     def close(self):
         self.stop()
@@ -53,111 +78,27 @@ class MotorController:
         self.ser.close()
 
 
-# ================= GUI =================
-class MotorGUI:
-    def __init__(self, root):
-        self.root = root
-        self.root.title("Motor Absolute Controller")
-        self.root.geometry("320x330")
+# ---------------- USAGE (same script) ----------------
+# 1.if motor when starting is not at 0 then move the motor manually to 0 and disconnect and reconnect the mini usb to teensy
+# 2.when motor start it first goes to 0 automatacly if not see step 1
+# 3.goto function is steps from 0 (0-360 degrees)
+# 4.move function is steps from current position (+/- 180 degrees)
+# 5.wait_until_idle function is to wait for motor rotation to end (instead of sending multipule goto/move it lets you know when rotation finish this is also needed for saving 0 position)
+# 6.get_position function give you the position the motor is currently is from 0
 
-        self.motor = None
-
-        # -------- CONNECTION --------
-        tk.Label(root, text="COM Port (e.g. COM3)").pack(pady=4)
-        self.port_entry = tk.Entry(root, justify="center")
-        self.port_entry.insert(0, "COM3")
-        self.port_entry.pack()
-
-        self.connect_btn = tk.Button(root, text="Connect", command=self.connect)
-        self.connect_btn.pack(pady=6)
-
-        self.status_lbl = tk.Label(root, text="DISCONNECTED", fg="red")
-        self.status_lbl.pack(pady=4)
-
-        # -------- MOTOR UI --------
-        self.angle_var = tk.StringVar(value="0")
-        self.pos_var = tk.StringVar(value="0.00°")
-
-        tk.Label(root, text="Current Position").pack()
-        tk.Label(root, textvariable=self.pos_var,
-                 font=("Arial", 14)).pack(pady=4)
-
-        tk.Label(root, text="Target Angle (0–360)").pack()
-        self.angle_entry = tk.Entry(root, textvariable=self.angle_var,
-                                    justify="center", state="disabled")
-        self.angle_entry.pack(pady=4)
-
-        self.goto_btn = tk.Button(root, text="Go To Absolute",
-                                  command=self.goto, state="disabled")
-        self.goto_btn.pack(pady=4)
-
-        self.home_btn = tk.Button(root, text="Home",
-                                  command=self.home, state="disabled")
-        self.home_btn.pack(pady=4)
-
-        self.stop_btn = tk.Button(root, text="EMERGENCY STOP",
-                                  bg="red", fg="white",
-                                  command=self.stop, state="disabled")
-        self.stop_btn.pack(pady=8)
-
-        root.protocol("WM_DELETE_WINDOW", self.on_close)
-
-    # -------- CONNECTION --------
-    def connect(self):
-        port = self.port_entry.get().strip()
-        try:
-            self.motor = MotorController(port)
-        except Exception as e:
-            messagebox.showerror("Connection Error", str(e))
-            return
-
-        self.status_lbl.config(text="CONNECTED", fg="green")
-        self.enable_controls(True)
-        self.poll()
-
-    def enable_controls(self, enable):
-        state = "normal" if enable else "disabled"
-        self.angle_entry.config(state=state)
-        self.goto_btn.config(state=state)
-        self.home_btn.config(state=state)
-        self.stop_btn.config(state=state)
-
-    # -------- MOTOR COMMANDS --------
-    def goto(self):
-        try:
-            angle = float(self.angle_var.get())
-            if 0 <= angle <= 360:
-                self.motor.goto(angle)
-        except:
-            pass
-
-    def home(self):
-        self.motor.home()
-
-    def stop(self):
-        self.motor.stop()
-
-    # -------- POLLING --------
-    def poll(self):
-        if not self.motor:
-            return
-
-        self.motor.poll()
-        self.pos_var.set(f"{self.motor.current_angle:.2f}°")
-
-        self.root.after(int(POLL_INTERVAL * 1000), self.poll)
-
-    # -------- CLOSE --------
-    def on_close(self):
-        if self.motor:
-            self.motor.home()
-            time.sleep(0.6)
-            self.motor.close()
-        self.root.destroy()
-
-
-# ================= RUN =================
 if __name__ == "__main__":
-    root = tk.Tk()
-    MotorGUI(root)
-    root.mainloop()
+    motor = MotorController()
+
+    motor.goto(60)
+    motor.wait_until_idle()
+    print("Position:", motor.get_position())
+
+    motor.move(-30)
+    motor.wait_until_idle()
+    print("Position:", motor.get_position())
+
+    motor.home()
+    motor.wait_until_idle()
+    print("Position:", motor.get_position())
+
+    motor.close()

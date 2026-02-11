@@ -7,48 +7,42 @@
 #define LED_PIN  13
 
 // ---------------- Motion ----------------
-#define STEPS_PER_DEG 1600.0
-#define MAX_SPEED     12000     // steps/sec
-#define ACCELERATION  30000
+#define STEPS_PER_DEG 3200.0   // adjust once and NEVER touch again
+#define MAX_SPEED     30000
+#define ACCELERATION  60000
 
 Stepper motor(STEP_PIN, DIR_PIN);
 StepControl controller;
 
 // ---------------- State ----------------
-float currentDeg = 0.0;
-float targetDeg  = 0.0;
 bool moving = false;
-
-long moveSteps = 0;
-unsigned long moveStartTime = 0;
-float moveDurationSec = 0;
 
 // ---------------- Setup ----------------
 void setup() {
   pinMode(LED_PIN, OUTPUT);
   pinMode(EN_PIN, OUTPUT);
-  digitalWrite(EN_PIN, LOW);   // enable driver
+  digitalWrite(EN_PIN, LOW);
 
   Serial.begin(115200);
-  delay(2000);
+  delay(1500);
 
   motor
     .setMaxSpeed(MAX_SPEED)
     .setAcceleration(ACCELERATION);
 
+  motor.setPosition(0);   // HOME = 0°
   digitalWrite(LED_PIN, HIGH);
+
   Serial.println("READY");
 }
 
 // ---------------- Loop ----------------
 void loop() {
   handleSerial();
-  streamPosition();
 
   if (moving && !controller.isRunning()) {
-    currentDeg = targetDeg;
     moving = false;
-    sendStatus("IDLE");
+    sendStatus();
   }
 }
 
@@ -69,60 +63,44 @@ void handleSerial() {
     moveAbsolute(0.0);
   }
   else if (cmd == "STOP") {
-    emergencyStop();
+    controller.stop();
+    moving = false;
+    sendStatus();
   }
   else if (cmd == "STATUS") {
-    sendStatus(moving ? "MOVING" : "IDLE");
+    sendStatus();
   }
 }
 
 // ---------------- Motion ----------------
 void moveRelative(float deg) {
-  if (moving) emergencyStop();
+  long steps = lround(deg * STEPS_PER_DEG);
 
-  moveSteps = deg * STEPS_PER_DEG;
-  targetDeg = wrapDeg(currentDeg + deg);
-
-  motor.setTargetRel(moveSteps);
+  motor.setTargetRel(steps);
   controller.moveAsync(motor);
-
-  moveStartTime = millis();
-  moveDurationSec = abs(moveSteps) / MAX_SPEED;
   moving = true;
-
-  sendStatus("MOVING");
 }
 
 void moveAbsolute(float deg) {
   deg = wrapDeg(deg);
 
+  float currentDeg = motor.getPosition() / STEPS_PER_DEG;
   float delta = deg - currentDeg;
+
   if (delta > 180) delta -= 360;
   if (delta < -180) delta += 360;
 
   moveRelative(delta);
 }
 
-// ---------------- Emergency Stop ----------------
-void emergencyStop() {
-  controller.stop();
-  moving = false;
-  sendStatus("STOPPED");
-}
-
-// ---------------- Live Position ----------------
-void streamPosition() {
-  if (!moving) return;
-
-  float elapsed = (millis() - moveStartTime) / 1000.0;
-  float progress = constrain(elapsed / moveDurationSec, 0.0, 1.0);
-
-  float liveDeg = currentDeg +
-                  (targetDeg - currentDeg) * progress;
+// ---------------- Status ----------------
+void sendStatus() {
+  float deg = motor.getPosition() / STEPS_PER_DEG;
 
   Serial.print("STATUS ");
-  Serial.print(wrapDeg(liveDeg), 2);
-  Serial.println(" MOVING");
+  Serial.print(wrapDeg(deg), 2);
+  Serial.print(" ");
+  Serial.println(moving ? "MOVING" : "IDLE");
 }
 
 // ---------------- Helpers ----------------
@@ -130,11 +108,4 @@ float wrapDeg(float d) {
   while (d < 0) d += 360;
   while (d >= 360) d -= 360;
   return d;
-}
-
-void sendStatus(const char* state) {
-  Serial.print("STATUS ");
-  Serial.print(currentDeg, 2);
-  Serial.print(" ");
-  Serial.println(state);
 }
