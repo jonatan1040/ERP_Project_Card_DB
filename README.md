@@ -1,9 +1,9 @@
-exe version 1. fix:
-* if downlink and its evm for each frequency is not pass then the test finish
-* when download evm running for each freq of downlink
 
-exe version 1.2.6 fix:
+exe version 1.3.6 fix:
 * fixed first prep crash on get_cpld and get_register_222 and get_PICReadWriteMsg functions"
+* add motor gui + automation
++ downlink can run on multipule freqs
+* added downlink evm test 
 
 exe version 1.2.5 new features:
 * at finish instead of popup message that test finished now its a window message that does not block the gui log screen
@@ -11,3 +11,7 @@ exe version 1.2.5 new features:
 exe version 1.2.4 new features:
 * gps test is now first.
 * added up_down_converter_gui project
+
+exe version 1. fix:
+* if downlink and its evm for each frequency is not pass then the test finish
+* when download evm running for each freq of downlink

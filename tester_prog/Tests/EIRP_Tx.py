@@ -790,7 +790,7 @@ class eirp_tx(allInitDefinitions):
 
         if len(self.tx_check_arr) == 0:
             # self.lobe_width()
-            pdb.set_trace()
+            # pdb.set_trace()
             self.calculate_bandwidth()
             self.side_lobes()
 
