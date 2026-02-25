@@ -608,7 +608,8 @@ class all_tests:
                 # pdb.set_trace()
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
-                    downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
+                    if downlink_evm == 1:
+                        downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
@@ -767,11 +768,11 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
-        if downlink_evmStatus.get().lower() == "fail":
+        if downlink_evm == 1 and downlink_evmStatus.get().lower() == "fail":
             self.tests_failed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Fdownlink_evm"] = "qF"
-        elif downlink_evmStatus.get().lower() == "pass":
+        elif downlink_evm == 1 and downlink_evmStatus.get().lower() == "pass":
             self.tests_passed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdownlink_evm"] = "qP"

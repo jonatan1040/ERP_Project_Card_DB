@@ -81,7 +81,7 @@ class icd_strucks:
             "batParamRep": '=BHHhhHHHHHHHHHHHHH',
             "sbatParamRep": '=BHHhhHHHHHHHHHHHHHHH',
             "gpsMsgMsg": '=BBBBBBBBBBBBB',  # '=BIBBBBBBBBBBB'
-            "gpsGgaMsg": '=BBBdcdcdBf', # '=BBBdcdcdBf'
+            "gpsGgaMsg": '=BBBdcdcdBf', # '=BBBdcdcdBf', use this for version 1.6.0 of terminal version '=BBBdcdBff'
             "sdynPointParamMsg": '=BffffffBdcdcdffffBfff',
             "dynPointParamMsg": '=BffffffBdBdBdffffBfffBiiiiiiiiiiiiffffiiiff',
             "PointAntStruct": '=BffffffbffBfiiiff',

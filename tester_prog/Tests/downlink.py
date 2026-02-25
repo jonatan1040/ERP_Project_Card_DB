@@ -333,7 +333,8 @@ class down_link(allInitDefinitions):
             self.downlink_pass = False
             self.exit_downlink_or_evm = False
             # if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[str(self.freq_rx[i-1])]['status'].lower() == "pass"):
-            turn_gps_amulator_off()
+            if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
+                turn_gps_amulator_off()
             self.mytestercard.turn_gps(0)
             time.sleep(2)
             self.mytestercard.turn_off_amp_to_sa()

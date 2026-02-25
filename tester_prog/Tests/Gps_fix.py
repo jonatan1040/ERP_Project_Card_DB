@@ -118,7 +118,8 @@ class gpsfix(allInitDefinitions):
             counter += 1
             print(f'counter:{counter}')
             get_file_debugger().debug(f"counter:{counter}")
-        turn_gps_amulator_off()
+        if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
+            turn_gps_amulator_off()
 
     def check_gps_signal(self):
         gps_res = self.rcvD.get_gps_173()
@@ -200,7 +201,8 @@ class gpsfix(allInitDefinitions):
         self.rcvD.turn_search_mode()
         print('Done gps fix test !')
 
-        turn_gps_amulator_off()
+        if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
+            turn_gps_amulator_off()
         get_file_debugger().debug(f"gps ended at {self.end_time}")
         print(f"gps test duration: {self.test_duration}")
         get_file_debugger().debug(f"gps test duration: {self.test_duration}")
