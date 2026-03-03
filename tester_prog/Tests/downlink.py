@@ -444,15 +444,22 @@ class down_link(allInitDefinitions):
         if self.downlink_evm == 1:
             download_evm_status_result = bool(self.evm_test_results) and all(
                 v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
-            if self.evm_test_results:
-                if download_evm_status_result:
-                    self.downlink_evmLbl.config(bg="pale green")
-                    self.evm_test_results["status"] = "pass"
+            pdb.set_trace()
+            if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 0:
+                pdb.set_trace()
+                if self.evm_test_results:
+                    if download_evm_status_result:
+                        self.downlink_evmLbl.config(bg="pale green")
+                        self.evm_test_results["status"] = "pass"
+                    else:
+                        self.downlink_evmLbl.config(bg="tomato")
+                        self.evm_test_results["status"] = "fail"
                 else:
-                    self.downlink_evmLbl.config(bg="tomato")
                     self.evm_test_results["status"] = "fail"
             else:
-                self.evm_test_results["status"] = "fail"
+                pdb.set_trace()
+                self.downlink_evmLbl.config(bg="pale green")
+                self.evm_test_results["status"] = "pass"
 
             # add test results to downlink_evm for downlink evm
             col_name = self.collection_names[45]

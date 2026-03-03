@@ -356,15 +356,15 @@ class EVM(allInitDefinitions):
         im.logger.log(logging.INFO, f"downlink evm for {self.freq} test finished at {datetime.now()} !")
         get_file_debugger().debug(f"downlink evm for {self.freq} test finished at {datetime.now()} !")
 
-        if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
-            self.evmStatus.set("Pass")
-            set_has_test_failed(False)
-            set_real_test_status('downlink_evmStatus', self.evmStatus)
-        else:
-            if self.evm_stat == "fail" or self.evm_stat == '':
-                self.evmStatus.set("Fail")
-            else:
-                self.evmStatus.set("Pass")
+        # if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 1:
+        #     self.evmStatus.set("Pass")
+        #     set_has_test_failed(False)
+        #     set_real_test_status('downlink_evmStatus', self.evmStatus)
+        # else:
+        #     if self.evm_stat == "fail" or self.evm_stat == '':
+        #         self.evmStatus.set("Fail")
+        #     else:
+        #         self.evmStatus.set("Pass")
         return self.evm_test_results_obj.copy()
 
 
