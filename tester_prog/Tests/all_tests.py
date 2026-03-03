@@ -76,12 +76,10 @@ class all_tests:
         get_file_debugger().debug(f"get_static_or_dynamic().lower():{get_static_or_dynamic().lower()}")
         print(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
         get_file_debugger().debug(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
-        pdb.set_trace()
-        print(f"True if get_params_file()['tester_config']['is16x16'] == 1 else False:{True if get_params_file()['tester_config']['is16x16'] == 1 else False}")
-        get_file_debugger().debug(f"True if get_params_file()['tester_config']['is16x16'] == 1 else False:{True if get_params_file()['tester_config']['is16x16'] == 1 else False}")
-        pdb.set_trace()
+        print(f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
+        get_file_debugger().debug(f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
         if get_product_type().lower() == get_params_file()['product_type'].lower() and get_hw_version().lower() == get_params_file()[
-            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16() == True if get_params_file()['tester_config']['is16x16'] == 1 else False:
+            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):
             self.terminal_vs_tester_parmas_check = 'pass'
             im.logger.log(logging.INFO, "checking system params vs db pass")
             get_file_debugger().debug(f"checking system params vs db pass")
@@ -308,7 +306,7 @@ class all_tests:
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
                                      product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, downlink_evm, evmStatus, evmLbl)
-        self.downLink.activate_down_link()
+        self.downlonk_evm_test_results = self.downLink.activate_down_link()
 
     def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
         import Tests.catalina as dL
@@ -612,7 +610,7 @@ class all_tests:
                 # pdb.set_trace()
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
-                    if downlink_evm == 1:
+                    if downlink_evm == 1 and self.downlonk_evm_test_results:
                         downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
@@ -772,11 +770,11 @@ class all_tests:
             self.tests_passed.append("down_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdown_link"] = "qP"
-        if downlink_evm == 1 and downlink_evmStatus.get().lower() == "fail":
+        if downlink_evmStatus.get().lower() == "fail":
             self.tests_failed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Fdownlink_evm"] = "qF"
-        elif downlink_evm == 1 and downlink_evmStatus.get().lower() == "pass":
+        elif downlink_evmStatus.get().lower() == "pass":
             self.tests_passed.append("downlink_evm")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mdownlink_evm"] = "qP"

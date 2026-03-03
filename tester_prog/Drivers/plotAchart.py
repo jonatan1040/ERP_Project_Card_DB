@@ -42,6 +42,7 @@ class pltAchart():
 
         self._NewFileName = f'{filename}/SN_{self.serNo}_plot_{pltName}_test_{self.my_date}__{self.test_time}__{current_time}.jpeg'
         savefig(self._NewFileName)
+        # pdb.set_trace()
 
     def saveTheChart_for_eirp_bandwidth_only(self, pltName,data_array,xyAxis,maxima_indices,first_min_before,first_min_after,closest_before_index,closest_before_value,closest_after_index,closest_after_value):
         # Plotting

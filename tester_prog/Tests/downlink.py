@@ -273,11 +273,16 @@ class down_link(allInitDefinitions):
                         self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
                                                      self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
                         self.evm_test_res = self.evm_test.activate_evm_test()
+                        get_file_debugger().debug(f"self.evm_test_res: {self.evm_test_res}")
+                        print(f'self.evm_test_res: {self.evm_test_res}')
                         if self.evm_test_res["status"].lower() == "fail":
                             self.exit_downlink_or_evm = True
                         self.evm_test_results[f'{freq}'] = self.evm_test_res
+                        get_file_debugger().debug(f"self.evm_test_results: {self.evm_test_results}")
+                        print(f'self.evm_test_results: {self.evm_test_results}')
                 print('break')
                 break
+        pdb.set_trace()
         print(f"freq is: {freq}, hub att5: {self.hub_att}")
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
 
@@ -351,6 +356,7 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
+                pdb.set_trace()
                 # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"
@@ -444,22 +450,30 @@ class down_link(allInitDefinitions):
         if self.downlink_evm == 1:
             download_evm_status_result = bool(self.evm_test_results) and all(
                 v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
-            pdb.set_trace()
             if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 0:
-                pdb.set_trace()
                 if self.evm_test_results:
                     if download_evm_status_result:
                         self.downlink_evmLbl.config(bg="pale green")
                         self.evm_test_results["status"] = "pass"
+                        self.downlink_evmStatus.set("Pass")
                     else:
                         self.downlink_evmLbl.config(bg="tomato")
                         self.evm_test_results["status"] = "fail"
-                else:
-                    self.evm_test_results["status"] = "fail"
+                        self.downlink_evmStatus.set("Fail")
+                        set_has_test_failed(True)
+                # else:
+                #     self.downlink_evmLbl.config(bg="tomato")
+                #     self.evm_test_results["status"] = "fail"
+                #     self.downlink_evmStatus.set("Fail")
+                #     set_has_test_failed(True)
             else:
-                pdb.set_trace()
-                self.downlink_evmLbl.config(bg="pale green")
-                self.evm_test_results["status"] = "pass"
+                if self.evm_test_results:
+                    set_has_test_failed(False)
+                    self.downlink_evmLbl.config(bg="pale green")
+                    self.downlink_evmStatus.set("Pass")
+                    self.evm_test_results["status"] = "pass"
+                    set_real_test_status('downlink_evmStatus', self.downlink_evmStatus)
+                    pdb.set_trace()
 
             # add test results to downlink_evm for downlink evm
             col_name = self.collection_names[45]
@@ -496,3 +510,4 @@ class down_link(allInitDefinitions):
             else:
                 self.down_linkStatus.set("Pass")
                 self.downLinkLabl.config(bg="pale green")
+        return self.evm_test_results
