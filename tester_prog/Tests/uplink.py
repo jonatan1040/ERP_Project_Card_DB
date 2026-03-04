@@ -512,6 +512,7 @@ class up_link(allInitDefinitions):
 
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
+                    print(f"self.modemEstFreq is555: {self.modemEstFreq}")
                     print(f"---UPLINK IS NOT ESTABLISHED---"
                     f"modemSync is: {self.modemSync} - should be 1, EBNO is: {self.modemSnr} should be in the rang of -0.5 to 0.5,modemSnr_avg is: {self.modemSnr_avg} should be in the rang of -0.25 to 0.25," \
                     f"terminal freq offset is: {abs(self.modemEstFreq)} should be < {self.uplink_rx_freq_offset_limit}, digital_att_calculated is {self.digital_att_calculated} "

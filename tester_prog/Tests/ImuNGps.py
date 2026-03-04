@@ -103,6 +103,9 @@ class imuNgps(allInitDefinitions):
             for zero_ang in range(20):
                 time.sleep(0.1)
                 get_terminal_imu_res = self.rcvD.get_imu()
+                # if get_terminal_imu_res == -1:
+                #     pdb.set_trace()
+                #     break
                 imuYaw_list.append(get_terminal_imu_res[3])
                 imuPitch_list.append(get_terminal_imu_res[2])
                 imuRoll_list.append(get_terminal_imu_res[1])

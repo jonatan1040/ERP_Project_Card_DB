@@ -597,31 +597,32 @@ class TerminalDevice:
     def get_imu(self):
         res = self.get_opcode("c9")
         print(f'imu res:{res}')
-        res = struct.unpack(self.all_strcks.strFormats_for_read['PointAntStruct_mvp'], res)
-        opcode = res[0],
-        imuRoll = res[1],
-        imuPitch = res[2],
-        imuYaw = res[3],
-        Longitude = res[4],
-        Latitude = res[5],
-        Altitude = res[6],
-        gpsStatus = res[7],
-        mta_hor = res[8],
-        mta_ver = res[9],
-        memsCalib = res[10],
-        res = [
-            opcode[0],
-            imuRoll[0],
-            imuPitch[0],
-            imuYaw[0],
-            Longitude[0],
-            Latitude[0],
-            Altitude[0],
-            gpsStatus[0],
-            mta_hor[0],
-            mta_ver[0],
-            memsCalib[0],
-        ]
+        if res != -1:
+            res = struct.unpack(self.all_strcks.strFormats_for_read['PointAntStruct_mvp'], res)
+            opcode = res[0],
+            imuRoll = res[1],
+            imuPitch = res[2],
+            imuYaw = res[3],
+            Longitude = res[4],
+            Latitude = res[5],
+            Altitude = res[6],
+            gpsStatus = res[7],
+            mta_hor = res[8],
+            mta_ver = res[9],
+            memsCalib = res[10],
+            res = [
+                opcode[0],
+                imuRoll[0],
+                imuPitch[0],
+                imuYaw[0],
+                Longitude[0],
+                Latitude[0],
+                Altitude[0],
+                gpsStatus[0],
+                mta_hor[0],
+                mta_ver[0],
+                memsCalib[0],
+            ]
         print(f'get_imu:{res}')
         return res
 

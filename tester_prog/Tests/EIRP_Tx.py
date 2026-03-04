@@ -848,6 +848,10 @@ class eirp_tx(allInitDefinitions):
                 col_name = self.collection_names[29]
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.eirp_dict_dynamic_shift.copy())
+                print(f'self.angle_x_vershift0:{self.angle_x_vershift0}')
+                get_file_debugger().debug(f"self.angle_x_vershift0:{self.angle_x_vershift0}")
+                print(f'self.angle_x:{self.angle_x}')
+                get_file_debugger().debug(f"self.angle_x:{self.angle_x}")
                 print(f'-10 + self.angle_x_vershift0 - self.angle_x:{-10 + self.angle_x_vershift0 - self.angle_x}')
                 get_file_debugger().debug(f"-10 + self.angle_x_vershift0 - self.angle_x:{-10 + self.angle_x_vershift0 - self.angle_x}")
                 print(f'self.vershift_limit_zero_to_minus_ten:{self.vershift_limit_zero_to_minus_ten}')

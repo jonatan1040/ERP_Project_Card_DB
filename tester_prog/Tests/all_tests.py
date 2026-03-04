@@ -480,7 +480,6 @@ class all_tests:
                 "MHW": "",
                 "tests_status": {},
             }
-
             self.mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), self.collection_names[33])
             self.mycol.insert_one(jabil_system_tester_review)
 
@@ -560,7 +559,7 @@ class all_tests:
 
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
-                                self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version)
+                                self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version,isjabil)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     firstprepStatus = get_real_test_status()["firstprepStatus"]
             if imuGps and not get_has_test_failed():

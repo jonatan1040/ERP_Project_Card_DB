@@ -672,6 +672,7 @@ class HiSkyTGui():
                         for k in self.all_params_docs:
                             if i == k['name']:
                                 self.tester_db_name = k['name'] + '-' + k['location']
+                                print(f"self.tester_db_name11111:{self.tester_db_name}")
                                 set_tester_db_name(self.tester_db_name)
                 for k, v in enumerate(self.tester_selected[0]):
                     self.tester_selected_name = v
@@ -733,6 +734,7 @@ class HiSkyTGui():
                         for k in self.all_params_docs:
                             if i == k['name']:
                                 self.tester_db_name = k['name'] + '-' + k['location']
+                                print(f"self.tester_db_name22222:{self.tester_db_name}")
                                 set_tester_db_name(self.tester_db_name)
                 for k, v in enumerate(self.tester_selected[0]):
                     self.tester_selected_name = v

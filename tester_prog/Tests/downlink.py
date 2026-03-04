@@ -282,7 +282,6 @@ class down_link(allInitDefinitions):
                         print(f'self.evm_test_results: {self.evm_test_results}')
                 print('break')
                 break
-        pdb.set_trace()
         print(f"freq is: {freq}, hub att5: {self.hub_att}")
         get_file_debugger().debug(f"hub att5: {self.hub_att}")
 
@@ -356,7 +355,6 @@ class down_link(allInitDefinitions):
                 self.mytestercard.recover_connection()
 
                 self.create_downlink_ku(freq)
-                pdb.set_trace()
                 # self.mtd2_burn_invert(invert, rx_freq_offset)
                 if not self.downlink_pass:
                     print(f"---DOWNLINK IS NOT ESTABLISHED---"
@@ -473,7 +471,6 @@ class down_link(allInitDefinitions):
                     self.downlink_evmStatus.set("Pass")
                     self.evm_test_results["status"] = "pass"
                     set_real_test_status('downlink_evmStatus', self.downlink_evmStatus)
-                    pdb.set_trace()
 
             # add test results to downlink_evm for downlink evm
             col_name = self.collection_names[45]
