@@ -217,7 +217,7 @@ class firstPrep(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
     def activate(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                 stOrDy, last_id_in_col, firstPrepLbl, hw_version):
+                 stOrDy, last_id_in_col, firstPrepLbl, hw_version,isjabil):
         get_file_debugger().debug(f"First Prep Test Started at {datetime.now()}! ")
         print(f"First Prep Test Started at {datetime.now()}! ")
         # play_text('first prep Test Started')
@@ -887,14 +887,13 @@ class firstPrep(allInitDefinitions):
             from Tests.commFunctions import get_is_sau
             status = None
             round_ping_wifi = -1
+            self.test_wifi = True
             if get_is_sau():
                 mycol = self.db_col.change_to_another_db_and_col('assembly', 'general_data')
                 doc = mycol.find_one({'Device_serial_number': str(get_serial_number())})
                 # pdb.set_trace()
                 if re.search(r'\bNW\b', doc['Catalog_number']):
                     self.test_wifi = False
-                else:
-                    self.test_wifi = True
                 # pdb.set_trace()
                 # if 'NW' in doc['Catalog_number']:
                 #     print("The string contains 'NW'")
@@ -907,7 +906,9 @@ class firstPrep(allInitDefinitions):
                 #     self.test_wifi = True
                 # elif doc['Catalog_number'] == 'HSK_ELTD_D1-NW':
                 #     self.test_wifi = False
-            if not get_is_sau() or (get_is_sau() and self.test_wifi):
+            if isjabil and not get_terminal_wifi():
+                self.test_wifi = False
+            if self.test_wifi:
                 # connect wifi and ping to wifi
                 print("Try to connect to terminal wifi")
                 get_file_debugger().debug(f"Try to connect to terminal wifi")

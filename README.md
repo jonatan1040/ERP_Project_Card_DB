@@ -1,3 +1,5 @@
+exe version 1.3.8 fix:
+* added 8x8 dku no wifi ability
 
 exe version 1.3.6 fix:
 * fixed first prep crash on get_cpld and get_register_222 and get_PICReadWriteMsg functions"

@@ -198,7 +198,7 @@ class all_tests:
         return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                   stOrDy, last_id_in_col, firstPrepLbl, hw_version):
+                   stOrDy, last_id_in_col, firstPrepLbl, hw_version,isjabil):
         # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
         # self.stOrDy, self.last_id_in_col.get(), firstPrepLbl , hw_version              5 - 8
         import Tests.FirstPrep as fip
@@ -222,7 +222,7 @@ class all_tests:
         get_file_debugger().debug(f'hw_version:{hw_version}')
         self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl, self.all_strck, self.rcvD)
         self.sw_terminal_version = self.fp.activate(firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                                                    stOrDy, last_id_in_col, firstPrepLbl, hw_version)
+                                                    stOrDy, last_id_in_col, firstPrepLbl, hw_version,isjabil)
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps

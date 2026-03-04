@@ -91,9 +91,10 @@ class HiSkyTGui():
         reordered_list = sorted(self.all_params_docs, key=lambda x: x['gui_order_number'])
         self.all_params_docs = reordered_list
         for item in self.all_params_docs:
-            self.tester_names.append([item['name'], item['type']])
-            self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
-            self.tester_names_with_location2.append(item['name'] + '-' + item['location'])
+            if "old" not in item['name']:
+                self.tester_names.append([item['name'], item['type']])
+                self.tester_names_with_location.append(item['name'] + ' ' + item['location'])
+                self.tester_names_with_location2.append(item['name'] + '-' + item['location'])
         print(f'self.tester_names:{self.tester_names}')
         print(f'self.tester_names_with_location:{self.tester_names_with_location}')
 
@@ -1154,7 +1155,7 @@ class HiSkyTGui():
         file_logger.setLevel(logging.DEBUG)
         file_logger.addHandler(file_handler)
         set_file_debugger(file_logger)
-        file_logger.debug(f'System Tester Version Is: EXE Version 1.1.1')
+        file_logger.debug(f'System Tester Version Is: EXE Version 1.3.7')
 
         message = f'create debugger'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, file_logger, message)
