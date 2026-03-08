@@ -1822,7 +1822,7 @@ def tx_check_current_options(rcvD, test_name, icd, set_tpc_config=''):
     print(f'test_name is: {test_name}, len(a) is: {len(a)}')
     debug_to_file.debug(f"test_name is: {test_name}, len(a) is: {len(a)}")
     print(f'test_name is: {test_name}, a is: {a}')
-    debug_to_file.debug(f"test_name is: {test_name}, a is: {a}")
+    debug_to_file.debug(f"test_name is: {test_name}, a is:, a is: {a}")
 
 
 def check_swu_mode():

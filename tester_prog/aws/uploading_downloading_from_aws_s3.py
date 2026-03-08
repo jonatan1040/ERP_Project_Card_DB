@@ -579,6 +579,7 @@ class awsS3:
         directory_to_clean = fr"{get_params_file()['paths']['sw']['directory_to_clean']}".replace("{package_name}",get_params_file()['terminal_versions']['sw']['package_name'])
         delete_all_except_directories = get_params_file()['paths']['sw']['delete_all_except_directories']
         self.create_bucket(bucket_name=bucket_name, region="eu-north-1")
+        import pdb
         self.upload_tar_to_s3(upload_source_file_path, upload_source_file_name, upload_dest_file_path,
                               upload_dest_file_name, bucket_name)
         self.download_tar_from_s3(download_dest_file_path, download_dest_file_name, download_source_file_path,

@@ -177,7 +177,7 @@ class firstPrep(allInitDefinitions):
             "SN": get_serial_number(),
             "status": '',
             "details": '',
-            "qspi_version_burned": '',
+            "qspi_version_match": '',
         }
 
         self.awake = {
@@ -377,7 +377,6 @@ class firstPrep(allInitDefinitions):
             print(f"qspi_ver:{qspi_ver}")
             if not qspi_ver:
                 need_to_burn_qspi = True
-
             self.previous_st_version = sw.st_check()
             get_file_debugger().debug(f"self.previous_st_version:{self.previous_st_version}")
             print(f"self.previous_st_version:{self.previous_st_version}")
@@ -638,7 +637,7 @@ class firstPrep(allInitDefinitions):
         self.qspi_version_burned_dict["start_date"] = qspi_burn_init_time
         self.qspi_version_burned_dict['end_date'] = qspi_burn_end_time
         self.qspi_version_burned_dict['duration'] = qspi_burn_test_duration
-        self.qspi_version_burned_dict['qspi_version_burned'] = qspi_ver
+        self.qspi_version_burned_dict['qspi_version_match'] = qspi_ver
         self.qspi_version_burned_dict['status'] = qspi_status
         self.qspi_version_burned_dict['details'] = self.status
         self.init_time = datetime.now()

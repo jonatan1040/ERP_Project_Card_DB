@@ -162,6 +162,7 @@ class gpsfix(allInitDefinitions):
                 else:
                     self.status.append(f'could not get gps message from terminal')
             else:
+                import pdb
                 thread1 = threading.Thread(target=self.generate_gps_amulator)
                 thread2 = threading.Thread(target=self.check_gps_signal)
                 thread2.start()
