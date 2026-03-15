@@ -14,14 +14,10 @@ class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version, all_strck, rcvD, is_p1db_active):
         self.all_strck = all_strck
         self.rcvD = rcvD
-        self.pout_anoki = {}
-        self.pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
-        self.p1db_selected_tpc = []
         self.all_p1db_pwr_results_dict = {}
-        self.rf_temp_arr = []
-        self.all_freq_sa_res = []
+        self.all_freq_sa_res = {}
         self.id_p1db_pwr_results = None
         self.tpc_table_size = 0
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
@@ -58,6 +54,8 @@ class p1db(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.freq_s = self.parameters["tests"][4]["p1db"]["freq_tested"]
+        priority = [13750, 14000, 14500]
+        self.freq_s = priority + [f for f in self.freq_s if f not in priority]
         self.bb_device_configs = self.parameters["tests"][4]["p1db"]["bb_device_configs"][0]
         self.center = self.bb_device_configs['center']
         self.span = self.bb_device_configs['span']
@@ -92,9 +90,6 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
-        self.first_sa_with_cal = 0
-        self.second_sa_with_cal = 0
-        self.third_sa_with_cal = 0
         self.p1db_sat = 0
         self.p1db_pout_in_wp = 0
         self.count_fails = 0
@@ -102,6 +97,7 @@ class p1db(allInitDefinitions):
         self.sat_result_close_to_limit = False
         self.pout_in_wp_result_close_to_limit = False
         self.is_p1db_active = is_p1db_active
+        self.freq_calib = {}
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -144,10 +140,8 @@ class p1db(allInitDefinitions):
         self.pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
-        self.p1db_selected_tpc = []
         self.all_p1db_pwr_results_dict = {}
-        self.rf_temp_arr = []
-        self.all_freq_sa_res = []
+        self.all_freq_sa_res = {}
         self.id_p1db_pwr_results = None
         self.tpc_table_size = 0
         if get_product_type().lower() == 'ku' and get_static_or_dynamic().lower() == 'dynamic' and get_is_sau() == False and get_is_16x16() == False:
@@ -184,6 +178,8 @@ class p1db(allInitDefinitions):
         self.collection_names = get_db_collection_names()
         self.db_col = get_db_col()
         self.freq_s = self.parameters["tests"][4]["p1db"]["freq_tested"]
+        priority = [13750, 14000, 14500]
+        self.freq_s = priority + [f for f in self.freq_s if f not in priority]
         self.bb_device_configs = self.parameters["tests"][4]["p1db"]["bb_device_configs"][0]
         self.center = self.bb_device_configs['center']
         self.span = self.bb_device_configs['span']
@@ -218,15 +214,14 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
-        self.first_sa_with_cal = 0
-        self.second_sa_with_cal = 0
-        self.third_sa_with_cal = 0
+
         self.p1db_sat = 0
         self.p1db_pout_in_wp = 0
         self.count_fails = 0
         self.sat_result_close_to_limit = False
         self.pout_in_wp_result_close_to_limit = False
         self.is_p1db_active = is_p1db_active
+        self.freq_calib = {}
 
         self.p1db_pwr_results_dict = {
             "location": get_tester_db_name(),
@@ -424,7 +419,7 @@ class p1db(allInitDefinitions):
         get_file_debugger().debug(f"p1db_selected_tpc:{p1db_selected_tpc}")
         print(f'raw_sa_res_arr before change:{raw_sa_res_arr}')
         get_file_debugger().debug(f"raw_sa_res_arr before change:{raw_sa_res_arr}")
-        if freq == self.freq_s[1]:
+        if freq not in [13750, 14500]:
             raw_sa_res_arr = self.linear_regression_and_extrapolation_arr(raw_sa_res_arr)
         print(f'raw_sa_res_arr after change:{raw_sa_res_arr}')
         get_file_debugger().debug(f"raw_sa_res_arr after change:{raw_sa_res_arr}")
@@ -462,26 +457,45 @@ class p1db(allInitDefinitions):
         print("Extended array:", extended_array)
         return extended_array
 
-    def create_sa_res_for_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
-        first_freq_delta_at_tpc_zero = None
-        third_freq_delta_at_tpc_zero = None
-        for id, val in enumerate(second_sa_freq_arr):
-            if id == 0:
-                first_freq_delta_at_tpc_zero = val - first_sa_freq_arr[id]
-                third_freq_delta_at_tpc_zero = val - third_sa_freq_arr[id]
-            elif id > 0 and first_freq_delta_at_tpc_zero is not None and third_freq_delta_at_tpc_zero is not None:
-                first_sa_freq_arr.append(val - first_freq_delta_at_tpc_zero)
-                third_sa_freq_arr.append(val - third_freq_delta_at_tpc_zero)
-        return first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr
+    def create_sa_res_for_all_freqs(self):
+        for freq_i in self.freq_s:
+            freq_delta_at_tpc_zero = None
+            print(f"len(self.all_freq_sa_res[{str(freq_i)}]['raw_sa_res_arr']):{len(self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr'])}")
+            get_file_debugger().debug(f"len(self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']:{len(self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr'])}")
+            if len(self.all_freq_sa_res[str(freq_i)]["raw_sa_res_arr"]) == 1:
+                for id, val in enumerate(self.all_freq_sa_res["14000"]["raw_sa_res_arr"]):
+                    print(
+                        f"self.all_freq_sa_res[{str(freq_i)}]['raw_sa_res_arr']222:{self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']}")
+                    get_file_debugger().debug(
+                        f"self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']222:{self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']}")
+                    if id == 0:
+                        print(
+                            f"freq_delta_at_tpc_zero:{freq_delta_at_tpc_zero}")
+                        get_file_debugger().debug(
+                            f"freq_delta_at_tpc_zero:{freq_delta_at_tpc_zero}")
+                        freq_delta_at_tpc_zero = val - self.all_freq_sa_res[str(freq_i)]["raw_sa_res_arr"][id]
+                        self.all_freq_sa_res[str(freq_i)]["new_sa_res_arr"].append(self.all_freq_sa_res[str(freq_i)]["raw_sa_res_arr"][id])
+                    elif id > 0 and freq_delta_at_tpc_zero is not None:
+                        print(
+                            f"self.all_freq_sa_res[{str(freq_i)}]['raw_sa_res_arr']2:{self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']}")
+                        get_file_debugger().debug(
+                            f"self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']2:{self.all_freq_sa_res[str(freq_i)]['raw_sa_res_arr']}")
+                        print(f"id:{id}")
+                        get_file_debugger().debug(f"id:{id}")
+                        print(f"freq_delta_at_tpc_zero2:{freq_delta_at_tpc_zero}")
+                        get_file_debugger().debug(f"freq_delta_at_tpc_zero2:{freq_delta_at_tpc_zero}")
+                        print(f"val:{val}")
+                        get_file_debugger().debug(f"val:{val}")
+                        self.all_freq_sa_res[str(freq_i)]["new_sa_res_arr"].append(val - freq_delta_at_tpc_zero)
+            else:
+                self.all_freq_sa_res[str(freq_i)]["new_sa_res_arr"] = self.all_freq_sa_res[str(freq_i)]["raw_sa_res_arr"]
 
-    def adding_calib_to_all_freqs(self, first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr):
-        first_freq_cal = find_calib(self.freq_s[0])
-        second_freq_cal = find_calib(self.freq_s[1])
-        third_freq_cal = find_calib(self.freq_s[2])
-        first_sa_with_cal = [x + first_freq_cal for x in first_sa_freq_arr]
-        second_sa_with_cal = [x + second_freq_cal for x in second_sa_freq_arr]
-        third_sa_with_cal = [x + third_freq_cal for x in third_sa_freq_arr]
-        return first_sa_with_cal, second_sa_with_cal, third_sa_with_cal
+    def adding_calib_to_all_freqs(self):
+        for freq_i in self.freq_s:
+            self.freq_calib[str(freq_i)] = find_calib(freq_i)
+            for id,val in enumerate(self.all_freq_sa_res[str(freq_i)]["new_sa_res_arr"]):
+                self.all_freq_sa_res[str(freq_i)]["sa_with_calib"].append(val + self.freq_calib[str(freq_i)])
+
 
     def modem_config(self):
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
@@ -496,36 +510,41 @@ class p1db(allInitDefinitions):
         minutes, seconds = divmod(remainder, 60)
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
 
-    def get_p1db_selected_tpc_arr(self, freq, sa_freq_arr):
-        pout_sa_inside = []
-        pout_anoki_inside = []
-        p1db_selected_tpc_inside = None
-        for id, val in enumerate(sa_freq_arr):
-            if id > 0:
-                delta = (sa_freq_arr[id] - sa_freq_arr[id - 1])
-                if delta > 0 and p1db_selected_tpc_inside is not None:
-                    self.p1db_selected_tpc.pop()
-                    p1db_selected_tpc_inside = None
-                pout_sa_inside.append(round(delta, 2))
-                pout_anoki_inside.append(0)
-                print(f'delta is:{delta}')
-                get_file_debugger().debug(f"delta is:{delta}")
-                get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
-                if 0 > delta <= self.delta:
-                    print(f'self.delta2:{self.delta}')
-                    get_file_debugger().debug(f"self.delta2:{self.delta}")
-                    if p1db_selected_tpc_inside is None:
-                        p1db_selected_tpc_inside = id - 1
-                        self.p1db_selected_tpc.append(id - 1)
-                        print(f'p1db_selected_tpc_inside:{p1db_selected_tpc_inside}')
-                        get_file_debugger().debug(f"p1db_selected_tpc_inside:{p1db_selected_tpc_inside}")
-                        print(f'val:{val}')
-                        get_file_debugger().debug(f"val:{val}")
-            else:
-                pout_sa_inside.append(round(val, 2))
-                pout_anoki_inside.append(0)
-        self.pout_sa[str(freq)] = pout_sa_inside
-        self.pout_anoki[freq] = pout_anoki_inside
+    def get_p1db_selected_tpc_arr(self):
+        for freq_i in self.freq_s:
+            pout_sa_inside = []
+            pout_anoki_inside = []
+            p1db_selected_tpc_inside = None
+            for id, val in enumerate(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"]):
+                if id > 0:
+                    delta = (self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][id] - self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][id - 1])
+                    if delta > 0 and p1db_selected_tpc_inside is not None:
+                        print(f"before self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        get_file_debugger().debug(f"before self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        self.all_freq_sa_res[freq_i]["p1db_selected_tpc"].pop()
+                        print(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        get_file_debugger().debug(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        p1db_selected_tpc_inside = None
+                    pout_sa_inside.append(round(delta, 2))
+                    pout_anoki_inside.append(0)
+                    print(f'delta is:{delta}')
+                    get_file_debugger().debug(f"delta is:{delta}")
+                    get_file_debugger().debug(f"pout_sa_inside:{pout_sa_inside}")
+                    if 0 > delta <= self.delta:
+                        print(f'self.delta2:{self.delta}')
+                        get_file_debugger().debug(f"self.delta2:{self.delta}")
+                        if p1db_selected_tpc_inside is None:
+                            p1db_selected_tpc_inside = id - 1
+                            self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"] = id - 1
+                            print(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]222:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                            get_file_debugger().debug(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]222:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                            print(f'val:{val}')
+                            get_file_debugger().debug(f"val:{val}")
+                else:
+                    pout_sa_inside.append(round(val, 2))
+                    pout_anoki_inside.append(0)
+            self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"] = pout_sa_inside
+            self.all_freq_sa_res[str(freq_i)]["pout_anoki"] = pout_anoki_inside
 
     def activate(self, id_general):
         get_file_debugger().debug(f"p1db Test Started at {datetime.now()}! ")
@@ -596,12 +615,12 @@ class p1db(allInitDefinitions):
 
                 if len(self.tx_check_arr) == 0:
                     tpc_arr = []
-                    if freq_i == self.freq_s[0]:
-                        tpc_arr = [0]
-                    elif freq_i == self.freq_s[1]:
+                    if freq_i == 14000:
                         tpc_arr = list(range(self.tpc_table_size))
-                    elif freq_i == self.freq_s[2]:
+                    elif freq_i in [13750, 14500]:
                         tpc_arr = [0]
+                    else:
+                        tpc_arr = list(range(self.tpc_table_size))
                     # pdb.set_trace()
 
                     print(f'freq_i in loop is1: {freq_i}')
@@ -609,8 +628,7 @@ class p1db(allInitDefinitions):
                     print(f'tpc_arr: {tpc_arr}')
                     get_file_debugger().debug(f"tpc_arr: {tpc_arr}")
                     (p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr) = self.get_sa_and_temp_results(
-                        tpc_arr,
-                        freq_i) # p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
+                        tpc_arr,freq_i) # p1db_selected_tpc, raw_sa_res_arr, tpc_arr, freq, rf_temp_arr
                     print(f'p1db_selected_tpc: {p1db_selected_tpc}')
                     get_file_debugger().debug(f"p1db_selected_tpc: {p1db_selected_tpc}")
                     print(f'raw_sa_res_arr: {raw_sa_res_arr}')
@@ -619,12 +637,13 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"tpc_arr: {tpc_arr}")
                     print(f'freq: {freq}')
                     get_file_debugger().debug(f"freq: {freq}")
-                    self.all_freq_sa_res.append(raw_sa_res_arr)
-                    self.rf_temp_arr.append(rf_temp_arr)
-                    print(f'self.all_freq_sa_res: {self.all_freq_sa_res}')
-                    get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
-                    print(f'self.rf_temp_arr: {self.rf_temp_arr}')
-                    get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
+                    self.all_freq_sa_res[f"{freq_i}"] = {"p1db_selected_tpc":p1db_selected_tpc, "raw_sa_res_arr":raw_sa_res_arr, "tpc_arr":tpc_arr, "freq":freq, "rf_temp_arr":rf_temp_arr,
+                    "raw_sa_res_arr":raw_sa_res_arr,"new_sa_res_arr":[],"sa_with_calib":[],"p1db_selected_tpc":[],"pout_sa_deltas":[],"pout_anoki":[]}
+                    # self.rf_temp_arr[f"{freq_i}"] = rf_temp_arr
+                    print(f'self.all_freq_sa_res444: {self.all_freq_sa_res}')
+                    get_file_debugger().debug(f"self.all_freq_sa_res444: {self.all_freq_sa_res}")
+                    # print(f'self.rf_temp_arr: {self.rf_temp_arr}')
+                    # get_file_debugger().debug(f"self.rf_temp_arr: {self.rf_temp_arr}")
                     # pdb.set_trace()
                 else:
                     self.count_fails = self.count_fails + 1
@@ -632,38 +651,37 @@ class p1db(allInitDefinitions):
                     get_file_debugger().debug(f"self.count_fails2:{self.count_fails}")
                     self.status.append(f'tx check did not pass at test p1db, tx is off')
                     get_file_debugger().debug(f"tx check did not pass at test p1db, tx is off")
-
             if len(self.tx_check_arr) == 0:
-                print(f'self.all_freq_sa_res1: {self.all_freq_sa_res}')
-                get_file_debugger().debug(f"self.all_freq_sa_res1: {self.all_freq_sa_res}")
-                print(f'self.rf_temp_arr1: {self.rf_temp_arr}')
-                get_file_debugger().debug(f"self.rf_temp_arr1: {self.rf_temp_arr}")
-                first_sa_freq_arr, second_sa_freq_arr, third_sa_freq_arr = self.create_sa_res_for_all_freqs(
-                    self.all_freq_sa_res[0], self.all_freq_sa_res[1], self.all_freq_sa_res[2])
-                print(f'first_sa_freq_arr: {first_sa_freq_arr}')
-                get_file_debugger().debug(f"first_sa_freq_arr: {first_sa_freq_arr}")
-                print(f'second_sa_freq_arr: {second_sa_freq_arr}')
-                get_file_debugger().debug(f"second_sa_freq_arr: {second_sa_freq_arr}")
-                print(f'third_sa_freq_arr: {third_sa_freq_arr}')
-                get_file_debugger().debug(f"third_sa_freq_arr: {third_sa_freq_arr}")
+                print(f'self.all_freq_sa_res333: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res333: {self.all_freq_sa_res}")
+                # print(f'self.rf_temp_arr1: {self.rf_temp_arr}')
+                # get_file_debugger().debug(f"self.rf_temp_arr1: {self.rf_temp_arr}")
+                self.create_sa_res_for_all_freqs()
+                print(f'self.all_freq_sa_res666: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res666: {self.all_freq_sa_res}")
+                # print(f'second_sa_freq_arr: {second_sa_freq_arr}')
+                # get_file_debugger().debug(f"second_sa_freq_arr: {second_sa_freq_arr}")
+                # print(f'third_sa_freq_arr: {third_sa_freq_arr}')
+                # get_file_debugger().debug(f"third_sa_freq_arr: {third_sa_freq_arr}")
 
-                self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal = self.adding_calib_to_all_freqs(
-                    first_sa_freq_arr,
-                    second_sa_freq_arr,
-                    third_sa_freq_arr)
-                print(f'self.first_sa_with_cal: {self.first_sa_with_cal}')
-                get_file_debugger().debug(f"self.first_sa_with_cal: {self.first_sa_with_cal}")
-                print(f'self.second_sa_with_cal: {self.second_sa_with_cal}')
-                get_file_debugger().debug(f"self.second_sa_with_cal: {self.second_sa_with_cal}")
-                print(f'self.third_sa_with_cal: {self.third_sa_with_cal}')
-                get_file_debugger().debug(f"self.third_sa_with_cal: {self.third_sa_with_cal}")
-                print(f'len self.p1db_freqs:{len(self.p1db_freqs)}')
-                get_file_debugger().debug(f"len self.p1db_freqs:{len(self.p1db_freqs)}")
-                self.p1db_freqs = [self.freq_s[0], self.freq_s[1], self.freq_s[2]]
-                print(f'self.p1db_freqs:{self.p1db_freqs}')
-                get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
-                print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
-                get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
+                self.adding_calib_to_all_freqs()
+                print(f'self.all_freq_sa_res777: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res777: {self.all_freq_sa_res}")
+                # print(f'self.freq_calib: {self.freq_calib}')
+                # get_file_debugger().debug(f"self.freq_calib: {self.freq_calib}")
+                # print(f'self.all_freq_sa_res: {self.all_freq_sa_res}')
+                # get_file_debugger().debug(f"self.all_freq_sa_res: {self.all_freq_sa_res}")
+                # print(f'self.second_sa_with_cal: {self.second_sa_with_cal}')
+                # get_file_debugger().debug(f"self.second_sa_with_cal: {self.second_sa_with_cal}")
+                # print(f'self.third_sa_with_cal: {self.third_sa_with_cal}')
+                # get_file_debugger().debug(f"self.third_sa_with_cal: {self.third_sa_with_cal}")
+                # print(f'len self.p1db_freqs:{len(self.p1db_freqs)}')
+                # get_file_debugger().debug(f"len self.p1db_freqs:{len(self.p1db_freqs)}")
+                # self.p1db_freqs = [self.freq_s[0], self.freq_s[1], self.freq_s[2]]
+                # print(f'self.p1db_freqs:{self.p1db_freqs}')
+                # get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
+                # print(f'len self.p1db_freqs1:{len(self.p1db_freqs)}')
+                # get_file_debugger().debug(f"len self.p1db_freqs1:{len(self.p1db_freqs)}")
                 # pdb.set_trace()
             else:
                 self.count_fails = self.count_fails + 1
@@ -671,14 +689,15 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"self.count_fails3:{self.count_fails}")
                 self.status.append(f'1tx check did not pass at test p1db, tx is off')
                 get_file_debugger().debug(f"1tx check did not pass at test p1db, tx is off")
-
+            # pdb.set_trace()
             pout_sat_and_wp = []
             if len(self.tx_check_arr) == 0:
-                # pdb.set_trace()
-                self.get_p1db_selected_tpc_arr(self.freq_s[0], self.first_sa_with_cal)
-                self.get_p1db_selected_tpc_arr(self.freq_s[1], self.second_sa_with_cal)
-                self.get_p1db_selected_tpc_arr(self.freq_s[2], self.third_sa_with_cal)
-                # pdb.set_trace()
+                print(f'self.all_freq_sa_res888: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res888: {self.all_freq_sa_res}")
+                self.get_p1db_selected_tpc_arr()
+                print(f'self.all_freq_sa_res999: {self.all_freq_sa_res}')
+                get_file_debugger().debug(f"self.all_freq_sa_res999: {self.all_freq_sa_res}")
+                pdb.set_trace()
                 if len(self.p1db_selected_tpc) > 0:
                     self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
                     self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
@@ -697,7 +716,7 @@ class p1db(allInitDefinitions):
                     pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
                                        [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
                                        [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
-                # pdb.set_trace()
+                pdb.set_trace()
                 for item in pout_sat_and_wp:
                     print(
                         f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
@@ -906,11 +925,13 @@ class p1db(allInitDefinitions):
             if addr and rtt != '' and len(self.tx_check_arr) == 0:
                 self.p1db_pwr_results_dict['pout_sa'] = self.pout_sa[str(freq_i)]
                 self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[freq_i]
+            pdb.set_trace()
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
             col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.p1db_pwr_results_dict)
 
+        pdb.set_trace()
         self.create_test_duration(self.init_time_from_test_start)
         self.p1db_dict['start_date'] = self.init_time_from_test_start
         self.p1db_dict['end_date'] = self.end_time
@@ -961,14 +982,14 @@ class p1db(allInitDefinitions):
                 self.p1dbLabel.config(bg="pale green")
 
 
-if __name__ == "__main__":
-    my_eng = MyStepEngine("azimuth")
-    my_eng.check_communication()
-    my_eng.set_speed("10")
-    my_eng.get_to_home()
-    time.sleep(1)
-    my_eng.engineType = "elevation"
-    my_eng.get_to_home()
-    my_eng.close_engine()
+# if __name__ == "__main__":
+#     my_eng = MyStepEngine("azimuth")
+#     my_eng.check_communication()
+#     my_eng.set_speed("10")
+#     my_eng.get_to_home()
+#     time.sleep(1)
+#     my_eng.engineType = "elevation"
+#     my_eng.get_to_home()
+#     my_eng.close_engine()
 #     r = p1db()
 #     r.activate()

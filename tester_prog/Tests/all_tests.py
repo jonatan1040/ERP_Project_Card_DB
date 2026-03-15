@@ -503,7 +503,7 @@ class all_tests:
 
         self.mytestercard.recover_connection()
         print("Starting the test...")
-        get_file_debugger().debug("SSL handshake failed, check internet connection !")
+        # get_file_debugger().debug("SSL handshake failed, check internet connection !")
         im.logger.log(logging.INFO, "Starting the tests...")
         print(f"testType: {testTypeVar.get()}, tester name: {testerNameVar.get()},"
               f"product type: {product_typeVar} product: {self.stOrDy}, HW version: {hw_version}")
