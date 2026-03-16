@@ -697,25 +697,24 @@ class p1db(allInitDefinitions):
                 self.get_p1db_selected_tpc_arr()
                 print(f'self.all_freq_sa_res999: {self.all_freq_sa_res}')
                 get_file_debugger().debug(f"self.all_freq_sa_res999: {self.all_freq_sa_res}")
-                pdb.set_trace()
-                if len(self.p1db_selected_tpc) > 0:
-                    self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
-                    self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
-                                            self.second_sa_with_cal[self.p1db_selected_tpc[1]],
-                                            self.third_sa_with_cal[self.p1db_selected_tpc[2]]]
-                    self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
-                                        self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
-                                        self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
+                # if len(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]) > 0:
+                #     self.p1db_sat = [self.first_sa_with_cal[0], self.second_sa_with_cal[0], self.third_sa_with_cal[0]]
+                #     self.p1db_pout_in_wp = [self.first_sa_with_cal[self.p1db_selected_tpc[0]],
+                #                             self.second_sa_with_cal[self.p1db_selected_tpc[1]],
+                #                             self.third_sa_with_cal[self.p1db_selected_tpc[2]]]
+                #     self.p1db_Rftemp = [self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                #                         self.rf_temp_arr[1][self.p1db_selected_tpc[1]],
+                #                         self.rf_temp_arr[1][self.p1db_selected_tpc[1]]]
                     # pdb.set_trace()
-                    all_sa_with_cal = [self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal]
-                    for id, freq_i in enumerate(self.freq_s):
-                        self.pltC.plotChartWithP(self.tpc_values, all_sa_with_cal[id], self.p1db_selected_tpc[id])
-                        self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
-                        self.pltC.refreshPlot()
+                    # all_sa_with_cal = [self.first_sa_with_cal, self.second_sa_with_cal, self.third_sa_with_cal]
+                for id, freq_i in enumerate(self.freq_s):
+                    self.pltC.plotChartWithP(self.all_freq_sa_res['14000']["tpc_arr"], self.all_freq_sa_res[str(freq_i)]["sa_with_calib"], self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"])
+                    self.pltC.saveTheChart(f"P1dB_Tx_freq_{freq_i}MHz")
+                    self.pltC.refreshPlot()
 
-                    pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
-                                       [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
-                                       [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
+                    # pout_sat_and_wp = [[self.p1db_sat[0], self.p1db_pout_in_wp[0]],
+                    #                    [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
+                    #                    [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
                 pdb.set_trace()
                 for item in pout_sat_and_wp:
                     print(
