@@ -14,6 +14,9 @@ class p1db(allInitDefinitions):
     def __init__(self, unitSnum, stOrDy, p1dbStat, p1dbLbl, product_type, hw_version, all_strck, rcvD, is_p1db_active):
         self.all_strck = all_strck
         self.rcvD = rcvD
+        self.pout_anoki = {}
+        self.p1db_selected_tpc = []
+        self.pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
         self.all_p1db_pwr_results_dict = {}
@@ -90,12 +93,12 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
-        self.p1db_sat = 0
-        self.p1db_pout_in_wp = 0
+        self.p1db_sat = []
+        self.p1db_pout_in_wp = []
         self.count_fails = 0
         self.p1db_counts = 0
-        self.sat_result_close_to_limit = False
-        self.pout_in_wp_result_close_to_limit = False
+        self.sat_result_close_to_limit = {}
+        self.pout_in_wp_result_close_to_limit = {}
         self.is_p1db_active = is_p1db_active
         self.freq_calib = {}
 
@@ -110,6 +113,7 @@ class p1db(allInitDefinitions):
             "tpc_values": 0,
             "pout_sa": 0,
             "pout_anoki": 0,
+            "all_data": {},
             "running_cycle": self.p1db_counts,
             "status": '',
             "details": ''
@@ -137,6 +141,7 @@ class p1db(allInitDefinitions):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
+        self.p1db_selected_tpc = []
         self.pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
@@ -214,12 +219,11 @@ class p1db(allInitDefinitions):
         im.logger.log(logging.INFO, f"p1db test Started at {self.init_time}! ")
         self.end_time = 0
         self.test_duration = 0
-
-        self.p1db_sat = 0
-        self.p1db_pout_in_wp = 0
+        self.p1db_sat = []
+        self.p1db_pout_in_wp = []
         self.count_fails = 0
-        self.sat_result_close_to_limit = False
-        self.pout_in_wp_result_close_to_limit = False
+        self.sat_result_close_to_limit = {}
+        self.pout_in_wp_result_close_to_limit = {}
         self.is_p1db_active = is_p1db_active
         self.freq_calib = {}
 
@@ -234,6 +238,7 @@ class p1db(allInitDefinitions):
             "tpc_values": 0,
             "pout_sa": 0,
             "pout_anoki": 0,
+            "all_data": {},
             "running_cycle": self.p1db_counts,
             "status": '',
             "details": ''
@@ -375,7 +380,7 @@ class p1db(allInitDefinitions):
                     if delta > 0:
                         p1db_selected_tpc = None
                     if abs(delta) > 1:
-                        # self.count_fails = self.count_fails + 1
+                        self.count_fails = self.count_fails + 1
                         print(f'self.count_fails:{self.count_fails}')
                         get_file_debugger().debug(f"self.count_fails:{self.count_fails}")
                         self.status.append(f'{delta} is bigger then 1 between point {id} and point {id-1} with results for {id} is:{raw_sa_res_arr[id]} and for {id-1} is: {raw_sa_res_arr[id - 1]}')
@@ -690,7 +695,7 @@ class p1db(allInitDefinitions):
                 self.status.append(f'1tx check did not pass at test p1db, tx is off')
                 get_file_debugger().debug(f"1tx check did not pass at test p1db, tx is off")
             # pdb.set_trace()
-            pout_sat_and_wp = []
+            # pout_sat_and_wp = []
             if len(self.tx_check_arr) == 0:
                 print(f'self.all_freq_sa_res888: {self.all_freq_sa_res}')
                 get_file_debugger().debug(f"self.all_freq_sa_res888: {self.all_freq_sa_res}")
@@ -716,7 +721,8 @@ class p1db(allInitDefinitions):
                     #                    [self.p1db_sat[1], self.p1db_pout_in_wp[1]],
                     #                    [self.p1db_sat[2], self.p1db_pout_in_wp[2]]]
                 pdb.set_trace()
-                for item in pout_sat_and_wp:
+                for id, freq_i in enumerate(self.freq_s):
+                # for item in self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0]:
                     print(
                         f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
                     get_file_debugger().debug(
@@ -725,75 +731,94 @@ class p1db(allInitDefinitions):
                         f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                     get_file_debugger().debug(
                         f"self.parameters['tests'][4]['p1db']['sat_result_limit']:{self.parameters['tests'][4]['p1db']['sat_result_limit']}")
-                    if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
-                            item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit']:
+                    if self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] and \
+                            self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit']:
                         get_file_debugger().debug(
-                            f"self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
+                            f"for freq {freq_i}, self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']:{self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']}")
                     else:
                         self.count_fails = self.count_fails + 1
                         print(f'self.count_fails4:{self.count_fails}')
-                        get_file_debugger().debug(f"self.count_fails4:{self.count_fails}")
+                        get_file_debugger().debug(f"for freq {freq_i}, self.count_fails4:{self.count_fails}")
                         self.status.append(
-                            f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                            f"for freq {freq_i}, Pout in working point is {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
                         get_file_debugger().debug(
-                            f"Pout in working point is {item[1]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {item[0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
-                        if item[1] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] - 0.2:
+                            f"for freq {freq_i}, Pout in working point is {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit']} and Pout in sat is {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} but needs to be bigger equal then {self.parameters['tests'][4]['p1db']['sat_result_limit']}")
+                        if self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']] >= self.parameters["tests"][4]["p1db"]['pout_in_wp_result_limit'] - 0.2:
                             self.status.append(
-                                f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                            print(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                            get_file_debugger().debug(f"pout_in_wp_result is: {item[1]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                            self.pout_in_wp_result_close_to_limit = True
-                        if item[0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
+                                f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            print(f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            get_file_debugger().debug(f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
+                            self.pout_in_wp_result_close_to_limit[freq_i] = True
+                        else:
+                            self.pout_in_wp_result_close_to_limit[freq_i] = False
+                        if self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
                             self.status.append(
-                                f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                            print(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                            get_file_debugger().debug(f"sat_result is: {item[0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                            self.sat_result_close_to_limit = True
-                if len(self.p1db_selected_tpc) > 0:
-                    for i, val in enumerate(self.p1db_selected_tpc):
-                        if self.min_tpc <= val <= self.max_tpc:
-                            get_file_debugger().debug(f"self.p1db_selected_tpc val:{self.p1db_selected_tpc}")
+                                f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            print(f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            get_file_debugger().debug(f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
+                            self.sat_result_close_to_limit[freq_i] = True
+                        else:
+                            self.sat_result_close_to_limit[freq_i] = False
+                print(f'self.pout_in_wp_result_close_to_limit:{self.pout_in_wp_result_close_to_limit}')
+                get_file_debugger().debug(f"self.pout_in_wp_result_close_to_limit:{self.pout_in_wp_result_close_to_limit}")
+                print(f'self.sat_result_close_to_limit:{self.sat_result_close_to_limit}')
+                get_file_debugger().debug(f"self.sat_result_close_to_limit:{self.sat_result_close_to_limit}")
+                for freq_i in self.freq_s:
+                    if isinstance(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"], (int, float, np.number)):
+                        # for i, val in enumerate(self.p1db_selected_tpc):
+                        if self.min_tpc <= self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"] <= self.max_tpc:
+                            get_file_debugger().debug(f"self.p1db_selected_tpc val:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         else:
                             self.count_fails = self.count_fails + 1
                             print(f'self.count_fails5:{self.count_fails}')
                             get_file_debugger().debug(f"self.count_fails5:{self.count_fails}")
                             self.status.append(
-                                f'selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB')
+                                f"for freq {freq_i}, selected tpc is {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
                             get_file_debugger().debug(
-                                f"selected tpc is {val}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
-                else:
-                    self.count_fails = self.count_fails + 1
-                    print(f'self.p1db_selected_tpc:{self.p1db_selected_tpc}')
-                    get_file_debugger().debug(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
-                    self.status.append(
-                        f'self.p1db_selected_tpc is empty arr: {self.p1db_selected_tpc} because it did not found a tpc with {self.p1db_selected_tpc} delta')
-                    get_file_debugger().debug(
-                        f"self.p1db_selected_tpc is empty arr: {self.p1db_selected_tpc} because it did not found a tpc with {self.p1db_selected_tpc} delta")
-
-                if len(self.p1db_Rftemp) > 0 and self.rftemp_min <= self.p1db_Rftemp[1] <= self.rftemp_max:
-                    get_file_debugger().debug(f"self.p1db_Rftemp[1]:{self.p1db_Rftemp[1]}")
-                else:
-                    if len(self.p1db_Rftemp) < 0:
-                        self.count_fails = self.count_fails + 1
-                        print(f'self.p1db_Rftemp6:{self.p1db_Rftemp}')
-                        get_file_debugger().debug(f"self.p1db_Rftemp6:{self.p1db_Rftemp}")
-                        self.status.append(
-                            f'rftemp is is empty arr: {self.p1db_Rftemp}, propebaly because did not found selected tpc with the correct slope')
-                        get_file_debugger().debug(
-                            f"rftemp is is empty arr: {self.p1db_Rftemp}, propebaly because did not found selected tpc with the correct slope")
+                                f"for freq {freq_i}, selected tpc is {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
                     else:
                         self.count_fails = self.count_fails + 1
-                        print(f'self.count_fails6:{self.count_fails}')
-                        get_file_debugger().debug(f"self.count_fails6:{self.count_fails}")
+                        print(f"for freq {freq_i}, self.p1db_selected_tpc:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        get_file_debugger().debug(f"for freq {freq_i}, self.p1db_selected_tpc:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         self.status.append(
-                            f'rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB')
+                            f"for freq {freq_i}, self.p1db_selected_tpc is empty arr: {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']} because it did not found a tpc with {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']} delta")
                         get_file_debugger().debug(
-                            f"rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB")
+                            f"for freq {freq_i}, self.p1db_selected_tpc is empty arr: {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']} because it did not found a tpc with {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']} delta")
+
+                    if len(self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']) > 0 and self.rftemp_min <= self.all_freq_sa_res[str(freq_i)]['rf_temp_arr'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']] <= self.rftemp_max:
+                        get_file_debugger().debug(f"self.p1db_Rftemp[1]:{self.all_freq_sa_res[str(freq_i)]['rf_temp_arr'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]}")
+                    else:
+                        if len(self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']) <= 0:
+                            self.count_fails = self.count_fails + 1
+                            print(f"for freq {freq_i}, self.p1db_Rftemp6:{self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']}")
+                            get_file_debugger().debug(f"for freq {freq_i}, self.p1db_Rftemp6:{self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']}")
+                            self.status.append(
+                                f"for freq {freq_i}, rftemp is is empty arr: {self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']}, propebaly because did not found selected tpc with the correct slope")
+                            get_file_debugger().debug(
+                                f"for freq {freq_i}, rftemp is is empty arr: {self.all_freq_sa_res[str(freq_i)]['rf_temp_arr']}, propebaly because did not found selected tpc with the correct slope")
+                        else:
+                            self.count_fails = self.count_fails + 1
+                            print(f'for freq {freq_i}, self.count_fails6:{self.count_fails}')
+                            get_file_debugger().debug(f"for freq {freq_i}, self.count_fails6:{self.count_fails}")
+                            self.status.append(
+                                f'for freq {freq_i}, rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB')
+                            get_file_debugger().debug(
+                                f"for freq {freq_i}, rftemp is {self.p1db_Rftemp[1]}, its not in range of minimum {self.rftemp_min} or maximum {self.rftemp_max} range from DB")
                 mtd_to_burn = "2"
                 extention_type = self.parameters["paths"]["mtd2_extention"]
                 db3 = MongoConn_mtd(mtd_to_burn, extention_type)
                 db3.upload_mtd_file_to_mongo()
                 db3.download_mtd_file_to_mongo()
+
+                for freq_i in self.freq_s:
+                    self.pout_sa[str(freq_i)].append(self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"])
+                    self.pout_anoki[str(freq_i)].append(self.all_freq_sa_res[str(freq_i)]["pout_anoki"])
+                    self.p1db_selected_tpc.append(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"])
+                    self.p1db_Rftemp.append(self.all_freq_sa_res[str(freq_i)]["rf_temp_arr"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
+                    self.p1db_freqs.append(self.all_freq_sa_res[str(freq_i)]["freq"])
+                    self.p1db_sat.append(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0])
+                    self.p1db_pout_in_wp.append(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
+
                 if get_is_sau() and get_product_type() == 'Ka':
                     output_dict = {}
                     self.pout_sa_for_sau_ka = self.pout_sa
@@ -894,7 +919,7 @@ class p1db(allInitDefinitions):
                 self.reset_params(self.unitSnum, self.stOrDy, self.p1dbStat, self.p1dbLabel, self.hwVersion,
                                   self.all_strck, self.rcvD, self.is_p1db_active)
                 return self.activate(id_general)
-            elif self.p1db_counts == 2 and (self.sat_result_close_to_limit or self.pout_in_wp_result_close_to_limit):
+            elif self.p1db_counts == 2 and (all(self.sat_result_close_to_limit.values()) or all(self.pout_in_wp_result_close_to_limit.values())):
                 print(f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
                 get_file_debugger().debug(f"The TX board is operating at a margin of 0.2 dB from the minimum allowed p1db limit. Suggested to allocate it to another terminal")
                 tkinter.messagebox.showwarning(title="Automation warning",
@@ -924,13 +949,12 @@ class p1db(allInitDefinitions):
             if addr and rtt != '' and len(self.tx_check_arr) == 0:
                 self.p1db_pwr_results_dict['pout_sa'] = self.pout_sa[str(freq_i)]
                 self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[freq_i]
-            pdb.set_trace()
+            self.p1db_pwr_results_dict['all_data'] = self.all_freq_sa_res[str(freq_i)]
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
             col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.p1db_pwr_results_dict)
 
-        pdb.set_trace()
         self.create_test_duration(self.init_time_from_test_start)
         self.p1db_dict['start_date'] = self.init_time_from_test_start
         self.p1db_dict['end_date'] = self.end_time
