@@ -1057,6 +1057,7 @@ class firstPrep(allInitDefinitions):
                 mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
                 mycol.insert_one(self.awake)
                 self.rcvD.disconnect_reconnect()
+                turn_awake_off()
 
             # getting tx pic regs 0 sw
             self.all_strck.PICReadWriteMsg["cmd"] = 1
@@ -1279,8 +1280,8 @@ class firstPrep(allInitDefinitions):
                 get_file_debugger().debug(f"burn mtd2 failed")
             print(f"rebooting terminal after mtd2 burn")
             get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
-            from Tests.commFunctions import turn_awake_off, turn_awake_on
-            turn_awake_off()
+            # from Tests.commFunctions import turn_awake_off, turn_awake_on
+            # turn_awake_off()
             turn_ps_on(0)
             time.sleep(2)
             turn_ps_on()
