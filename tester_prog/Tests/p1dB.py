@@ -761,7 +761,6 @@ class p1db(allInitDefinitions):
                 get_file_debugger().debug(f"self.pout_in_wp_result_close_to_limit:{self.pout_in_wp_result_close_to_limit}")
                 print(f'self.sat_result_close_to_limit:{self.sat_result_close_to_limit}')
                 get_file_debugger().debug(f"self.sat_result_close_to_limit:{self.sat_result_close_to_limit}")
-                pdb.set_trace()
                 for freq_i in self.freq_s:
                     if isinstance(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"], (int, float, np.number)):
                         # for i, val in enumerate(self.p1db_selected_tpc):
@@ -772,8 +771,7 @@ class p1db(allInitDefinitions):
                             print(f'self.count_fails5:{self.count_fails}')
                             get_file_debugger().debug(f"self.count_fails5:{self.count_fails}")
                             print(f'freq_i:{freq_i}')
-                            print(f'self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}')
-                            pdb.set_trace()
+                            print(f"self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                             self.status.append(
                                 f"for freq {freq_i}, selected tpc is {self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}, its not in range of minimum {self.min_tpc} or maximum {self.max_tpc} range from DB")
                             get_file_debugger().debug(
