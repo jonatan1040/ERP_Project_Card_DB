@@ -1,3 +1,6 @@
+exe version 1.3.9 fix:
+* change awake_off in firstprep
+
 exe version 1.3.8 fix:
 * added 8x8 dku no wifi ability
 
