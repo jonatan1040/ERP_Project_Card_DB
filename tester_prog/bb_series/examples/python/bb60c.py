@@ -14,7 +14,9 @@ class bb60c_scpi2():
     def __init__(self,test_name):
         self.freqs = None
         self.trace_max = None
+        self.trace_max_raw = None
         self.max_trace_index = None
+        self.max_trace_index_raw = None
         self.bin_size = None
         self.start = None
         self.trace_len = None
@@ -77,38 +79,47 @@ class bb60c_scpi2():
         self.fetchtrace = bb_api.bb_fetch_trace_32f(self.handle, self.trace_len)
         print(f'self.fetchtrace: {self.fetchtrace}')
         # get_file_debugger().debug(f'self.fetchtrace: {self.fetchtrace}')
-        self.trace_max = self.fetchtrace["trace_max"]
-        print(f'pout from sa:{self.trace_max}')
-        # get_file_debugger().debug(f'pout from sa:{self.trace_max}')
-        print(f'len(self.trace_max):{len(self.trace_max)}')
-        # get_file_debugger().debug(f'len(self.trace_max):{len(self.trace_max)}')
-        # for i in range(len(self.trace_max)):
-        #     if self.trace_max[i] == max(self.trace_max):
-        #         self.max_trace_index = i
+        self.trace_max_raw = self.fetchtrace["trace_max"]
+        print(f'pout from sa:{self.trace_max_raw}')
+        # get_file_debugger().debug(f'pout from sa:{self.trace_max_raw}')
+        print(f'len(self.trace_max_raw):{len(self.trace_max_raw)}')
+        # get_file_debugger().debug(f'len(self.trace_max_raw):{len(self.trace_max_raw)}')
+        # for i in range(len(self.trace_max_raw)):
+        #     if self.trace_max_raw[i] == max(self.trace_max_raw):
+        #         self.max_trace_index_raw = i
         import numpy as np
-        self.max_trace_index = np.argmax(self.trace_max)
-        print(f'self.max_trace_index:{self.max_trace_index}')
-        # get_file_debugger().debug(f'self.max_trace_index:{self.max_trace_index}')
-        print(f'max(self.trace_max):{max(self.trace_max)}')
-        # get_file_debugger().debug(f'max(self.trace_max):{max(self.trace_max)}')
-        print(f'min(self.trace_max):{min(self.trace_max)}')
-        # get_file_debugger().debug(f'min(self.trace_max):{min(self.trace_max)}')
+        self.max_trace_index_raw = np.argmax(self.trace_max_raw)
+        print(f'self.max_trace_index_raw:{self.max_trace_index_raw}')
+        # get_file_debugger().debug(f'self.max_trace_index_raw:{self.max_trace_index_raw}')
+        print(f'max(self.trace_max_raw):{max(self.trace_max_raw)}')
+        # get_file_debugger().debug(f'max(self.trace_max_raw):{max(self.trace_max_raw)}')
+        print(f'min(self.trace_max_raw):{min(self.trace_max_raw)}')
+        # get_file_debugger().debug(f'min(self.trace_max_raw):{min(self.trace_max_raw)}')
         self.freqs = [self.start + i * self.bin_size for i in range(self.trace_len)]
         print(f'self.freqs:{self.freqs}')
         # get_file_debugger().debug(f'self.freqs:{self.freqs}')
         center_freq_index = min(range(len(self.freqs)), key=lambda i: abs(self.freqs[i] - 3000000000.0))
         print(f'center_freq_index:{center_freq_index}')
         # get_file_debugger().debug(f'center_freq_index:{center_freq_index}')
-        print(f'self.trace_max[center_freq_index]:{self.trace_max[center_freq_index]}')
-        # get_file_debugger().debug(f'self.trace_max[center_freq_index]:{self.trace_max[center_freq_index]}')
-        print(f'freq from sa:{self.freqs[self.max_trace_index]}')
-        # get_file_debugger().debug(f'freq from sa:{self.freqs[self.max_trace_index]}')
-        # self.plot(self.freqs,self.trace_max)
+        print(f'self.trace_max_raw[center_freq_index]:{self.trace_max_raw[center_freq_index]}')
+        # get_file_debugger().debug(f'self.trace_max_raw[center_freq_index]:{self.trace_max_raw[center_freq_index]}')
+        print(f'freq from sa:{self.freqs[self.max_trace_index_raw]}')
+        # get_file_debugger().debug(f'freq from sa:{self.freqs[self.max_trace_index_raw]}')
+        # self.plot(self.freqs,self.trace_max_raw)
         print(f'query:{self.query}')
         # get_file_debugger().debug(f'query:{self.query}')
-        print(f'res3:{self.trace_max[center_freq_index]}')
-        # get_file_debugger().debug(f'res3:{self.trace_max[center_freq_index]}')
-        return [self.freqs[self.max_trace_index], max(self.trace_max),min(self.trace_max),self.trace_max[center_freq_index],self.trace_max,self.freqs]
+        print(f'res3:{self.trace_max_raw[center_freq_index]}')
+        # get_file_debugger().debug(f'res3:{self.trace_max_raw[center_freq_index]}')
+        self.max_trace_index = int(self.max_trace_index_raw)
+        self.trace_max = self.trace_max_raw.tolist()
+        return [
+            float(self.freqs[self.max_trace_index]),
+            float(max(self.trace_max)),
+            float(min(self.trace_max)),
+            float(self.trace_max[center_freq_index]),
+            [float(x) for x in self.trace_max],
+            [float(x) for x in self.freqs]
+        ]
 
     def plot(self, name):
         # Plot

@@ -15,8 +15,11 @@ class p1db(allInitDefinitions):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
+        self.mtd_pout_anoki = {}
         self.p1db_selected_tpc = []
+        self.mtd_p1db_selected_tpc = []
         self.pout_sa = {}
+        self.mtd_pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
         self.all_p1db_pwr_results_dict = {}
@@ -52,6 +55,8 @@ class p1db(allInitDefinitions):
         self.delta = self.parameters["tests"][4]["p1db"]["p1db_selected_slope"]
         self.p1db_freqs = []
         self.p1db_Rftemp = []
+        self.mtd_p1db_freqs = []
+        self.mtd_p1db_Rftemp = []
         self.prodType = get_product_type()
         self.antena_type = get_static_or_dynamic()
         self.collection_names = get_db_collection_names()
@@ -115,6 +120,11 @@ class p1db(allInitDefinitions):
             "pout_anoki": 0,
             "all_data": {},
             "running_cycle": self.p1db_counts,
+            "mtd_p1db_freqs": 0,
+            "mtd_p1db_selected_tpc": 0,
+            "mtd_p1db_Rftemp": 0,
+            "mtd_pout_sa": 0,
+            "mtd_pout_anoki": 0,
             "status": '',
             "details": ''
         }
@@ -141,8 +151,11 @@ class p1db(allInitDefinitions):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.pout_anoki = {}
+        self.mtd_pout_anoki = {}
         self.p1db_selected_tpc = []
+        self.mtd_p1db_selected_tpc = []
         self.pout_sa = {}
+        self.mtd_pout_sa = {}
         self.pout_sa_for_sau_ka = {}
         self.pout_anoki_for_sau_ka = {}
         self.all_p1db_pwr_results_dict = {}
@@ -178,6 +191,8 @@ class p1db(allInitDefinitions):
         self.delta = self.parameters["tests"][4]["p1db"]["p1db_selected_slope"]
         self.p1db_freqs = []
         self.p1db_Rftemp = []
+        self.mtd_p1db_freqs = []
+        self.mtd_p1db_Rftemp = []
         self.prodType = get_product_type()
         self.antena_type = get_static_or_dynamic()
         self.collection_names = get_db_collection_names()
@@ -240,6 +255,11 @@ class p1db(allInitDefinitions):
             "pout_anoki": 0,
             "all_data": {},
             "running_cycle": self.p1db_counts,
+            "mtd_p1db_freqs": 0,
+            "mtd_p1db_selected_tpc": 0,
+            "mtd_p1db_Rftemp": 0,
+            "mtd_pout_sa": 0,
+            "mtd_pout_anoki": 0,
             "status": '',
             "details": ''
         }
@@ -362,7 +382,7 @@ class p1db(allInitDefinitions):
                 print(f'p1db_result[1]2:{sa_res[1]}')
                 get_file_debugger().debug(f"p1db_result[1]2:{sa_res[1]}")
 
-                raw_sa_res_arr.append(sa_res[1])
+                raw_sa_res_arr.append(float(sa_res[1]))
                 print(f'sa_res:{sa_res}')
                 get_file_debugger().debug(f"sa_res:{sa_res}")
                 print(f'raw_sa_res_arr:{raw_sa_res_arr}')
@@ -460,7 +480,7 @@ class p1db(allInitDefinitions):
         # Print the extended array
         extended_array = np.concatenate((arr, y_extended))
         print("Extended array:", extended_array)
-        return extended_array
+        return [float(x) for x in extended_array]
 
     def create_sa_res_for_all_freqs(self):
         for freq_i in self.freq_s:
@@ -501,7 +521,6 @@ class p1db(allInitDefinitions):
             for id,val in enumerate(self.all_freq_sa_res[str(freq_i)]["new_sa_res_arr"]):
                 self.all_freq_sa_res[str(freq_i)]["sa_with_calib"].append(val + self.freq_calib[str(freq_i)])
 
-
     def modem_config(self):
         self.all_strck.modemConfigMsg_v2["modType"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["modType"]
         self.all_strck.modemConfigMsg_v2["symRate"] = self.parameters["tests"][8]["down_link"]["terminal_modemconfig"]["symRate"]
@@ -526,14 +545,10 @@ class p1db(allInitDefinitions):
                     if delta > 0 and p1db_selected_tpc_inside is not None:
                         print(f"before self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         get_file_debugger().debug(f"before self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
-                        print(
-                            f"before len(self.all_freq_sa_res[freq_i]['p1db_selected_tpc']):{len(self.all_freq_sa_res[freq_i]['p1db_selected_tpc'])}")
-                        get_file_debugger().debug(
-                            f"before len(self.all_freq_sa_res[freq_i]['p1db_selected_tpc']):{len(self.all_freq_sa_res[freq_i]['p1db_selected_tpc'])}")
-                        print(
-                            f"before self.all_freq_sa_res[freq_i]['p1db_selected_tpc']:{self.all_freq_sa_res[freq_i]['p1db_selected_tpc']}")
-                        get_file_debugger().debug(
-                            f"before self.all_freq_sa_res[freq_i]['p1db_selected_tpc']:{self.all_freq_sa_res[freq_i]['p1db_selected_tpc']}")
+                        print(f"before self.all_freq_sa_res[freq_i]['p1db_selected_tpc']:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        get_file_debugger().debug(f"before self.all_freq_sa_res[freq_i]['p1db_selected_tpc']:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
+                        print(f"before self.all_freq_sa_res[freq_i]:{self.all_freq_sa_res[str(freq_i)]}")
+                        get_file_debugger().debug(f"before self.all_freq_sa_res[freq_i]:{self.all_freq_sa_res[str(freq_i)]}")
                         self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"].pop()
                         print(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         get_file_debugger().debug(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
@@ -558,6 +573,33 @@ class p1db(allInitDefinitions):
                     pout_anoki_inside.append(0)
             self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"] = pout_sa_inside
             self.all_freq_sa_res[str(freq_i)]["pout_anoki"] = pout_anoki_inside
+
+    def check_numpy(self,obj, path="root"):
+        import numpy as np
+
+        # numpy array → iterate inside it
+        if isinstance(obj, np.ndarray):
+            print(f"FOUND NUMPY ARRAY at {path}: {type(obj)} shape={obj.shape}")
+            for i, v in enumerate(obj):
+                self.check_numpy(v, f"{path}[{i}]")
+
+        # dict → go over values
+        elif isinstance(obj, dict):
+            for k, v in obj.items():
+                self.check_numpy(v, f"{path}.{k}")
+
+        # list / tuple → iterate
+        elif isinstance(obj, (list, tuple)):
+            for i, v in enumerate(obj):
+                self.check_numpy(v, f"{path}[{i}]")
+
+        # numpy scalar (float32, int64, etc.)
+        elif isinstance(obj, np.generic):
+            print(f"FOUND NUMPY SCALAR at {path}: {type(obj)} value={obj}")
+
+        # base case → do nothing (int, float, str, None, etc.)
+        else:
+            pass
 
     def activate(self, id_general):
         get_file_debugger().debug(f"p1db Test Started at {datetime.now()}! ")
@@ -676,7 +718,6 @@ class p1db(allInitDefinitions):
                 # get_file_debugger().debug(f"second_sa_freq_arr: {second_sa_freq_arr}")
                 # print(f'third_sa_freq_arr: {third_sa_freq_arr}')
                 # get_file_debugger().debug(f"third_sa_freq_arr: {third_sa_freq_arr}")
-
                 self.adding_calib_to_all_freqs()
                 print(f'self.all_freq_sa_res777: {self.all_freq_sa_res}')
                 get_file_debugger().debug(f"self.all_freq_sa_res777: {self.all_freq_sa_res}")
@@ -755,18 +796,18 @@ class p1db(allInitDefinitions):
                             self.status.append(f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
                             print(f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
                             get_file_debugger().debug(f"for freq {freq_i}, pout_in_wp_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']]} which is bigger/equal to pout_in_wp_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['pout_in_wp_result_limit'] - 0.2}")
-                            self.pout_in_wp_result_close_to_limit[freq_i] = True
+                            self.pout_in_wp_result_close_to_limit[str(freq_i)] = True
                         else:
-                            self.pout_in_wp_result_close_to_limit[freq_i] = False
+                            self.pout_in_wp_result_close_to_limit[str(freq_i)] = False
                             # pdb.set_trace()
                         if self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0] >= self.parameters["tests"][4]["p1db"]['sat_result_limit'] - 0.2:
                             # pdb.set_trace()
                             self.status.append(f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
                             print(f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
                             get_file_debugger().debug(f"for freq {freq_i}, sat_result is: {self.all_freq_sa_res[str(freq_i)]['sa_with_calib'][0]} which is bigger/equal to sat_result_limit - 0.2 which is: {self.parameters['tests'][4]['p1db']['sat_result_limit'] - 0.2}")
-                            self.sat_result_close_to_limit[freq_i] = True
+                            self.sat_result_close_to_limit[str(freq_i)] = True
                         else:
-                            self.sat_result_close_to_limit[freq_i] = False
+                            self.sat_result_close_to_limit[str(freq_i)] = False
                             # pdb.set_trace()
                 print(f'self.pout_in_wp_result_close_to_limit:{self.pout_in_wp_result_close_to_limit}')
                 get_file_debugger().debug(f"self.pout_in_wp_result_close_to_limit:{self.pout_in_wp_result_close_to_limit}")
@@ -825,37 +866,60 @@ class p1db(allInitDefinitions):
                 db3.download_mtd_file_to_mongo()
 
                 for freq_i in self.freq_s:
-                    pdb.set_trace()
-                    self.pout_sa[str(freq_i)].append(self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"])
-                    self.pout_anoki[str(freq_i)].append(self.all_freq_sa_res[str(freq_i)]["pout_anoki"])
+                    self.pout_sa[str(freq_i)] = self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"]
+                    print(f"self.pout_sa[str(freq_i)]:{self.pout_sa[str(freq_i)]}")
+                    get_file_debugger().debug(f"self.pout_sa[str(freq_i)]:{self.pout_sa[str(freq_i)]}")
+                    self.pout_anoki[str(freq_i)] = self.all_freq_sa_res[str(freq_i)]["pout_anoki"]
+                    print(f"self.pout_anoki[str(freq_i)]:{self.pout_anoki[str(freq_i)]}")
+                    get_file_debugger().debug(f"self.pout_anoki[str(freq_i)]:{self.pout_anoki[str(freq_i)]}")
                     self.p1db_selected_tpc.append(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"])
+                    print(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
+                    get_file_debugger().debug(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
                     self.p1db_Rftemp.append(self.all_freq_sa_res['14000']["rf_temp_arr"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
+                    print(f"self.p1db_Rftemp:{self.p1db_Rftemp}")
+                    get_file_debugger().debug(f"self.p1db_Rftemp:{self.p1db_Rftemp}")
                     self.p1db_freqs.append(self.all_freq_sa_res[str(freq_i)]["freq"])
+                    print(f"self.p1db_freqs:{self.p1db_freqs}")
+                    get_file_debugger().debug(f"self.p1db_freqs:{self.p1db_freqs}")
                     self.p1db_sat.append(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][0])
+                    print(f"self.p1db_sat:{self.p1db_sat}")
+                    get_file_debugger().debug(f"self.p1db_sat:{self.p1db_sat}")
                     self.p1db_pout_in_wp.append(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
+                    print(f"self.p1db_pout_in_wp:{self.p1db_pout_in_wp}")
+                    get_file_debugger().debug(f"self.p1db_pout_in_wp:{self.p1db_pout_in_wp}")
+                    print(f"self.all_freq_sa_res[str(freq_i)]:{freq_i}:{self.all_freq_sa_res[str(freq_i)]}{freq_i}:")
+                    get_file_debugger().debug(f"self.all_freq_sa_res[str(freq_i)]:{freq_i}:{self.all_freq_sa_res[str(freq_i)]}{freq_i}:")
+                    print(f"type(freq_i):{type(freq_i)}")
+                    get_file_debugger().debug(f"type(freq_i):{type(freq_i)}")
+                    if freq_i in [13750,14000,14500]:
+                        self.mtd_p1db_freqs.append(self.all_freq_sa_res[str(freq_i)]["freq"])
+                        self.mtd_p1db_selected_tpc.append(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"])
+                        self.mtd_p1db_Rftemp.append(self.all_freq_sa_res['14000']["rf_temp_arr"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
+                        self.mtd_pout_sa[str(freq_i)] = self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"]
+                        self.mtd_pout_anoki[str(freq_i)] = self.all_freq_sa_res[str(freq_i)]["pout_anoki"]
 
                 if get_is_sau() and get_product_type() == 'Ka':
                     output_dict = {}
-                    self.pout_sa_for_sau_ka = self.pout_sa
-                    for key, value in self.pout_sa.items():
+                    self.pout_sa_for_sau_ka = self.mtd_pout_sa
+                    for key, value in self.mtd_pout_sa.items():
                         new_key = "{:.1f}".format(float(key) / 1000)
                         output_dict[new_key] = value
                     self.pout_sa_for_sau_ka = output_dict
                     output_dict2 = {}
-                    self.pout_anoki_for_sau_ka = self.pout_anoki
-                    for key, value in self.pout_anoki.items():
+                    self.pout_anoki_for_sau_ka = self.mtd_pout_anoki
+                    for key, value in self.mtd_pout_anoki.items():
                         new_key = "{:.1f}".format(float(key) / 1000)
                         output_dict2[new_key] = value
                     self.pout_anoki_for_sau_ka = output_dict2
-                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
-                        , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
+                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.mtd_p1db_freqs)
+                        , "tpc_num_p1db": self.mtd_p1db_selected_tpc, "temp_p1db": self.mtd_p1db_Rftemp
                         , "freqs_pw_sa": self.pout_sa_for_sau_ka,
                               "freqs_pw_ad": self.pout_anoki_for_sau_ka}
                 else:
-                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.p1db_freqs)
-                        , "tpc_num_p1db": self.p1db_selected_tpc, "temp_p1db": self.p1db_Rftemp
-                        , "freqs_pw_sa": self.pout_sa,
-                              "freqs_pw_ad": self.pout_anoki}
+                    kwargs = {"total_tpc": len(self.tpc_values), "total_temps": 1, "total_freqs": len(self.mtd_p1db_freqs)
+                        , "tpc_num_p1db": self.mtd_p1db_selected_tpc, "temp_p1db": self.mtd_p1db_Rftemp
+                        , "freqs_pw_sa": self.mtd_pout_sa,
+                              "freqs_pw_ad": self.mtd_pout_anoki}
                 db3.change_mtd2_file(**kwargs)
 
                 # burn mtd2 file to terminal
@@ -963,7 +1027,13 @@ class p1db(allInitDefinitions):
             self.p1db_pwr_results_dict['frequency'] = freq_i
             if addr and rtt != '' and len(self.tx_check_arr) == 0:
                 self.p1db_pwr_results_dict['pout_sa'] = self.pout_sa[str(freq_i)]
-                self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[freq_i]
+                self.p1db_pwr_results_dict['pout_anoki'] = self.pout_anoki[str(freq_i)]
+            if freq_i in [13750, 14000, 14500]:
+                self.p1db_pwr_results_dict['mtd_p1db_freqs'] = self.mtd_p1db_freqs
+                self.p1db_pwr_results_dict['mtd_p1db_selected_tpc'] = self.mtd_p1db_selected_tpc
+                self.p1db_pwr_results_dict['mtd_p1db_Rftemp'] = self.mtd_p1db_Rftemp
+                self.p1db_pwr_results_dict['mtd_pout_sa'] = self.mtd_pout_sa[str(freq_i)]
+                self.p1db_pwr_results_dict['mtd_pout_anoki'] = self.mtd_pout_anoki[str(freq_i)]
             self.p1db_pwr_results_dict['all_data'] = self.all_freq_sa_res[str(freq_i)]
             self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
             col_name = self.collection_names[18]
