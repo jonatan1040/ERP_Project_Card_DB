@@ -316,7 +316,6 @@ class EVM(allInitDefinitions):
                 self.evm_stat = 'pass'
             else:
                 set_has_test_failed(True)
-                pdb.set_trace()
                 get_file_debugger().debug(f"freq is: {self.freq}, downlink_evm6 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
                 print(f"freq is: {self.freq}, downlink_evm6 self.modemSync is {self.modemSync},abs(self.max_modemSnr) is:{abs(self.max_modemSnr)}, self.modemSnr is: {self.modemSnr},self.pre_modemSnr is:{self.pre_modemSnr},self.hub_att is:{self.hub_att},self.downlink_selected_att is:{self.downlink_selected_att}")
                 self.evm_status.append(f'freq is: {self.freq}, downlink evm test has failed because downlink evm Snr is {abs(self.max_modemSnr)} and not in range {str(self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_max_evm"])}-{str(self.parameters["tests"][14]["evm"]["downlink_evm"]["downlink_min_evm"])}')
