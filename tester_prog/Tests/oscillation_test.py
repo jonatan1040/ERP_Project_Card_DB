@@ -38,7 +38,7 @@ class Oscillation(allInitDefinitions):
         self.sweep_time = self.bb_device_configs['sweep_time']
         self.bb60c = bb60c_scpi2('Oscillation_test_')
         self.my_eng = MyStepEngine("azimuth")
-        self.working_point = [-1,0] #get_working_point()
+        self.working_point = get_working_point()
         print(f"self.working_point oscillation: {self.working_point}")
         get_file_debugger().debug(f"self.working_point oscillation: {self.working_point}")
         print(f"self.working_point type oscillation: {type(self.working_point)}")

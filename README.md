@@ -1,3 +1,6 @@
+exe version 1.4.0 fix:
+* oscillation test get working point from eirp
+
 exe version 1.3.9 fix:
 * change awake_off in firstprep
 
