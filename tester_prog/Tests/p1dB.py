@@ -539,6 +539,7 @@ class p1db(allInitDefinitions):
             pout_sa_inside = []
             pout_anoki_inside = []
             p1db_selected_tpc_inside = None
+            p1db_selected_tpc_inside2 = []
             for id, val in enumerate(self.all_freq_sa_res[str(freq_i)]["sa_with_calib"]):
                 if id > 0:
                     delta = (self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][id] - self.all_freq_sa_res[str(freq_i)]["sa_with_calib"][id - 1])
@@ -549,7 +550,7 @@ class p1db(allInitDefinitions):
                         get_file_debugger().debug(f"before self.all_freq_sa_res[freq_i]['p1db_selected_tpc']:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         print(f"before self.all_freq_sa_res[freq_i]:{self.all_freq_sa_res[str(freq_i)]}")
                         get_file_debugger().debug(f"before self.all_freq_sa_res[freq_i]:{self.all_freq_sa_res[str(freq_i)]}")
-                        self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"].pop()
+                        p1db_selected_tpc_inside2.pop()
                         print(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         get_file_debugger().debug(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                         p1db_selected_tpc_inside = None
@@ -563,7 +564,8 @@ class p1db(allInitDefinitions):
                         get_file_debugger().debug(f"self.delta2:{self.delta}")
                         if p1db_selected_tpc_inside is None:
                             p1db_selected_tpc_inside = id - 1
-                            self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"] = id - 1
+                            p1db_selected_tpc_inside2.append(id - 1)
+                            # self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"] = id - 1
                             print(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]222:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                             get_file_debugger().debug(f"after self.all_freq_sa_res[{str(freq_i)}][p1db_selected_tpc]222:{self.all_freq_sa_res[str(freq_i)]['p1db_selected_tpc']}")
                             print(f'val:{val}')
@@ -571,6 +573,7 @@ class p1db(allInitDefinitions):
                 else:
                     pout_sa_inside.append(round(val, 2))
                     pout_anoki_inside.append(0)
+            self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"] = p1db_selected_tpc_inside2[0]
             self.all_freq_sa_res[str(freq_i)]["pout_sa_deltas"] = pout_sa_inside
             self.all_freq_sa_res[str(freq_i)]["pout_anoki"] = pout_anoki_inside
 
@@ -1013,6 +1016,7 @@ class p1db(allInitDefinitions):
             # play_text('p 1 d b Test pass')
 
         freq_id = id_general
+        import copy
         for freq_i in self.freq_s:
             freq_id = round(freq_id + 0.1, 1)
             self.create_test_duration(self.init_time)
@@ -1035,7 +1039,7 @@ class p1db(allInitDefinitions):
                 self.p1db_pwr_results_dict['mtd_pout_sa'] = self.mtd_pout_sa[str(freq_i)]
                 self.p1db_pwr_results_dict['mtd_pout_anoki'] = self.mtd_pout_anoki[str(freq_i)]
             self.p1db_pwr_results_dict['all_data'] = self.all_freq_sa_res[str(freq_i)]
-            self.all_p1db_pwr_results_dict[str(freq_i)] = self.p1db_pwr_results_dict
+            self.all_p1db_pwr_results_dict[str(freq_i)] = copy.deepcopy(self.p1db_pwr_results_dict)
             col_name = self.collection_names[18]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
             mycol.insert_one(self.p1db_pwr_results_dict)
