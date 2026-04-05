@@ -301,7 +301,13 @@ class VoltageSweepTest(allInitDefinitions):
             reset_check_ping_ext_count()
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
-        if count_passes == len(self.powers) + 2 and len(self.status) == 0:
+        count_passes_inside = 0
+        if get_is_16x16():
+            count_passes_inside = len(self.powers) + 2
+        else:
+            count_passes_inside = len(self.powers) + 1
+
+        if count_passes == count_passes_inside and len(self.status) == 0:
             # self.voltageStatus.set("Pass")
             self.voltage_sweep_dict["status"] = "Pass"
             # self.voltageSweepLbl.config(bg="pale green")
