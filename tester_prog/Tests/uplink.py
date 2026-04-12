@@ -10,7 +10,7 @@ import pdb
 
 class up_link(allInitDefinitions):
     def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version, all_strck, rcvD, rcvDH,
-                 rcvC):
+                 rcvC, uplink_evm, uplink_evmStatus, uplink_evmLbl):
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -70,6 +70,10 @@ class up_link(allInitDefinitions):
         self.up_link_UL_toHub_dynamic = {}
         self.uplink_doc_reset()
         self.uplink_att_selected = {}
+        self.uplink_evm = uplink_evm
+        self.uplink_evmStatus = uplink_evmStatus
+        self.uplink_evmLbl = uplink_evmLbl
+        self.evm_test_results = {}
 
     def uplink_doc_reset(self):
         self.up_link_UL_toHub_dynamic2 = {

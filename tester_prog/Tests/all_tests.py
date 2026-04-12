@@ -67,27 +67,35 @@ class all_tests:
         print(f'get_product_type().lower():{get_product_type().lower()}')
         get_file_debugger().debug(f'get_product_type().lower():{get_product_type().lower()}')
         print(f"get_params_file()['product_type'].lower():{get_params_file()['product_type'].lower()}")
-        get_file_debugger().debug(f"get_params_file()['product_type'].lower():{get_params_file()['product_type'].lower()}")
+        get_file_debugger().debug(
+            f"get_params_file()['product_type'].lower():{get_params_file()['product_type'].lower()}")
         print(f"get_hw_version().lower():{get_hw_version().lower()}")
         get_file_debugger().debug(f"get_hw_version().lower():{get_hw_version().lower()}")
         print(f"get_params_file()['hardware_version'].lower():{get_params_file()['hardware_version'].lower()}")
-        get_file_debugger().debug(f"get_params_file()['hardware_version'].lower():{get_params_file()['hardware_version'].lower()}")
+        get_file_debugger().debug(
+            f"get_params_file()['hardware_version'].lower():{get_params_file()['hardware_version'].lower()}")
         print(f"get_static_or_dynamic().lower():{get_static_or_dynamic().lower()}")
         get_file_debugger().debug(f"get_static_or_dynamic().lower():{get_static_or_dynamic().lower()}")
         print(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
         get_file_debugger().debug(f"get_params_file()['stORdy'].lower():{get_params_file()['stORdy'].lower()}")
-        print(f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
-        get_file_debugger().debug(f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
-        if get_product_type().lower() == get_params_file()['product_type'].lower() and get_hw_version().lower() == get_params_file()[
-            'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()['stORdy'].lower() and get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):
+        print(
+            f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
+        get_file_debugger().debug(
+            f"get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):{get_is_16x16() == bool(get_params_file()['tester_config']['is16x16'])}")
+        if get_product_type().lower() == get_params_file()['product_type'].lower() and get_hw_version().lower() == \
+                get_params_file()[
+                    'hardware_version'].lower() and get_static_or_dynamic().lower() == get_params_file()[
+            'stORdy'].lower() and get_is_16x16() == bool(get_params_file()['tester_config']['is16x16']):
             self.terminal_vs_tester_parmas_check = 'pass'
             im.logger.log(logging.INFO, "checking system params vs db pass")
             get_file_debugger().debug(f"checking system params vs db pass")
         else:
             set_has_test_failed(True)
             self.terminal_vs_tester_parmas_check = 'fail'
-            im.logger.log(logging.INFO, f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
-            get_file_debugger().debug(f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+            im.logger.log(logging.INFO,
+                          f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
+            get_file_debugger().debug(
+                f"checking system params vs db fail, MES product_type is:{get_product_type()},db doc product_type is:{get_params_file()['product_type'].lower()}, MES hardware_version is:{get_hw_version()},db doc hardware_version is:{get_params_file()['hardware_version']}, MES stORdy is:{get_static_or_dynamic()},db doc stORdy is:{get_params_file()['stORdy']}, MES is16x16 is:{get_is_16x16()},db doc is16x16 is:{get_params_file()['tester_config']['is16x16']}")
         message = f'check_system_params finish'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
 
@@ -169,15 +177,16 @@ class all_tests:
             if pn_no_matches or rev_no_match:
                 set_has_test_failed(True)
                 self.ecos_check = 'fail'
-                im.logger.log(logging.INFO, "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and jabil")
+                im.logger.log(logging.INFO,
+                              "checking ecos fail, hisky eco doc was found but there was a mismatch between hisky eco and jabil")
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=get_params_file()["email_addresses"]["eco_jabil_mismatch"],
-                               message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} has a mismatch between hisky eco and jabil",
-                               mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch between hisky eco and jabil"
-                                            f"pn_no_matches is: {pn_no_matches} and rev_no_match is: {rev_no_match}\n"
-                                            f"please contact hisky tester support\n"
-                                            f"\nPlease do not reply to this message via e - mail.This address is automated, "
-                                            f"unattended, and cannot help with questions or requests.")
+                          receiver_address=get_params_file()["email_addresses"]["eco_jabil_mismatch"],
+                          message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} has a mismatch between hisky eco and jabil",
+                          mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} eco mismatch between hisky eco and jabil"
+                                       f"pn_no_matches is: {pn_no_matches} and rev_no_match is: {rev_no_match}\n"
+                                       f"please contact hisky tester support\n"
+                                       f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                       f"unattended, and cannot help with questions or requests.")
             else:
                 self.ecos_check = 'pass'
                 im.logger.log(logging.INFO, "checking ecos between pass")
@@ -186,18 +195,18 @@ class all_tests:
             self.ecos_check = 'fail'
             im.logger.log(logging.INFO, "checking ecos fail,hisky eco doc was not found")
             send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                           receiver_address=get_params_file()["email_addresses"]["hisky_eco_not_found_jabil"],
-                           message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
-                           mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
-                                        f"please contact hisky tester support\n"
-                                        f"\nPlease do not reply to this message via e - mail.This address is automated, "
-                                        f"unattended, and cannot help with questions or requests.")
+                      receiver_address=get_params_file()["email_addresses"]["hisky_eco_not_found_jabil"],
+                      message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky",
+                      mail_content=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} could not find the eco from hisky"
+                                   f"please contact hisky tester support\n"
+                                   f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                   f"unattended, and cannot help with questions or requests.")
         message = f'check_ecos finish'
         self.test_duration, self.end_time = self.create_test_duration(self.init_time, message)
         return jabilecos
 
     def first_prep(self, firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                   stOrDy, last_id_in_col, firstPrepLbl, hw_version,isjabil):
+                   stOrDy, last_id_in_col, firstPrepLbl, hw_version, isjabil):
         # firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_typeVar,   0 - 4
         # self.stOrDy, self.last_id_in_col.get(), firstPrepLbl , hw_version              5 - 8
         import Tests.FirstPrep as fip
@@ -221,7 +230,7 @@ class all_tests:
         get_file_debugger().debug(f'hw_version:{hw_version}')
         self.fp = fip.firstPrep(firstprepStatus, product_type, firstPrepLbl, self.all_strck, self.rcvD)
         self.sw_terminal_version = self.fp.activate(firstprepStatus, testTypeVar, testerNameVar, unitSnum, product_type,
-                                                    stOrDy, last_id_in_col, firstPrepLbl, hw_version,isjabil)
+                                                    stOrDy, last_id_in_col, firstPrepLbl, hw_version, isjabil)
 
     def imu_gps(self, imuGpsStatus, product_type, imuGpsLbl, hw_version):
         import Tests.ImuNGps as igps
@@ -253,8 +262,9 @@ class all_tests:
 
     def oscillation(self, oscillationStatus, oscillationLbl, product_type, hw_version):
         import Tests.oscillation_test as os
-        self.os = os.Oscillation(self.unitSnum, self.stOrDy, oscillationStatus, oscillationLbl, product_type, hw_version, self.all_strck,
-                              self.rcvD)
+        self.os = os.Oscillation(self.unitSnum, self.stOrDy, oscillationStatus, oscillationLbl, product_type,
+                                 hw_version, self.all_strck,
+                                 self.rcvD)
         self.os.activate(self.last_id_in_col)
 
     def p1db(self, p1dBStatus, p1dbLbl, product_type, hw_version, is_p1db_active):
@@ -301,23 +311,26 @@ class all_tests:
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
-    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active ,downlink_evm, evmStatus, evmLbl):
+    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, downlink_evm,
+                  downlink_evmStatus, downlink_evmLbl):
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
-                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, downlink_evm, evmStatus, evmLbl)
-        self.downlonk_evm_test_results = self.downLink.activate_down_link()
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC,
+                                     is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl)
+        self.downlink_evm_test_results = self.downLink.activate_down_link()
 
     def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
         import Tests.catalina as dL
         self.catalina = dL.catalina(self.stOrDy, catalinaStatus, catalinaLbl,
-                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
+                                    product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
         self.catalina.activate_catalina()
 
-    def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
+    def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version, uplink_evm, uplink_evmStatus, uplink_evmLbl):
         import Tests.uplink as uL
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
-                                 product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
-        self.upLink.activate_up_link()
+                                 product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, uplink_evm,
+                                 uplink_evmStatus, uplink_evmLbl)
+        self.uplink_evm_test_results = self.upLink.activate_up_link()
 
     def logs_macs_and_burnning(self, logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                hw_version, isjabil, p1dBStatus):
@@ -328,7 +341,7 @@ class all_tests:
                                                               self.rcvD, self.rcvDH, self.rcvC, p1dBStatus)
         self.logsMacsAndBurnning.activate_logs_macs_and_burnning()
 
-    def write_general_data_db(self,aws_connection_message):
+    def write_general_data_db(self, aws_connection_message):
         print(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         get_file_debugger().debug(f'self.last_id_in_col.get()3:{get_id_for_db_doc()}')
         print(f"get_ecos_results:{get_ecos_results()}")
@@ -460,6 +473,9 @@ class all_tests:
         downlink_evm = guiInputs[63]
         downlink_evmStatus = guiInputs[64]
         downlink_evmLbl = guiInputs[65]
+        uplink_evm = guiInputs[66]
+        uplink_evmStatus = guiInputs[67]
+        uplink_evmLbl = guiInputs[68]
 
         print(f'self.aws_connection_message5:{aws_connection_message}')
         try:
@@ -519,7 +535,8 @@ class all_tests:
             if isjabil and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
                 self.check_sealing_ecos()
                 self.init_time = datetime.now()
-            if is16x16 and get_is_manufacturer() and not get_has_test_failed() and get_serial_number() not in get_params_file()["golden_units"]:
+            if is16x16 and get_is_manufacturer() and not get_has_test_failed() and get_serial_number() not in \
+                    get_params_file()["golden_units"]:
                 self.check_manufacturer_ecos()
                 self.init_time = datetime.now()
             # ecos check
@@ -558,7 +575,7 @@ class all_tests:
 
             if firstprep and not get_has_test_failed():
                 self.first_prep(firstprepStatus, testTypeVar, testerNameVar, self.unitSnum, product_type,
-                                self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version,isjabil)
+                                self.stOrDy, self.last_id_in_col, firstPrepLbl, hw_version, isjabil)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     firstprepStatus = get_real_test_status()["firstprepStatus"]
             if imuGps and not get_has_test_failed():
@@ -604,20 +621,24 @@ class all_tests:
                     RxGainNFStatus = get_real_test_status()["RxGainNFStatus"]
             if down_link and not get_has_test_failed():
                 # pdb.set_trace()
-                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl)
+                self.down_link(down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active, downlink_evm,
+                               downlink_evmStatus, downlink_evmLbl)
                 # pdb.set_trace()
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
-                    if downlink_evm == 1 and self.downlonk_evm_test_results:
+                    if downlink_evm == 1 and self.downlink_evm_test_results:
                         downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     catalinaStatus = get_real_test_status()["catalinaStatus"]
             if up_link and not get_has_test_failed():
-                self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
+                self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version, uplink_evm, uplink_evmStatus,
+                             uplink_evmLbl)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     up_linkStatus = get_real_test_status()["up_linkStatus"]
+                    if uplink_evm == 1 and self.uplink_evm_test_results:
+                        uplink_evmStatus = get_real_test_status()["uplink_evmStatus"]
             if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
@@ -784,6 +805,14 @@ class all_tests:
             self.tests_passed.append("up_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mup_link"] = "qP"
+        if uplink_evmStatus.get().lower() == "fail":
+            self.tests_failed.append("uplink_evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fuplink_evm"] = "qF"
+        elif uplink_evmStatus.get().lower() == "pass":
+            self.tests_passed.append("uplink_evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Muplink_evm"] = "qP"
         if logs_macs_and_burnning_status.get().lower() == "fail":
             self.tests_failed.append("logs_macs_and_burnning")
             if self.jabil_ecos_obj != '':
@@ -888,18 +917,20 @@ class all_tests:
         if get_serial_number() in get_params_file()['golden_units'] and isjabil == 1:
             if self.general_result.lower() == 'pass':
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=get_params_file()["email_addresses"]["golden_unit_in_jabil_maintenance_result"],
-                               message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
-                               mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n"
-                                            f"\nPlease do not reply to this message via e - mail.This address is automated, "
-                                            f"unattended, and cannot help with questions or requests.")
+                          receiver_address=get_params_file()["email_addresses"][
+                              "golden_unit_in_jabil_maintenance_result"],
+                          message_subject=f"Terminal SN-{get_serial_number()} {self.general_result} the maintenance test. ",
+                          mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n"
+                                       f"\nPlease do not reply to this message via e - mail.This address is automated, "
+                                       f"unattended, and cannot help with questions or requests.")
             elif self.general_result.lower() == 'fail':
                 send_mail(sender_address='hiskytester@gmail.com', sender_pass='xfajhqthtwftwtow',
-                               receiver_address=get_params_file()["email_addresses"]["golden_unit_in_jabil_maintenance_result"],
-                               message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
-                               mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
-                                            f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
-                                            f"unattended, and cannot help with questions or requests.")
+                          receiver_address=get_params_file()["email_addresses"][
+                              "golden_unit_in_jabil_maintenance_result"],
+                          message_subject=f"Terminal SN-{get_serial_number()} in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.PLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.",
+                          mail_content=f"Terminal SN-{get_serial_number()}  in tester {get_params_file()['name']} and location {get_params_file()['location']} {self.general_result} the maintenance test.\n{self.general_result}ed tests are:\n{self.tests_failed}."
+                                       f"\nPLEASE STOP PRODUCTION LINE AND CONTACT BENNY OR JONATAN.\nPlease do not reply to this message via e - mail.This address is automated, "
+                                       f"unattended, and cannot help with questions or requests.")
 
         message = f'finish all_tests'
         self.create_test_duration(self.init_time_from_test_start, message)
