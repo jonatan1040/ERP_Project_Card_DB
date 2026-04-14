@@ -187,7 +187,7 @@ class logs_macs_and_burnning(allInitDefinitions):
         from Tests.commFunctions import get_is_sau
 
         if get_product_type().lower() == 'ku':
-            if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
+            if len(tpc_arr_from_p1db) != 0 and tpc_arr_from_p1db[1] < 10:
                 self.tpc_num_p1db = tpc_arr_from_p1db
             else:
                 self.tpc_num_p1db = [10, 10, 10]

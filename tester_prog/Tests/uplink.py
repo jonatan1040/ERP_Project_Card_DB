@@ -11,6 +11,7 @@ import pdb
 class up_link(allInitDefinitions):
     def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version, all_strck, rcvD, rcvDH,
                  rcvC, uplink_evm, uplink_evmStatus, uplink_evmLbl):
+        self.stat = {}
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -56,8 +57,6 @@ class up_link(allInitDefinitions):
         self.totPacksH = 0
         self.crcH = 0
         self.dropedH = 0
-        self.term_tx = self.freq_tx
-        self.term_rx = self.freq_rx
         self.hub_tx = 1370
         self.hub_rx = get_params_file()["tests"][9]["up_link"]["hub_rx"]
         self.hub_rx_ku_downconverter = get_params_file()["tests"][9]["up_link"]["hub_rx_ku_downconverter"]
@@ -74,6 +73,7 @@ class up_link(allInitDefinitions):
         self.uplink_evmStatus = uplink_evmStatus
         self.uplink_evmLbl = uplink_evmLbl
         self.evm_test_results = {}
+        self.exit_uplink_or_evm = False
 
     def uplink_doc_reset(self):
         self.up_link_UL_toHub_dynamic2 = {
@@ -358,6 +358,19 @@ class up_link(allInitDefinitions):
                                                   f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
                                                   f"self.dropedH: {self.dropedH}")
                         self.uplink_pass = True
+                        if self.uplink_evm == 1:
+                            import Tests.EVM as uplink_evm_test
+                            self.evm_test = uplink_evm_test.uplink_evm(self.rcvDH, self.rcvC, self.rcvD, freq_tx, self.all_strck,
+                                                         self.uplink_evm,
+                                                         self.uplink_evmStatus, self.uplink_evmLbl, self.digital_att_calculated)
+                            self.evm_test_res = self.evm_test.activate_uplink_evm_test()
+                            get_file_debugger().debug(f"self.evm_test_res: {self.evm_test_res}")
+                            print(f'self.evm_test_res: {self.evm_test_res}')
+                            if self.evm_test_res["status"].lower() == "fail":
+                                self.exit_uplink_or_evm = True
+                            self.evm_test_results[f'{freq_tx}'] = self.evm_test_res
+                            get_file_debugger().debug(f"self.evm_test_results: {self.evm_test_results}")
+                            print(f'self.evm_test_results: {self.evm_test_results}')
                     break
                 print(f"self.modemEstFreq:{self.modemEstFreq}")
                 print(f"self.totPacksH2: {self.totPacksH}, self.crcH2: {self.crcH}, self.dropedH2: {self.dropedH}")
@@ -487,7 +500,7 @@ class up_link(allInitDefinitions):
             term_tx = self.term_tx[index]
             # self.mtd2_burn(get_rx_freq_offset())
             # self.mtd2_burn_invert(1,get_rx_freq_offset())
-
+            self.exit_uplink_or_evm = False
             print(f"rebooting terminal before uplink")
             get_file_debugger().debug(f"rebooting terminal before uplink")
             turn_ps_on(0)
@@ -541,18 +554,19 @@ class up_link(allInitDefinitions):
                 self.uplink_status.append(f'could not ping to terminal in uplink test start')
             self.uplink_doc_reset()
 
+            self.uplink_doc_reset()
+
             if not self.uplink_pass:
-                stat.append("Fail")
-                if len(self.tx_check_arr) != 0:
-                    self.uplink_status.append(f'tx on has failed')
+                self.stat[freq_tx] = "Fail"
+                self.exit_uplink_or_evm = True
             else:
-                stat.append("Pass")
+                self.stat[freq_tx] = "Pass"
 
             self.create_test_duration()
             self.up_link_UL_toHub_dynamic2['start_date'] = self.init_time
             self.up_link_UL_toHub_dynamic2['end_date'] = self.end_time
             self.up_link_UL_toHub_dynamic2['duration'] = self.test_duration
-            self.up_link_UL_toHub_dynamic2["status"] = stat[index]
+            self.up_link_UL_toHub_dynamic2["status"] = stat[freq_tx]
             if self.modemSnr is not None:
                 self.up_link_UL_toHub_dynamic2["EbNo"].append(float(self.modemSnr))
             else:
@@ -588,6 +602,14 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic[f"{freq_tx}"] = self.up_link_UL_toHub_dynamic2
             self.uplink_att_selected[str(freq_tx)] = self.digital_att
 
+            if self.exit_uplink_or_evm:
+                break
+
+        uplink_total_res = 'Pass' if self.stat and all(v.lower() == 'pass' for v in self.stat.values()) else 'Fail'
+        if uplink_total_res.lower() == 'pass':
+            self.up_link_UL_toHub_dynamic["status"] = 'pass'
+        else:
+            self.up_link_UL_toHub_dynamic["status"] = 'fail'
 
         if "fail" in [s.lower() for s in stat]:
             # self.up_linkStatus.set("Fail")
@@ -617,6 +639,46 @@ class up_link(allInitDefinitions):
         self.rcvDH.disconnect()
         self.rcvC.disconnect()
 
+        if self.uplink_evm == 1:
+            upload_evm_status_result = bool(self.evm_test_results) and all(
+                v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
+            if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 0:
+                if self.evm_test_results:
+                    if upload_evm_status_result:
+                        self.uplink_evmLbl.config(bg="pale green")
+                        self.evm_test_results["status"] = "pass"
+                        self.uplink_evmStatus.set("Pass")
+                    else:
+                        self.uplink_evmLbl.config(bg="tomato")
+                        self.evm_test_results["status"] = "fail"
+                        self.uplink_evmStatus.set("Fail")
+                        set_has_test_failed(True)
+                # else:
+                #     self.uplink_evmLbl.config(bg="tomato")
+                #     self.evm_test_results["status"] = "fail"
+                #     self.uplink_evmStatus.set("Fail")
+                #     set_has_test_failed(True)
+            else:
+                if self.evm_test_results:
+                    set_has_test_failed(False)
+                    self.uplink_evmLbl.config(bg="pale green")
+                    self.uplink_evmStatus.set("Pass")
+                    self.evm_test_results["status"] = "pass"
+                    set_real_test_status('uplink_evmStatus', self.uplink_evmStatus)
+
+            # add test results to downlink_evm for downlink evm
+            col_name = self.collection_names[45]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            mycol.insert_one(self.evm_test_results.copy())
+
+            # add test results to general_tester_data for downlink evm
+            myquery = {"_id": self.id_general}
+            col_name = self.collection_names[14]
+            mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
+            newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
+            mycol.update_one(myquery, newvalues)
+
+        pdb.set_trace()
         get_file_debugger().debug(f"uplink ended at {self.end_time}")
         print(f"uplink test duration: {self.test_duration}")
         get_file_debugger().debug(f"uplink test duration: {self.test_duration}")
@@ -638,3 +700,4 @@ class up_link(allInitDefinitions):
             else:
                 self.up_linkStatus.set("Pass")
                 self.upLinkLabl.config(bg="pale green")
+        return self.evm_test_results
