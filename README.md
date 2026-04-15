@@ -1,3 +1,6 @@
+exe version 1.4.2 fix:
+* voltage sweep fix test status not correct
+
 exe version 1.4.1 fix:
 * voltage sweep test is now working for both 8x8x/16x16 systems
 
