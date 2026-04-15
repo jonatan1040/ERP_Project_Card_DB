@@ -158,19 +158,19 @@ def sum_ch_i(tpc_val, test_name=''):
     ans2 = my_ps.read_data()
     my_ps.close()
     sum = float(ans1[:-1]) + float(ans2[:-1])
-    get_file_debugger().debug(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
-    print(f"I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    get_file_debugger().debug(f"for test {test_name}: I1 - {ans1} , I2 - {ans2} , sum= {sum}")
+    print(f"for test {test_name}: I1 - {ans1} , I2 - {ans2} , sum= {sum}")
     terminal_current = False
     check_current = construct_test_string(test_name,tpc_val)
-    get_file_debugger().debug(f"sum:{sum}")
-    get_file_debugger().debug(f"check_current1:{check_current}")
-    print(f'check_current1:{check_current}')
-    get_file_debugger().debug(f"tpc_val:{tpc_val}")
-    print(f'tpc_val:{tpc_val}')
+    get_file_debugger().debug(f"for test {test_name} sum:{sum}")
+    get_file_debugger().debug(f"for test {test_name} check_current1:{check_current}")
+    print(f'for test {test_name} check_current1:{check_current}')
+    get_file_debugger().debug(f"for test {test_name} tpc_val:{tpc_val}")
+    print(f'for test {test_name} tpc_val:{tpc_val}')
     if sum >= check_current:
         terminal_current = True
-    get_file_debugger().debug(f"terminal_current:{terminal_current}")
-    print(f'terminal_current:{terminal_current}')
+    get_file_debugger().debug(f"for test {test_name} terminal_current:{terminal_current}")
+    print(f'for test {test_name} terminal_current:{terminal_current}')
     return [terminal_current,sum]
 
 

@@ -17,6 +17,7 @@ class p1db(allInitDefinitions):
         self.pout_anoki = {}
         self.mtd_pout_anoki = {}
         self.p1db_selected_tpc = []
+        self.p1db_freq_with_selected_tpc = {}
         self.mtd_p1db_selected_tpc = []
         self.pout_sa = {}
         self.mtd_pout_sa = {}
@@ -153,6 +154,7 @@ class p1db(allInitDefinitions):
         self.pout_anoki = {}
         self.mtd_pout_anoki = {}
         self.p1db_selected_tpc = []
+        self.p1db_freq_with_selected_tpc = {}
         self.mtd_p1db_selected_tpc = []
         self.pout_sa = {}
         self.mtd_pout_sa = {}
@@ -876,6 +878,7 @@ class p1db(allInitDefinitions):
                     print(f"self.pout_anoki[str(freq_i)]:{self.pout_anoki[str(freq_i)]}")
                     get_file_debugger().debug(f"self.pout_anoki[str(freq_i)]:{self.pout_anoki[str(freq_i)]}")
                     self.p1db_selected_tpc.append(self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"])
+                    self.p1db_freq_with_selected_tpc[self.all_freq_sa_res[str(freq_i)]["freq"]] = self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]
                     print(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
                     get_file_debugger().debug(f"self.p1db_selected_tpc:{self.p1db_selected_tpc}")
                     self.p1db_Rftemp.append(self.all_freq_sa_res['14000']["rf_temp_arr"][self.all_freq_sa_res[str(freq_i)]["p1db_selected_tpc"]])
@@ -981,7 +984,9 @@ class p1db(allInitDefinitions):
         else:
             self.rcvD.change_tx_state(1)
         self.my_eng.close_engine()
-        set_tpc_arr_from_p1db(self.p1db_selected_tpc)
+        get_file_debugger().debug(f"self.p1db_freq_with_selected_tpc: {self.p1db_freq_with_selected_tpc}")
+        print(f"self.p1db_freq_with_selected_tpc: {self.p1db_freq_with_selected_tpc}")
+        set_tpc_arr_from_p1db(self.p1db_freq_with_selected_tpc)
 
         if self.count_fails > 0:
             self.p1db_dict['status'] = "Fail"

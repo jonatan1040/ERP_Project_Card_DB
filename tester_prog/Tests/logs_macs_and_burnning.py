@@ -184,15 +184,17 @@ class logs_macs_and_burnning(allInitDefinitions):
         # reboot after mtd file burn
         print(f'self.p1dbStat.get():{self.p1dbStat.get()}')
         tpc_arr_from_p1db = get_arr_tpc_from_p1db()
+        get_file_debugger().debug(f"tpc_arr_from_p1db: {tpc_arr_from_p1db}")
+        print(f"tpc_arr_from_p1db: {tpc_arr_from_p1db}")
         from Tests.commFunctions import get_is_sau
-
+        base_val = tpc_arr_from_p1db["14000"]
         if get_product_type().lower() == 'ku':
-            if tpc_arr_from_p1db != 0 and tpc_arr_from_p1db[1] < 10:
-                self.tpc_num_p1db = tpc_arr_from_p1db
+            if base_val < 10:
+                self.tpc_num_p1db = [base_val] * len(tpc_arr_from_p1db)
             else:
-                self.tpc_num_p1db = [10, 10, 10]
+                self.tpc_num_p1db = [10] * len(tpc_arr_from_p1db)
         else:
-            self.tpc_num_p1db = tpc_arr_from_p1db
+            self.tpc_num_p1db = [base_val] * len(tpc_arr_from_p1db)
 
         # change mtd2
         # change params in mtd2 file
