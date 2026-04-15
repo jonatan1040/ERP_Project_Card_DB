@@ -555,6 +555,20 @@ class HiSkyTGui():
         self.upLinkLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
         self.up_linkStatus.set('N/A')
 
+        # ------------Test uplink EVM ---------------------------------------------
+        self.prodtabRowI += 1
+        self.uplink_evm = tk.IntVar()
+        uplink_evm = tk.Checkbutton(self.prodTab, text="uplink evm"
+                                      , variable=self.uplink_evm)
+        uplink_evm.deselect()
+        uplink_evm.configure(state='disabled')
+        uplink_evm.grid(column=1, row=self.prodtabRowI, sticky=tk.W)
+
+        self.uplink_evmStatus = tk.StringVar()
+        self.uplink_evmLbl = tk.Label(self.prodTab, textvariable=self.uplink_evmStatus)
+        self.uplink_evmLbl.grid(column=2, row=self.prodtabRowI, sticky="nsew")
+        self.uplink_evmStatus.set('N/A')
+
         # --------------Test logs_and_burnning---------------------------------------------------
         self.prodtabRowI += 1
         self.logs_and_burnning = tk.IntVar()
@@ -654,7 +668,7 @@ class HiSkyTGui():
                           'txcal': self.TxCal, 'eirprx': self.EirpRx, 'rxgainnf': self.RxGainNF,
                           'gps_fix': self.gps_fix, 'voltage_sweep': self.voltage_sweep, 'catalina': self.catalina,
                           'down_link': self.down_link,
-                          'up_link': self.up_link, 'downlink_evm': self.downlink_evm,
+                          'up_link': self.up_link, 'downlink_evm': self.downlink_evm,'uplink_evm': self.uplink_evm,
                           'logs_and_burnning': self.logs_and_burnning}
         # print(f"self.var_holder4444:{self.var_holder}")
         if not self.is_p1db_active and not self.is_downlink_active:
@@ -797,6 +811,7 @@ class HiSkyTGui():
             # self.down_link.set(0)
             self.up_link.set(0)
             self.downlink_evm.set(0)
+            self.uplink_evm.set(0)
             self.logs_and_burnning.set(0)
             if self.is_p1db_active:
                 self.p1dB.set(1)
@@ -912,6 +927,7 @@ class HiSkyTGui():
             self.down_link.set(1)
             self.up_link.set(1)
             self.downlink_evm.set(1)
+            self.uplink_evm.set(1)
             self.logs_and_burnning.set(1)
         else:
             self.firstprep.set(0)
@@ -929,6 +945,7 @@ class HiSkyTGui():
             self.down_link.set(0)
             self.up_link.set(0)
             self.downlink_evm.set(0)
+            self.uplink_evm.set(0)
             self.logs_and_burnning.set(0)
 
     def activate_buttons(self):
@@ -1010,6 +1027,7 @@ class HiSkyTGui():
                     # self.down_link.set(1)
                     self.up_link.set(0)
                     self.downlink_evm.set(0)
+                    self.uplink_evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1027,6 +1045,7 @@ class HiSkyTGui():
                 # self.down_link.set(0)
                 self.up_link.set(0)
                 self.downlink_evm.set(0)
+                self.uplink_evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_p1db_active:
             self.p1dB.set(1)
@@ -1068,6 +1087,7 @@ class HiSkyTGui():
                     # self.down_link.set(1)
                     self.up_link.set(0)
                     self.downlink_evm.set(0)
+                    self.uplink_evm.set(0)
                     self.logs_and_burnning.set(0)
             else:
                 self.firstprep.set(0)
@@ -1085,6 +1105,7 @@ class HiSkyTGui():
                 # self.down_link.set(1)
                 self.up_link.set(0)
                 self.downlink_evm.set(0)
+                self.uplink_evm.set(0)
                 self.logs_and_burnning.set(0)
         if self.is_downlink_active:
             self.down_link.set(1)
@@ -1445,7 +1466,8 @@ class HiSkyTGui():
                      self.is16x16.get(), self.oscillation.get(), self.oscillationStatus, self.oscillationLbl,  # 55-58
                      self.ismanufacturer.get(), self.aws_connection_message, self.is_p1db_active,
                      self.is_downlink_active,  # 59-62
-                     self.downlink_evm.get(), self.downlink_evmStatus, self.downlink_evmLbl  # 63-65
+                     self.downlink_evm.get(), self.downlink_evmStatus, self.downlink_evmLbl,  # 63-65
+                     self.uplink_evm.get(), self.uplink_evmStatus, self.uplink_evmLbl  # 64-66
                      ]
 
         # add test results to general_tester_data
@@ -1460,7 +1482,7 @@ class HiSkyTGui():
                                                'gps': self.gps_fix.get(), 'voltage_sweep': self.voltage_sweep.get(),
                                                'Catalina': self.catalina.get(),
                                                'down_link': self.down_link.get(),
-                                               'downlink_evm': self.downlink_evm.get(), 'up_link': self.up_link.get(),
+                                               'downlink_evm': self.downlink_evm.get(), 'up_link': self.up_link.get(),'uplink_evm': self.uplink_evm.get(),
                                                'logs_and_burnning': self.logs_and_burnning.get()}}}
         self.col_db.update_one(myquery, newvalues)
 
