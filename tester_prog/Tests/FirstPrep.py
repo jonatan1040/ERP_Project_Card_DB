@@ -1280,8 +1280,10 @@ class firstPrep(allInitDefinitions):
                 get_file_debugger().debug(f"burn mtd2 failed")
             print(f"rebooting terminal after mtd2 burn")
             get_file_debugger().debug(f"rebooting terminal after mtd2 burn")
+
             # from Tests.commFunctions import turn_awake_off, turn_awake_on
             # turn_awake_off()
+
             turn_ps_on(0)
             time.sleep(2)
             turn_ps_on()

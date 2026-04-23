@@ -302,16 +302,19 @@ class VoltageSweepTest(allInitDefinitions):
             [addr, rtt] = CheckSwHwPicRegs.create_check_sw_hw_pic_regs_class()
 
         count_passes_inside = 0
+
         get_file_debugger().debug(f"count_passes: {count_passes}")
         print(f'count_passes: {count_passes}')
         get_file_debugger().debug(f"len(self.powers): {len(self.powers)}")
         print(f'len(self.powers): {len(self.powers)}')
         get_file_debugger().debug(f"self.powers: {self.powers}")
         print(f'self.powers: {self.powers}')
+
         if get_is_16x16():
             count_passes_inside = len(self.powers) + 2
         else:
             count_passes_inside = len(self.powers) + 1
+
         get_file_debugger().debug(f"count_passes_inside: {count_passes_inside}")
         print(f'count_passes_inside: {count_passes_inside}')
 

@@ -1,3 +1,12 @@
+exe version 1.4.1 fix:
+* included uplink/downlink mulitple freqs + downlink/uplink evm tests
+
+exe version 1.4.1 fix:
+* voltage sweep test is now working for both 8x8x/16x16 systems
+
+exe version 1.4.0 fix:
+* oscillation test get working point from eirp (have issue with voltagesweep use 1.4.1 instead)
+
 exe version 1.3.9 fix:
 * change awake_off in firstprep
 

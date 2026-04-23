@@ -163,7 +163,6 @@ class all_tests:
         ecos_results = get_ecos_results()
         print(f'ecos_results:{ecos_results}')
 
-        #print(f'What the fuck!!!!!!!!!!!!!!!!')
         get_file_debugger().debug(f'ecos_results:{ecos_results}')
 
         if jabilecos_return is not None:
