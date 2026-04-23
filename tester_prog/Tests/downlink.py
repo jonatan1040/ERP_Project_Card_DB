@@ -65,7 +65,7 @@ class down_link(allInitDefinitions):
         self.downlink_evm = downlink_evm
         self.downlink_evmStatus = downlink_evmStatus
         self.downlink_evmLbl = downlink_evmLbl
-        self.evm_test_results = {}
+        self.downlink_evm_test_results = {}
 
     def downlink_doc_reset(self):
         self.full_link_DL_toTerminal_dynamic2 = {
@@ -270,16 +270,16 @@ class down_link(allInitDefinitions):
                     self.downlink_pass = True
                     if self.downlink_evm == 1:
                         import Tests.EVM as evm_test
-                        self.evm_test = evm_test.EVM(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
-                                                     self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att)
-                        self.evm_test_res = self.evm_test.activate_evm_test()
-                        get_file_debugger().debug(f"self.evm_test_res: {self.evm_test_res}")
-                        print(f'self.evm_test_res: {self.evm_test_res}')
-                        if self.evm_test_res["status"].lower() == "fail":
+                        self.evm_test = evm_test.downlink_evm(self.rcvDH, self.rcvC, self.rcvD, freq, self.all_strck, self.downlink_evm,
+                                                     self.downlink_evmStatus, self.downlink_evmLbl, self.hub_att_calculated)
+                        self.downlink_evm_test_res = self.evm_test.activate_downlink_evm_test()
+                        get_file_debugger().debug(f"self.downlink_evm_test_res: {self.downlink_evm_test_res}")
+                        print(f'self.downlink_evm_test_res: {self.downlink_evm_test_res}')
+                        if self.downlink_evm_test_res["status"].lower() == "fail":
                             self.exit_downlink_or_evm = True
-                        self.evm_test_results[f'{freq}'] = self.evm_test_res
-                        get_file_debugger().debug(f"self.evm_test_results: {self.evm_test_results}")
-                        print(f'self.evm_test_results: {self.evm_test_results}')
+                        self.downlink_evm_test_results[f'{freq}'] = self.downlink_evm_test_res
+                        get_file_debugger().debug(f"self.downlink_evm_test_results: {self.downlink_evm_test_results}")
+                        print(f'self.downlink_evm_test_results: {self.downlink_evm_test_results}')
                 print('break')
                 break
         print(f"freq is: {freq}, hub att5: {self.hub_att}")
@@ -336,7 +336,7 @@ class down_link(allInitDefinitions):
         for i, freq in enumerate(self.freq_rx):
             self.downlink_pass = False
             self.exit_downlink_or_evm = False
-            # if i == 0 or (i>0 and self.stat and self.evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[str(self.freq_rx[i-1])]['status'].lower() == "pass"):
+            # if i == 0 or (i>0 and self.stat and self.downlink_evm_test_results and self.stat[self.freq_rx[i-1]].lower() == "pass" and self.downlink_evm_test_results[str(self.freq_rx[i-1])]['status'].lower() == "pass"):
             if get_params_file()["tests"][11]["gps"]["run_amulator"] == 1:
                 turn_gps_amulator_off()
             self.mytestercard.turn_gps(0)
@@ -376,18 +376,18 @@ class down_link(allInitDefinitions):
             else:
                 self.downlink_status.append(f'could not ping to terminal in downlink test start')
             # else:
-            #     if not self.evm_test_results:
-            #         self.downlink_status.append(f'for freq array index {i} downlink evm self.evm_test_results is {self.evm_test_results}')
+            #     if not self.downlink_evm_test_results:
+            #         self.downlink_status.append(f'for freq array index {i} downlink evm self.downlink_evm_test_results is {self.downlink_evm_test_results}')
             #     elif not self.stat:
             #         self.downlink_status.append(f'for freq array index {i} downlink self.stat is {self.stat}')
-            #     elif self.stat[self.freq_rx[i-1]].lower() == "fail" and self.evm_test_results[self.freq_rx[i-1]].lower() == "fail":
+            #     elif self.stat[self.freq_rx[i-1]].lower() == "fail" and self.downlink_evm_test_results[self.freq_rx[i-1]].lower() == "fail":
             #         self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink and downlink evm are fail')
-            #     elif self.stat[self.freq_rx[i-1]].lower() == "pass" and self.evm_test_results[self.freq_rx[i-1]].lower() == "fail":
+            #     elif self.stat[self.freq_rx[i-1]].lower() == "pass" and self.downlink_evm_test_results[self.freq_rx[i-1]].lower() == "fail":
             #         self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink evm is fail')
-            #     elif self.stat[self.freq_rx[i-1]].lower() == "fail" and self.evm_test_results[self.freq_rx[i-1]].lower() == "pass":
+            #     elif self.stat[self.freq_rx[i-1]].lower() == "fail" and self.downlink_evm_test_results[self.freq_rx[i-1]].lower() == "pass":
             #         self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink is fail')
             #     else:
-            #         self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink is {self.stat[self.freq_rx[i-1]].lower()} and downlink evm is {self.evm_test_results[self.freq_rx[i-1]].lower()}')
+            #         self.downlink_status.append(f'for {self.freq_rx[i-1]} downlink is {self.stat[self.freq_rx[i-1]].lower()} and downlink evm is {self.downlink_evm_test_results[self.freq_rx[i-1]].lower()}')
             self.downlink_doc_reset()
 
             if not self.downlink_pass:
@@ -446,42 +446,42 @@ class down_link(allInitDefinitions):
         mycol.update_one(myquery, newvalues)
 
         if self.downlink_evm == 1:
-            download_evm_status_result = bool(self.evm_test_results) and all(
-                v.get("status", "").lower() == "pass" for v in self.evm_test_results.values())
+            download_evm_status_result = bool(self.downlink_evm_test_results) and all(
+                v.get("status", "").lower() == "pass" for v in self.downlink_evm_test_results.values())
             if self.parameters["tester_config"]["without_checking_pass_fail_carteira"] == 0:
-                if self.evm_test_results:
+                if self.downlink_evm_test_results:
                     if download_evm_status_result:
                         self.downlink_evmLbl.config(bg="pale green")
-                        self.evm_test_results["status"] = "pass"
+                        self.downlink_evm_test_results["status"] = "pass"
                         self.downlink_evmStatus.set("Pass")
                     else:
                         self.downlink_evmLbl.config(bg="tomato")
-                        self.evm_test_results["status"] = "fail"
+                        self.downlink_evm_test_results["status"] = "fail"
                         self.downlink_evmStatus.set("Fail")
                         set_has_test_failed(True)
                 # else:
                 #     self.downlink_evmLbl.config(bg="tomato")
-                #     self.evm_test_results["status"] = "fail"
+                #     self.downlink_evm_test_results["status"] = "fail"
                 #     self.downlink_evmStatus.set("Fail")
                 #     set_has_test_failed(True)
             else:
-                if self.evm_test_results:
+                if self.downlink_evm_test_results:
                     set_has_test_failed(False)
                     self.downlink_evmLbl.config(bg="pale green")
                     self.downlink_evmStatus.set("Pass")
-                    self.evm_test_results["status"] = "pass"
+                    self.downlink_evm_test_results["status"] = "pass"
                     set_real_test_status('downlink_evmStatus', self.downlink_evmStatus)
 
             # add test results to downlink_evm for downlink evm
             col_name = self.collection_names[45]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            mycol.insert_one(self.evm_test_results.copy())
+            mycol.insert_one(self.downlink_evm_test_results.copy())
 
             # add test results to general_tester_data for downlink evm
             myquery = {"_id": self.id_general}
             col_name = self.collection_names[14]
             mycol = self.db_col.change_to_another_db_and_col(get_tester_db_name(), col_name)
-            newvalues = {"$set": {f'downlink_evm_results': self.evm_test_results}}
+            newvalues = {"$set": {f'downlink_evm_results': self.downlink_evm_test_results}}
             mycol.update_one(myquery, newvalues)
 
         get_file_debugger().debug(f"down Link ended at {self.end_time}")
@@ -507,4 +507,4 @@ class down_link(allInitDefinitions):
             else:
                 self.down_linkStatus.set("Pass")
                 self.downLinkLabl.config(bg="pale green")
-        return self.evm_test_results
+        return self.downlink_evm_test_results

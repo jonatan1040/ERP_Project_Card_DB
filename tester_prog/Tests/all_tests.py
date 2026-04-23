@@ -302,11 +302,11 @@ class all_tests:
         self.gpsFixT = gpfix.gpsfix(gpsfixStatus, gpsFixLbl, product_type, self.all_strck, self.rcvD)
         self.gpsFixT.activate(self.last_id_in_col)
 
-    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active ,downlink_evm, evmStatus, evmLbl):
+    def down_link(self, down_linkStatus, downLinkLbl, product_type, hw_version, is_downlink_active ,downlink_evm, downlink_evmStatus, downlink_evmLbl):
         import Tests.downlink as dL
         self.downLink = dL.down_link(self.stOrDy, down_linkStatus, downLinkLbl,
-                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, downlink_evm, evmStatus, evmLbl)
-        self.downlonk_evm_test_results = self.downLink.activate_down_link()
+                                     product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, is_downlink_active, downlink_evm, downlink_evmStatus, downlink_evmLbl)
+        self.downlink_evm_test_results = self.downLink.activate_down_link()
 
     def catalina_test(self, catalinaStatus, catalinaLbl, product_type, hw_version):
         import Tests.catalina as dL
@@ -314,11 +314,11 @@ class all_tests:
                                      product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
         self.catalina.activate_catalina()
 
-    def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version):
+    def up_link(self, up_linkStatus, upLinkLbl, product_type, hw_version, uplink_evm, uplink_evmStatus, uplink_evmLbl):
         import Tests.uplink as uL
         self.upLink = uL.up_link(self.stOrDy, up_linkStatus, upLinkLbl, self.last_id_in_col,
-                                 product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC)
-        self.upLink.activate_up_link()
+                                 product_type, hw_version, self.all_strck, self.rcvD, self.rcvDH, self.rcvC, uplink_evm, uplink_evmStatus, uplink_evmLbl)
+        self.uplink_evm_test_results = self.upLink.activate_up_link()
 
     def logs_macs_and_burnning(self, logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                hw_version, isjabil, p1dBStatus):
@@ -461,6 +461,9 @@ class all_tests:
         downlink_evm = guiInputs[63]
         downlink_evmStatus = guiInputs[64]
         downlink_evmLbl = guiInputs[65]
+        uplink_evm = guiInputs[66]
+        uplink_evmStatus = guiInputs[67]
+        uplink_evmLbl = guiInputs[68]
 
         print(f'self.aws_connection_message5:{aws_connection_message}')
         try:
@@ -609,16 +612,18 @@ class all_tests:
                 # pdb.set_trace()
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     down_linkStatus = get_real_test_status()["down_linkStatus"]
-                    if downlink_evm == 1 and self.downlonk_evm_test_results:
+                    if downlink_evm == 1 and self.downlink_evm_test_results:
                         downlink_evmStatus = get_real_test_status()["downlink_evmStatus"]
             if catalina and not get_has_test_failed():
                 self.catalina_test(catalinaStatus, catalinaLbl, product_type, hw_version)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     catalinaStatus = get_real_test_status()["catalinaStatus"]
             if up_link and not get_has_test_failed():
-                self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version)
+                self.up_link(up_linkStatus, upLinkLbl, product_type, hw_version, uplink_evm, uplink_evmStatus, uplink_evmLbl)
                 if get_params_file()["tester_config"]["without_checking_pass_fail_carteira"] == 1:
                     up_linkStatus = get_real_test_status()["up_linkStatus"]
+                    if uplink_evm == 1 and self.uplink_evm_test_results:
+                        uplink_evmStatus = get_real_test_status()["uplink_evmStatus"]
             if logs_macs_and_burnning and not get_has_test_failed():
                 self.logs_macs_and_burnning(logs_macs_and_burnning_status, logs_macs_and_burnning_lbl, product_type,
                                             hw_version, isjabil, p1dBStatus)
@@ -785,6 +790,14 @@ class all_tests:
             self.tests_passed.append("up_link")
             if self.jabil_ecos_obj != '':
                 newvalues["tests_status"]["Mup_link"] = "qP"
+        if uplink_evmStatus.get().lower() == "fail":
+            self.tests_failed.append("uplink_evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Fuplink_evm"] = "qF"
+        elif uplink_evmStatus.get().lower() == "pass":
+            self.tests_passed.append("uplink_evm")
+            if self.jabil_ecos_obj != '':
+                newvalues["tests_status"]["Muplink_evm"] = "qP"
         if logs_macs_and_burnning_status.get().lower() == "fail":
             self.tests_failed.append("logs_macs_and_burnning")
             if self.jabil_ecos_obj != '':

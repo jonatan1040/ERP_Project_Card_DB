@@ -10,7 +10,8 @@ import pdb
 
 class up_link(allInitDefinitions):
     def __init__(self, stOrDy, up_linkStatus, upLinkLbl, id_general, product_type, hw_version, all_strck, rcvD, rcvDH,
-                 rcvC):
+                 rcvC, uplink_evm, uplink_evmStatus, uplink_evmLbl):
+        self.exit_uplink_or_evm = False
         self.all_strck = all_strck
         self.rcvD = rcvD
         self.rcvDH = rcvDH
@@ -54,8 +55,6 @@ class up_link(allInitDefinitions):
         self.totPacksH = 0
         self.crcH = 0
         self.dropedH = 0
-        self.term_tx = self.freq_tx
-        self.term_rx = self.freq_rx
         self.hub_tx = 1370
         self.hub_rx = get_params_file()["tests"][9]["up_link"]["hub_rx"]
         self.hub_rx_ku_downconverter = get_params_file()["tests"][9]["up_link"]["hub_rx_ku_downconverter"]
@@ -68,6 +67,10 @@ class up_link(allInitDefinitions):
         self.up_link_UL_toHub_dynamic = {}
         self.uplink_doc_reset()
         self.uplink_att_selected = {}
+        self.uplink_evm = uplink_evm
+        self.uplink_evmStatus = uplink_evmStatus
+        self.uplink_evmLbl = uplink_evmLbl
+        self.uplink_evm_test_results = {}
 
     def uplink_doc_reset(self):
         self.up_link_UL_toHub_dynamic2 = {
@@ -103,16 +106,16 @@ class up_link(allInitDefinitions):
         self.all_strck.modemConfigMsg_v2["codeRate"] = self.parameters["tests"][9]["up_link"]["terminal_modemconfig"][
             "codeRate"]
 
-    def config_tester_card_uplink(self, term_tx):
+    def config_tester_card_uplink(self, freq_tx):
         print("config tester card uplink...")
         get_file_debugger().debug(f"config tester card uplink...")
         self.mytestercard.recover_connection()
         if self.prodType == "Ka".lower():
             if get_is_sau():
-                self.mytestercard.config_ka_downconverter(rfFreq=term_tx * 1e6,
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_tx * 1e6,
                                                           ifFreq=self.hub_rx_ku_downconverter * 1e6)
             else:
-                self.mytestercard.config_ka_downconverter(rfFreq=term_tx * 1e6 - 6 * 1e6,
+                self.mytestercard.config_ka_downconverter(rfFreq=freq_tx * 1e6 - 6 * 1e6,
                                                           ifFreq=self.hub_rx_ku_downconverter * 1e6
                                                           # + (
                                                           #      self.parameters["downconverter_config"][
@@ -124,7 +127,7 @@ class up_link(allInitDefinitions):
                                                           )
                 self.rcvD.signal_select('00506666662607')
         elif self.prodType == "Ku".lower():
-            self.mytestercard.config_ku_downconverter(rfFreq=term_tx * 1e6,
+            self.mytestercard.config_ku_downconverter(rfFreq=freq_tx * 1e6,
                                                       ifFreq=self.hub_rx_ku_downconverter * 1e6 + (
                                                               self.parameters["tests"][9]["up_link"][
                                                                   "downconverter_config"][
@@ -161,7 +164,7 @@ class up_link(allInitDefinitions):
         get_file_debugger().debug(
             f"self.totPacksH, self.crcH, self.dropedH : {self.totPacksH}, {self.crcH}, {self.dropedH}\n")
 
-    def terminal_config(self, freq_tx, term_tx):
+    def terminal_config(self, freq_tx):
         self.rcvD.disconnect_reconnect()
         self.rcvD.dynamic_antenna(rxtx=0, leftright=1, freq=self.freq_rx, verShift=0, horShift=0)  # for rx
         self.rcvD.dynamic_antenna(rxtx=4, leftright=0, freq=freq_tx, verShift=0, horShift=0)  # for tx
@@ -173,9 +176,9 @@ class up_link(allInitDefinitions):
         self.rcvD.turn_tpc_calib(0)
         self.rcvD.turn_lo_calib(0)
         self.rcvD.turn_rx_off()
-        self.all_strck.Lmx2592FreqMsg["val"] = term_tx
+        self.all_strck.Lmx2592FreqMsg["val"] = freq_tx
         self.rcvD.send_lmx2592()
-        self.config_tester_card_uplink(term_tx)
+        self.config_tester_card_uplink(freq_tx)
 
     def hub_config(self):
         config_Hub_modem_tx(self.rcvDH, self.all_strck, 'uplink')
@@ -191,10 +194,11 @@ class up_link(allInitDefinitions):
         self.test_duration = "{:02d}:{:02d}:{:02d}".format(int(hours), int(minutes), int(seconds))
         self.init_time = datetime.now()
 
-    def create_uplink_ku(self, freq_tx, term_tx):
+    def create_uplink_ku(self, freq_tx):
         print(f"create_uplink_ku")
         get_file_debugger().debug(f"create_uplink_ku")
-        self.terminal_config(freq_tx, term_tx)
+
+        self.terminal_config(freq_tx)
         self.myAtt.set_attenuation(60.0)
         self.hub_config()
 
@@ -224,8 +228,6 @@ class up_link(allInitDefinitions):
                 self.tx_check_arr.append('tx_is_off')
         self.rcvD.set_TPC(self.p1db_tpc_val_arr["14000"])
         if len(self.tx_check_arr) == 0:
-            print(f"freq_tx:{freq_tx},term_tx:{term_tx}")
-            get_file_debugger().debug(f"freq_tx:{freq_tx},term_tx:{term_tx}")
             for self.digital_att in range(60, -10, -10):
                 print(f"self.digital_att: {self.digital_att}")
                 get_file_debugger().debug(f"self.digital_att: {self.digital_att}")
@@ -252,8 +254,6 @@ class up_link(allInitDefinitions):
                 get_file_debugger().debug(f"self.modemSync:{self.modemSync}")
                 get_file_debugger().debug(f"self.modemEnN0Rem:{self.modemEnN0Rem}")
                 if self.modemSync == 1:
-                    print(f"freq_tx2:{freq_tx},term_tx2:{term_tx}")
-                    get_file_debugger().debug(f"freq_tx2:{freq_tx},term_tx2:{term_tx}")
                     outer_count = 0
                     while -0.25 > self.modemSnr or self.modemSnr > 0.25 and outer_count <= 50:
                         print(f"self.digital_att567: {self.digital_att}")
@@ -362,6 +362,21 @@ class up_link(allInitDefinitions):
                                                   f"self.totPacksH: {self.totPacksH}, self.crcH: {self.crcH}, "
                                                   f"self.dropedH: {self.dropedH}")
                         self.uplink_pass = True
+                        if self.uplink_evm == 1:
+                            import Tests.EVM as evm_test
+                            self.evm_test = evm_test.uplink_evm(self.rcvDH, self.rcvC, self.myAtt, self.rcvD, freq_tx,
+                                                                  self.all_strck, self.uplink_evm,
+                                                                  self.uplink_evmStatus, self.uplink_evmLbl,
+                                                                  self.digital_att_calculated)
+                            self.uplink_evm_test_res = self.evm_test.activate_uplink_evm_test()
+                            get_file_debugger().debug(f"self.uplink_evm_test_res: {self.uplink_evm_test_res}")
+                            print(f'self.uplink_evm_test_res: {self.uplink_evm_test_res}')
+                            if self.uplink_evm_test_res["status"].lower() == "fail":
+                                self.exit_uplink_or_evm = True
+                            self.uplink_evm_test_results[f'{freq_tx}'] = self.uplink_evm_test_res
+                            get_file_debugger().debug(
+                                f"self.uplink_evm_test_results: {self.uplink_evm_test_results}")
+                            print(f'self.uplink_evm_test_results: {self.uplink_evm_test_results}')
                     break
                 print(f"self.modemEstFreq:{self.modemEstFreq}")
                 print(f"self.totPacksH2: {self.totPacksH}, self.crcH2: {self.crcH}, self.dropedH2: {self.dropedH}")
@@ -486,11 +501,13 @@ class up_link(allInitDefinitions):
             sw.close_ssh_conn()
             check_ping_exist(get_params_file()['ips']['unit_ip'])
 
-        stat = []
+        stat = {}
         for index, freq_tx in enumerate(self.freq_tx):
-            term_tx = self.term_tx[index]
             # self.mtd2_burn(get_rx_freq_offset())
             # self.mtd2_burn_invert(1,get_rx_freq_offset())
+
+            self.uplink_pass = False
+            self.exit_uplink_or_evm = False
 
             print(f"rebooting terminal before uplink")
             get_file_debugger().debug(f"rebooting terminal before uplink")
@@ -516,7 +533,7 @@ class up_link(allInitDefinitions):
 
                 # pdb.set_trace()
                 # self.mtd2_burn(-get_rx_freq_offset())
-                self.create_uplink_ku(freq_tx, term_tx)
+                self.create_uplink_ku(freq_tx)
 
                 # rx_freq_offset = 0
                 if not self.uplink_pass:
@@ -546,11 +563,12 @@ class up_link(allInitDefinitions):
             self.uplink_doc_reset()
 
             if not self.uplink_pass:
-                stat.append("Fail")
+                stat[freq_tx] = "Fail"
+                self.exit_uplink_or_evm = True
                 if len(self.tx_check_arr) != 0:
                     self.uplink_status.append(f'tx on has failed')
             else:
-                stat.append("Pass")
+                stat[freq_tx] = "Pass"
 
             self.create_test_duration()
             self.up_link_UL_toHub_dynamic2['start_date'] = self.init_time
@@ -591,6 +609,9 @@ class up_link(allInitDefinitions):
             self.up_link_UL_toHub_dynamic2["details"].append(self.uplink_status)
             self.up_link_UL_toHub_dynamic[f"{freq_tx}"] = self.up_link_UL_toHub_dynamic2
             self.uplink_att_selected[str(freq_tx)] = self.digital_att
+
+            if self.exit_uplink_or_evm:
+                break
 
         if "fail" in [s.lower() for s in stat]:
             # self.up_linkStatus.set("Fail")

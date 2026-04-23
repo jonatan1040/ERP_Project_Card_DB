@@ -1467,7 +1467,7 @@ class HiSkyTGui():
                      self.ismanufacturer.get(), self.aws_connection_message, self.is_p1db_active,
                      self.is_downlink_active,  # 59-62
                      self.downlink_evm.get(), self.downlink_evmStatus, self.downlink_evmLbl,  # 63-65
-                     self.uplink_evm.get(), self.uplink_evmStatus, self.uplink_evmLbl  # 64-66
+                     self.uplink_evm.get(), self.uplink_evmStatus, self.uplink_evmLbl  # 66-68
                      ]
 
         # add test results to general_tester_data
